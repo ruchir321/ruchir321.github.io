@@ -11,6 +11,7 @@ const DIST_DIR = resolve(process.cwd(), 'dist');
 
 const FLAGSHIP_DIAGRAM_ROUTES = [
   '/projects/ckan-mcp-server/',
+  '/projects/agentic-job-search-platform/',
   '/projects/world-bicycle-day/',
   '/projects/kidney-paired-donation/',
   '/projects/betting-against-beta/',
@@ -687,7 +688,7 @@ async function main() {
     }
 
     console.log(
-      `Browser QA passed (${executablePath ?? 'playwright-default'}): ${matrix.checksCompleted} route/viewport/theme checks (axe WCAG 2.1 AA, CSP, console, overflow) + interactive ThemeToggle, CommandPalette/Pagefind (open-dialog axe), resume.md, all 5 flagship DiagramZoom SVGs (open-dialog axe), and lab performance checks.`,
+      `Browser QA passed (${executablePath ?? 'playwright-default'}): ${matrix.checksCompleted} route/viewport/theme checks (axe WCAG 2.1 AA, CSP, console, overflow) + interactive ThemeToggle, CommandPalette/Pagefind (open-dialog axe), resume.md, all ${FLAGSHIP_DIAGRAM_ROUTES.length} flagship DiagramZoom SVGs (open-dialog axe), and lab performance checks.`,
     );
   } finally {
     if (browser) {

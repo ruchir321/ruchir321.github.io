@@ -61,12 +61,12 @@ export interface ResumeData {
 export const RESUME: ResumeData = {
   basics: {
     name: 'Ruchir Attri',
-    label: 'AI Engineer & Data Scientist',
+    label: 'AI, ML & Data Systems Engineer',
     email: 'ruchir.attri99@gmail.com',
     url: 'https://ruchir321.github.io',
     location: 'Toronto, ON',
     summary:
-      'AI Engineer with 3+ years of hands-on ML experience across Accenture, CIBC, and production LLM systems, building agentic workflows, RAG pipelines, MCP servers, LLM evaluations, and NLP pipelines.',
+      'AI and Machine Learning Engineer with 3+ years of hands-on delivery across Accenture, CIBC, and shipped LLM systems, spanning agentic workflows, RAG pipelines, explainable ML, cloud data engineering, and decision analytics.',
     profiles: [
       {
         network: 'LinkedIn',
@@ -89,10 +89,10 @@ export const RESUME: ResumeData = {
       startDate: '2024-09',
       endDate: '2024-12',
       summary:
-        'Built high-dimensional credit risk training datasets and explainable tree and ensemble classifiers in Python and SAS Enterprise Miner.',
+        'Modeled customer behavior across 14M+ client records and delivered SHAP-explainable classifiers guiding marketing acquisition and retention strategy for credit products.',
       highlights: [
         'Engineered 250+ features by joining 14M+ client records with Netezza payments and marketing signals across 10+ tables using SQL and Python.',
-        'Developed explainable decision tree, random forest, and gradient boosted classifiers in scikit-learn and SAS Enterprise Miner with SHAP explainability.',
+        'Developed explainable decision tree, random forest, and gradient boosted classifiers in scikit-learn and SAS Enterprise Miner with SHAP explainability to guide credit-product acquisition and retention strategy.',
       ],
     },
     {
@@ -105,10 +105,10 @@ export const RESUME: ResumeData = {
       summary:
         'Built PII detection NLP pipelines, cloud data connectors, and classification ensembles for a Fortune 500 data governance SaaS product.',
       highlights: [
-        'Architected a PII detection pipeline combining spaCy, BERT, and rule-based matchers in Python, raising compliance detection accuracy by 60%.',
         'Built 10+ automated connectors across Snowflake, AWS Redshift, Azure CosmosDB, SharePoint, and Jira while reducing AWS EC2/S3 spend by $3,000/month.',
-        'Optimized XGBoost classification by aggregating calibrated confidence scores across multiple models.',
         'Served as Scrum Master for an 8-person team across India and Costa Rica, lifting sprint velocity by 50%.',
+        'Architected a PII detection pipeline combining spaCy, BERT, and rule-based matchers in Python, raising compliance detection accuracy by 60%.',
+        'Optimized XGBoost classification by aggregating calibrated confidence scores across multiple models.',
       ],
     },
   ],

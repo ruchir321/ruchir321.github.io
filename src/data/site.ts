@@ -10,9 +10,9 @@ export interface SocialLink {
 
 export const SITE = {
   name: 'Ruchir Attri',
-  title: 'Ruchir Attri | AI & Machine Learning Engineer',
+  title: 'Ruchir Attri | AI, ML & Data Systems Engineer',
   description:
-    'Portfolio of Ruchir Attri, an AI and machine learning engineer based in Toronto, ON building agentic systems, NLP pipelines, and production data workflows.',
+    'Portfolio of Ruchir Attri, a Toronto-based AI, machine learning, and data systems engineer building agentic LLM workflows, production ML pipelines, and decision analytics.',
   url: 'https://ruchir321.github.io',
   email: 'ruchir.attri99@gmail.com',
   location: 'Toronto, ON',
