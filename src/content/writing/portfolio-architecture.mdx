@@ -1,0 +1,20 @@
+---
+title: 'Static Portfolio Architecture with Astro 7'
+description: 'Notes on migrating this portfolio from Jekyll to a static Astro 7 build with strict dependency controls.'
+publishedAt: 2026-12-05
+draft: false
+tags:
+  - 'Astro'
+  - 'Security'
+  - 'Static Sites'
+---
+
+## Context
+
+This site migrated from a Jekyll template to a static Astro 7 architecture to simplify content modeling, reduce client JavaScript, and enforce strict build-time security checks.
+
+## Foundation choices
+
+- Exact dependency pinning with `ignore-scripts=true` and a 7-day release cooldown in `.npmrc`.
+- Native Astro Content Layer schemas for projects and writing entries.
+- Build-time Pagefind indexing and automated PII scanning against the generated `dist/` output.

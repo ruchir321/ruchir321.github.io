@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order || b.data.date.valueOf() - a.data.date.valueOf(),
+);
+---
+
+<BaseLayout title={`Projects | ${SITE.name}`} description="Selected AI and engineering projects.">
+  <h1 class="font-display text-3xl font-semibold">Projects</h1>
+  <ul class="mt-8 space-y-6">
+    {projects.map((project) => (
+      <li class="rounded border border-neutral-200 p-5 dark:border-neutral-800">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <a
+            href={`/projects/${project.id}/`}
+            class="font-display text-xl font-semibold hover:underline"
+          >
+            {project.data.title}
+          </a>
+          <span class="font-mono text-xs text-neutral-500">
+            {project.data.date.toISOString().slice(0, 7)}
+          </span>
+        </div>
+        <p class="mt-2 text-neutral-700 dark:text-neutral-300">{project.data.summary}</p>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>

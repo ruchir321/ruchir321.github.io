@@ -1,0 +1,59 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../data/site';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', ({ data }) => !data.draft);
+  return projects.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<BaseLayout title={`${entry.data.title} | ${SITE.name}`} description={entry.data.summary}>
+  <article class="space-y-6">
+    <header class="space-y-2">
+      <a href="/projects/" class="text-sm underline">
+        Back to projects
+      </a>
+      <h1 class="font-display text-3xl font-semibold">{entry.data.title}</h1>
+      <p class="text-neutral-700 dark:text-neutral-300">{entry.data.summary}</p>
+      <div class="flex flex-wrap gap-3 font-mono text-xs text-neutral-500">
+        <span>{entry.data.tier}</span>
+        {entry.data.role && <span>{entry.data.role}</span>}
+        <span>{entry.data.date.toISOString().slice(0, 7)}</span>
+        {entry.data.repoUrl && (
+          <a href={entry.data.repoUrl} target="_blank" rel="noopener noreferrer" class="underline">
+            Repository
+          </a>
+        )}
+        {entry.data.demoUrl && (
+          <a href={entry.data.demoUrl} target="_blank" rel="noopener noreferrer" class="underline">
+            Live demo
+          </a>
+        )}
+      </div>
+      {entry.data.metrics.length > 0 && (
+        <dl class="mt-4 grid gap-3 sm:grid-cols-2">
+          {entry.data.metrics.map((metric) => (
+            <div class="rounded border border-neutral-200 p-3 dark:border-neutral-800">
+              <dt class="font-mono text-xs text-neutral-500">{metric.label}</dt>
+              <dd class="font-display text-lg font-semibold">{metric.value}</dd>
+              {metric.context && (
+                <dd class="text-xs text-neutral-600 dark:text-neutral-400">{metric.context}</dd>
+              )}
+            </div>
+          ))}
+        </dl>
+      )}
+    </header>
+    <div class="space-y-4">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>

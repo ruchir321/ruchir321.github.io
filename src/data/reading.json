@@ -1,0 +1,18 @@
+{
+  "updatedAt": "2026-12-05",
+  "shelves": [
+    {
+      "id": "engineering",
+      "title": "Systems & AI Engineering",
+      "items": [
+        {
+          "title": "Designing Data-Intensive Applications",
+          "author": "Martin Kleppmann",
+          "status": "completed",
+          "year": 2024,
+          "note": "Clear reference on storage engines, replication, and stream processing tradeoffs."
+        }
+      ]
+    }
+  ]
+}

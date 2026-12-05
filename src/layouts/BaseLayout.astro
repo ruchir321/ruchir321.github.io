@@ -1,0 +1,79 @@
+---
+import '../styles/global.css';
+import { SITE } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+
+const { title = SITE.title, description = SITE.description, noindex = false } = Astro.props;
+const normalizePath = (path: string) => (path === '/' ? '/' : path.replace(/\/+$/, ''));
+const currentPath = normalizePath(Astro.url.pathname);
+const isActiveNav = (href: string) => {
+  const target = normalizePath(href);
+  if (target === '/') {
+    return currentPath === '/';
+  }
+  return currentPath === target || currentPath.startsWith(`${target}/`);
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+  </head>
+  <body class="min-h-screen bg-neutral-50 text-neutral-900 antialiased dark:bg-neutral-950 dark:text-neutral-100">
+    <header class="border-b border-neutral-200 dark:border-neutral-800">
+      <div class="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
+        <a href="/" class="font-display text-lg font-semibold tracking-tight">
+          {SITE.name}
+        </a>
+        <nav aria-label="Primary" class="flex flex-wrap gap-5 text-sm">
+          {SITE.nav.map((item) => (
+            <a
+              href={item.href}
+              aria-current={isActiveNav(item.href) ? 'page' : undefined}
+              class="hover:underline"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-4xl px-6 py-12" data-pagefind-body={noindex ? undefined : ''}>
+      <slot />
+    </main>
+
+    <footer class="border-t border-neutral-200 dark:border-neutral-800">
+      <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4 px-6 py-6 text-sm text-neutral-600 dark:text-neutral-400">
+        <span>
+          {SITE.name} ({SITE.location})
+        </span>
+        <div class="flex gap-4">
+          {SITE.socials.map((social) => {
+            const isExternal = social.href.startsWith('http');
+            return (
+              <a
+                href={social.href}
+                target={isExternal ? '_blank' : undefined}
+                rel={isExternal ? 'noopener noreferrer' : undefined}
+                class="hover:underline"
+              >
+                {social.label}
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

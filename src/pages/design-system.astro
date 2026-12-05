@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout
+  title={`Design System | ${SITE.name}`}
+  description="Internal design system specimen page."
+  noindex={true}
+>
+  <h1 class="font-display text-3xl font-semibold">Design System</h1>
+  <p class="mt-4 text-neutral-700 dark:text-neutral-300">
+    Baseline specimen route excluded from indexing and sitemap. Full tokens and components land in
+    M2.
+  </p>
+</BaseLayout>

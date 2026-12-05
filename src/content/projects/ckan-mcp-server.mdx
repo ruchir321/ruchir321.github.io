@@ -1,0 +1,37 @@
+---
+title: 'CKAN MCP Server'
+summary: 'Python Model Context Protocol server bridging language models with public CKAN open data portals.'
+tier: 'flagship'
+featured: true
+order: 1
+date: 2026-01-01
+role: 'Creator & Maintainer'
+stack:
+  - 'Python'
+  - 'FastMCP'
+  - 'Pydantic'
+  - 'MCP'
+domains:
+  - 'Agentic Systems'
+  - 'Civic Open Data'
+metrics:
+  - label: 'MCP Tools'
+    value: '13+'
+    context: 'Asynchronous tools and context-aware prompts'
+  - label: 'Recognition'
+    value: 'Honorable Mention'
+    context: 'Toronto Open Data Awards for Innovation'
+repoUrl: 'https://github.com/ruchir321/ckan-mcp-server'
+architectureSummary: 'Typed FastMCP tool server backed by Pydantic request validation and asynchronous CKAN API clients.'
+draft: false
+---
+
+## Overview
+
+CKAN MCP Server exposes public CKAN open data portals through a typed Model Context Protocol interface. Language models can search datasets, inspect datastore schemas, and run filtered queries without brittle HTML scraping.
+
+## Architecture
+
+- Built in Python with FastMCP for tool registration and context-aware prompts.
+- Uses Pydantic models to validate CKAN API parameters and normalize responses.
+- Earned an honorable mention for Innovation at the Toronto Open Data Awards.

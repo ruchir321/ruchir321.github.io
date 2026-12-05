@@ -1,0 +1,60 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order || b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
+);
+---
+
+<BaseLayout title={SITE.title} description={SITE.description}>
+  <section class="space-y-4">
+    <h1 class="font-display text-4xl font-semibold tracking-tight">{SITE.name}</h1>
+    <p class="max-w-2xl text-lg text-neutral-700 dark:text-neutral-300">
+      AI and machine learning engineer in {SITE.location}, building agentic systems, NLP pipelines,
+      and production data workflows.
+    </p>
+  </section>
+
+  <section class="mt-12 space-y-4">
+    <div class="flex items-baseline justify-between">
+      <h2 class="font-display text-2xl font-semibold">Projects</h2>
+      <a href="/projects/" class="text-sm underline">
+        All projects
+      </a>
+    </div>
+    <ul class="space-y-4">
+      {projects.map((project) => (
+        <li class="rounded border border-neutral-200 p-4 dark:border-neutral-800">
+          <a href={`/projects/${project.id}/`} class="font-medium hover:underline">
+            {project.data.title}
+          </a>
+          <p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">{project.data.summary}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="mt-12 space-y-4">
+    <div class="flex items-baseline justify-between">
+      <h2 class="font-display text-2xl font-semibold">Writing</h2>
+      <a href="/writing/" class="text-sm underline">
+        All writing
+      </a>
+    </div>
+    <ul class="space-y-3">
+      {posts.map((post) => (
+        <li>
+          <a href={`/writing/${post.id}/`} class="font-medium hover:underline">
+            {post.data.title}
+          </a>
+          <p class="text-sm text-neutral-600 dark:text-neutral-400">{post.data.description}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>

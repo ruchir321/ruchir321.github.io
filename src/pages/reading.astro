@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import readingData from '../data/reading.json';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout title={`Reading | ${SITE.name}`} description="Curated public reading shelf.">
+  <h1 class="font-display text-3xl font-semibold">Reading</h1>
+  <div class="mt-8 space-y-8">
+    {readingData.shelves.map((shelf) => (
+      <section class="space-y-3">
+        <h2 class="font-display text-2xl font-semibold">{shelf.title}</h2>
+        <ul class="space-y-3">
+          {shelf.items.map((item) => (
+            <li class="rounded border border-neutral-200 p-4 dark:border-neutral-800">
+              <p class="font-medium">
+                {item.title} <span class="text-neutral-500">by {item.author}</span>
+              </p>
+              <p class="mt-1 text-sm text-neutral-700 dark:text-neutral-300">{item.note}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</BaseLayout>
