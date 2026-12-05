@@ -1,16 +1,37 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/primitives/Button.astro';
+import Card from '../components/primitives/Card.astro';
 import { SITE } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title={`Not Found | ${SITE.name}`} description="Page not found." noindex={true}>
-  <section class="space-y-4">
-    <h1 class="font-display text-3xl font-semibold">Page not found</h1>
-    <p class="text-neutral-700 dark:text-neutral-300">
-      The requested route does not exist on this site.
+<BaseLayout
+  title={`Not Found | ${SITE.name}`}
+  description="Page not found."
+  noindex={true}
+  containerSize="narrow"
+>
+  <Card variant="surface" padding="lg" class="my-6 space-y-5">
+    <p class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-accent-primary">
+      Error 404
     </p>
-    <a href="/" class="inline-block underline">
-      Return home
-    </a>
-  </section>
+    <h1 class="font-display text-3xl leading-tight font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl">
+      Page not found
+    </h1>
+    <p class="max-w-lg text-sm leading-relaxed text-ink-secondary sm:text-base">
+      The requested route does not exist on this site. Use one of the links below to jump back into
+      the archive.
+    </p>
+    <div class="flex flex-wrap items-center gap-3 pt-1">
+      <Button href="/" variant="primary">
+        Return home
+      </Button>
+      <Button href="/projects/" variant="secondary">
+        Browse projects
+      </Button>
+      <Button href="/resume/" variant="ghost">
+        View resume
+      </Button>
+    </div>
+  </Card>
 </BaseLayout>

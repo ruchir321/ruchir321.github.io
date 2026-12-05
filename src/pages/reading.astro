@@ -1,22 +1,68 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import Badge from '../components/primitives/Badge.astro';
+import Card from '../components/primitives/Card.astro';
+import Divider from '../components/primitives/Divider.astro';
+import SectionHeader from '../components/primitives/SectionHeader.astro';
 import readingData from '../data/reading.json';
 import { SITE } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const totalBooks = readingData.shelves.reduce((count, shelf) => count + shelf.items.length, 0);
 ---
 
-<BaseLayout title={`Reading | ${SITE.name}`} description="Curated public reading shelf.">
-  <h1 class="font-display text-3xl font-semibold">Reading</h1>
-  <div class="mt-8 space-y-8">
+<BaseLayout
+  title={`Reading | ${SITE.name}`}
+  description="Curated public reading shelf covering systems engineering, machine learning, and nonfiction."
+  containerSize="narrow"
+>
+  <header class="space-y-4">
+    <SectionHeader
+      as="h1"
+      eyebrow="Library"
+      title="Reading shelf"
+      description="Selected technical books and essays with short notes on why each title stays in reference."
+    />
+    <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-ink-muted tabular-nums">
+      <span>
+        {totalBooks} {totalBooks === 1 ? 'title' : 'titles'} shelved
+      </span>
+      <span aria-hidden="true">&middot;</span>
+      <span>Updated {readingData.updatedAt}</span>
+    </div>
+  </header>
+
+  <Divider class="my-10" />
+
+  <div class="space-y-12">
     {readingData.shelves.map((shelf) => (
-      <section class="space-y-3">
-        <h2 class="font-display text-2xl font-semibold">{shelf.title}</h2>
-        <ul class="space-y-3">
+      <section class="space-y-5" aria-labelledby={`shelf-${shelf.id}`}>
+        <div class="flex items-baseline justify-between gap-3">
+          <h2
+            id={`shelf-${shelf.id}`}
+            class="font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary"
+          >
+            {shelf.title}
+          </h2>
+          <span class="font-mono text-xs text-ink-muted tabular-nums">
+            {shelf.items.length} {shelf.items.length === 1 ? 'book' : 'books'}
+          </span>
+        </div>
+
+        <ul class="space-y-4">
           {shelf.items.map((item) => (
-            <li class="rounded border border-neutral-200 p-4 dark:border-neutral-800">
-              <p class="font-medium">
-                {item.title} <span class="text-neutral-500">by {item.author}</span>
-              </p>
-              <p class="mt-1 text-sm text-neutral-700 dark:text-neutral-300">{item.note}</p>
+            <li>
+              <Card variant="elevated" padding="md">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <Badge variant={item.status === 'reading' ? 'accent' : 'outline'}>
+                    {item.status}
+                  </Badge>
+                  <span class="font-mono text-xs text-ink-muted tabular-nums">{item.year}</span>
+                </div>
+
+                <h3 class="mt-3 font-display text-xl font-medium text-ink-primary">{item.title}</h3>
+                <p class="mt-0.5 text-sm text-ink-muted">by {item.author}</p>
+                <p class="mt-2.5 text-sm leading-relaxed text-ink-secondary">{item.note}</p>
+              </Card>
             </li>
           ))}
         </ul>

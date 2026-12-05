@@ -1,16 +1,554 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import Badge from '../components/primitives/Badge.astro';
+import Button from '../components/primitives/Button.astro';
+import Callout from '../components/primitives/Callout.astro';
+import Card from '../components/primitives/Card.astro';
+import Divider from '../components/primitives/Divider.astro';
+import MetricStrip from '../components/primitives/MetricStrip.astro';
+import SectionHeader from '../components/primitives/SectionHeader.astro';
 import { SITE } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface TokenSwatch {
+  token: string;
+  swatchClass: string;
+  darkHex: string;
+  lightHex: string;
+  darkContrast: string;
+  lightContrast: string;
+  role: string;
+}
+
+const tokenSwatches: TokenSwatch[] = [
+  {
+    token: '--bg-canvas',
+    swatchClass: 'bg-bg-canvas',
+    darkHex: '#0F0F0E',
+    lightHex: '#FDFCFA',
+    darkContrast: 'Canvas base',
+    lightContrast: 'Canvas base',
+    role: 'Primary page background',
+  },
+  {
+    token: '--bg-surface',
+    swatchClass: 'bg-bg-surface',
+    darkHex: '#1A1917',
+    lightHex: '#F3F0EA',
+    darkContrast: '1.14:1 vs canvas',
+    lightContrast: '1.11:1 vs canvas',
+    role: 'Secondary panels, code blocks, metric cards',
+  },
+  {
+    token: '--bg-elevated',
+    swatchClass: 'bg-bg-elevated',
+    darkHex: '#242320',
+    lightHex: '#FFFFFF',
+    darkContrast: '1.29:1 vs canvas',
+    lightContrast: '1.03:1 vs canvas',
+    role: 'Primary cards, controls, menus',
+  },
+  {
+    token: '--ink-primary',
+    swatchClass: 'bg-ink-primary',
+    darkHex: '#F7F5F0',
+    lightHex: '#0F0F0E',
+    darkContrast: '17.60:1 (AAA)',
+    lightContrast: '18.70:1 (AAA)',
+    role: 'Headings and high-emphasis copy',
+  },
+  {
+    token: '--ink-secondary',
+    swatchClass: 'bg-ink-secondary',
+    darkHex: '#C6C2B9',
+    lightHex: '#45433E',
+    darkContrast: '10.79:1 (AAA)',
+    lightContrast: '9.64:1 (AAA)',
+    role: 'Body copy and editorial prose',
+  },
+  {
+    token: '--ink-muted',
+    swatchClass: 'bg-ink-muted',
+    darkHex: '#979288',
+    lightHex: '#66635C',
+    darkContrast: '6.19:1 (AA)',
+    lightContrast: '5.84:1 (AA)',
+    role: 'Metadata, dates, eyebrows',
+  },
+  {
+    token: '--border-hairline',
+    swatchClass: 'bg-border-hairline',
+    darkHex: '#2B2925',
+    lightHex: '#E5DFD5',
+    darkContrast: '1px divider',
+    lightContrast: '1px divider',
+    role: 'Subtle card and section borders',
+  },
+  {
+    token: '--border-strong',
+    swatchClass: 'bg-border-strong',
+    darkHex: '#423E38',
+    lightHex: '#C7BFAF',
+    darkContrast: 'Control border',
+    lightContrast: 'Control border',
+    role: 'Interactive outlines and secondary buttons',
+  },
+  {
+    token: '--accent-primary',
+    swatchClass: 'bg-accent-primary',
+    darkHex: '#D9935B',
+    lightHex: '#8F5323',
+    darkContrast: '7.56:1 (AAA)',
+    lightContrast: '5.97:1 (AA)',
+    role: 'Primary actions, links, active nav indicator',
+  },
+  {
+    token: '--accent-hover',
+    swatchClass: 'bg-accent-hover',
+    darkHex: '#E6AA78',
+    lightHex: '#724018',
+    darkContrast: '9.48:1 (AAA)',
+    lightContrast: '8.32:1 (AAA)',
+    role: 'Hover and pressed accent states',
+  },
+  {
+    token: '--accent-soft',
+    swatchClass: 'bg-accent-soft',
+    darkHex: '#2E2116',
+    lightHex: '#F5EAE0',
+    darkContrast: '6.15:1 accent ink',
+    lightContrast: '5.17:1 accent ink',
+    role: 'Accent badges, callouts, text selection',
+  },
+  {
+    token: '--ink-on-accent',
+    swatchClass: 'bg-ink-on-accent',
+    darkHex: '#0F0F0E',
+    lightHex: '#FDFCFA',
+    darkContrast: '7.56:1 on accent',
+    lightContrast: '5.97:1 on accent',
+    role: 'Text rendered inside primary accent fills',
+  },
+  {
+    token: '--ring-focus',
+    swatchClass: 'bg-ring-focus',
+    darkHex: '#D9935B',
+    lightHex: '#8F5323',
+    darkContrast: '7.56:1 (AA UI)',
+    lightContrast: '5.97:1 (AA UI)',
+    role: '2px keyboard focus-visible outline',
+  },
+];
+
+const sampleMetricsThree = [
+  {
+    label: 'Primary Contrast',
+    value: '17.6:1',
+    context: 'Variant C Dark primary ink over canvas',
+  },
+  {
+    label: 'Accent Contrast',
+    value: '7.56:1',
+    context: 'Ochre accent over dark canvas (5.97:1 in light)',
+  },
+  {
+    label: 'Motion Budget',
+    value: '160ms',
+    context: 'Fast editorial easing; collapses to 0ms on reduced motion',
+  },
+];
+
+const sampleMetricsTwo = [
+  {
+    label: 'Default Mode',
+    value: 'Dark',
+    context: 'Rendered on initial paint via data-theme="dark"',
+  },
+  {
+    label: 'Alternate Mode',
+    value: 'Light',
+    context: 'Applied via data-theme="light" and localStorage',
+  },
+];
 ---
 
 <BaseLayout
   title={`Design System | ${SITE.name}`}
-  description="Internal design system specimen page."
+  description="Internal Variant C Editorial Bone and Ochre Ink design system verification catalog."
   noindex={true}
+  containerSize="wide"
 >
-  <h1 class="font-display text-3xl font-semibold">Design System</h1>
-  <p class="mt-4 text-neutral-700 dark:text-neutral-300">
-    Baseline specimen route excluded from indexing and sitemap. Full tokens and components land in
-    M2.
-  </p>
+  <header class="space-y-4">
+    <SectionHeader
+      as="h1"
+      eyebrow="Internal Verification Catalog"
+      title="Editorial Bone & Ochre Ink (Variant C)"
+      description="Live specimen route for semantic tokens, typography, and layout primitives. Excluded from search indexing and sitemap."
+    />
+    <div class="flex flex-wrap items-center gap-2">
+      <Badge variant="accent">Variant C</Badge>
+      <Badge variant="default">Default: Dark Mode</Badge>
+      <Badge variant="outline">WCAG AA/AAA Verified</Badge>
+    </div>
+  </header>
+
+  <Divider class="my-10" />
+
+  {/* Token Swatches: Dark (Default) & Light side-by-side */}
+  <section class="space-y-6" aria-labelledby="tokens-heading">
+    <SectionHeader
+      id="tokens-heading"
+      eyebrow="Color Tokens"
+      title="Dark default & light mode swatches"
+      description="Each panel activates its own data-theme attribute so swatches render directly from CSS custom properties."
+    />
+
+    <div class="grid gap-6 lg:grid-cols-2">
+      {/* Dark Mode Panel */}
+      <div
+        data-theme="dark"
+        class="rounded-lg border border-border-hairline bg-bg-canvas p-5 text-ink-primary sm:p-6"
+      >
+        <div class="mb-4 flex items-center justify-between border-b border-border-hairline pb-3">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-[0.08em] text-accent-primary">
+              Default Theme
+            </p>
+            <h3 class="font-display text-xl font-medium text-ink-primary">Variant C Dark</h3>
+          </div>
+          <span class="font-mono text-xs text-ink-muted">data-theme=&quot;dark&quot;</span>
+        </div>
+
+        <ul class="space-y-2.5">
+          {tokenSwatches.map((item) => (
+            <li class="flex items-center justify-between gap-3 rounded-md border border-border-hairline bg-bg-surface px-3 py-2">
+              <div class="flex items-center gap-3">
+                <span
+                  class:list={[
+                    'h-8 w-8 shrink-0 rounded-sm border border-border-strong',
+                    item.swatchClass,
+                  ]}
+                  aria-hidden="true"
+                />
+                <div>
+                  <p class="font-mono text-xs font-medium text-ink-primary">{item.token}</p>
+                  <p class="text-xs text-ink-muted">{item.role}</p>
+                </div>
+              </div>
+              <div class="text-right font-mono text-xs tabular-nums">
+                <p class="text-ink-primary">{item.darkHex}</p>
+                <p class="text-[0.68rem] text-ink-muted">{item.darkContrast}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Light Mode Panel */}
+      <div
+        data-theme="light"
+        class="rounded-lg border border-border-hairline bg-bg-canvas p-5 text-ink-primary sm:p-6"
+      >
+        <div class="mb-4 flex items-center justify-between border-b border-border-hairline pb-3">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-[0.08em] text-accent-primary">
+              Alternate Theme
+            </p>
+            <h3 class="font-display text-xl font-medium text-ink-primary">Variant C Light</h3>
+          </div>
+          <span class="font-mono text-xs text-ink-muted">data-theme=&quot;light&quot;</span>
+        </div>
+
+        <ul class="space-y-2.5">
+          {tokenSwatches.map((item) => (
+            <li class="flex items-center justify-between gap-3 rounded-md border border-border-hairline bg-bg-surface px-3 py-2">
+              <div class="flex items-center gap-3">
+                <span
+                  class:list={[
+                    'h-8 w-8 shrink-0 rounded-sm border border-border-strong',
+                    item.swatchClass,
+                  ]}
+                  aria-hidden="true"
+                />
+                <div>
+                  <p class="font-mono text-xs font-medium text-ink-primary">{item.token}</p>
+                  <p class="text-xs text-ink-muted">{item.role}</p>
+                </div>
+              </div>
+              <div class="text-right font-mono text-xs tabular-nums">
+                <p class="text-ink-primary">{item.lightHex}</p>
+                <p class="text-[0.68rem] text-ink-muted">{item.lightContrast}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <Divider class="my-12" />
+
+  {/* Typography Scale */}
+  <section class="space-y-6" aria-labelledby="typography-heading">
+    <SectionHeader
+      id="typography-heading"
+      eyebrow="Typeface System"
+      title="Typography scale"
+      description="Self-hosted variable fonts: Newsreader for editorial display headings, Plus Jakarta Sans for UI and body text, and JetBrains Mono for technical metadata."
+    />
+
+    <Card variant="elevated" padding="lg" class="space-y-6">
+      <div class="space-y-1 border-b border-border-hairline pb-5">
+        <p class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+          Display H1 &middot; Newsreader Variable &middot; 48px / 1.1
+        </p>
+        <p class="font-display text-4xl leading-[1.1] font-medium tracking-[-0.025em] text-ink-primary sm:text-5xl">
+          Editorial Bone &amp; Ochre Ink
+        </p>
+      </div>
+
+      <div class="space-y-1 border-b border-border-hairline pb-5">
+        <p class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+          Section H2 &middot; Newsreader Variable &middot; 28px / 1.25
+        </p>
+        <p class="font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary sm:text-[1.75rem]">
+          Deterministic orchestration for agentic LLM workflows
+        </p>
+      </div>
+
+      <div class="space-y-1 border-b border-border-hairline pb-5">
+        <p class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+          Card H3 &middot; Newsreader Variable &middot; 20px / 1.3
+        </p>
+        <p class="font-display text-xl font-medium text-ink-primary">
+          Typed FastMCP tool registration with Pydantic validation
+        </p>
+      </div>
+
+      <div class="space-y-1 border-b border-border-hairline pb-5">
+        <p class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+          Body Copy &middot; Plus Jakarta Sans Variable &middot; 16px / 1.65
+        </p>
+        <p class="max-w-2xl text-base leading-relaxed text-ink-secondary">
+          Clear visual hierarchy relies on warm neutral surfaces, hairline borders, and restrained
+          ochre accents. Every text pairing meets WCAG 2.1 AA or AAA contrast targets in both dark
+          and light themes.
+        </p>
+      </div>
+
+      <div class="space-y-1">
+        <p class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+          Technical Metadata &middot; JetBrains Mono Variable &middot; 12px-14px
+        </p>
+        <p class="font-mono text-sm text-ink-primary tabular-nums">
+          2026-12-05 &middot; SHA-256 CSP &middot; 14,000,000 rows &middot; 0.00 CLS
+        </p>
+      </div>
+    </Card>
+  </section>
+
+  <Divider class="my-12" />
+
+  {/* Primitives Showcase */}
+  <section class="space-y-10" aria-labelledby="primitives-heading">
+    <SectionHeader
+      id="primitives-heading"
+      eyebrow="Components"
+      title="UI primitives"
+      description="Reusable Astro components styled exclusively with semantic CSS custom properties."
+    />
+
+    {/* Buttons & Badges */}
+    <div class="grid gap-6 md:grid-cols-2">
+      <Card variant="surface" padding="md" class="space-y-5">
+        <h3 class="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-muted">
+          Buttons
+        </h3>
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <Button variant="primary" size="md">
+              Primary MD
+            </Button>
+            <Button variant="secondary" size="md">
+              Secondary MD
+            </Button>
+            <Button variant="ghost" size="md">
+              Ghost MD
+            </Button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <Button variant="primary" size="sm">
+              Primary SM
+            </Button>
+            <Button variant="secondary" size="sm">
+              Secondary SM
+            </Button>
+            <Button variant="ghost" size="sm">
+              Ghost SM
+            </Button>
+            <Button variant="secondary" size="sm" disabled={true}>
+              Disabled
+            </Button>
+          </div>
+        </div>
+      </Card>
+
+      <Card variant="surface" padding="md" class="space-y-5">
+        <h3 class="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-muted">
+          Badges
+        </h3>
+        <div class="flex flex-wrap items-center gap-2">
+          <Badge variant="default">Default</Badge>
+          <Badge variant="default">FastMCP</Badge>
+          <Badge variant="accent">Flagship</Badge>
+          <Badge variant="accent">Ochre Accent</Badge>
+          <Badge variant="outline">Outline</Badge>
+          <Badge variant="outline">Toronto, ON</Badge>
+        </div>
+      </Card>
+    </div>
+
+    {/* Cards */}
+    <div class="space-y-4">
+      <h3 class="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-muted">
+        Cards
+      </h3>
+      <div class="grid gap-4 md:grid-cols-3">
+        <Card variant="surface" padding="md">
+          <Badge variant="outline">Surface</Badge>
+          <h4 class="mt-3 font-display text-lg font-medium text-ink-primary">
+            Static surface card
+          </h4>
+          <p class="mt-1.5 text-sm text-ink-secondary">
+            Used for grouped metadata, reading previews, and supporting sections.
+          </p>
+        </Card>
+        <Card variant="elevated" padding="md">
+          <Badge variant="default">Elevated</Badge>
+          <h4 class="mt-3 font-display text-lg font-medium text-ink-primary">
+            Static elevated card
+          </h4>
+          <p class="mt-1.5 text-sm text-ink-secondary">
+            Used for primary content blocks on the base canvas.
+          </p>
+        </Card>
+        <Card variant="elevated" padding="md" href="/projects/">
+          <Badge variant="accent">Interactive</Badge>
+          <h4 class="mt-3 font-display text-lg font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial group-hover:text-accent-primary">
+            Linked card with hover state
+          </h4>
+          <p class="mt-1.5 text-sm text-ink-secondary">
+            Border shifts toward the ochre accent on hover and keyboard focus.
+          </p>
+        </Card>
+      </div>
+    </div>
+
+    {/* Callouts */}
+    <div class="space-y-4">
+      <h3 class="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-muted">
+        Callouts
+      </h3>
+      <div class="grid gap-4 md:grid-cols-3">
+        <Callout variant="note" title="Architecture note">
+          Typed FastMCP tool handlers validate every CKAN query parameter before calling upstream
+          endpoints.
+        </Callout>
+        <Callout variant="metric" title="Evaluation metric">
+          Offline regression suite verified 100% schema adherence across 50 benchmark prompts.
+        </Callout>
+        <Callout variant="warning" title="CSP constraint">
+          Astro 7 strict CSP hashes inline scripts and disallows unsafe-inline style attributes.
+        </Callout>
+      </div>
+    </div>
+
+    {/* MetricStrips */}
+    <div class="space-y-4">
+      <h3 class="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-muted">
+        MetricStrip (3-column &amp; 2-column)
+      </h3>
+      <MetricStrip items={sampleMetricsThree} columns={3} />
+      <MetricStrip items={sampleMetricsTwo} columns={2} />
+    </div>
+
+    {/* Dividers */}
+    <div class="space-y-4">
+      <h3 class="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-muted">
+        Dividers
+      </h3>
+      <Divider />
+      <Divider label="Section break" />
+    </div>
+  </section>
+
+  <Divider class="my-12" />
+
+  {/* Editorial Prose Specimen */}
+  <section class="space-y-6" aria-labelledby="prose-heading">
+    <SectionHeader
+      id="prose-heading"
+      eyebrow="MDX Long-Form"
+      title="Editorial prose specimen (.prose-editorial)"
+    />
+
+    <Card variant="elevated" padding="lg">
+      <div class="prose-editorial max-w-[42rem]">
+        <h2>Evaluating retrieval latency under load</h2>
+        <p>
+          Long-form essays and case studies use a <strong>65-72 character reading measure</strong>
+          with relaxed line height and semantic link styling. Inline references such as
+          <code>pgvector</code> or <a href="/projects/">project case studies</a> stay legible in
+          both themes.
+        </p>
+
+        <h3>Design checks</h3>
+        <ul>
+          <li>Semantic CSS custom properties prevent drift between code and Figma tokens.</li>
+          <li>Hairline tables align technical benchmarks without visual clutter.</li>
+        </ul>
+
+        <blockquote>
+          <p>
+            Good technical prose separates architectural facts from speculation and keeps every
+            metric verifiable.
+          </p>
+        </blockquote>
+
+        <pre><code>{`export const csp = {
+  scriptSrc: ["'self'"],
+  styleSrc: ["'self'"],
+};`}</code></pre>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Surface</th>
+              <th>Dark Token</th>
+              <th>Light Token</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Canvas</td>
+              <td>
+                <code>--bg-canvas</code>
+              </td>
+              <td>
+                <code>--bg-canvas</code>
+              </td>
+            </tr>
+            <tr>
+              <td>Accent</td>
+              <td>
+                <code>--accent-primary</code>
+              </td>
+              <td>
+                <code>--accent-primary</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </Card>
+  </section>
 </BaseLayout>

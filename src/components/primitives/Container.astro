@@ -1,0 +1,21 @@
+---
+interface Props {
+  size?: 'narrow' | 'default' | 'wide';
+  as?: 'div' | 'section' | 'main' | 'header' | 'footer';
+  class?: string;
+}
+
+const { size = 'default', as = 'div', class: className = '' } = Astro.props;
+
+const sizeClasses: Record<NonNullable<Props['size']>, string> = {
+  narrow: 'max-w-[44rem]',
+  default: 'max-w-[60rem]',
+  wide: 'max-w-[70rem]',
+};
+
+const Tag = as;
+---
+
+<Tag class:list={['mx-auto w-full px-5 sm:px-8', sizeClasses[size], className]}>
+  <slot />
+</Tag>

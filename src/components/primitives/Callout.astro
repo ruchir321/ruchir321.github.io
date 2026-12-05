@@ -1,0 +1,43 @@
+---
+interface Props {
+  variant?: 'note' | 'metric' | 'warning';
+  title?: string;
+  class?: string;
+}
+
+const { variant = 'note', title, class: className = '' } = Astro.props;
+
+const variantClasses: Record<NonNullable<Props['variant']>, string> = {
+  note: 'bg-bg-surface border-border-hairline border-l-border-strong',
+  metric: 'bg-accent-soft/60 border-border-hairline border-l-accent-primary',
+  warning: 'bg-bg-surface border-border-strong border-l-accent-hover',
+};
+
+const titleClasses: Record<NonNullable<Props['variant']>, string> = {
+  note: 'text-ink-muted',
+  metric: 'text-accent-primary',
+  warning: 'text-accent-hover',
+};
+---
+
+<aside
+  class:list={[
+    'rounded-r-md border border-l-2 px-4 py-3.5 sm:px-5 sm:py-4',
+    variantClasses[variant],
+    className,
+  ]}
+>
+  {title && (
+    <p
+      class:list={[
+        'mb-1.5 font-mono text-xs font-medium uppercase tracking-[0.08em]',
+        titleClasses[variant],
+      ]}
+    >
+      {title}
+    </p>
+  )}
+  <div class="text-sm leading-relaxed text-ink-secondary">
+    <slot />
+  </div>
+</aside>

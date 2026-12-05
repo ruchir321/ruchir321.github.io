@@ -1,0 +1,56 @@
+---
+interface Props {
+  id?: string;
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  actionLabel?: string;
+  actionHref?: string;
+  as?: 'h1' | 'h2' | 'h3';
+  class?: string;
+}
+
+const {
+  id,
+  eyebrow,
+  title,
+  description,
+  actionLabel,
+  actionHref,
+  as = 'h2',
+  class: className = '',
+} = Astro.props;
+
+const Heading = as;
+
+const headingClasses: Record<NonNullable<Props['as']>, string> = {
+  h1: 'font-display text-3xl sm:text-4xl font-medium tracking-[-0.02em] text-ink-primary leading-tight',
+  h2: 'font-display text-2xl sm:text-[1.75rem] font-medium tracking-[-0.015em] text-ink-primary leading-snug',
+  h3: 'font-display text-xl font-medium tracking-[-0.01em] text-ink-primary leading-snug',
+};
+---
+
+<div class:list={['flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between', className]}>
+  <div class="space-y-1.5">
+    {eyebrow && (
+      <p class="font-mono text-xs font-medium uppercase tracking-[0.1em] text-ink-muted">
+        {eyebrow}
+      </p>
+    )}
+    <Heading id={id} class={headingClasses[as]}>
+      {title}
+    </Heading>
+    {description && (
+      <p class="max-w-2xl text-sm leading-relaxed text-ink-secondary">{description}</p>
+    )}
+  </div>
+  {actionLabel && actionHref && (
+    <a
+      href={actionHref}
+      class="inline-flex shrink-0 items-center gap-1 self-start font-sans text-sm font-medium text-accent-primary underline decoration-border-strong underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover sm:self-end"
+    >
+      <span>{actionLabel}</span>
+      <span aria-hidden="true">&rarr;</span>
+    </a>
+  )}
+</div>

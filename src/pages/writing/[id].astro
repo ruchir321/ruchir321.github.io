@@ -1,7 +1,9 @@
 ---
 import { getCollection, render } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import Badge from '../../components/primitives/Badge.astro';
+import Divider from '../../components/primitives/Divider.astro';
 import { SITE } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
 
 export async function getStaticPaths() {
   const posts = await getCollection('writing', ({ data }) => !data.draft);
@@ -15,18 +17,55 @@ const { entry } = Astro.props;
 const { Content } = await render(entry);
 ---
 
-<BaseLayout title={`${entry.data.title} | ${SITE.name}`} description={entry.data.description}>
-  <article class="space-y-6">
-    <header class="space-y-2">
-      <a href="/writing/" class="text-sm underline">
-        Back to writing
+<BaseLayout
+  title={`${entry.data.title} | ${SITE.name}`}
+  description={entry.data.description}
+  containerSize="narrow"
+>
+  <article class="space-y-8">
+    <header class="space-y-4">
+      <a
+        href="/writing/"
+        class="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.08em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary"
+      >
+        <span aria-hidden="true">&larr;</span>
+        <span>Back to writing</span>
       </a>
-      <h1 class="font-display text-3xl font-semibold">{entry.data.title}</h1>
-      <p class="font-mono text-xs text-neutral-500">
-        {entry.data.publishedAt.toISOString().slice(0, 10)}
+
+      <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-ink-muted tabular-nums">
+        <time datetime={entry.data.publishedAt.toISOString().slice(0, 10)}>
+          Published {entry.data.publishedAt.toISOString().slice(0, 10)}
+        </time>
+        {entry.data.updatedAt && (
+          <>
+            <span aria-hidden="true">&middot;</span>
+            <time datetime={entry.data.updatedAt.toISOString().slice(0, 10)}>
+              Updated {entry.data.updatedAt.toISOString().slice(0, 10)}
+            </time>
+          </>
+        )}
+      </div>
+
+      <h1 class="font-display text-3xl leading-tight font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl">
+        {entry.data.title}
+      </h1>
+
+      <p class="text-base leading-relaxed text-ink-secondary sm:text-lg">
+        {entry.data.description}
       </p>
+
+      {entry.data.tags.length > 0 && (
+        <div class="flex flex-wrap gap-1.5 pt-1">
+          {entry.data.tags.map((tag) => (
+            <Badge variant="default">{tag}</Badge>
+          ))}
+        </div>
+      )}
     </header>
-    <div class="space-y-4">
+
+    <Divider />
+
+    <div class="prose-editorial">
       <Content />
     </div>
   </article>

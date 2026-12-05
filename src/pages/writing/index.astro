@@ -1,31 +1,54 @@
 ---
 import { getCollection } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
+import Badge from '../../components/primitives/Badge.astro';
+import Card from '../../components/primitives/Card.astro';
+import SectionHeader from '../../components/primitives/SectionHeader.astro';
 import { SITE } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
 
 const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
 );
 ---
 
-<BaseLayout title={`Writing | ${SITE.name}`} description="Technical notes and essays.">
-  <h1 class="font-display text-3xl font-semibold">Writing</h1>
-  <ul class="mt-8 space-y-6">
+<BaseLayout
+  title={`Writing | ${SITE.name}`}
+  description="Technical notes and essays on AI systems, evaluation harnesses, and web architecture."
+  containerSize="narrow"
+>
+  <header class="space-y-3">
+    <SectionHeader
+      as="h1"
+      eyebrow="Essays & Notes"
+      title="Writing"
+      description="Engineering notes on agentic systems, evaluation practices, and static site security."
+    />
+  </header>
+
+  <section class="mt-10 space-y-4" aria-label="Published articles">
     {posts.map((post) => (
-      <li>
-        <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <a
-            href={`/writing/${post.id}/`}
-            class="font-display text-xl font-semibold hover:underline"
+      <Card href={`/writing/${post.id}/`} variant="elevated" padding="md">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <time
+            datetime={post.data.publishedAt.toISOString().slice(0, 10)}
+            class="font-mono text-xs text-ink-muted tabular-nums"
           >
-            {post.data.title}
-          </a>
-          <span class="font-mono text-xs text-neutral-500">
             {post.data.publishedAt.toISOString().slice(0, 10)}
-          </span>
+          </time>
+          {post.data.tags.length > 0 && (
+            <div class="flex flex-wrap gap-1.5">
+              {post.data.tags.map((tag) => (
+                <Badge variant="default">{tag}</Badge>
+              ))}
+            </div>
+          )}
         </div>
-        <p class="mt-1 text-neutral-700 dark:text-neutral-300">{post.data.description}</p>
-      </li>
+
+        <h2 class="mt-3 font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial group-hover:text-accent-primary">
+          {post.data.title}
+        </h2>
+        <p class="mt-2 text-sm leading-relaxed text-ink-secondary">{post.data.description}</p>
+      </Card>
     ))}
-  </ul>
+  </section>
 </BaseLayout>

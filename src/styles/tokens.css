@@ -1,0 +1,78 @@
+/* Variant C: Editorial Bone & Ochre Ink (Dark default + Light toggle)
+ * Synced 1:1 with Figma file lfioBr5IcZ92HDJfsWwoq0
+ * Collections: Portfolio Tokens Dark (default) / Portfolio Tokens Light
+ */
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg-canvas: #0f0f0e;
+  --bg-surface: #1a1917;
+  --bg-elevated: #242320;
+
+  --ink-primary: #f7f5f0;
+  --ink-secondary: #c6c2b9;
+  --ink-muted: #979288;
+
+  --border-hairline: #2b2925;
+  --border-strong: #423e38;
+
+  --accent-primary: #d9935b;
+  --accent-hover: #e6aa78;
+  --accent-soft: #2e2116;
+  --ink-on-accent: #0f0f0e;
+  --ring-focus: #d9935b;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg-canvas: #fdfcfa;
+  --bg-surface: #f3f0ea;
+  --bg-elevated: #ffffff;
+
+  --ink-primary: #0f0f0e;
+  --ink-secondary: #45433e;
+  --ink-muted: #66635c;
+
+  --border-hairline: #e5dfd5;
+  --border-strong: #c7bfaf;
+
+  --accent-primary: #8f5323;
+  --accent-hover: #724018;
+  --accent-soft: #f5eae0;
+  --ink-on-accent: #fdfcfa;
+  --ring-focus: #8f5323;
+}
+
+:root {
+  --font-display: 'Newsreader Variable', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 9999px;
+
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration-base: 260ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,58 @@
+---
+interface Props {
+  variant?: 'surface' | 'elevated';
+  href?: string;
+  target?: string;
+  rel?: string;
+  padding?: 'sm' | 'md' | 'lg';
+  as?: 'div' | 'article';
+  class?: string;
+}
+
+const {
+  variant = 'elevated',
+  href,
+  target,
+  rel,
+  padding = 'md',
+  as = 'div',
+  class: className = '',
+} = Astro.props;
+
+const resolvedRel = rel ?? (target === '_blank' ? 'noopener noreferrer' : undefined);
+
+const variantClasses: Record<NonNullable<Props['variant']>, string> = {
+  surface: 'bg-bg-surface border-border-hairline',
+  elevated: 'bg-bg-elevated border-border-hairline',
+};
+
+const paddingClasses: Record<NonNullable<Props['padding']>, string> = {
+  sm: 'p-4',
+  md: 'p-5 sm:p-6',
+  lg: 'p-6 sm:p-8',
+};
+
+const interactiveClasses = href
+  ? 'group block transition-[border-color,background-color] duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary/60 hover:bg-bg-surface/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus'
+  : '';
+
+const classes = [
+  'rounded-lg border',
+  variantClasses[variant],
+  paddingClasses[padding],
+  interactiveClasses,
+  className,
+];
+
+const Tag = as;
+---
+
+{href ? (
+  <a href={href} target={target} rel={resolvedRel} class:list={classes}>
+    <slot />
+  </a>
+) : (
+  <Tag class:list={classes}>
+    <slot />
+  </Tag>
+)}

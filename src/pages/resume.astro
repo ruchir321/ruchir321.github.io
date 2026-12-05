@@ -1,69 +1,240 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import Badge from '../components/primitives/Badge.astro';
+import Button from '../components/primitives/Button.astro';
+import Card from '../components/primitives/Card.astro';
+import Divider from '../components/primitives/Divider.astro';
+import SectionHeader from '../components/primitives/SectionHeader.astro';
 import { RESUME } from '../data/resume';
 import { SITE } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout title={`Resume | ${SITE.name}`} description={`Resume of ${RESUME.basics.name}.`}>
-  <header class="space-y-2">
-    <h1 class="font-display text-3xl font-semibold">{RESUME.basics.name}</h1>
-    <p class="text-neutral-600 dark:text-neutral-400">
-      {RESUME.basics.label} &middot; {RESUME.basics.location}
-    </p>
-    <p class="max-w-2xl text-neutral-700 dark:text-neutral-300">{RESUME.basics.summary}</p>
+  <header class="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+    <div class="space-y-3">
+      <p class="font-mono text-xs font-medium uppercase tracking-[0.1em] text-ink-muted">
+        {RESUME.basics.label} &middot; {RESUME.basics.location}
+      </p>
+      <h1 class="font-display text-3xl leading-tight font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl">
+        {RESUME.basics.name}
+      </h1>
+      <p class="max-w-2xl text-base leading-relaxed text-ink-secondary">{RESUME.basics.summary}</p>
+      <div class="flex flex-wrap items-center gap-4 pt-1 text-sm">
+        <a
+          href={`mailto:${RESUME.basics.email}`}
+          class="text-accent-primary underline decoration-border-strong underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover"
+        >
+          {RESUME.basics.email}
+        </a>
+        {RESUME.basics.profiles.map((profile) => (
+          <a
+            href={profile.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-ink-secondary underline decoration-border-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+          >
+            {profile.network}
+          </a>
+        ))}
+      </div>
+    </div>
+
+    {/* Reserved slot for M4 sanitized public PDF download button */}
+    <div class="flex shrink-0 flex-col items-start gap-1.5 sm:items-end" data-resume-pdf-slot>
+      <Button
+        variant="secondary"
+        size="sm"
+        disabled={true}
+        ariaLabel="Public PDF download pending M4 release"
+      >
+        Public PDF (M4)
+      </Button>
+      <span class="font-mono text-[0.68rem] uppercase tracking-[0.06em] text-ink-muted">
+        Sanitized PDF release queued
+      </span>
+    </div>
   </header>
 
-  <section class="mt-10 space-y-6">
-    <h2 class="font-display text-2xl font-semibold">Experience</h2>
-    {RESUME.work.map((role) => (
-      <article class="space-y-2">
-        <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 class="font-semibold">
-            {role.position}, {role.organization}
-          </h3>
-          <span class="font-mono text-xs text-neutral-500">
-            {role.startDate} to {role.endDate}
-          </span>
-        </div>
-        <ul class="list-disc space-y-1 pl-5 text-sm text-neutral-700 dark:text-neutral-300">
-          {role.highlights.map((item) => (
-            <li>{item}</li>
-          ))}
-        </ul>
-      </article>
-    ))}
+  <Divider class="my-10" />
+
+  {/* Experience Timeline */}
+  <section class="space-y-6" aria-labelledby="experience-heading">
+    <SectionHeader id="experience-heading" eyebrow="Career" title="Experience" />
+
+    <div class="space-y-5">
+      {RESUME.work.map((role) => (
+        <Card as="article" variant="elevated" padding="md">
+          <div class="grid gap-3 md:grid-cols-[12rem_1fr] md:gap-6">
+            <div class="space-y-1">
+              <p class="font-mono text-xs text-ink-muted tabular-nums">
+                {role.startDate} to {role.endDate}
+              </p>
+              <p class="text-xs text-ink-muted">{role.location}</p>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <h3 class="font-display text-xl font-medium text-ink-primary">{role.position}</h3>
+                {role.url ? (
+                  <a
+                    href={role.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-sm font-medium text-accent-primary underline decoration-border-strong underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover"
+                  >
+                    {role.organization}
+                  </a>
+                ) : (
+                  <p class="text-sm font-medium text-ink-secondary">{role.organization}</p>
+                )}
+              </div>
+
+              <p class="text-sm leading-relaxed text-ink-secondary">{role.summary}</p>
+
+              <ul class="list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-ink-secondary marker:text-ink-muted">
+                {role.highlights.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </Card>
+      ))}
+    </div>
   </section>
 
-  <section class="mt-10 space-y-4">
-    <h2 class="font-display text-2xl font-semibold">Education</h2>
-    {RESUME.education.map((edu) => (
-      <article class="flex flex-wrap items-baseline justify-between gap-2">
-        <div>
-          <h3 class="font-semibold">
-            {edu.degree}, {edu.area}
-          </h3>
-          <p class="text-sm text-neutral-600 dark:text-neutral-400">
-            {edu.institution} ({edu.location}){edu.gpa ? ` · GPA ${edu.gpa}` : ''}
-          </p>
-        </div>
-        <span class="font-mono text-xs text-neutral-500">
-          {edu.startDate} to {edu.endDate}
-        </span>
-      </article>
-    ))}
+  <Divider class="my-12" />
+
+  {/* Education */}
+  <section class="space-y-6" aria-labelledby="education-heading">
+    <SectionHeader id="education-heading" eyebrow="Academic" title="Education" />
+
+    <div class="grid gap-4 md:grid-cols-2">
+      {RESUME.education.map((edu) => (
+        <Card
+          as="article"
+          variant="surface"
+          padding="md"
+          class="flex flex-col justify-between gap-4"
+        >
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-mono text-xs text-ink-muted tabular-nums">
+                {edu.startDate} to {edu.endDate}
+              </span>
+              {edu.gpa && <Badge variant="accent">GPA {edu.gpa}</Badge>}
+            </div>
+
+            <h3 class="font-display text-xl font-medium text-ink-primary">
+              {edu.degree}, {edu.area}
+            </h3>
+
+            <p class="text-sm text-ink-secondary">
+              {edu.url ? (
+                <a
+                  href={edu.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="underline decoration-border-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary"
+                >
+                  {edu.institution}
+                </a>
+              ) : (
+                edu.institution
+              )}{' '}
+              <span class="text-ink-muted">({edu.location})</span>
+            </p>
+          </div>
+
+          {edu.courses.length > 0 && (
+            <div class="border-t border-border-hairline pt-3">
+              <p class="mb-2 font-mono text-[0.68rem] uppercase tracking-[0.08em] text-ink-muted">
+                Coursework
+              </p>
+              <div class="flex flex-wrap gap-1.5">
+                {edu.courses.map((course) => (
+                  <Badge variant="outline">{course}</Badge>
+                ))}
+              </div>
+            </div>
+          )}
+        </Card>
+      ))}
+    </div>
   </section>
 
-  <section class="mt-10 space-y-4">
-    <h2 class="font-display text-2xl font-semibold">Skills</h2>
+  <Divider class="my-12" />
+
+  {/* Skills Grid */}
+  <section class="space-y-6" aria-labelledby="skills-heading">
+    <SectionHeader id="skills-heading" eyebrow="Capabilities" title="Technical skills" />
+
     <dl class="grid gap-4 sm:grid-cols-2">
       {RESUME.skills.map((group) => (
-        <div>
-          <dt class="font-semibold">{group.name}</dt>
-          <dd class="text-sm text-neutral-700 dark:text-neutral-300">
-            {group.keywords.join(', ')}
+        <div class="rounded-lg border border-border-hairline bg-bg-elevated p-5">
+          <dt class="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-muted">
+            {group.name}
+          </dt>
+          <dd class="mt-3 flex flex-wrap gap-1.5">
+            {group.keywords.map((keyword) => (
+              <Badge variant="default">{keyword}</Badge>
+            ))}
           </dd>
         </div>
       ))}
     </dl>
+  </section>
+
+  <Divider class="my-12" />
+
+  {/* Technical Projects */}
+  <section class="space-y-6" aria-labelledby="resume-projects-heading">
+    <SectionHeader
+      id="resume-projects-heading"
+      eyebrow="Selected builds"
+      title="Technical projects"
+      actionLabel="Project case studies"
+      actionHref="/projects/"
+    />
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      {RESUME.projects.map((project) => (
+        <Card
+          as="article"
+          variant="surface"
+          padding="md"
+          class="flex flex-col justify-between gap-4"
+        >
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-mono text-xs text-ink-muted tabular-nums">
+                {project.startDate === project.endDate
+                  ? project.startDate
+                  : `${project.startDate} to ${project.endDate}`}
+              </span>
+              {project.url && (
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-mono text-xs uppercase tracking-[0.06em] text-accent-primary underline decoration-border-strong underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover"
+                >
+                  GitHub &rarr;
+                </a>
+              )}
+            </div>
+
+            <h3 class="font-display text-xl font-medium text-ink-primary">{project.name}</h3>
+            <p class="text-sm leading-relaxed text-ink-secondary">{project.summary}</p>
+
+            <ul class="list-disc space-y-1 pl-4 text-xs leading-relaxed text-ink-secondary marker:text-ink-muted">
+              {project.highlights.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </Card>
+      ))}
+    </div>
   </section>
 </BaseLayout>
