@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
+import CopyMarkdownControl from '../../components/islands/CopyMarkdownControl';
 import Badge from '../../components/primitives/Badge.astro';
 import Divider from '../../components/primitives/Divider.astro';
 import { SITE } from '../../data/site';
@@ -15,12 +16,32 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { Content } = await render(entry);
+
+const postUrl = `${SITE.url}/writing/${entry.id}/`;
+const articleJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: entry.data.title,
+  description: entry.data.description,
+  url: postUrl,
+  datePublished: entry.data.publishedAt.toISOString().slice(0, 10),
+  ...(entry.data.updatedAt
+    ? { dateModified: entry.data.updatedAt.toISOString().slice(0, 10) }
+    : {}),
+  author: {
+    '@type': 'Person',
+    name: SITE.name,
+    url: `${SITE.url}/`,
+  },
+  ...(entry.data.tags.length > 0 ? { keywords: entry.data.tags } : {}),
+};
 ---
 
 <BaseLayout
   title={`${entry.data.title} | ${SITE.name}`}
   description={entry.data.description}
   containerSize="narrow"
+  jsonLd={articleJsonLd}
 >
   <article class="space-y-8">
     <header class="space-y-4">
@@ -61,6 +82,10 @@ const { Content } = await render(entry);
           ))}
         </div>
       )}
+
+      <div class="pt-1">
+        <CopyMarkdownControl client:idle mdHref={`/writing/${entry.id}.md`} />
+      </div>
     </header>
 
     <Divider />

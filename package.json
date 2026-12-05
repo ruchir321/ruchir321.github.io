@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && npx --no-install pagefind --site dist",
+    "build": "astro build && node scripts/generate-agent-outputs.mjs && npx --no-install pagefind --site dist",
     "preview": "astro preview",
     "check": "astro check && tsc --noEmit",
     "lint": "eslint .",
@@ -16,7 +16,9 @@
     "format:check": "prettier --check .",
     "security:lockfile": "node scripts/verify-lockfile.mjs",
     "security:audit": "npm audit --audit-level=moderate && npm audit signatures",
-    "security:pii": "node scripts/check-pii.mjs"
+    "security:pii": "node scripts/check-pii.mjs",
+    "qa:links": "node scripts/qa-links.mjs",
+    "qa:browser": "node scripts/qa-browser.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "8.1.6",
@@ -38,9 +40,11 @@
     "@eslint/js": "10.0.1",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "axe-core": "4.14.1",
     "eslint": "10.16.0",
     "eslint-plugin-astro": "3.2.3",
     "pagefind": "1.6.0",
+    "playwright-core": "1.65.1",
     "prettier": "3.10.1",
     "prettier-plugin-astro": "1.1.2",
     "typescript": "6.0.3",

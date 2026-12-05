@@ -1,0 +1,50 @@
+# Repository guide
+
+Static portfolio for Ruchir Attri built with Astro 7, Tailwind CSS v4, React 19 islands, MDX, and Pagefind.
+
+## Commands
+
+Run all commands from the repository root with Node 24+:
+
+- `npm run dev` - start local Astro dev server
+- `npm run check` - run `astro check` and `tsc --noEmit`
+- `npm run lint` - run ESLint flat config across source and scripts
+- `npm run format:check` - verify Prettier formatting (`npm run format` to write)
+- `npm run build` - build static site (`dist/`), generate Markdown/llms outputs, and index with Pagefind
+- `npm run security:lockfile` - verify `package-lock.json` registry URLs, SHA-512 integrity, and install scripts
+- `npm run security:audit` - run `npm audit --audit-level=moderate` and `npm audit signatures`
+- `npm run security:pii` - scan `dist/` for PII, secrets, and unvetted PDFs
+- `npm run qa:links` - verify internal links in `dist/**/*.html` and URLs in `dist/llms.txt`
+- `npm run qa:browser` - run headless Chromium/Brave verification (console, CSP, overflow, axe-core WCAG 2.1 AA, islands)
+
+## Structure
+
+- `src/styles/tokens.css`, `src/styles/global.css` - semantic CSS custom properties and Tailwind `@theme inline`
+- `src/layouts/BaseLayout.astro` - shared layout, strict CSP script hashing, JSON-LD, navigation, footer
+- `src/components/primitives/` - zero-JS Astro UI primitives
+- `src/components/islands/` - bounded React islands (`ThemeToggle`, `CommandPalette`, `CopyMarkdownControl`, `DiagramZoom`)
+- `src/content/projects/`, `src/content/writing/` - Content Layer MDX collections (`src/content.config.ts`)
+- `src/data/` - structured site metadata (`site.ts`), resume (`resume.ts`), and reading shelf (`reading.json`)
+- `scripts/` - dependency vetting, lockfile checks, PII scanning, agent Markdown generation, QA, and public repo audit
+
+## Design system
+
+- Variant C (Editorial Bone & Ochre Ink), dark-default (`data-theme="dark"`) with light toggle (`data-theme="light"`).
+- Figma source of truth: `https://www.figma.com/design/lfioBr5IcZ92HDJfsWwoq0` (reference: `docs/design-system.md`).
+- Define colors only in `src/styles/tokens.css`. Use semantic token utilities (`bg-bg-elevated`, `text-ink-primary`, `var(--...)`) in `.astro` and `.tsx` components; keep zero raw hex colors in components.
+- Use self-hosted `@fontsource-variable` fonts (Newsreader, Plus Jakarta Sans, JetBrains Mono).
+- Use native CSS transitions and `@view-transition { navigation: auto; }` with `@media (prefers-reduced-motion: reduce)` support. Do not add JS animation libraries or Astro `<ClientRouter />` (incompatible with Astro 7 CSP).
+- Verify visual changes on `/design-system/` (excluded from sitemap and search indexing).
+
+## Security and dependencies
+
+- Keep `.npmrc` intact (`ignore-scripts=true`, `min-release-age=7`, `save-exact=true`, `audit=true`, `strict-ssl=true`).
+- Vet every new dependency with `node scripts/vet-package.mjs <pkg@version>` before installing, then document it in `docs/security/dependency-manifest.md` and run `npm run security:lockfile` and `npm run security:audit`.
+- Maintain strict CSP in `astro.config.mjs`: never add `'unsafe-inline'` or `'unsafe-eval'`. Hash any inline `<script is:inline>` with `Astro.csp?.insertScriptHash(...)`.
+- Never commit `.env` files, personal phone numbers, street addresses, postal codes, or private repository names. Keep `scripts/audit-repos.mjs` public-only (`visibility === "PUBLIC"`).
+- Pin all GitHub Actions in `.github/workflows/` by full commit SHA.
+
+## Agent outputs
+
+- `scripts/generate-agent-outputs.mjs` builds `dist/llms.txt`, `dist/llms-full.txt`, `dist/resume.md`, `dist/reading.md`, `dist/projects/<id>.md`, and `dist/writing/<id>.md` while excluding `draft: true` entries.
+- Keep `src/data/` and `src/content/` as the single source of truth; do not hand-edit files in `dist/`.

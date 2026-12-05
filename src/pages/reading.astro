@@ -1,4 +1,5 @@
 ---
+import CopyMarkdownControl from '../components/islands/CopyMarkdownControl';
 import Badge from '../components/primitives/Badge.astro';
 import Card from '../components/primitives/Card.astro';
 import Divider from '../components/primitives/Divider.astro';
@@ -28,6 +29,9 @@ const totalBooks = readingData.shelves.reduce((count, shelf) => count + shelf.it
       </span>
       <span aria-hidden="true">&middot;</span>
       <span>Updated {readingData.updatedAt}</span>
+    </div>
+    <div>
+      <CopyMarkdownControl client:idle mdHref="/reading.md" />
     </div>
   </header>
 

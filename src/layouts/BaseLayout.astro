@@ -1,6 +1,8 @@
 ---
 import { createHash } from 'node:crypto';
 import '../styles/global.css';
+import CommandPalette from '../components/islands/CommandPalette';
+import ThemeToggle from '../components/islands/ThemeToggle';
 import Container from '../components/primitives/Container.astro';
 import { SITE } from '../data/site';
 
@@ -9,6 +11,7 @@ interface Props {
   description?: string;
   noindex?: boolean;
   containerSize?: 'narrow' | 'default' | 'wide';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const {
@@ -16,7 +19,10 @@ const {
   description = SITE.description,
   noindex = false,
   containerSize = 'default',
+  jsonLd,
 } = Astro.props;
+
+const serializedJsonLd = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : null;
 
 const normalizePath = (path: string) => (path === '/' ? '/' : path.replace(/\/+$/, ''));
 const currentPath = normalizePath(Astro.url.pathname);
@@ -44,8 +50,10 @@ Astro.csp?.insertScriptHash(themeInitHash);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {!noindex && <link rel="canonical" href={canonicalUrl} />}
     {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {serializedJsonLd && <script type="application/ld+json" set:html={serializedJsonLd} />}
     <script is:inline set:html={themeInitScript} />
   </head>
   <body class="flex min-h-screen flex-col bg-bg-canvas text-ink-primary antialiased">
@@ -86,8 +94,9 @@ Astro.csp?.insertScriptHash(themeInitHash);
             })}
           </nav>
 
-          {/* Reserved header utilities slot for M3 Command Palette (Cmd+K) and ThemeToggle */}
-          <div class="flex items-center gap-2 empty:hidden" data-header-utilities>
+          <div class="flex items-center gap-2" data-header-utilities>
+            <CommandPalette client:idle />
+            <ThemeToggle client:idle />
             <slot name="header-utilities" />
           </div>
         </div>
@@ -132,9 +141,11 @@ Astro.csp?.insertScriptHash(themeInitHash);
               })}
             </ul>
             <div
-              class="mt-2 border-t border-border-hairline pt-2 empty:hidden"
+              class="mt-2 space-y-1.5 border-t border-border-hairline pt-2"
               data-mobile-utilities
             >
+              <CommandPalette mode="trigger-only" client:idle />
+              <ThemeToggle showLabel={true} client:idle />
               <slot name="mobile-utilities" />
             </div>
           </nav>
@@ -192,7 +203,7 @@ Astro.csp?.insertScriptHash(themeInitHash);
               <a
                 href="/llms.txt"
                 class="transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary"
-                title="Machine-readable site summary (arriving in M3)"
+                title="Machine-readable site summary (llms.txt)"
               >
                 /llms.txt
               </a>

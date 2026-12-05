@@ -4,6 +4,7 @@ dist/
 .env
 .env.*
 .pii-denylist.local.json
+.repo-denylist.local.json
 *.log
 coverage/
 playwright-report/

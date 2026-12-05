@@ -22,19 +22,21 @@ All direct dependencies are pinned to exact versions in `package.json`, installe
 
 ## Direct development dependencies
 
-| Package                 | Version   | Published  | License    | SLSA provenance | Install scripts | Justification                                      |
-| ----------------------- | --------- | ---------- | ---------- | --------------- | --------------- | -------------------------------------------------- |
-| `@astrojs/check`        | `0.9.12`  | 2026-10-21 | MIT        | SLSA            | none            | Type and template diagnostics via `astro check`    |
-| `pagefind`              | `1.6.0`   | 2026-11-01 | MIT        | SLSA            | none            | Static full-text search index built from `dist/`   |
-| `typescript`            | `6.0.3`   | 2026-04-16 | Apache-2.0 | none            | none            | Strict static type checking                        |
-| `eslint`                | `10.16.0` | 2026-11-27 | MIT        | none            | none            | Flat-config JavaScript and TypeScript linter       |
-| `@eslint/js`            | `10.0.1`  | 2026-02-06 | MIT        | none            | none            | Recommended ESLint core ruleset                    |
-| `typescript-eslint`     | `8.74.0`  | 2026-11-23 | MIT        | SLSA            | none            | TypeScript parser and rules for ESLint flat config |
-| `eslint-plugin-astro`   | `3.2.3`   | 2026-11-28 | MIT        | SLSA            | none            | Astro component linting rules                      |
-| `prettier`              | `3.10.1`  | 2026-11-12 | MIT        | none            | none            | Code formatting enforcement                        |
-| `prettier-plugin-astro` | `1.1.2`   | 2026-10-23 | MIT        | SLSA            | none            | Astro file formatting support                      |
-| `@types/react`          | `19.3.3`  | 2026-11-25 | MIT        | none            | none            | TypeScript declarations for React 19               |
-| `@types/react-dom`      | `19.3.0`  | 2026-09-09 | MIT        | none            | none            | TypeScript declarations for React DOM 19           |
+| Package                 | Version   | Published  | License    | SLSA provenance | Install scripts | Justification                                                   |
+| ----------------------- | --------- | ---------- | ---------- | --------------- | --------------- | --------------------------------------------------------------- |
+| `@astrojs/check`        | `0.9.12`  | 2026-10-21 | MIT        | SLSA            | none            | Type and template diagnostics via `astro check`                 |
+| `pagefind`              | `1.6.0`   | 2026-11-01 | MIT        | SLSA            | none            | Static full-text search index built from `dist/`                |
+| `typescript`            | `6.0.3`   | 2026-04-16 | Apache-2.0 | none            | none            | Strict static type checking                                     |
+| `eslint`                | `10.16.0` | 2026-11-27 | MIT        | none            | none            | Flat-config JavaScript and TypeScript linter                    |
+| `@eslint/js`            | `10.0.1`  | 2026-02-06 | MIT        | none            | none            | Recommended ESLint core ruleset                                 |
+| `typescript-eslint`     | `8.74.0`  | 2026-11-23 | MIT        | SLSA            | none            | TypeScript parser and rules for ESLint flat config              |
+| `eslint-plugin-astro`   | `3.2.3`   | 2026-11-28 | MIT        | SLSA            | none            | Astro component linting rules                                   |
+| `prettier`              | `3.10.1`  | 2026-11-12 | MIT        | none            | none            | Code formatting enforcement                                     |
+| `prettier-plugin-astro` | `1.1.2`   | 2026-10-23 | MIT        | SLSA            | none            | Astro file formatting support                                   |
+| `@types/react`          | `19.3.3`  | 2026-11-25 | MIT        | none            | none            | TypeScript declarations for React 19                            |
+| `@types/react-dom`      | `19.3.0`  | 2026-09-09 | MIT        | none            | none            | TypeScript declarations for React DOM 19                        |
+| `playwright-core`       | `1.65.1`  | 2026-11-13 | Apache-2.0 | SLSA            | none            | Headless browser automation for QA against local Chromium/Brave |
+| `axe-core`              | `4.14.1`  | 2026-11-16 | MPL-2.0    | SLSA            | none            | Automated WCAG 2.1 AA accessibility checks in browser QA        |
 
 ## Omitted packages
 
@@ -43,7 +45,7 @@ All direct dependencies are pinned to exact versions in `package.json`, installe
 
 ## Transitive lockfile notes
 
-- **Lockfile entries**: `555` non-root entries in `package-lock.json` (`lockfileVersion: 3`), including `6` optional bundled dependencies inside `@tailwindcss/oxide-wasm32-wasi`'s verified tarball (`inBundle: true`). On Linux, `445` packages are installed and every one passes `npm audit signatures` (`182` with verified attestations).
+- **Lockfile entries**: `557` non-root entries in `package-lock.json` (`lockfileVersion: 3`), including `6` optional bundled dependencies inside `@tailwindcss/oxide-wasm32-wasi`'s verified tarball (`inBundle: true`). On Linux, `447` packages are installed and every one passes `npm audit signatures` (`184` with verified attestations).
 - **Transitive `hasInstallScript: true`**: `fsevents@2.3.3` is the sole lockfile entry with `hasInstallScript: true`. It is an optional macOS-only file watcher (`os: ["darwin"]`, `optional: true`) pulled transitively by Vite/Chokidar. It is never installed on Linux and its script execution is blocked on all platforms by `ignore-scripts=true` in `.npmrc`. It is allowlisted by exact version (`fsevents@2.3.3`) in `scripts/verify-lockfile.mjs`.
 - **Security patch override (`cross-spawn@7.1.2`)**: `eslint@10.16.0` depends on `cross-spawn@^7.0.6`. Under `min-release-age=7`, npm initially resolved `cross-spawn@7.0.6`, which carries three critical Windows command-injection advisories (`GHSA-ghv9-86vm-4v8m`, `GHSA-m6qr-m48x-3xhh`, `GHSA-w3gc-668g-rf8f`). We pinned `"overrides": { "cross-spawn": "7.1.2" }` (the official `7x` fix published 2026-11-29 by maintainer `satazor`, MIT, zero install scripts) using a one-time `--min-release-age=6` lockfile update while keeping `.npmrc` at `min-release-age=7`.
 - **Low-severity dev-only advisory (`minimatch@11.0.9`)**: `eslint` and `typescript-eslint` pull `minimatch@11.0.9` (`GHSA-3924-r96c-gp9w`, low severity). The fix (`11.0.10`, published 2026-11-30) is held back by the 7-day release cooldown and will be updated by Dependabot once the cooldown elapses.

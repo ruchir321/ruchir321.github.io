@@ -37,5 +37,9 @@ export default defineConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      // Prevent Vite from inlining tiny font subsets as data: URIs under strict font-src 'self'.
+      assetsInlineLimit: 0,
+    },
   },
 });

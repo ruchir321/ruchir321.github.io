@@ -49,6 +49,12 @@ jobs:
       - name: Scan build output for PII and secrets
         run: npm run security:pii
 
+      - name: Verify internal links and llms.txt targets
+        run: npm run qa:links
+
+      - name: Run headless browser, CSP, and accessibility QA
+        run: npm run qa:browser
+
   dependency-review:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest

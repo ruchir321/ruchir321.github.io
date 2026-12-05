@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
+import CopyMarkdownControl from '../../components/islands/CopyMarkdownControl';
 import Badge from '../../components/primitives/Badge.astro';
 import Button from '../../components/primitives/Button.astro';
 import Callout from '../../components/primitives/Callout.astro';
@@ -18,12 +19,31 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { Content } = await render(entry);
+
+const projectUrl = `${SITE.url}/projects/${entry.id}/`;
+const projectJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': entry.data.repoUrl ? 'SoftwareSourceCode' : 'CreativeWork',
+  name: entry.data.title,
+  description: entry.data.summary,
+  url: projectUrl,
+  datePublished: entry.data.date.toISOString().slice(0, 10),
+  author: {
+    '@type': 'Person',
+    name: SITE.name,
+    url: `${SITE.url}/`,
+  },
+  keywords: [...entry.data.stack, ...entry.data.domains],
+  ...(entry.data.repoUrl ? { codeRepository: entry.data.repoUrl } : {}),
+  ...(entry.data.demoUrl ? { sameAs: entry.data.demoUrl } : {}),
+};
 ---
 
 <BaseLayout
   title={`${entry.data.title} | ${SITE.name}`}
   description={entry.data.summary}
   containerSize="narrow"
+  jsonLd={projectJsonLd}
 >
   <article class="space-y-8">
     <header class="space-y-5">
@@ -61,20 +81,19 @@ const { Content } = await render(entry);
         ))}
       </div>
 
-      {(entry.data.repoUrl || entry.data.demoUrl) && (
-        <div class="flex flex-wrap gap-2.5 pt-1">
-          {entry.data.repoUrl && (
-            <Button href={entry.data.repoUrl} target="_blank" variant="primary" size="sm">
-              View repository
-            </Button>
-          )}
-          {entry.data.demoUrl && (
-            <Button href={entry.data.demoUrl} target="_blank" variant="secondary" size="sm">
-              Open live demo
-            </Button>
-          )}
-        </div>
-      )}
+      <div class="flex flex-wrap items-center gap-2.5 pt-1">
+        {entry.data.repoUrl && (
+          <Button href={entry.data.repoUrl} target="_blank" variant="primary" size="sm">
+            View repository
+          </Button>
+        )}
+        {entry.data.demoUrl && (
+          <Button href={entry.data.demoUrl} target="_blank" variant="secondary" size="sm">
+            Open live demo
+          </Button>
+        )}
+        <CopyMarkdownControl client:idle mdHref={`/projects/${entry.id}.md`} />
+      </div>
     </header>
 
     {entry.data.metrics.length > 0 && (

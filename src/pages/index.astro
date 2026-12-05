@@ -43,9 +43,35 @@ const proofMetrics = [
     context: 'PII detection accuracy gained via spaCy and BERT pipelines at Accenture',
   },
 ];
+const homeJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: SITE.name,
+    jobTitle: RESUME.basics.label,
+    url: `${SITE.url}/`,
+    email: `mailto:${SITE.email}`,
+    homeLocation: {
+      '@type': 'Place',
+      name: SITE.location,
+    },
+    sameAs: RESUME.basics.profiles.map((profile) => profile.url),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.title,
+    url: `${SITE.url}/`,
+    description: SITE.description,
+    author: {
+      '@type': 'Person',
+      name: SITE.name,
+    },
+  },
+];
 ---
 
-<BaseLayout title={SITE.title} description={SITE.description}>
+<BaseLayout title={SITE.title} description={SITE.description} jsonLd={homeJsonLd}>
   {/* Editorial Hero */}
   <section class="grid items-start gap-8 md:grid-cols-[1fr_auto] md:gap-12">
     <div class="space-y-5">
