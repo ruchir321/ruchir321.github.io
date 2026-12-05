@@ -39,8 +39,8 @@ export const CAPABILITY_PILLARS: CapabilityPillar[] = [
     summary:
       'Turns fragmented enterprise warehouses into explainable models and production NLP pipelines trusted by business stakeholders.',
     evidence: [
-      'Joined 14M+ CIBC customer records and 250+ engineered features across 10+ tables into SHAP-explainable models guiding credit-product acquisition and retention strategy.',
-      'Delivered production NLP (spaCy, BERT) and calibrated XGBoost classification pipelines for Fortune 500 compliance reporting software at Accenture.',
+      'Joined 14 million CIBC client records with Environics, Manifold, and Netezza payments data across 10+ CIW tables into 250+ features and SHAP-explainable models guiding credit-product acquisition and retention strategy.',
+      'Improved sensitive data detection accuracy by 60% at Accenture by integrating spaCy and BERT NLP models with custom regex and exact-match rules in a Fortune 500 data governance platform.',
     ],
     linkLabel: 'View experience timeline',
     linkHref: '/resume/#experience-heading',
@@ -53,8 +53,8 @@ export const CAPABILITY_PILLARS: CapabilityPillar[] = [
     summary:
       'Builds maintainable Python backends, automated cloud integrations, and lean infrastructure tuned for operating cost.',
     evidence: [
-      'Re-architected AWS EC2 compute and S3 storage at Accenture, cutting cloud infrastructure spend by $3,000/month ($36K/year).',
-      'Built 10+ automated cloud data connectors across Snowflake, Redshift, Azure CosmosDB, Hadoop, SharePoint, and Jira alongside FastAPI, Docker, and CI/CD workflows.',
+      'Saved an estimated $3,000 in monthly AWS cloud expenses at Accenture by reorganizing software architecture and selecting optimal EC2 compute and S3 storage solutions.',
+      'Automated enterprise reporting across 10+ client data sources by building connectors for AWS Redshift, DynamoDB, Azure CosmosDB, Hadoop, SAS, and Snowflake alongside FastAPI, Docker, and CI/CD workflows.',
     ],
     linkLabel: 'Inspect technical skills',
     linkHref: '/resume/#skills-heading',
@@ -67,7 +67,7 @@ export const CAPABILITY_PILLARS: CapabilityPillar[] = [
     summary:
       'Connects engineering execution with business priorities, translating model behavior and technical tradeoffs for partner teams.',
     evidence: [
-      'Served as Scrum Master for an 8-person engineering and data science team across India and Costa Rica at Accenture, lifting sprint velocity by 50%.',
+      'Elevated team velocity by 50% as Scrum master for an 8-person software engineering and data science team at Accenture, and coordinated cross-functional Agile delivery across India and Costa Rica teams.',
       'Combines a UBC Sauder Master of Business Analytics (3.8 GPA) with a B.Tech in Engineering to bridge business strategy and production software.',
     ],
     linkLabel: 'Full background & education',
