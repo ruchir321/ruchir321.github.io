@@ -1,0 +1,250 @@
+---
+import { createHash } from 'node:crypto';
+import '../styles/global.css';
+import CommandPalette from '../components/islands/CommandPalette';
+import ThemeToggle from '../components/islands/ThemeToggle';
+import Container from '../components/primitives/Container.astro';
+import { SITE } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  containerSize?: 'narrow' | 'default' | 'wide';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  ogImageAlt?: string;
+}
+
+const {
+  title = SITE.title,
+  description = SITE.description,
+  noindex = false,
+  containerSize = 'default',
+  jsonLd,
+  ogImage = '/og/default.png',
+  ogType = 'website',
+  ogImageAlt = title,
+} = Astro.props;
+
+const serializedJsonLd = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : null;
+
+const normalizePath = (path: string) => (path === '/' ? '/' : path.replace(/\/+$/, ''));
+const currentPath = normalizePath(Astro.url.pathname);
+const isActiveNav = (href: string) => {
+  const target = normalizePath(href);
+  if (target === '/') {
+    return currentPath === '/';
+  }
+  return currentPath === target || currentPath.startsWith(`${target}/`);
+};
+
+const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
+const ogImageUrl = new URL(ogImage, SITE.url).toString();
+
+const themeInitScript =
+  "(() => { try { if (window.localStorage.getItem('theme') === 'light') { document.documentElement.dataset.theme = 'light'; } } catch {} })();";
+const themeInitHash =
+  `sha256-${createHash('sha256').update(themeInitScript).digest('base64')}` as const;
+Astro.csp?.insertScriptHash(themeInitHash);
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={SITE.themeColor} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} RSS`} href="/rss.xml" />
+    {!noindex && (
+      <>
+        <link rel="canonical" href={canonicalUrl} />
+        <meta property="og:site_name" content={SITE.name} />
+        <meta property="og:type" content={ogType} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={canonicalUrl} />
+        <meta property="og:image" content={ogImageUrl} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={ogImageAlt} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={ogImageUrl} />
+      </>
+    )}
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {serializedJsonLd && <script type="application/ld+json" set:html={serializedJsonLd} />}
+    <script is:inline set:html={themeInitScript} />
+  </head>
+  <body class="flex min-h-screen flex-col bg-bg-canvas text-ink-primary antialiased">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-50 focus:rounded-md focus:bg-accent-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-ink-on-accent focus:outline-2 focus:outline-offset-2 focus:outline-ring-focus"
+    >
+      Skip to content
+    </a>
+
+    <header class="sticky top-0 z-40 border-b border-border-hairline bg-bg-canvas/85 backdrop-blur-md">
+      <Container size="default" class="flex min-h-16 items-center justify-between gap-4 py-3">
+        <a
+          href="/"
+          class="font-display text-lg font-medium tracking-[-0.015em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary"
+        >
+          {SITE.name}
+        </a>
+
+        <div class="hidden items-center gap-6 sm:flex">
+          <nav aria-label="Primary" class="flex items-center gap-5">
+            {SITE.nav.map((item) => {
+              const active = isActiveNav(item.href);
+              return (
+                <a
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  class:list={[
+                    'relative py-1 text-sm transition-colors duration-[var(--duration-fast)] ease-editorial',
+                    active
+                      ? 'font-medium text-ink-primary after:absolute after:right-0 after:bottom-0 after:left-0 after:h-[1.5px] after:bg-accent-primary'
+                      : 'text-ink-secondary hover:text-ink-primary',
+                  ]}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+          </nav>
+
+          <div class="flex items-center gap-2" data-header-utilities>
+            <CommandPalette client:idle />
+            <ThemeToggle client:idle />
+            <slot name="header-utilities" />
+          </div>
+        </div>
+
+        {/* Zero-JS accessible mobile navigation for narrow viewports */}
+        <details class="relative sm:hidden">
+          <summary
+            aria-label="Toggle navigation menu"
+            class="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-sm border border-border-strong bg-bg-elevated px-3 py-1.5 font-mono text-xs uppercase tracking-[0.06em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:bg-bg-surface"
+          >
+            <span>Menu</span>
+          </summary>
+          <nav
+            aria-label="Mobile navigation"
+            class="absolute right-0 mt-2 w-56 rounded-lg border border-border-hairline bg-bg-elevated p-2 shadow-sm"
+          >
+            <ul class="space-y-1">
+              {SITE.nav.map((item) => {
+                const active = isActiveNav(item.href);
+                return (
+                  <li>
+                    <a
+                      href={item.href}
+                      aria-current={active ? 'page' : undefined}
+                      class:list={[
+                        'flex items-center justify-between rounded-sm px-3 py-2 text-sm transition-colors duration-[var(--duration-fast)] ease-editorial',
+                        active
+                          ? 'bg-accent-soft font-medium text-accent-primary'
+                          : 'text-ink-secondary hover:bg-bg-surface hover:text-ink-primary',
+                      ]}
+                    >
+                      <span>{item.label}</span>
+                      {active && (
+                        <span
+                          class="h-1.5 w-1.5 rounded-pill bg-accent-primary"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+            <div
+              class="mt-2 space-y-1.5 border-t border-border-hairline pt-2"
+              data-mobile-utilities
+            >
+              <CommandPalette mode="trigger-only" client:idle />
+              <ThemeToggle showLabel={true} client:idle />
+              <slot name="mobile-utilities" />
+            </div>
+          </nav>
+        </details>
+      </Container>
+    </header>
+
+    <main
+      id="main-content"
+      tabindex="-1"
+      class="flex-1 py-10 focus:outline-none sm:py-14"
+      data-pagefind-body={noindex ? undefined : ''}
+    >
+      <Container size={containerSize}>
+        <slot />
+      </Container>
+    </main>
+
+    <footer class="border-t border-border-hairline bg-bg-surface/50">
+      <Container size="default" class="py-8 sm:py-10">
+        <div class="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+          <div class="space-y-1.5">
+            <p class="font-display text-base font-medium text-ink-primary">{SITE.name}</p>
+            <p class="text-xs text-ink-muted">{SITE.location}</p>
+            <p class="max-w-md text-xs leading-relaxed text-ink-muted">
+              Set in Newsreader, Plus Jakarta Sans, and JetBrains Mono. Built statically with Astro
+              and strict CSP.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-3 sm:items-end">
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+              {SITE.socials.map((social) => {
+                const isExternal = social.href.startsWith('http');
+                return (
+                  <a
+                    href={social.href}
+                    target={isExternal ? '_blank' : undefined}
+                    rel={isExternal ? 'noopener noreferrer' : undefined}
+                    class="text-ink-secondary underline decoration-border-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+                  >
+                    {social.label}
+                  </a>
+                );
+              })}
+            </div>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-ink-muted">
+              <a
+                href="/design-system/"
+                class="transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary"
+              >
+                /design-system/
+              </a>
+              <span aria-hidden="true">/</span>
+              <a
+                href="/llms.txt"
+                class="transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary"
+                title="Machine-readable site summary (llms.txt)"
+              >
+                /llms.txt
+              </a>
+              <span aria-hidden="true">/</span>
+              <a
+                href="/rss.xml"
+                class="transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary"
+                title="RSS feed for writing and flagship projects"
+              >
+                /rss.xml
+              </a>
+            </div>
+          </div>
+        </div>
+      </Container>
+    </footer>
+  </body>
+</html>

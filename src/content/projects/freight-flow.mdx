@@ -1,0 +1,58 @@
+---
+title: 'Canadian Marine Freight Flow Analytics'
+summary: 'Interactive Streamlit dashboard and static GitHub Pages Plotly publisher tracking 465 monthly Canadian container port TEU observations from Statistics Canada Table 23-10-0269-01.'
+tier: 'flagship'
+featured: false
+order: 5
+date: 2025-10-28
+role: 'Dashboard & Static Publisher Co-author'
+stack:
+  - 'Python'
+  - 'Streamlit'
+  - 'Plotly'
+  - 'statsmodels'
+  - 'GitHub Pages'
+domains:
+  - 'Supply Chain Analytics'
+  - 'Time Series'
+  - 'Data Visualization'
+metrics:
+  - label: 'Observations'
+    value: '465 months'
+    context: 'Statistics Canada Table 23-10-0269-01 (2017-01 to 2024-09)'
+  - label: 'Trade Corridors'
+    value: '5 series'
+    context: 'From/To United States, From/To Rest of World, and total TEUs'
+  - label: 'Plotly Views'
+    value: '6 charts'
+    context: 'Interactive charts with 12-month additive seasonal decomposition'
+repoUrl: 'https://github.com/ruchir321/freight-flow'
+demoUrl: 'https://ruchir321.github.io/freight-flow/'
+architectureSummary: 'Shared Python transformation and statsmodels seasonal decomposition layer exporting to both a live Streamlit dashboard and a static GitHub Pages Plotly bundle.'
+draft: false
+---
+
+import FreightFlowDiagram from '../../components/diagrams/FreightFlowDiagram.astro';
+import DiagramZoom from '../../components/islands/DiagramZoom';
+
+## Scope and dataset
+
+Maritime container throughput is a direct indicator of Canadian port congestion and cross-border trade dynamics. This project tracks international marine freight volumes measured in twenty-foot equivalent units (TEUs) from Statistics Canada Table `23-10-0269-01`, covering **465 monthly observations from 2017-01 through 2024-09** across five corridor series:
+
+- `From United States` and `To United States`
+- `From Rest Of World` and `To Rest Of World`
+- Aggregate total TEUs
+
+<DiagramZoom
+  client:visible
+  title="Canadian Marine Freight Flow dual-output analytics architecture"
+  caption="Statistics Canada Table 23-10-0269-01 passes through corridor aggregation and 12-month additive seasonal decomposition into both a Streamlit application and a static GitHub Pages Plotly bundle."
+>
+  <FreightFlowDiagram />
+</DiagramZoom>
+
+## Seasonal decomposition and dual publishing
+
+Container volumes exhibit recurring annual shipping cycles alongside structural disruptions across 2020 through 2024. Applying 12-month additive seasonal decomposition in `statsmodels` separates long-run trend shifts from predictable peak-season swings and isolates anomalous residual shocks across each trade corridor.
+
+To keep the visualizations accessible after interactive sessions end, the codebase builds 6 interactive Plotly views once and publishes them through two targets: a live Streamlit app for exploratory filtering and a static HTML bundle hosted on GitHub Pages with zero backend maintenance.

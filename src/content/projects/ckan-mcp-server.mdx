@@ -1,0 +1,79 @@
+---
+title: 'CKAN MCP Server'
+summary: 'Read-only Python Model Context Protocol server bridging language models with public CKAN open data portals, built with SSRF-hardened document crawling and offline BM25 retrieval.'
+tier: 'flagship'
+featured: true
+order: 1
+date: 2026-11-12
+role: 'Creator & Maintainer'
+stack:
+  - 'Python 3.13'
+  - 'FastMCP'
+  - 'aiohttp'
+  - 'BeautifulSoup4'
+  - 'pypdf'
+  - 'pytest'
+domains:
+  - 'Agentic Systems'
+  - 'Civic Open Data'
+  - 'MCP'
+metrics:
+  - label: 'Default Surface'
+    value: '8 tools'
+    context: 'Read-only default tools; 8 additional tools gated behind CKAN_EXPOSE_ALL_TOOLS=1'
+  - label: 'Offline Suite'
+    value: '78 tests'
+    context: 'Mocked pytest suite passing in GitHub Actions CI (release v1.3.0)'
+  - label: 'Recognition'
+    value: 'Honorable Mention'
+    context: 'Toronto Open Data Awards for Innovation'
+repoUrl: 'https://github.com/ruchir321/ckan-mcp-server'
+architectureSummary: 'FastMCP 3.4+ server exposing 8 read-only CKAN tools by default, paired with a progressively disclosed Agent Skill, an SSRF-safe web and PDF crawler, and a built-in BM25 ranker.'
+agentEvalNotes: '78 offline pytest functions validate tool schemas, PublicAddressResolver SSRF blocks, crawl character caps, and BM25 chunk ranking without calling live portals.'
+draft: false
+---
+
+import CkanMcpDiagram from '../../components/diagrams/CkanMcpDiagram.astro';
+import DiagramZoom from '../../components/islands/DiagramZoom';
+
+## Problem and scope
+
+Public CKAN portals host thousands of municipal datasets, schema notes, and PDF data dictionaries across inconsistent resource formats. When language models call open data portals directly, large tool lists crowd context windows, raw datastore dumps waste tokens, and following unvalidated documentation links creates server-side request forgery (SSRF) risk.
+
+Release `v1.3.0` targets Python 3.13+ managed with `uv` and runs on FastMCP 3.4+, `aiohttp`, `beautifulsoup4`, `markdownify`, `pypdf`, `pytest`, and `ruff`. The server received an honorable mention for Innovation at the Toronto Open Data Awards.
+
+<DiagramZoom
+  client:visible
+  title="CKAN MCP Server v1.3.0 request and grounding flow"
+  caption="An MCP client follows the progressively disclosed Agent Skill across 8 read-only default tools, querying the CKAN Action API and grounding definitions through an SSRF-hardened crawler and built-in BM25 scorer."
+>
+  <CkanMcpDiagram />
+</DiagramZoom>
+
+## Lean tool surface and progressive disclosure
+
+By default, the server registers 8 read-only MCP tools that cover dataset discovery, schema inspection, datastore queries, and documentation grounding:
+
+1. `ckan_package_search` and `ckan_package_show` for catalog discovery and dataset metadata.
+2. `ckan_dataset_schema` and `ckan_resource_preview` for column types and bounded row sampling.
+3. `ckan_datastore_search` for filtered tabular queries against CKAN datastore endpoints.
+4. `ckan_fetch_dataset_docs`, `ckan_search_dataset_docs`, and `ckan_read_web_document` for extracting and querying HTML and PDF documentation attached to datasets.
+
+Eight additional tools remain available behind `CKAN_EXPOSE_ALL_TOOLS=1` for workflows that need extended portal operations. Keeping the default set to 8 read-only tools lowers schema token overhead and prevents unplanned portal calls.
+
+An accompanying Agent Skill (`skills/toronto-open-data/SKILL.md`) guides compatible clients through a four-stage sequence: **discover -> inspect -> query -> ground**. Clients first locate candidate datasets, inspect schemas and previews before writing datastore filters, and ground field definitions against dataset documentation.
+
+## Grounded crawler, SSRF defense, and built-in BM25
+
+Dataset records frequently link to external municipal web pages and PDF methodologies. Reading those documents safely requires guarding both URL parsing and DNS resolution:
+
+- `is_safe_url` validates scheme and host syntax and supports an optional host allowlist.
+- `PublicAddressResolver` intercepts `aiohttp` DNS lookups and blocks private, loopback, and link-local IP ranges before sockets connect, closing DNS rebinding gaps.
+- HTML pages pass through `beautifulsoup4` and `markdownify`, while PDF attachments extract text through `pypdf`.
+- Strict output budgets cap each crawled page at 30,000 characters and each multi-page crawl at 60,000 characters.
+
+Extracted text splits into 1,200-character paragraph chunks indexed by a pure-Python BM25 scorer. Writing BM25 directly inside the package replaced external `rank-bm25` and `numpy` dependencies, reducing install size and keeping wheel resolution clean on Python 3.13+.
+
+## Verification
+
+A suite of 78 offline `pytest` functions exercises tool parameter validation, CKAN pagination, SSRF IP filtering, crawl caps, PDF parsing, and BM25 ranking using mocked HTTP responses. Continuous integration runs `pytest` and `ruff` on GitHub Actions with zero live portal network calls.

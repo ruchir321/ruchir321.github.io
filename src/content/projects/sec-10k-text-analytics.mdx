@@ -1,0 +1,30 @@
+---
+title: 'SEC 10-K Industry Text Analytics'
+summary: 'NLP pipeline comparing corporate 10-K disclosures across two-digit SIC industries using NLTK preprocessing, TF-IDF keyword extraction, and Gensim Word2Vec.'
+tier: 'lab'
+featured: false
+order: 11
+date: 2024-01-12
+role: 'Team Co-author (UBC BAIT-508)'
+stack:
+  - 'Python'
+  - 'scikit-learn'
+  - 'NLTK'
+  - 'Gensim Word2Vec'
+  - 'pandas'
+domains:
+  - 'NLP'
+  - 'Financial Text Analysis'
+repoUrl: 'https://github.com/ruchir321/BAIT-508-text-analytics'
+draft: false
+---
+
+## Scope
+
+Annual SEC 10-K filings contain qualitative risk and operating disclosures that complement numeric financial statements. This BAIT-508 team notebook (`BAIT_508_Group_10.ipynb`) groups corporate filings by two-digit Standard Industrial Classification (SIC) codes to compare sector vocabulary.
+
+## Pipeline
+
+- Normalizes filing text by lowercasing, stripping punctuation, and filtering NLTK English stopwords.
+- Extracts distinguishing industry terms with both term-frequency counts (`collections.Counter`) and `scikit-learn` `TfidfVectorizer`.
+- Trains `gensim` Word2Vec embeddings over cleaned filings to evaluate semantic neighborhood similarity around sector terms.

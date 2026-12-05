@@ -1,0 +1,57 @@
+---
+title: 'Designing Read-Only MCP Servers for Civic Open Data'
+description: 'Engineering tradeoffs from CKAN MCP Server v1.3.0: bounding the default tool surface, progressive disclosure via SKILL.md, SSRF-safe crawling, built-in BM25, and offline CI testing.'
+publishedAt: 2026-11-18
+draft: false
+tags:
+  - 'MCP'
+  - 'Python'
+  - 'Security'
+  - 'Open Data'
+---
+
+## The problem with broad MCP wrappers
+
+When wrapping a REST API like CKAN for the Model Context Protocol, the obvious first draft exposes every upstream endpoint as an MCP tool. In practice, that fails agents in three ways: dozens of JSON tool schemas consume context before the user asks a question, models skip schema inspection and write broken queries, and fetching attached HTML or PDF methodology documents turns an MCP server into an unguarded HTTP proxy.
+
+Building `ckan-mcp-server` through release `v1.3.0` (Python 3.13+, `uv`, FastMCP 3.4+) forced five concrete design choices to keep the server narrow, safe, and testable.
+
+## 1. Keep the default surface to 8 read-only tools
+
+By default, the server registers 8 read-only tools covering discovery, schema inspection, tabular querying, and documentation grounding:
+
+- `ckan_package_search` and `ckan_package_show`
+- `ckan_dataset_schema` and `ckan_resource_preview`
+- `ckan_datastore_search`
+- `ckan_fetch_dataset_docs`, `ckan_search_dataset_docs`, and `ckan_read_web_document`
+
+Eight additional tools remain implemented in the codebase behind `CKAN_EXPOSE_ALL_TOOLS=1`. Splitting the tool catalog this way keeps the default prompt footprint small and restricts standard client sessions to read-only operations unless an operator explicitly opts into the wider surface.
+
+## 2. Progressive disclosure with an Agent Skill
+
+Tool descriptions alone rarely teach an agent the right query sequence for municipal data portals. Datasets often carry cryptic column names, multiple CSV revisions, and external PDF dictionaries explaining caveat codes.
+
+To guide clients without cramming multi-paragraph instructions into every tool schema, the repository ships an Agent Skill (`skills/toronto-open-data/SKILL.md`) structured around four stages: **discover -> inspect -> query -> ground**. The client searches the catalog, inspects `ckan_dataset_schema` and `ckan_resource_preview` before constructing filters, queries the datastore, and grounds interpretations against official dataset documentation. Clients load the skill only when working with open data portals.
+
+## 3. Defend document crawlers at DNS resolution time
+
+Civic datasets frequently link out to municipal web pages and PDF methodologies. Checking a URL string with a regex or blocklist is incomplete because an attacker-controlled domain can pass syntactic validation and resolve to `127.0.0.1` or `169.254.169.254`.
+
+The document crawler pairs two layers:
+
+- `is_safe_url` validates the URL scheme, host syntax, and an optional operator-configured host allowlist.
+- `PublicAddressResolver` hooks directly into `aiohttp` DNS resolution and rejects private, loopback, and link-local IP addresses before opening a socket.
+
+Once a public response arrives, HTML documents are cleaned with `beautifulsoup4` and `markdownify`, and PDFs are extracted with `pypdf`. Hard budget limits cap individual pages at 30,000 characters and multi-page crawls at 60,000 characters so oversized municipal appendices cannot exhaust client context.
+
+## 4. Replace heavy retrieval dependencies with built-in BM25
+
+Searching crawled documentation requires ranking relevant sections without dumping full 60,000-character crawls back to the model. Extracted documentation splits into 1,200-character paragraph chunks scored with BM25.
+
+Early prototypes used `rank-bm25`, which pulled in `numpy` as a transitive dependency. For scoring a few dozen documentation chunks per dataset, `numpy` added megabytes of compiled wheels and extra Python 3.13 compatibility friction. Implementing a compact pure-Python BM25 scorer directly inside the package removed both `rank-bm25` and `numpy`, leaving fast `uv` installs with minimal dependency surface.
+
+## 5. Test everything offline with mocked HTTP
+
+Live open data portals throttle requests, change dataset counts overnight, and suffer occasional downtime. Relying on live portal calls in CI produces flaky tests and discourages refactoring.
+
+Release `v1.3.0` runs 78 offline `pytest` functions using `aioresponses` to mock CKAN Action API payloads, pagination edges, malformed resources, SSRF DNS rejections, crawl length caps, and BM25 ranking queries. Paired with `ruff` in GitHub Actions, the full test suite finishes deterministically in seconds with zero outbound network traffic.

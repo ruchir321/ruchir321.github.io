@@ -1,0 +1,20 @@
+---
+interface Props {
+  label?: string;
+  class?: string;
+}
+
+const { label, class: className = '' } = Astro.props;
+---
+
+{label ? (
+  <div class:list={['flex items-center gap-3', className]} role="separator" aria-label={label}>
+    <span class="h-px flex-1 bg-border-hairline" aria-hidden="true" />
+    <span class="font-mono text-[0.7rem] font-medium uppercase tracking-[0.1em] text-ink-muted">
+      {label}
+    </span>
+    <span class="h-px flex-1 bg-border-hairline" aria-hidden="true" />
+  </div>
+) : (
+  <hr class:list={['border-0 border-t border-border-hairline', className]} />
+)}

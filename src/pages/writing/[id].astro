@@ -1,0 +1,99 @@
+---
+import { getCollection, render } from 'astro:content';
+import CopyMarkdownControl from '../../components/islands/CopyMarkdownControl';
+import Badge from '../../components/primitives/Badge.astro';
+import Divider from '../../components/primitives/Divider.astro';
+import { SITE } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('writing', ({ data }) => !data.draft);
+  return posts.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+
+const postUrl = `${SITE.url}/writing/${entry.id}/`;
+const articleJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: entry.data.title,
+  description: entry.data.description,
+  url: postUrl,
+  datePublished: entry.data.publishedAt.toISOString().slice(0, 10),
+  ...(entry.data.updatedAt
+    ? { dateModified: entry.data.updatedAt.toISOString().slice(0, 10) }
+    : {}),
+  author: {
+    '@type': 'Person',
+    name: SITE.name,
+    url: `${SITE.url}/`,
+  },
+  ...(entry.data.tags.length > 0 ? { keywords: entry.data.tags } : {}),
+};
+---
+
+<BaseLayout
+  title={`${entry.data.title} | ${SITE.name}`}
+  description={entry.data.description}
+  containerSize="narrow"
+  jsonLd={articleJsonLd}
+  ogImage={`/og/writing/${entry.id}.png`}
+  ogType="article"
+>
+  <article class="space-y-8">
+    <header class="space-y-4">
+      <a
+        href="/writing/"
+        class="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.08em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary"
+      >
+        <span aria-hidden="true">&larr;</span>
+        <span>Back to writing</span>
+      </a>
+
+      <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-ink-muted tabular-nums">
+        <time datetime={entry.data.publishedAt.toISOString().slice(0, 10)}>
+          Published {entry.data.publishedAt.toISOString().slice(0, 10)}
+        </time>
+        {entry.data.updatedAt && (
+          <>
+            <span aria-hidden="true">&middot;</span>
+            <time datetime={entry.data.updatedAt.toISOString().slice(0, 10)}>
+              Updated {entry.data.updatedAt.toISOString().slice(0, 10)}
+            </time>
+          </>
+        )}
+      </div>
+
+      <h1 class="font-display text-3xl leading-tight font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl">
+        {entry.data.title}
+      </h1>
+
+      <p class="text-base leading-relaxed text-ink-secondary sm:text-lg">
+        {entry.data.description}
+      </p>
+
+      {entry.data.tags.length > 0 && (
+        <div class="flex flex-wrap gap-1.5 pt-1">
+          {entry.data.tags.map((tag) => (
+            <Badge variant="default">{tag}</Badge>
+          ))}
+        </div>
+      )}
+
+      <div class="pt-1">
+        <CopyMarkdownControl client:idle mdHref={`/writing/${entry.id}.md`} />
+      </div>
+    </header>
+
+    <Divider />
+
+    <div class="prose-editorial">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>

@@ -1,0 +1,41 @@
+---
+export interface MetricItem {
+  label: string;
+  value: string;
+  context?: string;
+}
+
+interface Props {
+  items: MetricItem[];
+  columns?: 2 | 3 | 4;
+  class?: string;
+}
+
+const { items, columns, class: className = '' } = Astro.props;
+
+const resolvedColumns = columns ?? (items.length === 2 ? 2 : items.length === 4 ? 4 : 3);
+const gridClasses =
+  resolvedColumns === 2
+    ? 'grid-cols-1 sm:grid-cols-2'
+    : resolvedColumns === 4
+      ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
+      : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3';
+---
+
+{items.length > 0 && (
+  <dl class:list={['grid gap-3 sm:gap-4', gridClasses, className]}>
+    {items.map((item) => (
+      <div class="rounded-lg border border-border-hairline bg-bg-surface px-4 py-3.5 sm:px-5 sm:py-4">
+        <dt class="font-mono text-[0.7rem] font-medium uppercase tracking-[0.08em] text-ink-muted">
+          {item.label}
+        </dt>
+        <dd class="mt-1.5 font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary tabular-nums">
+          {item.value}
+        </dd>
+        {item.context && (
+          <dd class="mt-1 text-xs leading-relaxed text-ink-secondary">{item.context}</dd>
+        )}
+      </div>
+    ))}
+  </dl>
+)}

@@ -1,0 +1,62 @@
+---
+title: 'Building a Dual-Native Static Portfolio with Astro 7'
+description: 'Architecture notes on supply-chain npm hardening, strict Astro 7 Content Security Policy without unsafe-inline, build-time Markdown mirrors for LLM agents, and automated browser QA.'
+publishedAt: 2026-12-05
+draft: false
+tags:
+  - 'Astro'
+  - 'Security'
+  - 'Static Sites'
+  - 'Agentic Web'
+---
+
+## Why rebuild a static portfolio
+
+Personal engineering sites serve two audiences today: human readers scanning projects and experience in a browser, and automated coding or research agents fetching structured context over HTTP. Migrating this site from a legacy Jekyll theme to Astro 7 let me keep zero-backend static hosting on GitHub Pages while treating security policy, typed content schemas, and machine-readable Markdown endpoints as first-class build artifacts.
+
+## Supply-chain hardening before installing packages
+
+Frontend build chains pull hundreds of transitive packages. Before adding dependencies, `.npmrc` sets five guardrails:
+
+```ini
+ignore-scripts=true
+min-release-age=7
+save-exact=true
+audit=true
+strict-ssl=true
+```
+
+Disabling lifecycle scripts stops newly installed packages from executing arbitrary shell commands during `npm ci`. Setting a seven-day release cooldown blocks freshly published compromised versions, and exact version pinning prevents silent semver drift. Every dependency addition passes through `scripts/vet-package.mjs` before installation, and CI runs `scripts/verify-lockfile.mjs` to check that every entry in `package-lock.json` resolves over HTTPS from `registry.npmjs.org` with SHA-512 integrity hashes and no `hasInstallScript` flags.
+
+## Strict Content Security Policy in Astro 7
+
+Static sites often leave CSP permissive because theme toggles, hydration shims, and client routers inject inline scripts or inline style attributes. In `astro.config.mjs`, the site enforces:
+
+- `default-src 'self'`, `object-src 'none'`, `base-uri 'self'`, and `form-action 'self'`
+- `font-src 'self'` backed by self-hosted `@fontsource-variable` fonts and `vite.build.assetsInlineLimit: 0` so Vite never inlines font subsets as `data:` URIs
+- Zero `'unsafe-inline'` and zero `'unsafe-eval'`
+
+The tiny theme initialization script in `BaseLayout.astro` prevents a flash of the wrong theme on load and registers its exact SHA-256 hash at build time via `Astro.csp?.insertScriptHash(...)`. Page transitions use native CSS `@view-transition { navigation: auto; }` with `@media (prefers-reduced-motion: reduce)` fallbacks. That avoids Astro's `<ClientRouter />`, which requires looser script execution rules under Astro 7 CSP.
+
+Interactive UI is bounded to four small React islands: `ThemeToggle`, `CommandPalette` (backed by static Pagefind search), `CopyMarkdownControl`, and `DiagramZoom` (using Radix Dialog for keyboard focus trapping and Escape handling).
+
+## Single source of truth for humans and agents
+
+Every HTML page and every machine-readable endpoint is built from the same source files in `src/data/` and `src/content/`. During `npm run build`, `scripts/generate-agent-outputs.mjs` runs right after `astro build` and emits:
+
+- `/llms.txt` as a compact index of canonical URLs and one-line descriptions
+- `/llms-full.txt` concatenating bio, resume, published projects, writing, and reading into one plain-text export
+- Individual Markdown mirrors at `/resume.md`, `/reading.md`, `/projects/<id>.md`, and `/writing/<id>.md`
+
+Draft entries (`draft: true`) are filtered out of both the Astro static routes and the generated Markdown mirrors. For MDX case studies that embed inline SVG diagrams inside `<DiagramZoom>`, the generator strips SVG markup and emits the diagram title and caption as readable Markdown so LLM consumers receive the structural summary without raw XML noise.
+
+## Verification gates in CI
+
+Before any build deploys, four automated checks inspect the actual `dist/` directory:
+
+1. **Type and lint checks**: `astro check`, `tsc --noEmit`, ESLint flat config, and Prettier formatting checks.
+2. **PII and secret scanning (`scripts/check-pii.mjs`)**: Scans HTML, Markdown, JSON, and decompressed PDF text streams in `dist/` for phone numbers, Canadian postal codes, API tokens, private keys, and unexpected PDFs.
+3. **Link integrity (`scripts/qa-links.mjs`)**: Verifies every internal HTML `href`/`src` and every URL in `dist/llms.txt` resolves to a real file in `dist/`.
+4. **Headless browser matrix (`scripts/qa-browser.mjs`)**: Launches headless Chromium via `playwright-core`, loads same-origin `axe-core` to check WCAG 2.1 AA across desktop (1440px) and mobile (390px) viewports in both dark and light themes, fails on any `securitypolicyviolation` or console error, checks horizontal overflow, and exercises each interactive island end to end.
+
+Treating a static site with the same build-time verification discipline used for backend services keeps regressions visible on every pull request while keeping runtime complexity at zero.
