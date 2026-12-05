@@ -13,9 +13,12 @@ const ROUTES = [
   '/',
   '/projects/',
   '/projects/ckan-mcp-server/',
+  '/projects/world-bicycle-day/',
+  '/projects/kidney-paired-donation/',
   '/resume/',
   '/writing/',
   '/writing/portfolio-architecture/',
+  '/writing/designing-read-only-mcp-servers/',
   '/reading/',
   '/design-system/',
 ];
@@ -43,6 +46,7 @@ const MIME_TYPES = {
   '.txt': 'text/plain; charset=utf-8',
   '.md': 'text/markdown; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
+  '.pdf': 'application/pdf',
   '.wasm': 'application/wasm',
   '.pf_fragment': 'application/octet-stream',
   '.pf_index': 'application/octet-stream',
@@ -370,7 +374,37 @@ async function runInteractiveChecks(browser, baseUrl) {
       );
     }
 
-    // 4. DiagramZoom modal on /design-system/
+    const pdfFetch = await page.evaluate(async () => {
+      const response = await fetch('/assets/pdf/Resume_Ruchir_Attri.pdf');
+      const buf = await response.arrayBuffer();
+      return {
+        status: response.status,
+        contentType: response.headers.get('content-type') ?? '',
+        bytes: buf.byteLength,
+      };
+    });
+
+    if (
+      pdfFetch.status !== 200 ||
+      !pdfFetch.contentType.includes('application/pdf') ||
+      pdfFetch.bytes < 1000
+    ) {
+      failures.push(
+        `interactive/resume.pdf: expected HTTP 200 PDF, got HTTP ${pdfFetch.status} (${pdfFetch.contentType}, ${pdfFetch.bytes} bytes)`,
+      );
+    }
+
+    // 4. DiagramZoom modal on flagship MDX case study (/projects/ckan-mcp-server/)
+    await page.goto(`${baseUrl}/projects/ckan-mcp-server/`, { waitUntil: 'networkidle' });
+    const flagshipExpand = page.getByRole('button', { name: /Expand diagram/i }).first();
+    await flagshipExpand.scrollIntoViewIfNeeded();
+    await flagshipExpand.waitFor({ state: 'visible', timeout: 5000 });
+    await flagshipExpand.click();
+    await dialog.waitFor({ state: 'visible', timeout: 5000 });
+    await page.getByRole('button', { name: /Close expanded diagram/i }).click();
+    await dialog.waitFor({ state: 'hidden', timeout: 5000 });
+
+    // 5. DiagramZoom modal on /design-system/
     await page.goto(`${baseUrl}/design-system/`, { waitUntil: 'networkidle' });
     const expandButton = page.getByRole('button', { name: /Expand diagram/i }).first();
     await expandButton.waitFor({ state: 'visible', timeout: 5000 });

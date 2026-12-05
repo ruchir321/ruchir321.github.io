@@ -7,17 +7,19 @@ export interface MetricItem {
 
 interface Props {
   items: MetricItem[];
-  columns?: 2 | 3;
+  columns?: 2 | 3 | 4;
   class?: string;
 }
 
 const { items, columns, class: className = '' } = Astro.props;
 
-const resolvedColumns = columns ?? (items.length === 2 ? 2 : 3);
+const resolvedColumns = columns ?? (items.length === 2 ? 2 : items.length === 4 ? 4 : 3);
 const gridClasses =
   resolvedColumns === 2
     ? 'grid-cols-1 sm:grid-cols-2'
-    : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3';
+    : resolvedColumns === 4
+      ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
+      : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3';
 ---
 
 {items.length > 0 && (

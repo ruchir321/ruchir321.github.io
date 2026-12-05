@@ -1,0 +1,347 @@
+---
+title: 'Kidney Paired Donation Optimization'
+summary: 'Healthcare operations research model of Canadian Blood Services Kidney Paired Donation exchanges using binary integer linear programming and 605 Monte Carlo pool-ratio experiments.'
+tier: 'flagship'
+featured: true
+order: 3
+date: 2025-08-01
+role: 'Operations Research Author'
+stack:
+  - 'Python'
+  - 'SciPy MILP'
+  - 'NumPy'
+  - 'Monte Carlo Simulation'
+domains:
+  - 'Operations Research'
+  - 'Healthcare Analytics'
+  - 'Optimization'
+metrics:
+  - label: 'MILP Runs'
+    value: '605'
+    context: '11x11 donor/patient grid across 5 seeded Monte Carlo trials per cell'
+  - label: 'Optimal Ratio'
+    value: '0.95'
+    context: 'Donor-to-patient ratio maximizing total compatible assignments'
+  - label: 'Peak Matches'
+    value: '87'
+    context: 'Highest compatible match count achieved in the simulated pool sweep'
+repoUrl: 'https://github.com/ruchir321/BAMS-508'
+architectureSummary: 'Binary integer linear program formulated with scipy.optimize.milp over empirical 8-group ABO/Rh blood-type and 5 tissue-type compatibility matrices across a 50-100 donor/patient grid.'
+draft: false
+---
+
+import DiagramZoom from '../../components/islands/DiagramZoom';
+
+## Problem formulation
+
+Living kidney donors are frequently medically incompatible with their intended recipients due to ABO/Rh blood-type or tissue-type mismatches. Canadian Blood Services operates the Kidney Paired Donation (KPD) program to match incompatible donor-patient pairs across a shared registry.
+
+This operations research study models transplant assignment as a Binary Integer Linear Program (BILP) to quantify how registry size and donor-to-patient pool balance affect total feasible matches.
+
+<DiagramZoom
+  client:visible
+  title="Kidney Paired Donation MILP and Monte Carlo sweep pipeline"
+  caption="Seeded synthetic donor-patient pools pass through empirical ABO/Rh and tissue compatibility filters into scipy.optimize.milp across 605 grid experiments."
+>
+  <svg
+    viewBox="0 0 760 240"
+    role="img"
+    aria-label="Architecture diagram of Kidney Paired Donation Optimization showing Monte Carlo pool generation, ABO/Rh and tissue compatibility matrix construction, SciPy MILP optimization, and 605-run grid sweep evaluation"
+    className="h-auto w-full"
+  >
+    <title>Kidney Paired Donation Optimization architecture</title>
+
+    <rect
+      x="16"
+      y="36"
+      width="168"
+      height="168"
+      rx="10"
+      fill="var(--bg-elevated)"
+      stroke="var(--border-strong)"
+      strokeWidth="1.5"
+    />
+    <text
+      x="100"
+      y="68"
+      textAnchor="middle"
+      fill="var(--ink-primary)"
+      fontSize="12.5"
+      fontFamily="var(--font-sans)"
+      fontWeight="600"
+    >
+      Pool Simulation
+    </text>
+    <text
+      x="100"
+      y="96"
+      textAnchor="middle"
+      fill="var(--ink-secondary)"
+      fontSize="10.5"
+      fontFamily="var(--font-mono)"
+    >
+      Donors: 50 to 100
+    </text>
+    <text
+      x="100"
+      y="116"
+      textAnchor="middle"
+      fill="var(--ink-secondary)"
+      fontSize="10.5"
+      fontFamily="var(--font-mono)"
+    >
+      Patients: 50 to 100
+    </text>
+    <text
+      x="100"
+      y="144"
+      textAnchor="middle"
+      fill="var(--ink-muted)"
+      fontSize="10"
+      fontFamily="var(--font-mono)"
+    >
+      11x11 grid
+    </text>
+    <text
+      x="100"
+      y="164"
+      textAnchor="middle"
+      fill="var(--accent-primary)"
+      fontSize="10"
+      fontFamily="var(--font-mono)"
+    >
+      5 seeded trials / cell
+    </text>
+
+    <line x1="184" y1="120" x2="212" y2="120" stroke="var(--accent-primary)" strokeWidth="1.75" />
+    <polygon points="212,114 224,120 212,126" fill="var(--accent-primary)" />
+
+    <rect
+      x="226"
+      y="36"
+      width="160"
+      height="168"
+      rx="10"
+      fill="var(--bg-elevated)"
+      stroke="var(--border-strong)"
+      strokeWidth="1.5"
+    />
+    <text
+      x="306"
+      y="68"
+      textAnchor="middle"
+      fill="var(--ink-primary)"
+      fontSize="12.5"
+      fontFamily="var(--font-sans)"
+      fontWeight="600"
+    >
+      Compatibility
+    </text>
+    <rect
+      x="240"
+      y="86"
+      width="132"
+      height="44"
+      rx="6"
+      fill="var(--bg-surface)"
+      stroke="var(--border-hairline)"
+      strokeWidth="1.25"
+    />
+    <text
+      x="306"
+      y="106"
+      textAnchor="middle"
+      fill="var(--ink-primary)"
+      fontSize="10.5"
+      fontFamily="var(--font-mono)"
+    >
+      8 ABO / Rh groups
+    </text>
+    <text
+      x="306"
+      y="122"
+      textAnchor="middle"
+      fill="var(--ink-muted)"
+      fontSize="9.5"
+      fontFamily="var(--font-mono)"
+    >
+      empirical frequencies
+    </text>
+    <rect
+      x="240"
+      y="140"
+      width="132"
+      height="44"
+      rx="6"
+      fill="var(--bg-surface)"
+      stroke="var(--border-hairline)"
+      strokeWidth="1.25"
+    />
+    <text
+      x="306"
+      y="160"
+      textAnchor="middle"
+      fill="var(--ink-primary)"
+      fontSize="10.5"
+      fontFamily="var(--font-mono)"
+    >
+      5 Tissue types
+    </text>
+    <text
+      x="306"
+      y="176"
+      textAnchor="middle"
+      fill="var(--ink-muted)"
+      fontSize="9.5"
+      fontFamily="var(--font-mono)"
+    >
+      feasibility matrix A
+    </text>
+
+    <line x1="386" y1="120" x2="414" y2="120" stroke="var(--accent-primary)" strokeWidth="1.75" />
+    <polygon points="414,114 426,120 414,126" fill="var(--accent-primary)" />
+
+    <rect
+      x="428"
+      y="36"
+      width="162"
+      height="168"
+      rx="10"
+      fill="var(--accent-soft)"
+      stroke="var(--accent-primary)"
+      strokeWidth="1.5"
+    />
+    <text
+      x="509"
+      y="68"
+      textAnchor="middle"
+      fill="var(--ink-primary)"
+      fontSize="12.5"
+      fontFamily="var(--font-sans)"
+      fontWeight="600"
+    >
+      scipy.optimize.milp
+    </text>
+    <text
+      x="509"
+      y="98"
+      textAnchor="middle"
+      fill="var(--accent-primary)"
+      fontSize="10.5"
+      fontFamily="var(--font-mono)"
+    >
+      max sum(c_ij * x_ij)
+    </text>
+    <text
+      x="509"
+      y="124"
+      textAnchor="middle"
+      fill="var(--ink-secondary)"
+      fontSize="10"
+      fontFamily="var(--font-mono)"
+    >
+      Bounds(0, 1) binary
+    </text>
+    <text
+      x="509"
+      y="146"
+      textAnchor="middle"
+      fill="var(--ink-secondary)"
+      fontSize="10"
+      fontFamily="var(--font-mono)"
+    >
+      LinearConstraint
+    </text>
+    <text
+      x="509"
+      y="166"
+      textAnchor="middle"
+      fill="var(--ink-muted)"
+      fontSize="9.5"
+      fontFamily="var(--font-mono)"
+    >
+      donor &amp; patient cap = 1
+    </text>
+
+    <line x1="590" y1="120" x2="616" y2="120" stroke="var(--border-strong)" strokeWidth="1.5" />
+    <polygon points="616,114 628,120 616,126" fill="var(--border-strong)" />
+
+    <rect
+      x="630"
+      y="36"
+      width="114"
+      height="168"
+      rx="10"
+      fill="var(--bg-elevated)"
+      stroke="var(--border-strong)"
+      strokeWidth="1.5"
+    />
+    <text
+      x="687"
+      y="68"
+      textAnchor="middle"
+      fill="var(--ink-primary)"
+      fontSize="12.5"
+      fontFamily="var(--font-sans)"
+      fontWeight="600"
+    >
+      Outcomes
+    </text>
+    <text
+      x="687"
+      y="102"
+      textAnchor="middle"
+      fill="var(--accent-primary)"
+      fontSize="14"
+      fontFamily="var(--font-mono)"
+      fontWeight="600"
+    >
+      605 runs
+    </text>
+    <text
+      x="687"
+      y="134"
+      textAnchor="middle"
+      fill="var(--ink-primary)"
+      fontSize="11"
+      fontFamily="var(--font-mono)"
+    >
+      0.95 ratio
+    </text>
+    <text
+      x="687"
+      y="164"
+      textAnchor="middle"
+      fill="var(--ink-secondary)"
+      fontSize="10.5"
+      fontFamily="var(--font-mono)"
+    >
+      87 peak
+    </text>
+    <text
+      x="687"
+      y="181"
+      textAnchor="middle"
+      fill="var(--ink-muted)"
+      fontSize="9.5"
+      fontFamily="var(--font-mono)"
+    >
+      matches
+    </text>
+
+  </svg>
+</DiagramZoom>
+
+## Mathematical model and solver design
+
+Each candidate transplant edge `x_ij` between donor `i` and patient `j` is constrained by `Bounds(0, 1)` with integrality enforced across all decision variables in `scipy.optimize.milp`.
+
+- **Empirical biological compatibility**: Synthetic donors and patients are drawn from empirical 8-group ABO/Rh blood-type distributions paired with 5 tissue-type compatibility classes. Incompatible pairs receive zero weight in the feasibility matrix.
+- **Capacity constraints**: `LinearConstraint` matrices ensure each donor contributes at most one kidney and each patient receives at most one transplant.
+- **Objective**: Maximize total feasible compatible transplants across the active registry pool.
+
+## Monte Carlo sensitivity sweep
+
+To evaluate pool scaling and donor-to-patient imbalance, the experiment sweeps an 11x11 grid ranging from 50 to 100 donors against 50 to 100 patients. Each cell runs 5 seeded Monte Carlo trials, producing **605 MILP optimization solves** in total.
+
+Across the sweep, the model identified an optimal donor-to-patient ratio of **0.95**, reaching a peak of **87 compatible matches** at the upper pool boundary while quantifying diminishing match gains when either side of the registry becomes disproportionately large.

@@ -1,0 +1,281 @@
+---
+title: 'Canadian Marine Freight Flow Analytics'
+summary: 'Interactive Streamlit dashboard and static GitHub Pages Plotly publisher tracking 465 monthly Canadian container port TEU observations from Statistics Canada Table 23-10-0269-01.'
+tier: 'flagship'
+featured: false
+order: 5
+date: 2025-10-28
+role: 'Dashboard & Static Publisher Co-author'
+stack:
+  - 'Python'
+  - 'Streamlit'
+  - 'Plotly'
+  - 'statsmodels'
+  - 'GitHub Pages'
+domains:
+  - 'Supply Chain Analytics'
+  - 'Time Series'
+  - 'Data Visualization'
+metrics:
+  - label: 'Observations'
+    value: '465 months'
+    context: 'Statistics Canada Table 23-10-0269-01 (2017-01 to 2024-09)'
+  - label: 'Trade Corridors'
+    value: '5 series'
+    context: 'From/To United States, From/To Rest of World, and total TEUs'
+  - label: 'Plotly Views'
+    value: '6 charts'
+    context: 'Interactive charts with 12-month additive seasonal decomposition'
+repoUrl: 'https://github.com/ruchir321/freight-flow'
+demoUrl: 'https://ruchir321.github.io/freight-flow/'
+architectureSummary: 'Shared Python transformation and statsmodels seasonal decomposition layer exporting to both a live Streamlit dashboard and a static GitHub Pages Plotly bundle.'
+draft: false
+---
+
+import DiagramZoom from '../../components/islands/DiagramZoom';
+
+## Scope and dataset
+
+Maritime container throughput is a direct indicator of Canadian port congestion and cross-border trade dynamics. This project tracks international marine freight volumes measured in twenty-foot equivalent units (TEUs) from Statistics Canada Table `23-10-0269-01`, covering **465 monthly observations from 2017-01 through 2024-09** across five corridor series:
+
+- `From United States` and `To United States`
+- `From Rest Of World` and `To Rest Of World`
+- Aggregate total TEUs
+
+<DiagramZoom
+  client:visible
+  title="Canadian Marine Freight Flow dual-output analytics architecture"
+  caption="Statistics Canada Table 23-10-0269-01 passes through corridor aggregation and 12-month additive seasonal decomposition into both a Streamlit application and a static GitHub Pages Plotly bundle."
+>
+  <svg
+    viewBox="0 0 760 240"
+    role="img"
+    aria-label="Architecture diagram of Canadian Marine Freight Flow Analytics showing Statistics Canada Table 23-10-0269-01 feeding time-series decomposition and exporting to both a Streamlit dashboard and a static GitHub Pages Plotly site"
+    className="h-auto w-full"
+  >
+    <title>Canadian Marine Freight Flow Analytics architecture</title>
+
+    <rect
+      x="16"
+      y="42"
+      width="192"
+      height="156"
+      rx="10"
+      fill="var(--bg-elevated)"
+      stroke="var(--border-strong)"
+      strokeWidth="1.5"
+    />
+    <text
+      x="112"
+      y="74"
+      textAnchor="middle"
+      fill="var(--ink-primary)"
+      fontSize="12.5"
+      fontFamily="var(--font-sans)"
+      fontWeight="600"
+    >
+      Statistics Canada
+    </text>
+    <text
+      x="112"
+      y="98"
+      textAnchor="middle"
+      fill="var(--accent-primary)"
+      fontSize="11"
+      fontFamily="var(--font-mono)"
+    >
+      Table 23-10-0269-01
+    </text>
+    <text
+      x="112"
+      y="128"
+      textAnchor="middle"
+      fill="var(--ink-secondary)"
+      fontSize="10.5"
+      fontFamily="var(--font-mono)"
+    >
+      465 monthly records
+    </text>
+    <text
+      x="112"
+      y="148"
+      textAnchor="middle"
+      fill="var(--ink-muted)"
+      fontSize="10"
+      fontFamily="var(--font-mono)"
+    >
+      2017-01 to 2024-09
+    </text>
+    <text
+      x="112"
+      y="168"
+      textAnchor="middle"
+      fill="var(--ink-muted)"
+      fontSize="10"
+      fontFamily="var(--font-mono)"
+    >
+      5 marine TEU corridors
+    </text>
+
+    <line x1="208" y1="120" x2="248" y2="120" stroke="var(--accent-primary)" strokeWidth="1.75" />
+    <polygon points="248,114 260,120 248,126" fill="var(--accent-primary)" />
+
+    <rect
+      x="262"
+      y="42"
+      width="216"
+      height="156"
+      rx="10"
+      fill="var(--accent-soft)"
+      stroke="var(--accent-primary)"
+      strokeWidth="1.5"
+    />
+    <text
+      x="370"
+      y="74"
+      textAnchor="middle"
+      fill="var(--ink-primary)"
+      fontSize="12.5"
+      fontFamily="var(--font-sans)"
+      fontWeight="600"
+    >
+      Time-Series Engine
+    </text>
+    <text
+      x="370"
+      y="102"
+      textAnchor="middle"
+      fill="var(--accent-primary)"
+      fontSize="10.5"
+      fontFamily="var(--font-mono)"
+    >
+      statsmodels seasonal_decompose
+    </text>
+    <text
+      x="370"
+      y="126"
+      textAnchor="middle"
+      fill="var(--ink-secondary)"
+      fontSize="10"
+      fontFamily="var(--font-mono)"
+    >
+      12-month additive trend
+    </text>
+    <text
+      x="370"
+      y="146"
+      textAnchor="middle"
+      fill="var(--ink-secondary)"
+      fontSize="10"
+      fontFamily="var(--font-mono)"
+    >
+      seasonal + residual split
+    </text>
+    <text
+      x="370"
+      y="170"
+      textAnchor="middle"
+      fill="var(--ink-muted)"
+      fontSize="10"
+      fontFamily="var(--font-mono)"
+    >
+      6 interactive Plotly figures
+    </text>
+
+    <line x1="478" y1="92" x2="528" y2="68" stroke="var(--border-strong)" strokeWidth="1.5" />
+    <polygon points="525,63 538,63 530,74" fill="var(--border-strong)" />
+    <line x1="478" y1="148" x2="528" y2="172" stroke="var(--accent-primary)" strokeWidth="1.5" />
+    <polygon points="530,166 538,177 525,177" fill="var(--accent-primary)" />
+
+    <rect
+      x="540"
+      y="24"
+      width="204"
+      height="86"
+      rx="10"
+      fill="var(--bg-elevated)"
+      stroke="var(--border-strong)"
+      strokeWidth="1.5"
+    />
+    <text
+      x="642"
+      y="54"
+      textAnchor="middle"
+      fill="var(--ink-primary)"
+      fontSize="12.5"
+      fontFamily="var(--font-sans)"
+      fontWeight="600"
+    >
+      Streamlit App
+    </text>
+    <text
+      x="642"
+      y="76"
+      textAnchor="middle"
+      fill="var(--ink-secondary)"
+      fontSize="10"
+      fontFamily="var(--font-mono)"
+    >
+      local interactive slicing
+    </text>
+    <text
+      x="642"
+      y="94"
+      textAnchor="middle"
+      fill="var(--ink-muted)"
+      fontSize="10"
+      fontFamily="var(--font-mono)"
+    >
+      corridor &amp; date controls
+    </text>
+
+    <rect
+      x="540"
+      y="130"
+      width="204"
+      height="86"
+      rx="10"
+      fill="var(--bg-elevated)"
+      stroke="var(--accent-primary)"
+      strokeWidth="1.5"
+    />
+    <text
+      x="642"
+      y="160"
+      textAnchor="middle"
+      fill="var(--ink-primary)"
+      fontSize="12.5"
+      fontFamily="var(--font-sans)"
+      fontWeight="600"
+    >
+      Static GitHub Pages
+    </text>
+    <text
+      x="642"
+      y="182"
+      textAnchor="middle"
+      fill="var(--accent-primary)"
+      fontSize="10"
+      fontFamily="var(--font-mono)"
+    >
+      ruchir321.github.io/freight-flow
+    </text>
+    <text
+      x="642"
+      y="200"
+      textAnchor="middle"
+      fill="var(--ink-muted)"
+      fontSize="10"
+      fontFamily="var(--font-mono)"
+    >
+      zero server runtime cost
+    </text>
+
+  </svg>
+</DiagramZoom>
+
+## Seasonal decomposition and dual publishing
+
+Container volumes exhibit recurring annual shipping cycles alongside structural disruptions across 2020 through 2024. Applying 12-month additive seasonal decomposition in `statsmodels` separates long-run trend shifts from predictable peak-season swings and isolates anomalous residual shocks across each trade corridor.
+
+To keep the visualizations accessible after interactive sessions end, the codebase builds 6 interactive Plotly views once and publishes them through two targets: a live Streamlit app for exploratory filtering and a static HTML bundle hosted on GitHub Pages with zero backend maintenance.

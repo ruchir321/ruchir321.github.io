@@ -16,9 +16,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 const allProjects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
   (a, b) => a.data.order - b.data.order || b.data.date.valueOf() - a.data.date.valueOf(),
 );
-const featuredProjects = allProjects.filter(
-  (project) => project.data.featured || project.data.tier === 'flagship',
-);
+const featuredProjects = allProjects.filter((project) => project.data.featured);
 const posts = (await getCollection('writing', ({ data }) => !data.draft))
   .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
   .slice(0, 3);
@@ -28,19 +26,24 @@ const recentBooks = readingData.shelves.flatMap((shelf) =>
 
 const proofMetrics = [
   {
-    label: 'Production ML',
-    value: '3+ yrs',
-    context: 'Agentic LLM systems, NLP pipelines, and cloud data engineering',
+    label: 'Applied AI & ML',
+    value: '3+ years',
+    context: 'Agentic LLM workflows, NLP pipelines, and cloud data systems',
   },
   {
-    label: 'Feature Scale',
-    value: '14M+ records',
-    context: 'Credit risk feature pipelines built across 10+ enterprise tables at CIBC',
-  },
-  {
-    label: 'Compliance Lift',
+    label: 'PII Detection Lift',
     value: '+60%',
-    context: 'PII detection accuracy gained via spaCy and BERT pipelines at Accenture',
+    context: 'Compliance accuracy gain via spaCy and BERT pipelines at Accenture',
+  },
+  {
+    label: 'Credit Risk Scale',
+    value: '14M+ records',
+    context: 'Client records modeled across 10+ enterprise tables at CIBC',
+  },
+  {
+    label: 'CKAN MCP Suite',
+    value: '78 tests',
+    context: 'Offline pytest suite verifying tools, SSRF checks, and BM25',
   },
 ];
 const homeJsonLd = [
@@ -113,7 +116,7 @@ const homeJsonLd = [
 
   {/* Proof & Metrics Bar */}
   <section class="mt-12" aria-label="Selected career metrics">
-    <MetricStrip items={proofMetrics} columns={3} />
+    <MetricStrip items={proofMetrics} columns={4} />
   </section>
 
   <Divider class="my-14" />

@@ -4,12 +4,16 @@ import { extname, join, posix, resolve } from 'node:path';
 const DIST_DIR = resolve(process.cwd(), 'dist');
 const SITE_ORIGIN = 'https://ruchir321.github.io';
 
+// Sibling GitHub Pages project sites hosted under the same origin from separate repositories.
+const SIBLING_GH_PAGES_PREFIXES = ['/world-bicycle-day/', '/freight-flow/'];
+
 const REQUIRED_FILES = [
   'llms.txt',
   'llms-full.txt',
   'resume.md',
   'reading.md',
   'pagefind/pagefind.js',
+  'assets/pdf/Resume_Ruchir_Attri.pdf',
 ];
 
 function collectHtmlFiles(dir, out = []) {
@@ -78,7 +82,15 @@ function normalizeInternalTarget(rawUrl, htmlRelPath) {
   }
 
   if (trimmed.startsWith(`${SITE_ORIGIN}/`) || trimmed === SITE_ORIGIN) {
-    return trimmed.slice(SITE_ORIGIN.length) || '/';
+    const targetPath = trimmed.slice(SITE_ORIGIN.length) || '/';
+    if (
+      SIBLING_GH_PAGES_PREFIXES.some(
+        (prefix) => targetPath === prefix || targetPath.startsWith(prefix),
+      )
+    ) {
+      return null;
+    }
+    return targetPath;
   }
 
   if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('//')) {

@@ -5,6 +5,7 @@ interface Props {
   href?: string;
   target?: string;
   rel?: string;
+  download?: string | boolean;
   type?: 'button' | 'submit' | 'reset';
   disabled?: boolean;
   ariaLabel?: string;
@@ -17,6 +18,7 @@ const {
   href,
   target,
   rel,
+  download,
   type = 'button',
   disabled = false,
   ariaLabel,
@@ -46,7 +48,14 @@ const classes = [baseClasses, variantClasses[variant], sizeClasses[size], classN
 ---
 
 {href ? (
-  <a href={href} target={target} rel={resolvedRel} aria-label={ariaLabel} class:list={classes}>
+  <a
+    href={href}
+    target={target}
+    rel={resolvedRel}
+    download={download}
+    aria-label={ariaLabel}
+    class:list={classes}
+  >
     <slot />
   </a>
 ) : (

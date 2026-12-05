@@ -43,18 +43,18 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       </div>
     </div>
 
-    {/* Reserved slot for M4 sanitized public PDF download button */}
     <div class="flex shrink-0 flex-col items-start gap-1.5 sm:items-end" data-resume-pdf-slot>
       <Button
-        variant="secondary"
+        href="/assets/pdf/Resume_Ruchir_Attri.pdf"
+        download="Resume_Ruchir_Attri.pdf"
+        variant="primary"
         size="sm"
-        disabled={true}
-        ariaLabel="Public PDF download pending M4 release"
+        ariaLabel="Download PDF of sanitized public resume"
       >
-        Public PDF (M4)
+        Download PDF
       </Button>
       <span class="font-mono text-[0.68rem] uppercase tracking-[0.06em] text-ink-muted">
-        Sanitized PDF release queued
+        Sanitized public edition &middot; Letter PDF
       </span>
     </div>
   </header>
