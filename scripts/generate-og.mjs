@@ -503,7 +503,7 @@ const OG_TEMPLATE_HTML = `<!doctype html>
 
         <div class="footer">
           <div class="brand">
-            <span class="brand-name">${SITE.name}</span>
+            <span class="brand-name" id="og-brand-name"></span>
             <span class="brand-sep">&middot;</span>
             <span class="brand-host">ruchir321.github.io</span>
           </div>
@@ -585,6 +585,12 @@ async function main() {
 
     await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
+    await page.evaluate((brandName) => {
+      const brandNameEl = document.getElementById('og-brand-name');
+      if (brandNameEl) {
+        brandNameEl.textContent = brandName;
+      }
+    }, SITE.name);
 
     for (const card of cards) {
       await page.evaluate((payload) => {

@@ -1,20 +1,26 @@
-/* global document, window, localStorage, fetch */
+/* global document, window, localStorage, fetch, performance, PerformanceObserver, URL */
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { extname, join, resolve } from 'node:path';
+import { extname, join, resolve, sep } from 'node:path';
 import { chromium } from 'playwright-core';
 
 const require = createRequire(import.meta.url);
 const AXE_MIN_PATH = require.resolve('axe-core/axe.min.js');
 const DIST_DIR = resolve(process.cwd(), 'dist');
 
-const ROUTES = [
-  '/',
-  '/projects/',
+const FLAGSHIP_DIAGRAM_ROUTES = [
   '/projects/ckan-mcp-server/',
   '/projects/world-bicycle-day/',
   '/projects/kidney-paired-donation/',
+  '/projects/betting-against-beta/',
+  '/projects/freight-flow/',
+];
+
+const ROUTES = [
+  '/',
+  '/projects/',
+  ...FLAGSHIP_DIAGRAM_ROUTES,
   '/resume/',
   '/writing/',
   '/writing/portfolio-architecture/',
@@ -116,7 +122,7 @@ function startStaticServer() {
     const rel = decodedPath.replace(/^\/+/, '');
     let filePath = resolve(DIST_DIR, rel);
 
-    if (!filePath.startsWith(DIST_DIR)) {
+    if (filePath !== DIST_DIR && !filePath.startsWith(`${DIST_DIR}${sep}`)) {
       res.writeHead(403);
       res.end('Forbidden');
       return;
@@ -180,6 +186,132 @@ async function collectCspViolations(page) {
   return page.evaluate(() => {
     return window.__qaCspViolations ?? [];
   });
+}
+
+async function runAxeCheck(page, baseUrl, label, failures) {
+  const hasAxe = await page.evaluate(() => Boolean(window.axe));
+  if (!hasAxe) {
+    // Load axe-core from same-origin ('self') so strict CSP remains enforced
+    await page.addScriptTag({ url: `${baseUrl}/__qa__/axe.min.js` });
+  }
+
+  const axeResults = await page.evaluate(async () => {
+    return window.axe.run(document, {
+      runOnly: {
+        type: 'tag',
+        values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
+      },
+    });
+  });
+
+  for (const violation of axeResults.violations) {
+    const targets = violation.nodes
+      .slice(0, 3)
+      .map((node) => node.target.join(' '))
+      .join('; ');
+    failures.push(
+      `${label}: axe [${violation.impact}] ${violation.id} - ${violation.help} (${targets})`,
+    );
+  }
+}
+
+async function measureHomeLabPerformance(browser, baseUrl) {
+  const failures = [];
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+  });
+
+  await context.addInitScript(() => {
+    window.__qaPerf = { lcp: null, cls: 0 };
+    try {
+      const lcpObserver = new PerformanceObserver((list) => {
+        const entries = list.getEntries();
+        if (entries.length > 0) {
+          window.__qaPerf.lcp = entries[entries.length - 1].startTime;
+        }
+      });
+      lcpObserver.observe({ type: 'largest-contentful-paint', buffered: true });
+    } catch {
+      // Ignore if LCP PerformanceObserver is unavailable
+    }
+    try {
+      const clsObserver = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if (!entry.hadRecentInput) {
+            window.__qaPerf.cls += entry.value;
+          }
+        }
+      });
+      clsObserver.observe({ type: 'layout-shift', buffered: true });
+    } catch {
+      // Ignore if layout-shift PerformanceObserver is unavailable
+    }
+  });
+
+  const page = await context.newPage();
+  const requestUrls = [];
+  const externalRequests = [];
+
+  page.on('request', (request) => {
+    const url = request.url();
+    requestUrls.push(url);
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+      try {
+        if (new URL(url).origin !== baseUrl) {
+          externalRequests.push(url);
+        }
+      } catch {
+        externalRequests.push(url);
+      }
+    }
+  });
+
+  try {
+    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(150);
+
+    const metrics = await page.evaluate(() => {
+      const nav = performance.getEntriesByType('navigation')[0];
+      const paints = performance.getEntriesByType('paint');
+      const fcpEntry = paints.find((entry) => entry.name === 'first-contentful-paint');
+      const resources = performance.getEntriesByType('resource');
+      const jsDecodedBytes = resources
+        .filter((res) => res.initiatorType === 'script' || /\.m?js(?:\?|$)/i.test(res.name))
+        .reduce((sum, res) => sum + (res.decodedBodySize || 0), 0);
+
+      return {
+        fcpMs: fcpEntry ? Number(fcpEntry.startTime.toFixed(1)) : null,
+        lcpMs:
+          window.__qaPerf && window.__qaPerf.lcp !== null
+            ? Number(window.__qaPerf.lcp.toFixed(1))
+            : null,
+        cls: window.__qaPerf ? Number(window.__qaPerf.cls.toFixed(4)) : 0,
+        domContentLoadedMs: nav ? Number(nav.domContentLoadedEventEnd.toFixed(1)) : null,
+        jsDecodedBytes,
+      };
+    });
+
+    if (externalRequests.length > 0) {
+      failures.push(
+        `perf/home: detected ${externalRequests.length} external origin request(s): ${externalRequests.join(', ')}`,
+      );
+    }
+
+    return {
+      failures,
+      metrics: {
+        ...metrics,
+        requestCount: requestUrls.length,
+        externalOriginCount: externalRequests.length,
+      },
+    };
+  } catch (err) {
+    failures.push(`perf/home: ${err instanceof Error ? err.message : String(err)}`);
+    return { failures, metrics: null };
+  } finally {
+    await context.close();
+  }
 }
 
 function slugForRoute(route) {
@@ -354,6 +486,9 @@ async function runInteractiveChecks(browser, baseUrl) {
     const ckanResult = dialog.getByRole('button', { name: /CKAN MCP Server/i }).first();
     await ckanResult.waitFor({ state: 'visible', timeout: 10000 });
 
+    // WCAG 2.1 A/AA axe check while CommandPalette is open with search results rendered
+    await runAxeCheck(page, baseUrl, 'interactive/command-palette-open', failures);
+
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden', timeout: 5000 });
 
@@ -431,15 +566,53 @@ async function runInteractiveChecks(browser, baseUrl) {
       );
     }
 
-    // 4. DiagramZoom modal on flagship MDX case study (/projects/ckan-mcp-server/)
-    await page.goto(`${baseUrl}/projects/ckan-mcp-server/`, { waitUntil: 'networkidle' });
-    const flagshipExpand = page.getByRole('button', { name: /Expand diagram/i }).first();
-    await flagshipExpand.scrollIntoViewIfNeeded();
-    await flagshipExpand.waitFor({ state: 'visible', timeout: 5000 });
-    await flagshipExpand.click();
-    await dialog.waitFor({ state: 'visible', timeout: 5000 });
-    await page.getByRole('button', { name: /Close expanded diagram/i }).click();
-    await dialog.waitFor({ state: 'hidden', timeout: 5000 });
+    // 4. DiagramZoom modal + axe check + inline SVG integrity across all 5 Flagship project pages
+    for (const route of FLAGSHIP_DIAGRAM_ROUTES) {
+      await page.goto(`${baseUrl}${route}`, { waitUntil: 'networkidle' });
+      const diagramFigure = page.locator('[data-diagram-zoom]').first();
+      await diagramFigure.scrollIntoViewIfNeeded();
+      await diagramFigure.waitFor({ state: 'visible', timeout: 5000 });
+
+      const svgMetrics = await page.evaluate(() => {
+        const svg = document.querySelector('[data-diagram-zoom] svg[role="img"]');
+        if (!svg) {
+          return { found: false, width: 0, height: 0, invalidChildCount: 0, titleCount: 0 };
+        }
+        const rect = svg.getBoundingClientRect();
+        return {
+          found: true,
+          width: Math.round(rect.width),
+          height: Math.round(rect.height),
+          invalidChildCount: svg.querySelectorAll('p, ol').length,
+          titleCount: svg.querySelectorAll('title').length,
+        };
+      });
+
+      if (
+        !svgMetrics.found ||
+        svgMetrics.width < 250 ||
+        svgMetrics.height < 100 ||
+        svgMetrics.invalidChildCount > 0 ||
+        svgMetrics.titleCount < 1
+      ) {
+        failures.push(
+          `interactive/diagram(${route}): invalid inline SVG inside DiagramZoom (found=${svgMetrics.found}, width=${svgMetrics.width}, height=${svgMetrics.height}, invalidPOrOl=${svgMetrics.invalidChildCount}, titleCount=${svgMetrics.titleCount})`,
+        );
+      }
+
+      if (route === '/projects/ckan-mcp-server/') {
+        const flagshipExpand = page.getByRole('button', { name: /Expand diagram/i }).first();
+        await flagshipExpand.waitFor({ state: 'visible', timeout: 5000 });
+        await flagshipExpand.click();
+        await dialog.waitFor({ state: 'visible', timeout: 5000 });
+
+        // WCAG 2.1 A/AA axe check while DiagramZoom dialog is open
+        await runAxeCheck(page, baseUrl, 'interactive/diagram-zoom-open', failures);
+
+        await page.getByRole('button', { name: /Close expanded diagram/i }).click();
+        await dialog.waitFor({ state: 'hidden', timeout: 5000 });
+      }
+    }
 
     // 5. DiagramZoom modal on /design-system/
     await page.goto(`${baseUrl}/design-system/`, { waitUntil: 'networkidle' });
@@ -492,9 +665,17 @@ async function main() {
       args: ['--no-sandbox', '--disable-dev-shm-usage'],
     });
 
+    const perf = await measureHomeLabPerformance(browser, baseUrl);
     const matrix = await runAuditMatrix(browser, baseUrl, screenshotsDir);
     const interactiveFailures = await runInteractiveChecks(browser, baseUrl);
-    const allFailures = [...matrix.failures, ...interactiveFailures];
+    const allFailures = [...perf.failures, ...matrix.failures, ...interactiveFailures];
+
+    if (perf.metrics) {
+      const jsKb = (perf.metrics.jsDecodedBytes / 1024).toFixed(1);
+      console.log(
+        `Lab performance (/ desktop dark): FCP=${perf.metrics.fcpMs ?? 'n/a'}ms, LCP=${perf.metrics.lcpMs ?? 'n/a'}ms, CLS=${perf.metrics.cls}, DOMContentLoaded=${perf.metrics.domContentLoadedMs ?? 'n/a'}ms, JS=${jsKb} KB decoded (${perf.metrics.jsDecodedBytes} B), requests=${perf.metrics.requestCount} (${perf.metrics.externalOriginCount} external origins).`,
+      );
+    }
 
     if (allFailures.length > 0) {
       console.error(`Browser QA failed (${allFailures.length} issue(s)):`);
@@ -506,7 +687,7 @@ async function main() {
     }
 
     console.log(
-      `Browser QA passed (${executablePath ?? 'playwright-default'}): ${matrix.checksCompleted} route/viewport/theme checks (axe WCAG 2.1 AA, CSP, console, overflow) + interactive ThemeToggle, CommandPalette/Pagefind, resume.md, and DiagramZoom checks.`,
+      `Browser QA passed (${executablePath ?? 'playwright-default'}): ${matrix.checksCompleted} route/viewport/theme checks (axe WCAG 2.1 AA, CSP, console, overflow) + interactive ThemeToggle, CommandPalette/Pagefind (open-dialog axe), resume.md, all 5 flagship DiagramZoom SVGs (open-dialog axe), and lab performance checks.`,
     );
   } finally {
     if (browser) {

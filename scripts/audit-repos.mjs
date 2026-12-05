@@ -76,12 +76,14 @@ function loadDenylist(denylistPath) {
 
 function parseGitHubNwo(remoteUrl) {
   const trimmed = remoteUrl.trim();
-  const sshMatch = trimmed.match(/^git@github\.com:([^/]+)\/([^/]+?)(?:\.git)?$/i);
+  const sshMatch = trimmed.match(
+    /^git@github\.com:([A-Za-z0-9][A-Za-z0-9_.-]*)\/([A-Za-z0-9][A-Za-z0-9_.-]*?)(?:\.git)?$/i,
+  );
   if (sshMatch) {
     return `${sshMatch[1]}/${sshMatch[2]}`;
   }
   const httpsMatch = trimmed.match(
-    /^https?:\/\/(?:[^@]+@)?github\.com\/([^/]+)\/([^/]+?)(?:\.git)?\/?$/i,
+    /^https?:\/\/(?:[^@]+@)?github\.com\/([A-Za-z0-9][A-Za-z0-9_.-]*)\/([A-Za-z0-9][A-Za-z0-9_.-]*?)(?:\.git)?\/?$/i,
   );
   if (httpsMatch) {
     return `${httpsMatch[1]}/${httpsMatch[2]}`;

@@ -234,7 +234,10 @@ function renderResumeMarkdown() {
 
   lines.push('## Education', '');
   for (const edu of RESUME.education) {
-    lines.push(`### ${edu.degree}, ${edu.area}`);
+    const degreeLabel = edu.degree.toLowerCase().includes(edu.area.toLowerCase())
+      ? edu.degree
+      : `${edu.degree}, ${edu.area}`;
+    lines.push(`### ${degreeLabel}`);
     lines.push(
       `*${edu.institution} (${edu.location}) | ${edu.startDate} to ${edu.endDate}${edu.gpa ? ` | GPA ${edu.gpa}` : ''}*`,
     );

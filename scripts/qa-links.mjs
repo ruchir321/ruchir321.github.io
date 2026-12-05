@@ -1,6 +1,6 @@
 import { Buffer } from 'node:buffer';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { extname, join, posix, resolve } from 'node:path';
+import { extname, join, posix, resolve, sep } from 'node:path';
 
 const DIST_DIR = resolve(process.cwd(), 'dist');
 const SITE_ORIGIN = 'https://ruchir321.github.io';
@@ -52,7 +52,7 @@ function resolveDistTarget(urlPath) {
   const rel = normalized.replace(/^\/+/, '');
   const candidate = resolve(DIST_DIR, rel);
 
-  if (!candidate.startsWith(DIST_DIR)) {
+  if (candidate !== DIST_DIR && !candidate.startsWith(`${DIST_DIR}${sep}`)) {
     return false;
   }
 
@@ -142,7 +142,7 @@ function resolveDistFilePath(urlPath) {
 
   const rel = normalized.replace(/^\/+/, '');
   const candidate = resolve(DIST_DIR, rel);
-  if (!candidate.startsWith(DIST_DIR)) {
+  if (candidate !== DIST_DIR && !candidate.startsWith(`${DIST_DIR}${sep}`)) {
     return null;
   }
 

@@ -234,6 +234,7 @@
   border-collapse: collapse;
   font-size: 0.9375rem;
   line-height: 1.55;
+  overflow-wrap: break-word;
 }
 
 .prose-editorial thead th {
@@ -253,6 +254,22 @@
   border-bottom: 1px solid var(--border-hairline);
   padding: 0.7rem 0.85rem;
   vertical-align: top;
+}
+
+@media (max-width: 640px) {
+  .prose-editorial table {
+    font-size: 0.8125rem;
+  }
+
+  .prose-editorial thead th {
+    padding: 0.5rem 0.45rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.03em;
+  }
+
+  .prose-editorial tbody td {
+    padding: 0.5rem 0.45rem;
+  }
 }
 
 .prose-editorial hr {

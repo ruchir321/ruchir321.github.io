@@ -113,13 +113,19 @@ function main() {
       year: row.year === null || row.year === undefined ? null : Number(row.year),
       rating: row.rating === null || row.rating === undefined ? null : Number(row.rating),
       status: String(row.status ?? '').trim(),
+      note: '',
     }))
     .filter((item) => item.title.length > 0);
 
   const payload = {
     updatedAt: new Date().toISOString().slice(0, 10),
-    count: items.length,
-    items,
+    shelves: [
+      {
+        id: 'public',
+        title: 'Public shelf',
+        items,
+      },
+    ],
   };
 
   const json = `${JSON.stringify(payload, null, 2)}\n`;

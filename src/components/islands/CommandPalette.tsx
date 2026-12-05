@@ -153,13 +153,6 @@ export default function CommandPalette({ mode = 'full', className = '' }: Comman
   }, [open, ensurePagefind]);
 
   useEffect(() => {
-    document.documentElement.classList.toggle('overflow-hidden', open);
-    return () => {
-      document.documentElement.classList.remove('overflow-hidden');
-    };
-  }, [open]);
-
-  useEffect(() => {
     if (!open) {
       return;
     }
@@ -449,10 +442,10 @@ export default function CommandPalette({ mode = 'full', className = '' }: Comman
             <Dialog.Close asChild>
               <button
                 type="button"
-                aria-label="Close command palette"
                 className="shrink-0 cursor-pointer rounded-sm border border-border-hairline bg-bg-surface px-2 py-0.5 font-mono text-[0.68rem] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
               >
-                ESC
+                <span aria-hidden="true">ESC</span>
+                <span className="sr-only">Close command palette</span>
               </button>
             </Dialog.Close>
           </div>
@@ -479,14 +472,15 @@ export default function CommandPalette({ mode = 'full', className = '' }: Comman
                   <p className="px-3 py-1.5 font-mono text-[0.68rem] font-medium uppercase tracking-[0.08em] text-ink-muted">
                     {group}
                   </p>
-                  <ul role="listbox" aria-label={group} className="space-y-0.5">
+                  <ul aria-label={group} className="space-y-0.5">
                     {groupItems.map((item) => {
                       const flatIndex = allItems.findIndex((candidate) => candidate.id === item.id);
                       const isActive = flatIndex === activeIndex;
                       return (
-                        <li key={item.id} role="option" aria-selected={isActive}>
+                        <li key={item.id}>
                           <button
                             type="button"
+                            aria-current={isActive ? 'true' : undefined}
                             onMouseEnter={() => setActiveIndex(flatIndex)}
                             onClick={item.run}
                             className={[

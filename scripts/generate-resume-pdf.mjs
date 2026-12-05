@@ -131,12 +131,15 @@ function renderResumeHtml(tokensCss) {
     .join('');
 
   const educationHtml = education
-    .map(
-      (edu) => `
+    .map((edu) => {
+      const degreeLabel = edu.degree.toLowerCase().includes(edu.area.toLowerCase())
+        ? edu.degree
+        : `${edu.degree}, ${edu.area}`;
+      return `
       <article class="entry compact">
         <div class="entry-head">
           <div class="entry-title-group">
-            <h3>${escapeHtml(edu.degree)}, ${escapeHtml(edu.area)}</h3>
+            <h3>${escapeHtml(degreeLabel)}</h3>
             <span class="org">${escapeHtml(edu.institution)}</span>
           </div>
           <div class="entry-meta">
@@ -149,8 +152,8 @@ function renderResumeHtml(tokensCss) {
             ? `<p class="coursework"><strong>Coursework:</strong> ${escapeHtml(edu.courses.join(', '))}</p>`
             : ''
         }
-      </article>`,
-    )
+      </article>`;
+    })
     .join('');
 
   const skillsHtml = skills

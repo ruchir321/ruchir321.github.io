@@ -210,7 +210,7 @@ export const RESUME: ResumeData = {
       summary:
         'Model Context Protocol server bridging LLMs with public CKAN open data portals; Toronto Open Data Awards honorable mention for Innovation.',
       highlights: [
-        'Architected a Python MCP server with 13+ asynchronous tools and context-aware prompts using FastMCP and Pydantic.',
+        'Architected a read-only Python FastMCP 3.x server with 8 default tools (16 total with opt-in flag), SSRF-safe document crawling, built-in BM25 search, and 78 offline tests.',
         'Earned an honorable mention for Innovation at the Toronto Open Data Awards.',
       ],
       startDate: '2026-01',

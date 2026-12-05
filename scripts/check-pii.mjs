@@ -364,9 +364,11 @@ function extractPdfText(pdfBuffer) {
 
   // Fallback ASCII scan of raw uncompressed text outside binary blobs
   const asciiRuns = rawLatin1.match(/[A-Za-z0-9@._/:+-]{6,}/g) ?? [];
-  extractedParts.push(asciiRuns.join(' '));
 
-  return extractedParts.join('\n');
+  return {
+    decodedText: extractedParts.join('\n'),
+    fallbackText: asciiRuns.join(' '),
+  };
 }
 
 function collectFiles(dir, out = { textFiles: [], pdfFiles: [] }) {
@@ -414,8 +416,9 @@ function main() {
     }
 
     const pdfBuffer = readFileSync(pdfPath);
-    const extracted = normalizeText(extractPdfText(pdfBuffer));
-    if (extracted.trim().length < 40) {
+    const { decodedText, fallbackText } = extractPdfText(pdfBuffer);
+    const normalizedDecoded = normalizeText(decodedText);
+    if (normalizedDecoded.trim().length < 40) {
       findings.push({
         file: relPath,
         rule: 'pdf-text-extraction-empty (refusing to pass unscanned PDF)',
@@ -423,6 +426,7 @@ function main() {
       continue;
     }
 
+    const extracted = `${normalizedDecoded}\n${normalizeText(fallbackText)}`;
     for (const rule of rules) {
       if (rule.pattern.test(extracted)) {
         findings.push({ file: relPath, rule: `pdf:${rule.label}` });

@@ -106,7 +106,12 @@ export default function DiagramZoom({
             </Dialog.Close>
           </div>
 
-          <div className="flex-1 overflow-auto bg-bg-surface p-6">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label={`Expanded diagram: ${title}`}
+            className="flex-1 overflow-auto bg-bg-surface p-6 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring-focus"
+          >
             <div className="mx-auto w-full min-w-[32rem]">{children}</div>
           </div>
         </Dialog.Content>

@@ -1,0 +1,380 @@
+---
+// Architecture diagram for CKAN MCP Server v1.3.0
+---
+
+<svg
+  viewBox="0 0 780 260"
+  role="img"
+  aria-label="Architecture diagram of CKAN MCP Server v1.3.0 showing MCP client and Agent Skill connecting to 8 default read-only FastMCP tools, 8 gated tools, the CKAN Action API, and an SSRF-safe document crawler with built-in BM25 ranking"
+  class="h-auto w-full"
+>
+  <title>CKAN MCP Server v1.3.0 architecture</title>
+  <defs>
+    <marker
+      id="ckan-arrow-accent"
+      viewBox="0 0 10 10"
+      refX="8.5"
+      refY="5"
+      markerWidth="6.5"
+      markerHeight="6.5"
+      orient="auto-start-reverse"
+    >
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--accent-primary)"></path>
+    </marker>
+    <marker
+      id="ckan-arrow-muted"
+      viewBox="0 0 10 10"
+      refX="8.5"
+      refY="5"
+      markerWidth="6.5"
+      markerHeight="6.5"
+      orient="auto-start-reverse"
+    >
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--border-strong)"></path>
+    </marker>
+  </defs>
+
+  <rect
+    x="16"
+    y="28"
+    width="180"
+    height="204"
+    rx="10"
+    fill="var(--bg-elevated)"
+    stroke="var(--border-strong)"
+    stroke-width="1.5"
+  ></rect>
+  <text
+    x="106"
+    y="56"
+    text-anchor="middle"
+    fill="var(--ink-primary)"
+    font-size="13"
+    font-family="var(--font-sans)"
+    font-weight="600"
+  >
+    MCP Client &amp; LLM
+  </text>
+
+  <rect
+    x="30"
+    y="74"
+    width="152"
+    height="142"
+    rx="8"
+    fill="var(--accent-soft)"
+    stroke="var(--accent-primary)"
+    stroke-width="1.25"
+  ></rect>
+  <text
+    x="106"
+    y="98"
+    text-anchor="middle"
+    fill="var(--ink-primary)"
+    font-size="11.5"
+    font-family="var(--font-mono)"
+    font-weight="600"
+  >
+    SKILL.md
+  </text>
+  <text
+    x="106"
+    y="116"
+    text-anchor="middle"
+    fill="var(--ink-secondary)"
+    font-size="9.5"
+    font-family="var(--font-sans)"
+  >
+    Progressive disclosure
+  </text>
+  <text
+    x="106"
+    y="142"
+    text-anchor="middle"
+    fill="var(--accent-primary)"
+    font-size="10.5"
+    font-family="var(--font-mono)"
+  >
+    1. discover
+  </text>
+  <text
+    x="106"
+    y="162"
+    text-anchor="middle"
+    fill="var(--accent-primary)"
+    font-size="10.5"
+    font-family="var(--font-mono)"
+  >
+    2. inspect
+  </text>
+  <text
+    x="106"
+    y="182"
+    text-anchor="middle"
+    fill="var(--accent-primary)"
+    font-size="10.5"
+    font-family="var(--font-mono)"
+  >
+    3. query
+  </text>
+  <text
+    x="106"
+    y="202"
+    text-anchor="middle"
+    fill="var(--accent-primary)"
+    font-size="10.5"
+    font-family="var(--font-mono)"
+  >
+    4. ground
+  </text>
+
+  <line
+    x1="196"
+    y1="130"
+    x2="244"
+    y2="130"
+    stroke="var(--accent-primary)"
+    stroke-width="1.75"
+    marker-end="url(#ckan-arrow-accent)"
+  ></line>
+
+  <rect
+    x="248"
+    y="18"
+    width="236"
+    height="224"
+    rx="10"
+    fill="var(--bg-elevated)"
+    stroke="var(--accent-primary)"
+    stroke-width="1.5"
+  ></rect>
+  <text
+    x="366"
+    y="44"
+    text-anchor="middle"
+    fill="var(--ink-primary)"
+    font-size="13"
+    font-family="var(--font-sans)"
+    font-weight="600"
+  >
+    FastMCP 3.4+ Server
+  </text>
+
+  <rect
+    x="262"
+    y="58"
+    width="208"
+    height="104"
+    rx="8"
+    fill="var(--bg-surface)"
+    stroke="var(--border-strong)"
+    stroke-width="1.25"
+  ></rect>
+  <text
+    x="366"
+    y="80"
+    text-anchor="middle"
+    fill="var(--ink-primary)"
+    font-size="11.5"
+    font-family="var(--font-sans)"
+    font-weight="600"
+  >
+    8 Read-Only Default Tools
+  </text>
+  <text
+    x="366"
+    y="102"
+    text-anchor="middle"
+    fill="var(--ink-secondary)"
+    font-size="9.75"
+    font-family="var(--font-mono)"
+  >
+    package_search / package_show
+  </text>
+  <text
+    x="366"
+    y="120"
+    text-anchor="middle"
+    fill="var(--ink-secondary)"
+    font-size="9.75"
+    font-family="var(--font-mono)"
+  >
+    dataset_schema / preview
+  </text>
+  <text
+    x="366"
+    y="138"
+    text-anchor="middle"
+    fill="var(--ink-secondary)"
+    font-size="9.75"
+    font-family="var(--font-mono)"
+  >
+    datastore_search
+  </text>
+  <text
+    x="366"
+    y="154"
+    text-anchor="middle"
+    fill="var(--ink-muted)"
+    font-size="9.5"
+    font-family="var(--font-mono)"
+  >
+    fetch_docs / search_docs / web
+  </text>
+
+  <rect
+    x="262"
+    y="174"
+    width="208"
+    height="54"
+    rx="8"
+    fill="var(--bg-canvas)"
+    stroke="var(--border-hairline)"
+    stroke-dasharray="4 3"
+    stroke-width="1.25"
+  ></rect>
+  <text
+    x="366"
+    y="196"
+    text-anchor="middle"
+    fill="var(--ink-muted)"
+    font-size="10.5"
+    font-family="var(--font-sans)"
+    font-weight="600"
+  >
+    8 Gated Tools (opt-in)
+  </text>
+  <text
+    x="366"
+    y="215"
+    text-anchor="middle"
+    fill="var(--ink-muted)"
+    font-size="9.5"
+    font-family="var(--font-mono)"
+  >
+    CKAN_EXPOSE_ALL_TOOLS=1
+  </text>
+
+  <line
+    x1="484"
+    y1="88"
+    x2="534"
+    y2="68"
+    stroke="var(--border-strong)"
+    stroke-width="1.5"
+    marker-end="url(#ckan-arrow-muted)"
+  ></line>
+  <line
+    x1="484"
+    y1="154"
+    x2="534"
+    y2="178"
+    stroke="var(--accent-primary)"
+    stroke-width="1.75"
+    marker-end="url(#ckan-arrow-accent)"
+  ></line>
+
+  <rect
+    x="540"
+    y="18"
+    width="224"
+    height="92"
+    rx="10"
+    fill="var(--bg-elevated)"
+    stroke="var(--border-strong)"
+    stroke-width="1.5"
+  ></rect>
+  <text
+    x="652"
+    y="46"
+    text-anchor="middle"
+    fill="var(--ink-primary)"
+    font-size="12.5"
+    font-family="var(--font-sans)"
+    font-weight="600"
+  >
+    CKAN Action API
+  </text>
+  <text
+    x="652"
+    y="70"
+    text-anchor="middle"
+    fill="var(--ink-secondary)"
+    font-size="10"
+    font-family="var(--font-mono)"
+  >
+    aiohttp async client
+  </text>
+  <text
+    x="652"
+    y="90"
+    text-anchor="middle"
+    fill="var(--ink-muted)"
+    font-size="9.75"
+    font-family="var(--font-mono)"
+  >
+    packages + datastore rows
+  </text>
+
+  <rect
+    x="540"
+    y="126"
+    width="224"
+    height="116"
+    rx="10"
+    fill="var(--bg-elevated)"
+    stroke="var(--accent-primary)"
+    stroke-width="1.5"
+  ></rect>
+  <text
+    x="652"
+    y="152"
+    text-anchor="middle"
+    fill="var(--ink-primary)"
+    font-size="12.5"
+    font-family="var(--font-sans)"
+    font-weight="600"
+  >
+    SSRF-Safe Crawler + BM25
+  </text>
+  <text
+    x="652"
+    y="174"
+    text-anchor="middle"
+    fill="var(--accent-primary)"
+    font-size="9.75"
+    font-family="var(--font-mono)"
+  >
+    is_safe_url + DNS guard
+  </text>
+  <text
+    x="652"
+    y="192"
+    text-anchor="middle"
+    fill="var(--ink-secondary)"
+    font-size="9.75"
+    font-family="var(--font-mono)"
+  >
+    PublicAddressResolver
+  </text>
+  <text
+    x="652"
+    y="210"
+    text-anchor="middle"
+    fill="var(--ink-secondary)"
+    font-size="9.5"
+    font-family="var(--font-mono)"
+  >
+    60k crawl / 30k page cap
+  </text>
+  <text
+    x="652"
+    y="228"
+    text-anchor="middle"
+    fill="var(--ink-muted)"
+    font-size="9.5"
+    font-family="var(--font-mono)"
+  >
+    1,200-char chunks, zero numpy
+  </text>
+</svg>

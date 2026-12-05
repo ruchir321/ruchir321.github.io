@@ -134,7 +134,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             </div>
 
             <h3 class="font-display text-xl font-medium text-ink-primary">
-              {edu.degree}, {edu.area}
+              {edu.degree.toLowerCase().includes(edu.area.toLowerCase())
+                ? edu.degree
+                : `${edu.degree}, ${edu.area}`}
             </h3>
 
             <p class="text-sm text-ink-secondary">
