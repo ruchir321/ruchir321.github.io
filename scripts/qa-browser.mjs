@@ -394,6 +394,43 @@ async function runInteractiveChecks(browser, baseUrl) {
       );
     }
 
+    const rssFetch = await page.evaluate(async () => {
+      const response = await fetch('/rss.xml');
+      const text = await response.text();
+      return {
+        status: response.status,
+        contentType: response.headers.get('content-type') ?? '',
+        hasRssRoot: text.includes('<rss') && text.includes('<channel>'),
+        itemCount: (text.match(/<item>/g) ?? []).length,
+      };
+    });
+
+    if (rssFetch.status !== 200 || !rssFetch.hasRssRoot || rssFetch.itemCount < 1) {
+      failures.push(
+        `interactive/rss.xml: expected HTTP 200 RSS feed with items, got HTTP ${rssFetch.status} (hasRssRoot=${rssFetch.hasRssRoot}, items=${rssFetch.itemCount})`,
+      );
+    }
+
+    const ogFetch = await page.evaluate(async () => {
+      const response = await fetch('/og/default.png');
+      const buf = await response.arrayBuffer();
+      return {
+        status: response.status,
+        contentType: response.headers.get('content-type') ?? '',
+        bytes: buf.byteLength,
+      };
+    });
+
+    if (
+      ogFetch.status !== 200 ||
+      !ogFetch.contentType.includes('image/png') ||
+      ogFetch.bytes < 5000
+    ) {
+      failures.push(
+        `interactive/og-default: expected HTTP 200 PNG, got HTTP ${ogFetch.status} (${ogFetch.contentType}, ${ogFetch.bytes} bytes)`,
+      );
+    }
+
     // 4. DiagramZoom modal on flagship MDX case study (/projects/ckan-mcp-server/)
     await page.goto(`${baseUrl}/projects/ckan-mcp-server/`, { waitUntil: 'networkidle' });
     const flagshipExpand = page.getByRole('button', { name: /Expand diagram/i }).first();

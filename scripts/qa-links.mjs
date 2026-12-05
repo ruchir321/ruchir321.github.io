@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, posix, resolve } from 'node:path';
 
@@ -12,9 +13,15 @@ const REQUIRED_FILES = [
   'llms-full.txt',
   'resume.md',
   'reading.md',
+  'rss.xml',
+  'sitemap-index.xml',
+  'sitemap-0.xml',
+  'og/default.png',
   'pagefind/pagefind.js',
   'assets/pdf/Resume_Ruchir_Attri.pdf',
 ];
+
+const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 function collectHtmlFiles(dir, out = []) {
   for (const entry of readdirSync(dir)) {
@@ -120,6 +127,71 @@ function extractHtmlLinks(html) {
   return links;
 }
 
+function resolveDistFilePath(urlPath) {
+  const cleaned = urlPath.split('#')[0].split('?')[0];
+  if (!cleaned) {
+    return null;
+  }
+
+  let normalized;
+  try {
+    normalized = decodeURIComponent(cleaned);
+  } catch {
+    normalized = cleaned;
+  }
+
+  const rel = normalized.replace(/^\/+/, '');
+  const candidate = resolve(DIST_DIR, rel);
+  if (!candidate.startsWith(DIST_DIR)) {
+    return null;
+  }
+
+  if (existsSync(candidate) && statSync(candidate).isFile()) {
+    return candidate;
+  }
+  return null;
+}
+
+function isValidPngFile(filePath) {
+  const stat = statSync(filePath);
+  if (stat.size < PNG_MAGIC.length) {
+    return false;
+  }
+  const head = readFileSync(filePath).subarray(0, PNG_MAGIC.length);
+  return head.equals(PNG_MAGIC);
+}
+
+function extractMetaUrlEntries(html) {
+  const entries = [];
+  const metaRegex = /<meta\b[^>]*>/gi;
+  let match = metaRegex.exec(html);
+  while (match !== null) {
+    const tag = match[0];
+    const keyMatch = tag.match(/\b(?:property|name)\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+    const contentMatch = tag.match(/\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+    if (keyMatch && contentMatch) {
+      const key = (keyMatch[1] ?? keyMatch[2] ?? '').toLowerCase();
+      const content = (contentMatch[1] ?? contentMatch[2] ?? '').trim();
+      if (key === 'og:image' || key === 'twitter:image' || key === 'og:url') {
+        entries.push({ key, content });
+      }
+    }
+    match = metaRegex.exec(html);
+  }
+  return entries;
+}
+
+function extractXmlTagValues(xml, tagName) {
+  const values = [];
+  const regex = new RegExp(`<${tagName}>([^<]+)</${tagName}>`, 'gi');
+  let match = regex.exec(xml);
+  while (match !== null) {
+    values.push(match[1].trim());
+    match = regex.exec(xml);
+  }
+  return values;
+}
+
 function extractLlmsUrls(llmsContent) {
   const urls = [];
   const urlRegex = /https:\/\/ruchir321\.github\.io[^\s)"'<>]*/g;
@@ -151,6 +223,7 @@ function main() {
 
   const htmlFiles = collectHtmlFiles(DIST_DIR);
   let checkedHtmlLinks = 0;
+  let checkedMetaUrls = 0;
 
   for (const filePath of htmlFiles) {
     const relPath = filePath.slice(DIST_DIR.length + 1);
@@ -165,6 +238,73 @@ function main() {
       checkedHtmlLinks += 1;
       if (!resolveDistTarget(targetPath)) {
         errors.push(`${relPath}: broken internal link "${rawLink}" (resolved "${targetPath}")`);
+      }
+    }
+
+    const metaEntries = extractMetaUrlEntries(html);
+    for (const { key, content } of metaEntries) {
+      checkedMetaUrls += 1;
+      if (!content.startsWith(`${SITE_ORIGIN}/`) && content !== SITE_ORIGIN) {
+        errors.push(`${relPath}: ${key} must be an absolute ${SITE_ORIGIN} URL (got "${content}")`);
+        continue;
+      }
+      const targetPath = content.slice(SITE_ORIGIN.length) || '/';
+      if (key === 'og:url') {
+        if (!resolveDistTarget(targetPath)) {
+          errors.push(`${relPath}: ${key} target does not exist in dist/ -> ${content}`);
+        }
+      } else {
+        const assetFile = resolveDistFilePath(targetPath);
+        if (!assetFile) {
+          errors.push(`${relPath}: ${key} asset missing in dist/ -> ${content}`);
+        } else if (extname(assetFile).toLowerCase() === '.png' && !isValidPngFile(assetFile)) {
+          errors.push(`${relPath}: ${key} is not a valid PNG file -> ${content}`);
+        }
+      }
+    }
+  }
+
+  const rssPath = join(DIST_DIR, 'rss.xml');
+  let checkedRssLinks = 0;
+  if (existsSync(rssPath)) {
+    const rssXml = readFileSync(rssPath, 'utf8');
+    const rssLinks = extractXmlTagValues(rssXml, 'link').filter(
+      (value) => value.startsWith(`${SITE_ORIGIN}/`) || value === SITE_ORIGIN,
+    );
+    if (rssLinks.length < 2) {
+      errors.push(`rss.xml: expected channel and item links under ${SITE_ORIGIN}`);
+    }
+    for (const link of rssLinks) {
+      const targetPath = link.slice(SITE_ORIGIN.length) || '/';
+      checkedRssLinks += 1;
+      if (!resolveDistTarget(targetPath)) {
+        errors.push(`rss.xml: link target missing in dist/ -> ${link}`);
+      }
+    }
+  }
+
+  const sitemapPath = join(DIST_DIR, 'sitemap-0.xml');
+  let checkedSitemapUrls = 0;
+  if (existsSync(sitemapPath)) {
+    const sitemapXml = readFileSync(sitemapPath, 'utf8');
+    const locs = extractXmlTagValues(sitemapXml, 'loc');
+    if (locs.length === 0) {
+      errors.push('sitemap-0.xml: contains zero <loc> entries');
+    }
+    for (const loc of locs) {
+      if (loc.includes('/design-system/')) {
+        errors.push(
+          `sitemap-0.xml: non-indexable route /design-system/ must be excluded -> ${loc}`,
+        );
+      }
+      if (!loc.startsWith(`${SITE_ORIGIN}/`) && loc !== SITE_ORIGIN) {
+        errors.push(`sitemap-0.xml: unexpected origin -> ${loc}`);
+        continue;
+      }
+      const targetPath = loc.slice(SITE_ORIGIN.length) || '/';
+      checkedSitemapUrls += 1;
+      if (!resolveDistTarget(targetPath)) {
+        errors.push(`sitemap-0.xml: <loc> target missing in dist/ -> ${loc}`);
       }
     }
   }
@@ -196,7 +336,7 @@ function main() {
   }
 
   console.log(
-    `Link QA passed: verified ${checkedHtmlLinks} internal HTML link(s) across ${htmlFiles.length} HTML file(s) and ${checkedLlmsUrls} URL(s) in llms.txt.`,
+    `Link QA passed: verified ${checkedHtmlLinks} internal HTML link(s), ${checkedMetaUrls} OG/Twitter meta URL(s) across ${htmlFiles.length} HTML file(s), ${checkedLlmsUrls} llms.txt URL(s), ${checkedRssLinks} RSS link(s), and ${checkedSitemapUrls} sitemap URL(s).`,
   );
 }
 

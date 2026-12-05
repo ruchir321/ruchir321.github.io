@@ -394,6 +394,7 @@ function renderLlmsTxt(projects, writing) {
     '',
     `- [Resume](${SITE.url}/resume.md): Work experience, education, technical skills, and project highlights.`,
     `- [Reading shelf](${SITE.url}/reading.md): Technical books and essays with short notes.`,
+    `- [RSS feed](${SITE.url}/rss.xml): Syndication feed of published writing and flagship project case studies.`,
     `- [Full site context](${SITE.url}/llms-full.txt): Single-file plain Markdown export of bio, resume, published projects, writing, and reading.`,
     '',
     '## Projects',

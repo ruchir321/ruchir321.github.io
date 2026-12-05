@@ -15,6 +15,7 @@ const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort(
   title={`Writing | ${SITE.name}`}
   description="Technical notes and essays on AI systems, evaluation harnesses, and web architecture."
   containerSize="narrow"
+  ogImage="/og/writing.png"
 >
   <header class="space-y-3">
     <SectionHeader
