@@ -39,6 +39,8 @@ export interface ResumeProject {
   startDate: string;
   endDate: string;
   url?: string;
+  /** Whether to include this project in the 2-page PDF edition (defaults to true). */
+  includeInPdf?: boolean;
 }
 
 export interface ResumeData {
@@ -61,38 +63,39 @@ export interface ResumeData {
 export const RESUME: ResumeData = {
   basics: {
     name: 'Ruchir Attri',
-    label: 'AI Engineer & Data Scientist',
+    label: 'AI, ML & Data Systems Engineer',
     email: 'ruchir.attri99@gmail.com',
     url: 'https://ruchir321.github.io',
     location: 'Toronto, ON',
     summary:
-      'AI Engineer with 3+ years of hands-on ML experience across Accenture, CIBC, and production LLM systems, building agentic workflows, RAG pipelines, MCP servers, LLM evaluations, and NLP pipelines.',
+      'AI engineer with 3+ years of hands-on machine learning and AI experience across Accenture, CIBC, and production LLM systems. Builds agentic workflows, RAG pipelines, and Model Context Protocol (MCP) tool servers with automated evaluations, observability, and human review. Shipped spaCy and BERT NLP models for Fortune 500 clients and modeled 14 million CIBC client records with SHAP.',
     profiles: [
-      {
-        network: 'LinkedIn',
-        username: 'ruchirattri',
-        url: 'https://www.linkedin.com/in/ruchirattri/',
-      },
       {
         network: 'GitHub',
         username: 'ruchir321',
         url: 'https://github.com/ruchir321',
       },
+      {
+        network: 'LinkedIn',
+        username: 'ruchirattri',
+        url: 'https://www.linkedin.com/in/ruchirattri/',
+      },
     ],
   },
   work: [
     {
-      organization: 'Canadian Imperial Bank of Commerce',
+      organization: 'CIBC',
       position: 'Data Scientist',
       location: 'Toronto, ON',
       url: 'https://www.cibc.com',
       startDate: '2024-09',
       endDate: '2024-12',
       summary:
-        'Built high-dimensional credit risk training datasets and explainable tree and ensemble classifiers in Python and SAS Enterprise Miner.',
+        'Modeled customer behavior across 14 million CIBC client records and built SHAP-explainable classifiers to guide credit product acquisition and retention strategy.',
       highlights: [
-        'Engineered 250+ features by joining 14M+ client records with Netezza payments and marketing signals across 10+ tables using SQL and Python.',
-        'Developed explainable decision tree, random forest, and gradient boosted classifiers in scikit-learn and SAS Enterprise Miner with SHAP explainability.',
+        'Modeled customer behavior in SAS Enterprise Miner and Python and recommended high-signal predictive attributes to marketing to guide credit product acquisition and retention strategy.',
+        'Synthesized a 250+ feature training dataset from Environics, Manifold, Netezza payments, and 14 million CIBC client records in SAS SQL via joins across 10+ Customer Information Warehouse (CIW) tables.',
+        'Applied SHAP analysis to scikit-learn decision tree, random forest, and gradient boosted classifiers to clarify decision variables and client segment drivers for marketing stakeholders.',
       ],
     },
     {
@@ -103,12 +106,13 @@ export const RESUME: ResumeData = {
       startDate: '2021-07',
       endDate: '2023-07',
       summary:
-        'Built PII detection NLP pipelines, cloud data connectors, and classification ensembles for a Fortune 500 data governance SaaS product.',
+        'Built production NLP sensitive-data detection pipelines, enterprise cloud data connectors, and cost-optimized AWS architecture for a Fortune 500 data governance platform.',
       highlights: [
-        'Architected a PII detection pipeline combining spaCy, BERT, and rule-based matchers in Python, raising compliance detection accuracy by 60%.',
-        'Built 10+ automated connectors across Snowflake, AWS Redshift, Azure CosmosDB, SharePoint, and Jira while reducing AWS EC2/S3 spend by $3,000/month.',
-        'Optimized XGBoost classification by aggregating calibrated confidence scores across multiple models.',
-        'Served as Scrum Master for an 8-person team across India and Costa Rica, lifting sprint velocity by 50%.',
+        'Improved sensitive data detection accuracy by 60% by integrating spaCy and BERT NLP models with custom regex and exact-match rules in a data governance platform for Fortune 500 clients.',
+        'Automated enterprise reporting across 10+ client data sources by building connectors for platforms including AWS Redshift, DynamoDB, Azure CosmosDB, Hadoop, SAS, and Snowflake.',
+        'Saved an estimated $3,000 in monthly AWS cloud expenses by reorganizing software architecture and selecting optimal EC2 compute resources and S3 data storage solutions.',
+        'Elevated team velocity by 50% through streamlined team goals and accurate time estimates as Scrum master for a product team of 8 software engineers and data scientists.',
+        'Maintained cross-functional product delivery across India and Costa Rica teams by raising critical JIRA tickets and tracking weekly deliverables in Agile sprints to support release alignment.',
       ],
     },
   ],
@@ -123,27 +127,27 @@ export const RESUME: ResumeData = {
       startDate: '2023-08',
       endDate: '2024-09',
       courses: [
-        'Machine Learning',
-        'Experimentation and Causal Inference',
-        'Optimization Techniques',
-        'Database Management Systems',
+        'Business Applications of Machine Learning',
+        'Emerging Technologies in Business',
+        'Business Analytics Programming',
+        'Data Management for Business Analytics',
         'Data Visualization',
-        'Statistical Analysis',
+        'Forecasting and Time Series Prediction',
       ],
     },
     {
-      institution: 'KJ Somaiya College of Engineering, University of Mumbai',
+      institution: 'University of Mumbai',
       location: 'Mumbai, India',
-      url: 'https://kjsce.somaiya.edu/en/',
-      degree: 'Bachelor of Technology',
-      area: 'Electronics & Communication Engineering',
-      gpa: '8.5 / 10',
+      degree: 'BTech. in Electronics & Telecommunication Engineering',
+      area: 'Electronics & Telecommunication Engineering',
+      gpa: '8.45 / 10',
       startDate: '2017-07',
       endDate: '2021-07',
       courses: [
+        'Big Data Analytics',
         'Neural Networks and Fuzzy Logic',
-        'Image Processing',
         'Data Structures and Analysis of Algorithms',
+        'Engineering Mathematics',
       ],
     },
   ],
@@ -153,37 +157,50 @@ export const RESUME: ResumeData = {
       keywords: [
         'Agentic Workflows',
         'RAG',
-        'LLM Evals (LangSmith, Langfuse)',
+        'LLM Evals (LangSmith)',
         'LLMs',
-        'FastMCP',
         'LangChain',
+        'FastMCP',
+        'Hugging Face',
+        'Ollama',
       ],
     },
     {
       name: 'ML & NLP',
       keywords: [
         'Machine Learning',
-        'Explainable AI (SHAP)',
+        'Natural Language Processing (NLP)',
         'PyTorch',
         'Scikit-learn',
-        'spaCy',
-        'BERT',
+        'Explainable AI (SHAP)',
+        'Statistical Modeling',
+        'TensorFlow',
       ],
     },
     {
-      name: 'Languages & Backend',
-      keywords: ['Python (FastAPI, Pydantic)', 'SQL', 'NoSQL', 'Java', 'Pandas', 'NumPy'],
+      name: 'Languages & Data',
+      keywords: [
+        'Python (FastAPI, Pydantic)',
+        'SQL',
+        'NoSQL',
+        'Java',
+        'Pandas',
+        'NumPy',
+        'Data Warehousing',
+        'Tableau',
+      ],
     },
     {
       name: 'Cloud & Production',
       keywords: [
-        'CI/CD',
-        'Docker',
         'AWS (EC2, S3, Redshift)',
         'Azure (Blob Storage, VM, CosmosDB)',
+        'Docker',
+        'CI/CD',
+        'Git',
         'Databricks',
-        'PostgreSQL (pgvector)',
-        'Redis',
+        'BigQuery',
+        'Agile/Scrum Master',
       ],
     },
   ],
@@ -195,12 +212,14 @@ export const RESUME: ResumeData = {
   ],
   projects: [
     {
-      name: 'LinkedIn Leads (Agentic Job-Search Platform)',
+      name: 'LinkedIn Leads',
       summary:
-        'Self-hosted multi-agent LLM orchestration system with queue-driven human review, offline evaluations, and read-only MCP access.',
+        'Self-hosted agentic job-search platform with deterministic multi-agent orchestration, offline LLM evaluations, security isolation, and read-only MCP access.',
       highlights: [
-        'Built fixed-role LLM agents (relevance judge, employer scout, resume curator) with deterministic orchestration and human review gates.',
-        'Added offline LLM evaluations, Prometheus/Grafana/Langfuse observability, and a read-only MCP server.',
+        'Architected a self-hosted agentic job-search platform as product owner, enforcing a 4-layer DAG across 18 Python packages that eliminated 19 circular dependencies and set coding-agent acceptance gates.',
+        'Directed an intake and screening pipeline across 40+ alert senders and 230+ employer boards (10 ATS providers), collecting 9,400+ postings and filtering 860+ target roles for review.',
+        'Designed a role-separated multi-agent runtime (relevance judge, employer scout, resume curator) on a leased SQLite worker queue so agents pause in Telegram for human review on uncertain decisions.',
+        'Specified offline and runtime LLM evaluation gates (schema checks, paired baselines, human labeling, 2,000+ scrubbed runs, 2-run release canaries, 48h guards) to identify regressions early.',
       ],
       startDate: '2026-06',
       endDate: 'Present',
@@ -208,22 +227,47 @@ export const RESUME: ResumeData = {
     {
       name: 'CKAN MCP Server',
       summary:
-        'Model Context Protocol server bridging LLMs with public CKAN open data portals; Toronto Open Data Awards honorable mention for Innovation.',
+        'Python Model Context Protocol (MCP) server bridging LLMs with CKAN civic open-data portals; Toronto Open Data Awards honorable mention for Innovation.',
       highlights: [
-        'Architected a read-only Python FastMCP 3.x server with 8 default tools (16 total with opt-in flag), SSRF-safe document crawling, built-in BM25 search, and 78 offline tests.',
-        'Earned an honorable mention for Innovation at the Toronto Open Data Awards.',
+        'Earned a Toronto Open Data Awards honorable mention for Innovation and demonstrated a live proof of concept to the Toronto Open Data Team for natural-language access to civic datasets.',
+        'Engineered a Python MCP server with 13+ async FastMCP and Pydantic tools for schema extraction, SQL-like datastore querying, and resource previewing across CKAN open-data portals.',
       ],
       startDate: '2026-01',
       endDate: '2026-01',
       url: 'https://github.com/ruchir321/ckan-mcp-server',
     },
     {
+      name: 'Freight Flow Analytics Dashboard',
+      summary:
+        'Interactive Streamlit and Plotly analytics dashboard monitoring 7+ years of Canadian marine trade and port throughput data.',
+      highlights: [
+        'Built an interactive Streamlit web application to monitor 7+ years of Canadian marine trade data and identify seasonal trends and growth vectors.',
+        'Synthesized logistics data with dynamic Plotly visualizations to track shifts in US vs. International trade volumes, port throughput, and TEU fluctuations.',
+        'Cleaned 3,000+ trade records in Python (Pandas) and applied StatsModels time-series decomposition to report supply chain resilience and post-2020 recovery patterns.',
+      ],
+      startDate: '2025-11',
+      endDate: '2025-11',
+      url: 'https://github.com/ruchir321/freight-flow',
+    },
+    {
       name: 'WikiHow RAG Application',
       summary:
-        'Retrieval Augmented Generation system built with pgvector, LangChain, Gemma 3, Redis caching, and LangSmith evaluations.',
+        'Retrieval-Augmented Generation (RAG) chatbot over wikiHow articles built with Redis vector search, LangChain, Gemma 3, Redis caching, and LangSmith evaluations.',
       highlights: [
-        'Indexed structured and unstructured documentation in pgvector with Redis caching to lower retrieval latency.',
-        'Evaluated retrieval and generation quality systematically using LangSmith.',
+        'Built a Retrieval-Augmented Generation (RAG) chatbot over wikiHow articles using Redis vector search, LangChain, and Gemma 3 to support grounded how-to question answering.',
+        'Improved output quality and retrieval latency by integrating Redis for LLM memory and caching.',
+        'Defined an evaluation framework in LangSmith that rated LLM output on recall and coherence to validate RAG answer quality.',
+      ],
+      startDate: '2025-10',
+      endDate: '2025-10',
+    },
+    {
+      name: 'Canada Renewable Energy Forecasts',
+      summary:
+        'Reproducible Python pipeline and ARIMA/SARIMAX forecasting suite projecting 5-year Canadian renewable energy capacity and generation from 10 years of IRENA data.',
+      highlights: [
+        'Engineered a reproducible end-to-end data pipeline to ingest, clean, and standardize 10 years of IRENA renewable energy data for Canada.',
+        'Developed ARIMA and SARIMAX time-series models to project capacity and generation trends over a 5-year horizon with confidence intervals for decision-making.',
       ],
       startDate: '2025-10',
       endDate: '2025-10',
@@ -232,10 +276,33 @@ export const RESUME: ResumeData = {
       name: 'GPT From Scratch',
       summary: 'Decoder-only transformer implemented from first principles in PyTorch.',
       highlights: [
-        'Implemented multi-head causal self-attention, positional embeddings, and training loops in PyTorch.',
+        'Constructed a decoder-only transformer model from first principles in PyTorch to validate attention mechanisms and LLM architecture behavior.',
       ],
       startDate: '2025-09',
       endDate: '2025-09',
+    },
+    {
+      name: 'Google Hackathon',
+      summary:
+        'Looker Studio BI dashboard, GCP AutoML ARIMA inventory forecasting, and Vertex AI prompt-engineered marketing workflows.',
+      highlights: [
+        'Developed a Business Pulse Dashboard in Looker Studio to monitor sales, products, and customer performance.',
+        'Identified supply-chain reorganization needs from a 50% excess inventory forecast for top-selling brands using ARIMA models in GCP AutoML.',
+        'Integrated marketing personalization workflows in Vertex AI using prompt engineering to automate and tailor customer outreach.',
+      ],
+      startDate: '2024-02',
+      endDate: '2024-02',
+    },
+    {
+      name: 'Colorization of Black and White Images',
+      summary:
+        'MobileNetV2-based GAN trained end-to-end in TensorFlow on 7,200+ images in LAB color space; published in IRJET.',
+      highlights: [
+        'Trained a MobileNetV2-based GAN in LAB color space with transfer learning on 7,200+ images in TensorFlow to automate grayscale image colorization.',
+        'Published a research paper in The International Research Journal of Engineering and Technology.',
+      ],
+      startDate: '2020-08',
+      endDate: '2021-05',
     },
   ],
 };

@@ -1,9 +1,9 @@
 ---
 title: 'Betting Against Beta & Factor Replication'
-summary: 'Empirical asset-pricing study testing Frazzini and Pedersen (2014) Betting Against Beta alongside operating profitability, earnings yield, and dividend yield anomalies on CRSP U.S. equities.'
+summary: 'Empirical asset-pricing study testing Frazzini and Pedersen (2014) Betting Against Beta on 2,981,527 CRSP U.S. stock-month observations (1930-06 to 2023-12) using CAPM and Fama-French 3-factor OLS.'
 tier: 'flagship'
-featured: true
-order: 4
+featured: false
+order: 5
 date: 2025-09-26
 role: 'Co-author (UBC Sauder BAFI-508 Group 7)'
 stack:
@@ -17,17 +17,18 @@ domains:
   - 'Empirical Asset Pricing'
   - 'Econometrics'
 metrics:
-  - label: 'VW BAB Return'
-    value: '0.441'
-    context: 'Value-weighted long-short mean return with -0.400 market beta'
-  - label: 'EW BAB FF3 Alpha'
-    value: '0.509'
-    context: 'Statistically significant equal-weighted Fama-French 3-factor alpha'
-  - label: 'High E/P Decile'
-    value: '1.048'
-    context: 'Hi 10 earnings-yield portfolio mean return (p < 0.001)'
+  - label: 'Monthly Mean'
+    value: '0.50%'
+    context: 'Equal-weighted BAB excess return over 1,123 months (t = 4.128, p < 0.001, SD 0.039, Sharpe 0.123)'
+  - label: 'CAPM Alpha'
+    value: '0.006'
+    context: 'Single-factor OLS alpha (t = 5.160) with -0.167 market beta (t = -7.852)'
+  - label: 'FF3 Alpha'
+    value: '0.0059'
+    context: 'Fama-French 3-factor OLS alpha (0.005946, t = 5.208, p < 0.001)'
 repoUrl: 'https://github.com/ruchir321/Betting-Against-Beta'
-architectureSummary: 'Python econometric pipeline estimating 60-month rolling betas per CRSP permno, constructing value- and equal-weighted decile sorts, and running CAPM and Fama-French 3-factor OLS regressions.'
+architectureSummary: 'Python econometric pipeline estimating 60-month rolling betas per CRSP permno (ret vs. vwretd), constructing equal-weighted 5-quintile and 2-bucket BAB portfolios, and running CAPM and Fama-French 3-factor OLS in statsmodels.'
+agentEvalNotes: 'Executed in BAFI508_Group7_BettingAgainstBeta.ipynb over 2,981,527 post-filter CRSP stock-month rows and 1,123 monthly portfolio observations (1930-06 to 2023-12).'
 draft: false
 ---
 
@@ -36,14 +37,14 @@ import DiagramZoom from '../../components/islands/DiagramZoom';
 
 ## Research objective
 
-Under standard CAPM assumptions, investors hold the tangency portfolio and scale risk with borrowed funds. Frazzini and Pedersen (2014) showed that leverage-constrained investors bid up high-beta equities, flattening the security market line and allowing a Betting Against Beta (BAB) portfolio (long low-beta stocks, short high-beta stocks) to generate positive risk-adjusted alpha.
+Under standard CAPM assumptions, investors hold the tangency portfolio and scale risk with borrowed funds. Frazzini and Pedersen (2014) showed that leverage-constrained investors bid up high-beta equities, flattening the security market line so a Betting Against Beta (BAB) portfolio (long low-beta stocks, short high-beta stocks) produces positive risk-adjusted alpha.
 
-Completed as UBC Sauder BAFI-508 Group 7, this empirical replication tests the BAB hypothesis on monthly CRSP U.S. equity returns and compares it against three valuation and quality anomalies: operating profitability (OP), earnings yield (E/P), and dividend yield (D/P).
+Completed as UBC Sauder BAFI-508 Group 7 (`BAFI508_Group7_BettingAgainstBeta.ipynb`), this empirical replication tests the BAB hypothesis on 2,981,527 post-filter CRSP U.S. stock-month observations and evaluates 1,123 monthly portfolio returns spanning `1930-06` to `2023-12`.
 
 <DiagramZoom
   client:visible
-  title="CRSP factor replication and OLS evaluation pipeline"
-  caption="Monthly CRSP stock returns and Fama-French factors flow through 60-month rolling beta estimation, decile portfolio construction, and CAPM / FF3 OLS regressions."
+  title="CRSP Betting Against Beta and OLS evaluation pipeline"
+  caption="Monthly CRSP stock returns (ret vs. vwretd) and Fama-French factors flow through 60-month rolling beta estimation, equal-weighted 5-quintile and 2-bucket BAB portfolio construction, and CAPM / FF3 OLS regressions."
 >
   <BettingAgainstBetaDiagram />
 </DiagramZoom>
@@ -52,16 +53,16 @@ Completed as UBC Sauder BAFI-508 Group 7, this empirical replication tests the B
 
 The analysis pipeline runs in Python with `pandas`, `numpy`, `scipy`, and `statsmodels`:
 
-1. **Rolling beta estimation**: Compute 60-month rolling market betas per CRSP `permno` using monthly excess returns against the Fama-French market factor.
-2. **Portfolio sorting**: Form monthly rebalanced decile portfolios for BAB, operating profitability (OP), earnings yield (E/P), and dividend yield (D/P) under both value-weighted and equal-weighted schemes.
-3. **Factor regressions**: Evaluate excess return spreads through CAPM single-factor and Fama-French 3-factor OLS regressions to separate market exposure, size, and value loadings from unexplained alpha.
+1. **Rolling beta estimation**: Compute 60-month rolling betas per CRSP `permno` using raw monthly stock returns (`ret`) against the CRSP value-weighted market return (`vwretd`) across 2,981,527 post-filter stock-month rows.
+2. **Portfolio sorting**: Construct equal-weighted 5-quintile beta portfolios (`Portfolio_1_5` through `Portfolio_5_5`) and an equal-weighted 2-bucket BAB portfolio (`bab = 2 * Portfolio_1_2 - Portfolio_2_2`) across 1,123 monthly observations (`1930-06` to `2023-12`).
+3. **Factor regressions**: Evaluate BAB monthly excess returns with CAPM single-factor and Fama-French 3-factor OLS (`Mkt-RF`, `SMB`, `HML`, `RF`) in `statsmodels` to estimate alpha and factor loadings.
 
 ## Empirical outcomes
 
-| Strategy               | Weighting        | Headline Metric   | Regression Finding                                   |
-| ---------------------- | ---------------- | ----------------- | ---------------------------------------------------- |
-| BAB Long-Short         | Value-Weighted   | 0.441 mean return | -0.400 market beta, positive CAPM alpha              |
-| BAB Long-Short         | Equal-Weighted   | 0.509 FF3 alpha   | Statistically significant Fama-French 3-factor alpha |
-| Earnings Yield (Hi 10) | Decile Portfolio | 1.048 mean return | Statistically significant (`p < 0.001`)              |
+| Model / Summary           | Headline Estimate                                       | Statistics & Factor Loadings                                       |
+| ------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------ |
+| BAB Monthly Excess Return | `0.50%` (`0.005`) mean                                  | `t = 4.128`, `p < 0.001`, SD `0.039`, Sharpe `0.123` (`n = 1,123`) |
+| CAPM OLS                  | `Alpha = 0.006` (`t = 5.160`)                           | `Beta = -0.167` (`t = -7.852`)                                     |
+| Fama-French 3-Factor OLS  | `Alpha = 0.0059` (`0.005946`, `t = 5.208`, `p < 0.001`) | `Beta Mkt = -0.151`, `Beta SMB = -0.085`, `Beta HML = 0.009`       |
 
-Both weighting schemes reproduce the flat-beta empirical pattern documented by Frazzini and Pedersen (2014), with equal-weighted portfolios exhibiting stronger three-factor alpha and value-weighted BAB maintaining negative market beta alongside positive mean returns.
+Across the `1930-06` to `2023-12` sample, the equal-weighted 2-bucket BAB portfolio produces a `0.50%` mean monthly excess return and positive alpha under both CAPM (`0.006`) and Fama-French 3-factor (`0.0059`) regressions alongside negative market beta exposure.

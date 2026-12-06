@@ -1,0 +1,78 @@
+---
+title: 'Agentic Job-Search & Resume Platform'
+summary: 'Self-hosted multi-agent LLM orchestration system combining deterministic workflow routing, provenance-locked resume curation, offline evaluations, and full-stack observability.'
+tier: 'flagship'
+featured: true
+order: 2
+date: 2026-11-30
+role: 'Architect & Sole Developer'
+stack:
+  - 'Python'
+  - 'FastAPI'
+  - 'Pydantic v2'
+  - 'SQLite'
+  - 'Playwright'
+  - 'FastMCP'
+  - 'Langfuse'
+  - 'Prometheus & Grafana'
+  - 'Docker'
+domains:
+  - 'Agentic Systems'
+  - 'LLM Evaluations'
+  - 'Backend Engineering'
+  - 'Observability'
+metrics:
+  - label: 'Architecture'
+    value: '4-layer DAG'
+    context: '18 Python packages total: 17 runtime DAG packages plus 1 offline evaluation package'
+  - label: 'Grounding'
+    value: 'Provenance v2'
+    context: 'Value-bound career facts, exact job-passage quotes, and deterministic ATS/quality gates'
+  - label: 'Operations'
+    value: 'Evals + Telemetry'
+    context: 'Offline evaluation baselines, Langfuse traces, Prometheus/Grafana metrics, and read-only MCP'
+architectureSummary: 'Strict four-layer Python package DAG running fixed-role LLM agents (relevance judge, resume curator, Q&A drafter) through a shared inference boundary, strict Pydantic v2 owner config, Landlock-sandboxed LaTeX compilation, and read-only MCP access.'
+agentEvalNotes: 'Every item-level resume proposal must cite verified career evidence IDs and exact substrings of the source job description before passing deterministic prose, chronology, and ATS extraction checks.'
+draft: false
+---
+
+import AgenticPlatformDiagram from '../../components/diagrams/AgenticPlatformDiagram.astro';
+import DiagramZoom from '../../components/islands/DiagramZoom';
+
+## Problem and architectural goal
+
+Most LLM automation breaks down in production for two reasons: unconstrained agents hallucinate facts or silently mutate state, and single-script prototypes collapse under real operational failure modes (rate limits, portal changes, secret handling, and stale drafts). I built this self-hosted platform to run an end-to-end job discovery, resume tailoring, and application-support workflow with deterministic boundaries, strict provenance, and human approval gates.
+
+The codebase enforces a strict four-layer package DAG across 17 runtime Python packages (`platform`, `storage/inference/integrations/browser`, domain core, and `web/worker/bot/mcp/cli` runtimes) plus 1 offline evaluation package (18 total). All candidate policy, role-family targeting rules, and style guides live outside source control as strict Pydantic v2 JSON schemas (`extra="forbid"`), keeping the runtime code decoupled from personal state.
+
+<DiagramZoom
+  client:visible
+  title="Agentic Job-Search and Resume Platform architecture"
+  caption="Fixed-role LLM agents operate inside deterministic workflow stages backed by value-bound career provenance, Landlock-sandboxed PDF compilation, human approval gates, and shared telemetry."
+>
+  <AgenticPlatformDiagram />
+</DiagramZoom>
+
+## Bounded multi-agent orchestration
+
+Each LLM call holds a single fixed responsibility behind a shared inference layer with provider failover and structured JSON schemas:
+
+1. **Relevance Judge:** Evaluates incoming ATS board listings and career alerts against documented role-family policies and seniority rules, producing an auditable `proceed` or `reject` verdict for owner review.
+2. **Item-Level Resume Curator:** Reads a provenance-locked master career profile (`provenance_version = 2`), classifies the posting into a target role family, and proposes edits at the individual summary or bullet level. Every proposal must cite attached career evidence IDs and exact substrings from bounded job-description passages (`J1..J120`), rejecting unsupported claims before merge.
+3. **Application Q&A Drafter & Answer Memory:** Drafts concise answers to open-ended technical and behavioral questions grounded in verified profile records while abstaining on personal, legal, or compensation fields and storing owner-approved answers for reuse.
+
+## Deterministic quality gates and sandboxed publishing
+
+Generated resumes pass a multi-stage verification pipeline before any file is published:
+
+- **Prose and ATS auditing:** Deterministic validators check chronology ordering, spelling locale, opening-verb variety, bullet length budgets, and must-have keyword coverage across dated experience entries, allowing at most one bounded retry with structured feedback.
+- **Progressive layout repair:** When rendered output exceeds two US Letter pages, a staged repair ladder adjusts margins and trims lower-priority projects and bullets within strict floors without fabricating or altering verified metrics.
+- **Sandboxed PDF compilation:** XeLaTeX/Tectonic compilation executes inside a temporary staging directory under Linux Landlock filesystem isolation and `RLIMIT_*` resource caps, followed by `pypdf` checks confirming valid dimensions, non-blank text extraction, clean glyph rendering, and intact hyperlinks.
+
+## Security boundaries, observability, and read-only MCP
+
+Operational reliability and trust boundaries sit at the platform layer:
+
+- **Process-isolated credentials:** Model API keys, read-only mail OAuth tokens, and bot credentials stay outside the web container and worker environment behind Unix domain sockets.
+- **Human-in-the-loop escalation:** A local FastAPI review interface and interactive messaging bot handle owner approvals, ambiguous form questions, and bounded attended browser sessions for authentication or anti-bot checks.
+- **Telemetry and read-only MCP:** Prometheus and Grafana track worker throughput, alert relay health, and error rates; Langfuse captures prompt traces for offline evaluation regressions; and a read-only FastMCP stdio server exposes structured query tools for inspection.

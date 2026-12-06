@@ -6,9 +6,8 @@ import Badge from '../components/primitives/Badge.astro';
 import Button from '../components/primitives/Button.astro';
 import Card from '../components/primitives/Card.astro';
 import Divider from '../components/primitives/Divider.astro';
-import MetricStrip from '../components/primitives/MetricStrip.astro';
 import SectionHeader from '../components/primitives/SectionHeader.astro';
-import readingData from '../data/reading.json';
+import { CAPABILITY_PILLARS, HOME_CTA, HOME_HERO } from '../data/home';
 import { RESUME } from '../data/resume';
 import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -16,36 +15,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 const allProjects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
   (a, b) => a.data.order - b.data.order || b.data.date.valueOf() - a.data.date.valueOf(),
 );
-const featuredProjects = allProjects.filter((project) => project.data.featured);
-const posts = (await getCollection('writing', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
-  .slice(0, 3);
-const recentBooks = readingData.shelves.flatMap((shelf) =>
-  shelf.items.map((item) => ({ ...item, shelfTitle: shelf.title })),
-);
+const featuredProjects = allProjects.filter((project) => project.data.featured).slice(0, 3);
 
-const proofMetrics = [
-  {
-    label: 'Applied AI & ML',
-    value: '3+ years',
-    context: 'Agentic LLM workflows, NLP pipelines, and cloud data systems',
-  },
-  {
-    label: 'PII Detection Lift',
-    value: '+60%',
-    context: 'Compliance accuracy gain via spaCy and BERT pipelines at Accenture',
-  },
-  {
-    label: 'Credit Risk Scale',
-    value: '14M+ records',
-    context: 'Client records modeled across 10+ enterprise tables at CIBC',
-  },
-  {
-    label: 'CKAN MCP Suite',
-    value: '78 tests',
-    context: 'Offline pytest suite verifying tools, SSRF checks, and BM25',
-  },
-];
+const linkedInProfile = RESUME.basics.profiles.find((p) => p.network === 'LinkedIn');
+const githubProfile = RESUME.basics.profiles.find((p) => p.network === 'GitHub');
+
 const homeJsonLd = [
   {
     '@context': 'https://schema.org',
@@ -79,17 +53,17 @@ const homeJsonLd = [
   <section class="grid items-start gap-8 md:grid-cols-[1fr_auto] md:gap-12">
     <div class="space-y-5">
       <p class="font-mono text-xs font-medium uppercase tracking-[0.1em] text-ink-muted">
-        {SITE.location} &middot; {RESUME.basics.label}
+        {HOME_HERO.eyebrow}
       </p>
       <h1 class="font-display text-4xl leading-[1.1] font-medium tracking-[-0.025em] text-ink-primary sm:text-5xl">
-        Building agentic AI systems and production ML pipelines.
+        {HOME_HERO.headline}
       </h1>
       <p class="max-w-2xl text-base leading-relaxed text-ink-secondary sm:text-lg">
-        {RESUME.basics.summary}
+        {HOME_HERO.pitch}
       </p>
       <div class="flex flex-wrap items-center gap-3 pt-1">
-        <Button href="/projects/" variant="primary">
-          Explore projects
+        <Button href="#selected-work" variant="primary">
+          Selected work
         </Button>
         <Button href="/resume/" variant="secondary">
           View resume
@@ -104,6 +78,7 @@ const homeJsonLd = [
       <Picture
         src={portraitImage}
         formats={['avif', 'webp']}
+        densities={[1, 2]}
         width={144}
         height={144}
         alt="Portrait of Ruchir Attri"
@@ -114,19 +89,69 @@ const homeJsonLd = [
     </figure>
   </section>
 
-  {/* Proof & Metrics Bar */}
-  <section class="mt-12" aria-label="Selected career metrics">
-    <MetricStrip items={proofMetrics} columns={4} />
+  <Divider class="my-14" />
+
+  {/* Core Capabilities & Grounded Evidence */}
+  <section class="space-y-6" aria-labelledby="capabilities-heading">
+    <SectionHeader
+      id="capabilities-heading"
+      eyebrow="Capabilities"
+      title="Grounded strengths"
+      description="Four core areas backed by enterprise delivery, shipped AI systems, and measurable outcomes."
+    />
+
+    <div class="grid gap-4 sm:gap-5 md:grid-cols-2">
+      {CAPABILITY_PILLARS.map((pillar) => (
+        <Card
+          as="article"
+          variant="surface"
+          padding="md"
+          class="flex flex-col justify-between gap-5"
+        >
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-mono text-[0.7rem] font-medium uppercase tracking-[0.08em] text-ink-muted tabular-nums">
+                {pillar.index} &middot; {pillar.domain}
+              </span>
+              <Badge variant="accent">{pillar.proofBadge}</Badge>
+            </div>
+
+            <h3 class="font-display text-xl leading-snug font-medium tracking-[-0.015em] text-ink-primary">
+              {pillar.title}
+            </h3>
+
+            <p class="text-sm leading-relaxed text-ink-secondary">{pillar.summary}</p>
+
+            <ul class="list-disc space-y-1.5 border-t border-border-hairline pt-3 pl-4 text-xs leading-relaxed text-ink-secondary marker:text-accent-primary">
+              {pillar.evidence.map((point) => (
+                <li>{point}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="pt-1">
+            <a
+              href={pillar.linkHref}
+              class="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.06em] text-accent-primary underline decoration-border-strong underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover"
+            >
+              <span>{pillar.linkLabel}</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+        </Card>
+      ))}
+    </div>
   </section>
 
   <Divider class="my-14" />
 
-  {/* Featured Flagship Projects */}
-  <section class="space-y-6">
+  {/* Featured Systems */}
+  <section class="space-y-6" aria-labelledby="selected-work">
     <SectionHeader
+      id="selected-work"
       eyebrow="Selected work"
-      title="Flagship projects"
-      description="Production systems, Model Context Protocol tooling, and applied LLM engineering."
+      title="Featured systems"
+      description="Shipped AI tooling, multi-agent orchestration, and live civic data applications."
       actionLabel="All projects"
       actionHref="/projects/"
     />
@@ -168,7 +193,7 @@ const homeJsonLd = [
           )}
 
           <div class="mt-4 flex flex-wrap gap-1.5">
-            {project.data.stack.map((tech) => (
+            {project.data.stack.slice(0, 6).map((tech) => (
               <Badge variant="default">{tech}</Badge>
             ))}
           </div>
@@ -179,86 +204,102 @@ const homeJsonLd = [
 
   <Divider class="my-14" />
 
-  {/* Recent Experience Snapshot */}
-  <section class="space-y-6">
+  {/* Experience & Education Snapshot */}
+  <section class="space-y-6" aria-labelledby="background-heading">
     <SectionHeader
-      eyebrow="Experience"
-      title="Recent roles"
+      id="background-heading"
+      eyebrow="Background"
+      title="Experience and education"
       actionLabel="Full resume"
       actionHref="/resume/"
     />
 
     <div class="divide-y divide-border-hairline rounded-lg border border-border-hairline bg-bg-elevated">
       {RESUME.work.map((role) => (
-        <article class="grid gap-2 p-5 sm:grid-cols-[11rem_1fr] sm:gap-6 sm:p-6">
+        <article class="grid gap-3 p-5 sm:grid-cols-[11rem_1fr] sm:gap-6 sm:p-6">
           <div class="space-y-1">
             <p class="font-mono text-xs text-ink-muted tabular-nums">
               {role.startDate} to {role.endDate}
             </p>
             <p class="text-xs text-ink-muted">{role.location}</p>
           </div>
-          <div class="space-y-2">
+          <div class="space-y-2.5">
             <h3 class="font-display text-xl font-medium text-ink-primary">
               {role.position} <span class="text-ink-muted">at {role.organization}</span>
             </h3>
             <p class="text-sm leading-relaxed text-ink-secondary">{role.summary}</p>
+            <ul class="list-disc space-y-1 pl-4 text-xs leading-relaxed text-ink-secondary marker:text-ink-muted">
+              {role.highlights.slice(0, 2).map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
           </div>
         </article>
+      ))}
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-2">
+      {RESUME.education.map((edu) => (
+        <Card as="article" variant="surface" padding="sm" class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono text-xs text-ink-muted tabular-nums">
+              {edu.startDate} to {edu.endDate}
+            </span>
+            {edu.gpa && <Badge variant="accent">GPA {edu.gpa}</Badge>}
+          </div>
+          <h3 class="font-display text-lg font-medium text-ink-primary">
+            {edu.degree.toLowerCase().includes(edu.area.toLowerCase())
+              ? edu.degree
+              : `${edu.degree}, ${edu.area}`}
+          </h3>
+          <p class="text-xs text-ink-secondary">
+            {edu.institution} <span class="text-ink-muted">({edu.location})</span>
+          </p>
+        </Card>
       ))}
     </div>
   </section>
 
   <Divider class="my-14" />
 
-  {/* Writing & Reading Preview Strip */}
-  <section class="grid gap-10 md:grid-cols-2 md:gap-8" aria-label="Writing and reading previews">
-    <div class="space-y-5">
-      <SectionHeader
-        eyebrow="Notes"
-        title="Writing"
-        actionLabel="All writing"
-        actionHref="/writing/"
-      />
-      <div class="space-y-3">
-        {posts.map((post) => (
-          <Card href={`/writing/${post.id}/`} variant="surface" padding="sm">
-            <div class="flex items-baseline justify-between gap-3">
-              <h3 class="font-display text-lg font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial group-hover:text-accent-primary">
-                {post.data.title}
-              </h3>
-              <time
-                datetime={post.data.publishedAt.toISOString().slice(0, 10)}
-                class="shrink-0 font-mono text-xs text-ink-muted tabular-nums"
-              >
-                {post.data.publishedAt.toISOString().slice(0, 10)}
-              </time>
-            </div>
-            <p class="mt-1.5 text-sm leading-relaxed text-ink-secondary">{post.data.description}</p>
-          </Card>
-        ))}
+  {/* Closing Contact & Target Roles CTA */}
+  <section aria-labelledby="contact-cta-heading">
+    <Card variant="elevated" padding="lg" class="space-y-4">
+      <p class="font-mono text-xs font-medium uppercase tracking-[0.1em] text-ink-muted">
+        {HOME_CTA.eyebrow}
+      </p>
+      <h2
+        id="contact-cta-heading"
+        class="font-display text-2xl leading-snug font-medium tracking-[-0.02em] text-ink-primary sm:text-3xl"
+      >
+        {HOME_CTA.title}
+      </h2>
+      <p class="max-w-2xl text-sm leading-relaxed text-ink-secondary sm:text-base">
+        {HOME_CTA.description}
+      </p>
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <Button href={`mailto:${SITE.email}`} variant="primary" size="sm">
+          Email me
+        </Button>
+        <Button
+          href="/assets/pdf/Resume_Ruchir_Attri.pdf"
+          download="Resume_Ruchir_Attri.pdf"
+          variant="secondary"
+          size="sm"
+        >
+          Download resume PDF
+        </Button>
+        {linkedInProfile && (
+          <Button href={linkedInProfile.url} target="_blank" variant="ghost" size="sm">
+            LinkedIn
+          </Button>
+        )}
+        {githubProfile && (
+          <Button href={githubProfile.url} target="_blank" variant="ghost" size="sm">
+            GitHub
+          </Button>
+        )}
       </div>
-    </div>
-
-    <div class="space-y-5">
-      <SectionHeader
-        eyebrow="Shelf"
-        title="Reading"
-        actionLabel="Reading shelf"
-        actionHref="/reading/"
-      />
-      <div class="space-y-3">
-        {recentBooks.slice(0, 3).map((book) => (
-          <Card variant="surface" padding="sm">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <Badge variant="outline">{book.status}</Badge>
-              <span class="font-mono text-xs text-ink-muted tabular-nums">{book.year}</span>
-            </div>
-            <h3 class="mt-2 font-display text-lg font-medium text-ink-primary">{book.title}</h3>
-            <p class="text-xs text-ink-muted">by {book.author}</p>
-            <p class="mt-1.5 text-sm leading-relaxed text-ink-secondary">{book.note}</p>
-          </Card>
-        ))}
-      </div>
-    </div>
+    </Card>
   </section>
 </BaseLayout>

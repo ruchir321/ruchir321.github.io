@@ -1,520 +1,843 @@
-/* global document */
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { dirname, resolve } from 'node:path';
-import { chromium } from 'playwright-core';
+import { spawnSync } from 'node:child_process';
+import { createHash, randomUUID } from 'node:crypto';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { URL } from 'node:url';
 import { RESUME } from '../src/data/resume.ts';
 
 const ROOT_DIR = process.cwd();
-const OUTPUT_PATH = resolve(ROOT_DIR, 'public/assets/pdf/Resume_Ruchir_Attri.pdf');
-const TOKENS_CSS_PATH = resolve(ROOT_DIR, 'src/styles/tokens.css');
+const DEFAULT_OUTPUT_PATH = resolve(ROOT_DIR, 'public/assets/pdf/Resume_Ruchir_Attri.pdf');
 
-const FONT_ASSETS = {
-  '/fonts/newsreader.woff2': resolve(
-    ROOT_DIR,
-    'node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2',
-  ),
-  '/fonts/plus-jakarta-sans.woff2': resolve(
-    ROOT_DIR,
-    'node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2',
-  ),
-  '/fonts/jetbrains-mono.woff2': resolve(
-    ROOT_DIR,
-    'node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2',
-  ),
+const MONTHS = {
+  '01': 'January',
+  '02': 'February',
+  '03': 'March',
+  '04': 'April',
+  '05': 'May',
+  '06': 'June',
+  '07': 'July',
+  '08': 'August',
+  '09': 'September',
+  10: 'October',
+  11: 'November',
+  12: 'December',
 };
 
-function resolveBrowserExecutable() {
-  const candidates = [
-    process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
-    '/usr/bin/brave-browser',
-    '/usr/bin/chromium',
-    '/usr/bin/chromium-browser',
-    '/usr/bin/google-chrome',
-  ].filter(Boolean);
+const MARGIN_PRESETS = {
+  compact: 'left=12.7mm,right=12.7mm,top=12.7mm,bottom=12.7mm',
+  standard: 'left=15mm,right=15mm,top=13.5mm,bottom=13.5mm',
+  wide: 'left=19mm,right=19mm,top=16mm,bottom=16mm',
+};
 
-  for (const candidate of candidates) {
-    if (existsSync(candidate)) {
-      return candidate;
+const LATEX_REPLACEMENTS = {
+  '\\': '\\textbackslash{}',
+  '&': '\\&',
+  '%': '\\%',
+  $: '\\$',
+  '#': '\\#',
+  _: '\\_',
+  '{': '\\{',
+  '}': '\\}',
+  '~': '\\textasciitilde{}',
+  '^': '\\textasciicircum{}',
+};
+
+const EMAIL_LOCAL_RE = /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*$/;
+const HOST_LABEL_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/;
+
+function latexEscape(value) {
+  return String(value ?? '')
+    .trim()
+    .split('')
+    .map((ch) => LATEX_REPLACEMENTS[ch] ?? ch)
+    .join('');
+}
+
+function visibleUrl(uri) {
+  let clean = String(uri ?? '').trim();
+  for (const prefix of ['https://www.', 'http://www.', 'https://', 'http://']) {
+    if (clean.toLowerCase().startsWith(prefix)) {
+      clean = clean.slice(prefix.length);
+      break;
     }
   }
-  return undefined;
+  return clean.replace(/\/+$/, '') || String(uri ?? '').trim();
 }
 
-function escapeHtml(value) {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function formatPeriod(startDate, endDate) {
-  if (!endDate || startDate === endDate) {
-    return startDate;
+function validateDomain(host) {
+  if (!host || host.length > 253) {
+    throw new Error(`Invalid resume hyperlink hostname: ${host}`);
   }
-  return `${startDate} to ${endDate}`;
+  const labels = host.replace(/\.$/, '').split('.');
+  if (labels.some((label) => !HOST_LABEL_RE.test(label))) {
+    throw new Error(`Invalid resume hyperlink hostname: ${host}`);
+  }
+  return host;
 }
 
-function formatDisplayUrl(url) {
-  return String(url)
-    .replace(/^https?:\/\/(www\.)?/i, '')
-    .replace(/\/$/, '');
+function hyperlinkTarget(value, { email = false } = {}) {
+  const str = String(value ?? '');
+  if (
+    !str ||
+    str.length > 2048 ||
+    str.includes('\\') ||
+    [...str].some((ch) => {
+      const code = ch.charCodeAt(0);
+      return /\s/.test(ch) || code < 32 || (code >= 127 && code <= 159);
+    })
+  ) {
+    throw new Error('Invalid resume hyperlink');
+  }
+
+  if (email) {
+    const atParts = str.split('@');
+    if (str.length > 254 || atParts.length !== 2) {
+      throw new Error('Invalid resume email address');
+    }
+    const [local, domain] = atParts;
+    if (local.length > 64 || !EMAIL_LOCAL_RE.test(local)) {
+      throw new Error('Invalid resume email address');
+    }
+    return `mailto:${local}@${validateDomain(domain)}`;
+  }
+
+  if (/[{}<>"`^]/.test(str) || /%(?![0-9a-fA-F]{2})/.test(str)) {
+    throw new Error('Invalid resume hyperlink characters');
+  }
+
+  let parsed;
+  try {
+    parsed = new URL(str);
+  } catch {
+    throw new Error('Resume links require an absolute HTTP or HTTPS URL');
+  }
+
+  if (
+    (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') ||
+    !parsed.hostname ||
+    parsed.username ||
+    parsed.password
+  ) {
+    throw new Error('Invalid resume hyperlink authority');
+  }
+
+  validateDomain(parsed.hostname);
+  return str;
 }
 
-function renderResumeHtml(tokensCss) {
-  const { basics, work, education, skills, projects } = RESUME;
+function texHyperlink(value, { email = false } = {}) {
+  const uri = hyperlinkTarget(value, { email });
+  const escapes = {
+    '%': '\\%',
+    '#': '\\#',
+    '&': '\\&',
+    _: '\\_',
+    $: '\\$',
+    '~': '\\string~',
+  };
+  return uri
+    .split('')
+    .map((ch) => escapes[ch] ?? ch)
+    .join('');
+}
 
-  const contactItems = [
-    { text: basics.location },
-    { text: basics.email, href: `mailto:${basics.email}` },
-    ...basics.profiles.map((profile) => ({
-      text: formatDisplayUrl(profile.url),
-      href: profile.url,
-    })),
-    { text: formatDisplayUrl(basics.url), href: basics.url },
+function formatDate(value) {
+  const trimmed = String(value ?? '').trim();
+  if (!trimmed) return '';
+  if (trimmed.length === 7 && trimmed[4] === '-') {
+    const [year, month] = trimmed.split('-');
+    return `${MONTHS[month] ?? month} ${year}`;
+  }
+  return trimmed;
+}
+
+function parseGpa(gpaText) {
+  if (!gpaText) return { gpa: '', gpaScale: '' };
+  const parts = String(gpaText)
+    .split('/')
+    .map((part) => part.trim());
+  if (parts.length === 2) {
+    return { gpa: parts[0], gpaScale: parts[1] };
+  }
+  return { gpa: String(gpaText).trim(), gpaScale: '' };
+}
+
+function normalizeEndDate(endDate) {
+  const trimmed = String(endDate ?? '').trim();
+  if (!trimmed || /^present$/i.test(trimmed)) {
+    return '';
+  }
+  return trimmed;
+}
+
+const PORTFOLIO_SOURCE_REF = [
+  {
+    type: 'user_confirmation',
+    note: 'Verified career profile data for public portfolio resume',
+  },
+];
+
+function makeFieldIds(keys) {
+  return Object.fromEntries(keys.map((key) => [key, randomUUID()]));
+}
+
+function makeItem(text, order, extra = {}) {
+  return {
+    item_id: randomUUID(),
+    text,
+    order,
+    included: true,
+    state: 'base',
+    evidence_ids: ['portfolio_source'],
+    source_references: PORTFOLIO_SOURCE_REF,
+    ...extra,
+  };
+}
+
+/**
+ * Project sanitized public portfolio resume data into the validated JobResumeV1 schema
+ * consumed by the XeLaTeX resume renderer (no phone number, street address, or postal code).
+ */
+export function buildPortfolioJobResume(
+  resumeData = RESUME,
+  { fontSize = 10, margins = 'standard' } = {},
+) {
+  if (![9, 10, 11].includes(fontSize)) {
+    throw new Error('Resume presentation font_size must be 9, 10, or 11');
+  }
+  if (!MARGIN_PRESETS[margins]) {
+    throw new Error('Resume presentation margins must be compact, standard, or wide');
+  }
+
+  const { basics, work, education, skills, projects } = resumeData;
+  const sourceHash = createHash('sha256').update(JSON.stringify(resumeData)).digest('hex');
+
+  const identityFields = [
+    makeItem(basics.name.toUpperCase(), 0, { label: 'name' }),
+    makeItem(basics.location, 1, { label: 'location' }),
+    makeItem(basics.email, 2, { label: 'email' }),
+    ...basics.profiles.map((profile, idx) =>
+      makeItem(profile.url, idx + 3, { label: profile.network.toLowerCase() }),
+    ),
+    makeItem(basics.url, basics.profiles.length + 3, { label: 'portfolio' }),
   ];
 
-  const contactHtml = contactItems
-    .map((item) =>
-      item.href
-        ? `<a href="${escapeHtml(item.href)}">${escapeHtml(item.text)}</a>`
-        : `<span>${escapeHtml(item.text)}</span>`,
-    )
-    .join('<span class="sep">&middot;</span>');
+  const pdfProjects = projects.filter((project) => project.includeInPdf !== false);
 
-  const workHtml = work
-    .map(
-      (role) => `
-      <article class="entry">
-        <div class="entry-head">
-          <div class="entry-title-group">
-            <h3>${escapeHtml(role.position)}</h3>
-            <span class="org">${escapeHtml(role.organization)}</span>
-          </div>
-          <div class="entry-meta">
-            <span>${escapeHtml(formatPeriod(role.startDate, role.endDate))}</span>
-            <span class="meta-sep">|</span>
-            <span>${escapeHtml(role.location)}</span>
-          </div>
-        </div>
-        <ul class="bullets">
-          ${role.highlights.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
-        </ul>
-      </article>`,
-    )
-    .join('');
+  const sections = [
+    {
+      item_id: randomUUID(),
+      kind: 'identity',
+      title: 'Identity',
+      order: 0,
+      included: true,
+      state: 'base',
+      evidence_ids: ['portfolio_identity'],
+      source_references: PORTFOLIO_SOURCE_REF,
+      content: { fields: identityFields },
+    },
+    {
+      item_id: randomUUID(),
+      kind: 'summary',
+      title: 'Professional Summary',
+      order: 1,
+      included: true,
+      state: 'base',
+      evidence_ids: ['portfolio_summary'],
+      source_references: PORTFOLIO_SOURCE_REF,
+      content: {
+        paragraphs: [makeItem(basics.summary, 0)],
+      },
+    },
+    {
+      item_id: randomUUID(),
+      kind: 'competencies',
+      title: 'Core Competencies',
+      order: 2,
+      included: true,
+      state: 'base',
+      evidence_ids: ['portfolio_skills'],
+      source_references: PORTFOLIO_SOURCE_REF,
+      content: {
+        groups: skills.map((group, groupIdx) => ({
+          item_id: randomUUID(),
+          name: group.name,
+          order: groupIdx,
+          included: true,
+          state: 'base',
+          evidence_ids: ['portfolio_skills'],
+          source_references: PORTFOLIO_SOURCE_REF,
+          skills: group.keywords.map((kw, kwIdx) => makeItem(kw, kwIdx)),
+        })),
+      },
+    },
+    {
+      item_id: randomUUID(),
+      kind: 'employment',
+      title: 'Professional Experience',
+      order: 3,
+      included: true,
+      state: 'base',
+      evidence_ids: ['portfolio_work'],
+      source_references: PORTFOLIO_SOURCE_REF,
+      content: {
+        entries: work.map((role, roleIdx) => ({
+          item_id: randomUUID(),
+          company: role.organization,
+          title: role.position,
+          location: role.location,
+          start_date: role.startDate,
+          end_date: normalizeEndDate(role.endDate),
+          summary: '',
+          field_ids: makeFieldIds([
+            'company',
+            'title',
+            'location',
+            'start_date',
+            'end_date',
+            'summary',
+          ]),
+          order: roleIdx,
+          included: true,
+          state: 'base',
+          evidence_ids: ['portfolio_work'],
+          source_references: PORTFOLIO_SOURCE_REF,
+          bullets: role.highlights.map((bullet, bulletIdx) => makeItem(bullet, bulletIdx)),
+        })),
+      },
+    },
+    {
+      item_id: randomUUID(),
+      kind: 'projects',
+      title: 'Technical Projects',
+      order: 4,
+      included: true,
+      state: 'base',
+      evidence_ids: ['portfolio_projects'],
+      source_references: PORTFOLIO_SOURCE_REF,
+      content: {
+        entries: pdfProjects.map((project, projIdx) => ({
+          item_id: randomUUID(),
+          name: project.name,
+          link: '',
+          organization: '',
+          location: '',
+          start_date: project.startDate,
+          end_date: normalizeEndDate(project.endDate),
+          field_ids: makeFieldIds([
+            'name',
+            'link',
+            'organization',
+            'location',
+            'start_date',
+            'end_date',
+          ]),
+          order: projIdx,
+          included: true,
+          state: 'base',
+          evidence_ids: ['portfolio_projects'],
+          source_references: PORTFOLIO_SOURCE_REF,
+          bullets: project.highlights.map((bullet, bulletIdx) => makeItem(bullet, bulletIdx)),
+        })),
+      },
+    },
+    {
+      item_id: randomUUID(),
+      kind: 'education',
+      title: 'Education',
+      order: 5,
+      included: true,
+      state: 'base',
+      evidence_ids: ['portfolio_education'],
+      source_references: PORTFOLIO_SOURCE_REF,
+      content: {
+        entries: education.map((edu, eduIdx) => {
+          const { gpa, gpaScale } = parseGpa(edu.gpa);
+          return {
+            item_id: randomUUID(),
+            degree: edu.degree,
+            school: edu.institution,
+            location: edu.location,
+            gpa,
+            gpa_scale: gpaScale,
+            start_date: edu.startDate,
+            end_date: normalizeEndDate(edu.endDate),
+            field_ids: makeFieldIds([
+              'school',
+              'degree',
+              'location',
+              'start_date',
+              'end_date',
+              'gpa',
+              'gpa_scale',
+            ]),
+            order: eduIdx,
+            included: true,
+            state: 'base',
+            evidence_ids: ['portfolio_education'],
+            source_references: PORTFOLIO_SOURCE_REF,
+            achievements: [],
+            coursework: edu.courses.map((course, courseIdx) => makeItem(course, courseIdx)),
+          };
+        }),
+      },
+    },
+  ];
 
-  const projectsHtml = projects
-    .map(
-      (project) => `
-      <article class="entry compact">
-        <div class="entry-head">
-          <div class="entry-title-group">
-            <h3>${escapeHtml(project.name)}</h3>
-            ${
-              project.url
-                ? `<a class="inline-link" href="${escapeHtml(project.url)}">${escapeHtml(formatDisplayUrl(project.url))}</a>`
-                : ''
-            }
-          </div>
-          <div class="entry-meta">
-            <span>${escapeHtml(formatPeriod(project.startDate, project.endDate))}</span>
-          </div>
-        </div>
-        <ul class="bullets">
-          ${project.highlights.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
-        </ul>
-      </article>`,
-    )
-    .join('');
-
-  const educationHtml = education
-    .map((edu) => {
-      const degreeLabel = edu.degree.toLowerCase().includes(edu.area.toLowerCase())
-        ? edu.degree
-        : `${edu.degree}, ${edu.area}`;
-      return `
-      <article class="entry compact">
-        <div class="entry-head">
-          <div class="entry-title-group">
-            <h3>${escapeHtml(degreeLabel)}</h3>
-            <span class="org">${escapeHtml(edu.institution)}</span>
-          </div>
-          <div class="entry-meta">
-            <span>${escapeHtml(formatPeriod(edu.startDate, edu.endDate))}</span>
-            ${edu.gpa ? `<span class="meta-sep">|</span><span>GPA ${escapeHtml(edu.gpa)}</span>` : ''}
-          </div>
-        </div>
-        ${
-          edu.courses.length > 0
-            ? `<p class="coursework"><strong>Coursework:</strong> ${escapeHtml(edu.courses.join(', '))}</p>`
-            : ''
-        }
-      </article>`;
-    })
-    .join('');
-
-  const skillsHtml = skills
-    .map(
-      (group) => `
-      <div class="skill-row">
-        <dt>${escapeHtml(group.name)}</dt>
-        <dd>${escapeHtml(group.keywords.join(', '))}</dd>
-      </div>`,
-    )
-    .join('');
-
-  return `<!doctype html>
-<html lang="en" data-theme="light">
-  <head>
-    <meta charset="utf-8" />
-    <title>${escapeHtml(basics.name)} - Resume</title>
-    <style>
-      @font-face {
-        font-family: 'Newsreader Variable';
-        src: url('/fonts/newsreader.woff2') format('woff2');
-        font-weight: 200 800;
-        font-style: normal;
-        font-display: swap;
-      }
-      @font-face {
-        font-family: 'Plus Jakarta Sans Variable';
-        src: url('/fonts/plus-jakarta-sans.woff2') format('woff2');
-        font-weight: 200 800;
-        font-style: normal;
-        font-display: swap;
-      }
-      @font-face {
-        font-family: 'JetBrains Mono Variable';
-        src: url('/fonts/jetbrains-mono.woff2') format('woff2');
-        font-weight: 100 800;
-        font-style: normal;
-        font-display: swap;
-      }
-
-      ${tokensCss}
-
-      @page {
-        size: Letter;
-        margin: 0.42in 0.48in;
-      }
-
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
-
-      html,
-      body {
-        background: var(--bg-elevated);
-        color: var(--ink-primary);
-        font-family: var(--font-sans);
-        font-size: 9.2pt;
-        line-height: 1.38;
-        -webkit-font-smoothing: antialiased;
-      }
-
-      a {
-        color: var(--accent-primary);
-        text-decoration: none;
-      }
-
-      .page {
-        width: 100%;
-      }
-
-      header {
-        border-bottom: 1.25px solid var(--border-strong);
-        padding-bottom: 9pt;
-        margin-bottom: 10pt;
-      }
-
-      .name-row {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 12pt;
-      }
-
-      h1 {
-        font-family: var(--font-display);
-        font-size: 21pt;
-        font-weight: 500;
-        letter-spacing: -0.02em;
-        line-height: 1.08;
-        color: var(--ink-primary);
-      }
-
-      .role-label {
-        font-family: var(--font-mono);
-        font-size: 8.2pt;
-        text-transform: uppercase;
-        letter-spacing: 0.07em;
-        color: var(--accent-primary);
-      }
-
-      .contact {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 4.5pt;
-        margin-top: 4pt;
-        font-family: var(--font-mono);
-        font-size: 7.7pt;
-        color: var(--ink-secondary);
-      }
-
-      .contact .sep {
-        color: var(--border-strong);
-      }
-
-      .summary {
-        margin-top: 6pt;
-        color: var(--ink-secondary);
-        font-size: 8.9pt;
-        line-height: 1.42;
-      }
-
-      section {
-        margin-bottom: 9.5pt;
-      }
-
-      section:last-child {
-        margin-bottom: 0;
-      }
-
-      h2 {
-        font-family: var(--font-mono);
-        font-size: 7.8pt;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        color: var(--accent-primary);
-        border-bottom: 0.75px solid var(--border-hairline);
-        padding-bottom: 2.5pt;
-        margin-bottom: 6pt;
-      }
-
-      .entry {
-        margin-bottom: 7pt;
-        break-inside: avoid;
-      }
-
-      .entry.compact {
-        margin-bottom: 5.5pt;
-      }
-
-      .entry:last-child {
-        margin-bottom: 0;
-      }
-
-      .entry-head {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 8pt;
-      }
-
-      .entry-title-group {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: baseline;
-        gap: 5pt;
-      }
-
-      h3 {
-        font-family: var(--font-display);
-        font-size: 10.6pt;
-        font-weight: 600;
-        color: var(--ink-primary);
-      }
-
-      .org {
-        font-size: 8.8pt;
-        font-weight: 500;
-        color: var(--ink-secondary);
-      }
-
-      .inline-link {
-        font-family: var(--font-mono);
-        font-size: 7.4pt;
-        color: var(--accent-primary);
-      }
-
-      .entry-meta {
-        flex-shrink: 0;
-        white-space: nowrap;
-        font-family: var(--font-mono);
-        font-size: 7.4pt;
-        color: var(--ink-muted);
-      }
-
-      .meta-sep {
-        margin: 0 3pt;
-        color: var(--border-strong);
-      }
-
-      .bullets {
-        margin-top: 2.5pt;
-        padding-left: 12pt;
-        color: var(--ink-secondary);
-      }
-
-      .bullets li {
-        margin-bottom: 2pt;
-        font-size: 8.65pt;
-        line-height: 1.36;
-      }
-
-      .bullets li:last-child {
-        margin-bottom: 0;
-      }
-
-      .coursework {
-        margin-top: 2pt;
-        font-size: 8.2pt;
-        color: var(--ink-muted);
-      }
-
-      .coursework strong {
-        color: var(--ink-secondary);
-        font-weight: 600;
-      }
-
-      .skills-list {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 3.5pt;
-      }
-
-      .skill-row {
-        display: grid;
-        grid-template-columns: 112pt 1fr;
-        gap: 8pt;
-        align-items: baseline;
-      }
-
-      .skill-row dt {
-        font-family: var(--font-mono);
-        font-size: 7.6pt;
-        font-weight: 600;
-        color: var(--ink-primary);
-      }
-
-      .skill-row dd {
-        font-size: 8.5pt;
-        color: var(--ink-secondary);
-      }
-    </style>
-  </head>
-  <body>
-    <main class="page">
-      <header>
-        <div class="name-row">
-          <h1>${escapeHtml(basics.name)}</h1>
-          <span class="role-label">${escapeHtml(basics.label)}</span>
-        </div>
-        <div class="contact">${contactHtml}</div>
-        <p class="summary">${escapeHtml(basics.summary)}</p>
-      </header>
-
-      <section>
-        <h2>Experience</h2>
-        ${workHtml}
-      </section>
-
-      <section>
-        <h2>Technical Projects</h2>
-        ${projectsHtml}
-      </section>
-
-      <section>
-        <h2>Education</h2>
-        ${educationHtml}
-      </section>
-
-      <section>
-        <h2>Technical Skills</h2>
-        <dl class="skills-list">
-          ${skillsHtml}
-        </dl>
-      </section>
-    </main>
-  </body>
-</html>`;
+  return {
+    schema_version: 1,
+    resume_id: 'portfolio-public-resume',
+    job_id: 'portfolio-public',
+    canonical_posting_identity: 'urn:portfolio:public-resume',
+    job_description_hash: sourceHash,
+    career_profile_version: 'portfolio-v1',
+    career_profile_source_hash: sourceHash,
+    metadata: {
+      name: basics.name,
+      target_job_title: basics.label,
+    },
+    presentation: {
+      schema_version: 1,
+      template: 'canonical',
+      font_size: fontSize,
+      margins,
+    },
+    sections,
+    inference: {
+      prompt_name: 'portfolio/deterministic',
+      prompt_version: 0,
+      generated_at: new Date().toISOString(),
+    },
+    analysis_issues: [],
+  };
 }
 
-function startLocalServer(html) {
-  const server = createServer((req, res) => {
-    const urlPath = (req.url ?? '/').split('?')[0];
-    if (urlPath === '/' || urlPath === '/resume.html') {
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      res.end(html);
-      return;
-    }
-
-    const fontPath = FONT_ASSETS[urlPath];
-    if (fontPath && existsSync(fontPath)) {
-      res.writeHead(200, { 'Content-Type': 'font/woff2' });
-      res.end(readFileSync(fontPath));
-      return;
-    }
-
-    res.writeHead(404);
-    res.end('Not Found');
-  });
-
-  return new Promise((resolvePromise, rejectPromise) => {
-    server.on('error', rejectPromise);
-    server.listen(0, '127.0.0.1', () => {
-      const address = server.address();
-      if (!address || typeof address === 'string') {
-        rejectPromise(new Error('Failed to bind resume PDF preview server'));
-        return;
-      }
-      resolvePromise({ server, baseUrl: `http://127.0.0.1:${address.port}` });
-    });
-  });
+function ordered(items) {
+  return [...(items ?? [])].sort((a, b) => Number(a.order ?? 0) - Number(b.order ?? 0));
 }
 
-async function main() {
-  const tokensCss = readFileSync(TOKENS_CSS_PATH, 'utf8');
-  const html = renderResumeHtml(tokensCss);
-  const { server, baseUrl } = await startLocalServer(html);
-  const executablePath = resolveBrowserExecutable();
+function renderBullets(items) {
+  const visible = ordered(items).filter(
+    (item) => item.included !== false && String(item.text ?? '').trim().length > 0,
+  );
+  if (visible.length === 0) return '';
+  return [
+    '\\begin{itemize}',
+    ...visible.map((item) => `\\item ${latexEscape(item.text)}`),
+    '\\end{itemize}',
+  ].join('\n');
+}
 
-  let browser;
+function renderEntry(entry, { project = false, allowPresent = true } = {}) {
+  if (entry.included === false) return '';
+
+  let leftKeys;
+  if (project) {
+    leftKeys = ['name'];
+  } else if ('school' in entry) {
+    leftKeys = ['degree'];
+  } else {
+    leftKeys = ['company'];
+  }
+
+  const left = leftKeys
+    .filter((key) => Boolean(entry[key]))
+    .map((key) => latexEscape(entry[key]))
+    .join(' | ');
+
+  const rawStart = String(entry.start_date ?? '').trim();
+  const rawEnd = String(entry.end_date ?? '').trim();
+  const start = formatDate(rawStart);
+  let end = rawStart && rawStart === rawEnd ? '' : formatDate(rawEnd);
+  if (!end && !rawEnd) {
+    end = start && allowPresent ? 'Present' : '';
+  }
+  const right = [start, end].filter(Boolean).join(' -- ');
+
+  let lines = [`\\noindent\\textbf{${left}}\\hfill ${right}\\\\`];
+
+  if ('school' in entry) {
+    lines[0] = `${lines[0].replace(/\\\\$/, '')}\\\\*`;
+    if (entry.school || entry.location) {
+      lines.push(
+        `\\noindent ${latexEscape(entry.school)}\\hfill ${latexEscape(entry.location)}\\\\*`,
+      );
+    }
+  } else if (!project) {
+    lines = [`\\noindent\\textbf{${left}}\\hfill ${right}\\\\*`];
+    if (entry.title || entry.location) {
+      lines.push(
+        `\\noindent\\textbf{${latexEscape(entry.title)}}\\hfill ${latexEscape(entry.location)}\\\\*`,
+      );
+    }
+  } else {
+    const details = ['organization', 'location', 'degree']
+      .filter((key) => Boolean(entry[key]))
+      .map((key) => latexEscape(entry[key]))
+      .join(' | ');
+    if (details) {
+      lines.push(`${details}\\\\`);
+    }
+  }
+
+  if ('school' in entry && entry.gpa && entry.gpa_scale) {
+    lines.push(`GPA: ${latexEscape(entry.gpa)} / ${latexEscape(entry.gpa_scale)}\\\\`);
+  }
+
+  lines[lines.length - 1] = `${lines[lines.length - 1].replace(/\\\\\*?$/, '')}\\par\\nobreak`;
+
+  if (entry.summary) {
+    lines.push(`${latexEscape(entry.summary)}\\par`);
+  }
+
+  for (const list of [renderBullets(entry.bullets), renderBullets(entry.achievements)]) {
+    if (list) lines.push(list);
+  }
+
+  const courses = ordered(entry.coursework).filter((item) => item.included !== false);
+  if (courses.length > 0) {
+    lines.push(
+      `\\textbf{Coursework:} ${courses.map((item) => latexEscape(item.text)).join(', ')}\\par`,
+    );
+  }
+
+  return lines.join('\n');
+}
+
+function renderIdentityField(item) {
+  const text = String(item.text ?? '');
+  const label = String(item.label ?? '')
+    .trim()
+    .toLowerCase();
+  if (['linkedin', 'github', 'portfolio', 'website', 'url'].includes(label) && text) {
+    return `\\href{${texHyperlink(text)}}{${latexEscape(visibleUrl(text))}}`;
+  }
+  if (label === 'email' && text) {
+    return `\\href{${texHyperlink(text, { email: true })}}{${latexEscape(text)}}`;
+  }
+  return latexEscape(text);
+}
+
+function getIdentityName(sections) {
+  const identity = sections.find((section) => section.kind === 'identity');
+  if (!identity) return 'Applicant';
+  const fields = ordered(identity.content?.fields);
+  const nameField = fields.find((field) => field.label === 'name');
+  return String(nameField?.text || fields[0]?.text || 'Applicant');
+}
+
+/**
+ * Emit deterministic ATS-safe US Letter XeLaTeX matching the resume curator layout contract.
+ */
+export function renderJobResumeLatex(jobResume) {
+  const presentation = jobResume.presentation ?? {};
+  const fontSize = Number(presentation.font_size ?? 10);
+  if (![9, 10, 11].includes(fontSize)) {
+    throw new Error('Resume presentation font_size must be 9, 10, or 11');
+  }
+  const marginSpec = MARGIN_PRESETS[String(presentation.margins ?? 'standard')];
+  if (!marginSpec) {
+    throw new Error('Resume presentation margins must be compact, standard, or wide');
+  }
+
+  const renderedSections = [];
+  for (const section of ordered(jobResume.sections)) {
+    if (section.included === false) continue;
+    const content = section.content ?? {};
+    const kind = section.kind;
+    let body = '';
+
+    if (kind === 'identity') {
+      const fields = ordered(content.fields).filter((item) => item.included !== false);
+      const lines = fields.filter((item) => Boolean(item.text)).map(renderIdentityField);
+      if (lines.length > 0) {
+        renderedSections.push(
+          `\\begin{center}\\textbf{\\Large ${lines[0]}}\\\\${lines.slice(1).join(' | ')}\\end{center}`,
+        );
+      }
+      continue;
+    }
+
+    if (kind === 'summary') {
+      body = ordered(content.paragraphs)
+        .filter((item) => item.included !== false && String(item.text ?? '').trim().length > 0)
+        .map((item) => `${latexEscape(item.text)}\\par`)
+        .join('\n');
+    } else if (kind === 'competencies') {
+      const rows = [];
+      for (const group of ordered(content.groups)) {
+        if (group.included === false) continue;
+        const skillText = ordered(group.skills)
+          .filter((skill) => skill.included !== false)
+          .map((skill) => latexEscape(skill.text))
+          .join(', ');
+        rows.push(`\\textbf{${latexEscape(group.name)}}: ${skillText}\\par`);
+      }
+      body = rows.join('\n');
+    } else if (['employment', 'projects', 'education'].includes(kind)) {
+      body = ordered(content.entries)
+        .map((entry) =>
+          renderEntry(entry, {
+            project: kind === 'projects',
+            allowPresent: kind !== 'education',
+          }),
+        )
+        .filter(Boolean)
+        .join('\n\\par\\addvspace{2mm}\n');
+    } else if (kind === 'links') {
+      body = ordered(content.links)
+        .filter((link) => link.included !== false)
+        .map((link) => `${latexEscape(link.label)}: ${latexEscape(link.url)}`)
+        .join(' | ');
+    }
+
+    if (body) {
+      renderedSections.push(`\\section*{${latexEscape(section.title)}}\n${body}`);
+    }
+  }
+
+  const author = latexEscape(getIdentityName(jobResume.sections));
+  const leading = Number((fontSize * 1.2).toFixed(4));
+
+  return [
+    '\\documentclass[10pt,letterpaper]{article}',
+    `\\usepackage[letterpaper,${marginSpec}]{geometry}`,
+    '\\usepackage{fontspec,enumitem,hyperref}',
+    '\\setmainfont[Ligatures=NoCommon]{Liberation Serif}',
+    `\\hypersetup{hidelinks,pdftitle={Resume},pdfauthor={${author}}}`,
+    '\\pagestyle{empty}',
+    '\\setlength{\\parindent}{0pt}',
+    '\\hyphenpenalty=10000',
+    '\\exhyphenpenalty=10000',
+    '\\emergencystretch=3em',
+    '\\setlist[itemize]{leftmargin=4.2mm,itemsep=0pt,topsep=0pt,partopsep=0pt,before=\\raggedright}',
+    '\\makeatletter',
+    '\\renewcommand\\section{\\@startsection{section}{1}{0pt}{2.5mm}{1mm}{\\normalfont\\Large\\bfseries}}',
+    '\\makeatother',
+    '\\begin{document}',
+    `\\fontsize{${fontSize}pt}{${leading}pt}\\selectfont`,
+    renderedSections.join('\n'),
+    '\\end{document}',
+    '',
+  ].join('\n');
+}
+
+function which(command) {
+  const res = spawnSync('which', [command], { encoding: 'utf8' });
+  if (res.status === 0 && res.stdout.trim()) {
+    return res.stdout.trim();
+  }
+  return null;
+}
+
+function compileWithCurator(curatorDir, jobResume, outputPath) {
+  const curatorRoot = resolve(curatorDir);
+  const venvPython = join(curatorRoot, '.venv', 'bin', 'python');
+  const pythonBin = existsSync(venvPython) ? venvPython : which('python3');
+  if (!pythonBin) {
+    throw new Error(`No Python interpreter found for curator at ${curatorRoot}`);
+  }
+
+  const staging = mkdtempSync(join(tmpdir(), 'portfolio-resume-curator-'));
   try {
-    browser = await chromium.launch({
-      executablePath,
-      headless: true,
-      args: ['--no-sandbox', '--disable-dev-shm-usage'],
-    });
-    const page = await browser.newPage();
-    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
-    await page.evaluate(() => document.fonts.ready);
+    const jsonPath = join(staging, 'portfolio_resume.json');
+    writeFileSync(jsonPath, `${JSON.stringify(jobResume, null, 2)}\n`, 'utf8');
 
-    mkdirSync(dirname(OUTPUT_PATH), { recursive: true });
-    await page.pdf({
-      path: OUTPUT_PATH,
-      format: 'Letter',
-      printBackground: true,
-      preferCSSPageSize: true,
+    const pyCode = [
+      'import json, sys',
+      'from pathlib import Path',
+      'from leads.materials import job_resume_renderer, resume_quality',
+      'payload = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))',
+      'out_dir = sys.argv[2]',
+      'pdf_path, tex_path = job_resume_renderer.render_job_resume(payload, out_dir, filename="Resume_Ruchir_Attri")',
+      'expected_urls = [',
+      '    f["text"]',
+      '    for s in payload.get("sections", []) if s.get("kind") == "identity"',
+      '    for f in s.get("content", {}).get("fields", [])',
+      '    if str(f.get("label", "")).lower() in {"github", "linkedin", "portfolio", "website", "url"} and f.get("text")',
+      ']',
+      'prose = resume_quality.audit_resume(payload)',
+      'pdf_findings = resume_quality.check_pdf_ats_extraction(pdf_path, expected_urls=expected_urls)',
+      'all_findings = [',
+      '    {"severity": f.severity, "code": f.code, "message": f.message}',
+      '    for f in (*prose, *pdf_findings)',
+      ']',
+      'print(json.dumps({"pdf_path": pdf_path, "tex_path": tex_path, "findings": all_findings}))',
+    ].join('\n');
+
+    const env = {
+      ...process.env,
+      PYTHONPATH: join(curatorRoot, 'src'),
+      PYTHON_DOTENV_DISABLED: '1',
+      UV_NO_ENV_FILE: '1',
+    };
+
+    const result = spawnSync(pythonBin, ['-c', pyCode, jsonPath, staging], {
+      cwd: curatorRoot,
+      env,
+      encoding: 'utf8',
+      timeout: 120_000,
     });
 
-    console.log(`Generated sanitized public resume PDF at ${OUTPUT_PATH}.`);
-  } finally {
-    if (browser) {
-      await browser.close();
+    if (result.status !== 0) {
+      throw new Error(
+        `Resume curator rendering failed (exit ${result.status}): ${result.stderr || result.stdout}`,
+      );
     }
-    await new Promise((resolveClose) => server.close(resolveClose));
+
+    const parsed = JSON.parse(result.stdout.trim().split('\n').at(-1));
+    const highFindings = (parsed.findings ?? []).filter((f) => f.severity === 'high');
+    if (highFindings.length > 0) {
+      throw new Error(
+        `Resume curator quality gate rejected output: ${JSON.stringify(highFindings)}`,
+      );
+    }
+
+    mkdirSync(dirname(outputPath), { recursive: true });
+    const tempOut = `${outputPath}.tmp-${process.pid}`;
+    copyFileSync(parsed.pdf_path, tempOut);
+    renameSync(tempOut, outputPath);
+    return parsed.findings ?? [];
+  } finally {
+    rmSync(staging, { recursive: true, force: true });
   }
 }
 
-main().catch((err) => {
-  console.error(err instanceof Error ? err.message : String(err));
-  process.exit(1);
-});
+function compileWithLocalTex(texSource, outputPath) {
+  const xelatex = which('xelatex');
+  const tectonic = which('tectonic');
+  if (!xelatex && !tectonic) {
+    throw new Error(
+      'No LaTeX compiler (xelatex or tectonic) found locally. Install texlive-xetex + fonts-liberation2, or pass --curator-dir <path> / --emit-tex <path>.',
+    );
+  }
+
+  const staging = mkdtempSync(join(tmpdir(), 'portfolio-resume-tex-'));
+  try {
+    const texFile = join(staging, 'resume.tex');
+    writeFileSync(texFile, texSource, 'utf8');
+
+    const cmd = xelatex || tectonic;
+    const args = xelatex
+      ? ['-no-shell-escape', '-interaction=nonstopmode', '-halt-on-error', 'resume.tex']
+      : ['-X', 'compile', '--untrusted', '--only-cached', 'resume.tex'];
+
+    const res = spawnSync(cmd, args, {
+      cwd: staging,
+      encoding: 'utf8',
+      timeout: 120_000,
+      env: {
+        PATH: process.env.PATH ?? '/usr/local/bin:/usr/bin:/bin',
+        LANG: 'C.UTF-8',
+        HOME: staging,
+        TMPDIR: staging,
+        openin_any: 'p',
+        openout_any: 'p',
+        shell_escape: 'f',
+      },
+    });
+
+    const renderedPdf = join(staging, 'resume.pdf');
+    if (res.status !== 0 || !existsSync(renderedPdf)) {
+      const logPath = join(staging, 'resume.log');
+      const logTail = existsSync(logPath)
+        ? readFileSync(logPath, 'utf8').slice(-1500)
+        : res.stderr || res.stdout;
+      throw new Error(`LaTeX compilation failed:\n${logTail}`);
+    }
+
+    mkdirSync(dirname(outputPath), { recursive: true });
+    const tempOut = `${outputPath}.tmp-${process.pid}`;
+    copyFileSync(renderedPdf, tempOut);
+    renameSync(tempOut, outputPath);
+  } finally {
+    rmSync(staging, { recursive: true, force: true });
+  }
+}
+
+function parseArgs(argv) {
+  const opts = {
+    outputPath: DEFAULT_OUTPUT_PATH,
+    curatorDir: process.env.RESUME_CURATOR_DIR || '',
+    emitJson: '',
+    emitTex: '',
+    fontSize: 10,
+    margins: 'standard',
+  };
+
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === '--output' && argv[i + 1]) {
+      opts.outputPath = resolve(ROOT_DIR, argv[++i]);
+    } else if (arg === '--curator-dir' && argv[i + 1]) {
+      opts.curatorDir = argv[++i];
+    } else if (arg === '--emit-json' && argv[i + 1]) {
+      opts.emitJson = argv[++i];
+    } else if (arg === '--emit-tex' && argv[i + 1]) {
+      opts.emitTex = argv[++i];
+    } else if (arg === '--font-size' && argv[i + 1]) {
+      opts.fontSize = Number.parseInt(argv[++i], 10);
+    } else if (arg === '--margins' && argv[i + 1]) {
+      opts.margins = argv[++i];
+    } else {
+      throw new Error(`Unrecognized argument: ${arg}`);
+    }
+  }
+
+  return opts;
+}
+
+function main() {
+  const opts = parseArgs(process.argv.slice(2));
+  const jobResume = buildPortfolioJobResume(RESUME, {
+    fontSize: opts.fontSize,
+    margins: opts.margins,
+  });
+
+  if (opts.emitJson) {
+    const jsonOut = `${JSON.stringify(jobResume, null, 2)}\n`;
+    if (opts.emitJson === '-') {
+      process.stdout.write(jsonOut);
+    } else {
+      mkdirSync(dirname(resolve(ROOT_DIR, opts.emitJson)), { recursive: true });
+      writeFileSync(resolve(ROOT_DIR, opts.emitJson), jsonOut, 'utf8');
+    }
+  }
+
+  const texSource = renderJobResumeLatex(jobResume);
+  if (opts.emitTex) {
+    if (opts.emitTex === '-') {
+      process.stdout.write(texSource);
+    } else {
+      mkdirSync(dirname(resolve(ROOT_DIR, opts.emitTex)), { recursive: true });
+      writeFileSync(resolve(ROOT_DIR, opts.emitTex), texSource, 'utf8');
+    }
+  }
+
+  if (opts.emitJson || opts.emitTex) {
+    return;
+  }
+
+  if (opts.curatorDir) {
+    const findings = compileWithCurator(opts.curatorDir, jobResume, opts.outputPath);
+    console.log(
+      `Generated sanitized public resume PDF via resume curator at ${opts.outputPath} (${findings.length} quality note(s)).`,
+    );
+    return;
+  }
+
+  compileWithLocalTex(texSource, opts.outputPath);
+  console.log(`Generated sanitized public resume PDF via LaTeX at ${opts.outputPath}.`);
+}
+
+main();

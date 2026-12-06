@@ -1,6 +1,6 @@
 ---
 title: 'SocialBuzz Content & Reaction Analytics'
-summary: 'Relational join pipeline and engagement analysis ranking top media content categories, influencer metrics, and k-means reaction clusters.'
+summary: 'Relational merge pipeline and engagement analysis ranking top media content categories, RFM influencer rankings, and k-means reaction clusters.'
 tier: 'lab'
 featured: false
 order: 13
@@ -20,9 +20,9 @@ draft: false
 
 ## Scope
 
-Built for the UBC BAMA-517 marketing analytics capstone, this project consolidates fragmented social media event exports for SocialBuzz to identify the top five content categories by aggregate popularity.
+Built for the UBC BAMA-517 marketing analytics capstone, this project analyzes SocialBuzz social media event exports to identify the top five content categories by aggregate popularity.
 
 ## Data modeling and analysis
 
-- Joins seven relational CSV datasets (`Content`, `Reactions`, `ReactionTypes`, `User`, `Profile`, `Location`, and `Session`) into a single analytical table (`Consolidated_data.csv`).
-- Computes category popularity scores, exports interactive influencer metrics (`influencer_metrics.html`), and segments user engagement patterns with k-means clustering (`kmeans_reactions_script.ipynb`).
+- Merges up to 6 relational CSVs (`Content`, `Reactions`, `ReactionTypes`, `User`, `Profile`, and `Session`, excluding `Location.csv`) in `code/kmeans_reactions_script.ipynb`, alongside a pre-consolidated `Datasets/Consolidated_data.csv` table.
+- Computes category popularity scores, produces a static Jupyter HTML export of RFM influencer rankings (`code/influencer_metrics.html`), and segments user engagement patterns with k-means clustering (`code/kmeans_reactions_script.ipynb`).

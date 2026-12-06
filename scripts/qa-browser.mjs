@@ -11,23 +11,14 @@ const DIST_DIR = resolve(process.cwd(), 'dist');
 
 const FLAGSHIP_DIAGRAM_ROUTES = [
   '/projects/ckan-mcp-server/',
+  '/projects/agentic-job-search-platform/',
   '/projects/world-bicycle-day/',
   '/projects/kidney-paired-donation/',
   '/projects/betting-against-beta/',
   '/projects/freight-flow/',
 ];
 
-const ROUTES = [
-  '/',
-  '/projects/',
-  ...FLAGSHIP_DIAGRAM_ROUTES,
-  '/resume/',
-  '/writing/',
-  '/writing/portfolio-architecture/',
-  '/writing/designing-read-only-mcp-servers/',
-  '/reading/',
-  '/design-system/',
-];
+const ROUTES = ['/', '/projects/', ...FLAGSHIP_DIAGRAM_ROUTES, '/resume/', '/design-system/'];
 
 const VIEWPORTS = [
   { name: 'desktop', width: 1440, height: 900 },
@@ -566,7 +557,7 @@ async function runInteractiveChecks(browser, baseUrl) {
       );
     }
 
-    // 4. DiagramZoom modal + axe check + inline SVG integrity across all 5 Flagship project pages
+    // 4. DiagramZoom modal + axe check + inline SVG integrity across all 6 Flagship project pages
     for (const route of FLAGSHIP_DIAGRAM_ROUTES) {
       await page.goto(`${baseUrl}${route}`, { waitUntil: 'networkidle' });
       const diagramFigure = page.locator('[data-diagram-zoom]').first();
@@ -687,7 +678,7 @@ async function main() {
     }
 
     console.log(
-      `Browser QA passed (${executablePath ?? 'playwright-default'}): ${matrix.checksCompleted} route/viewport/theme checks (axe WCAG 2.1 AA, CSP, console, overflow) + interactive ThemeToggle, CommandPalette/Pagefind (open-dialog axe), resume.md, all 5 flagship DiagramZoom SVGs (open-dialog axe), and lab performance checks.`,
+      `Browser QA passed (${executablePath ?? 'playwright-default'}): ${matrix.checksCompleted} route/viewport/theme checks (axe WCAG 2.1 AA, CSP, console, overflow) + interactive ThemeToggle, CommandPalette/Pagefind (open-dialog axe), resume.md, all ${FLAGSHIP_DIAGRAM_ROUTES.length} flagship DiagramZoom SVGs (open-dialog axe), and lab performance checks.`,
     );
   } finally {
     if (browser) {

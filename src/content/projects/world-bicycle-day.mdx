@@ -1,9 +1,9 @@
 ---
 title: 'Toronto on Two Wheels'
-summary: 'Zero-build civic cycling analytics SPA and Python forecasting pipeline combining live Bike Share Toronto GBFS feeds with City of Toronto CKAN theft and parking records.'
+summary: 'Zero-build civic cycling analytics SPA and Python forecasting pipeline combining live Bike Share Toronto GBFS feeds, City of Toronto CKAN theft and parking records, and Toronto Parking Authority annual ridership reports.'
 tier: 'flagship'
 featured: true
-order: 2
+order: 3
 date: 2026-06-03
 role: 'Creator & Maintainer'
 stack:
@@ -20,16 +20,16 @@ domains:
 metrics:
   - label: 'Theft Records'
     value: '39,969'
-    context: 'Toronto Police records (1975-2026); 401 recovered (1.00% recovery rate)'
+    context: 'Toronto Police records (1975-2026); 39,593 mapped to 25 wards; 401 recovered (1.00%)'
   - label: 'Parking Assets'
     value: '17,137'
-    context: '16,830 active racks mapped across 25 municipal wards'
+    context: '16,830 active racks; 17,128 grouped across wards 01-25 via WARD attribute'
   - label: '2028 Forecast'
     value: '10.14M trips'
-    context: 'Holt linear smoothing from 665,000 (2015) and 7.80M (2025)'
+    context: 'Holt linear smoothing on city-wide TPA Year in Review totals (665K in 2015 to 7.8M in 2025)'
 repoUrl: 'https://github.com/ruchir321/world-bicycle-day'
 demoUrl: 'https://ruchir321.github.io/world-bicycle-day/'
-architectureSummary: 'Python offline pipeline (pure-Python ray-casting Point-in-Polygon, Holt exponential smoothing, +/-2 sigma anomaly detection) feeding a zero-build ES6 SPA with Leaflet maps, Chart.js views, and a client-side Naive Bayes theft risk scorer.'
+architectureSummary: 'Python offline pipeline (pure-Python ray-casting Point-in-Polygon for theft coordinates, direct WARD grouping for bike parking, Holt exponential smoothing on city-wide TPA ridership, +/-2 sigma anomaly detection) feeding a zero-build ES6 SPA with Leaflet maps, Chart.js views, and a client-side Naive Bayes theft risk scorer.'
 draft: false
 ---
 
@@ -38,14 +38,14 @@ import DiagramZoom from '../../components/islands/DiagramZoom';
 
 ## Problem and data sources
 
-Toronto publishes rich cycling infrastructure and safety records across separate portals: live Bike Share Toronto General Bikeshare Feed Specification (GBFS) station feeds, Toronto Police Service bicycle theft records, City of Toronto bike parking inventories, and municipal ward boundary polygons on CKAN. Combining ridership growth, ward-level infrastructure, and theft patterns into a single static site requires heavy spatial and time-series precomputation while keeping browser delivery fast.
+Toronto publishes cycling infrastructure, safety, and ridership figures across separate sources: live Bike Share Toronto General Bikeshare Feed Specification (GBFS) station feeds, Toronto Police Service bicycle theft records, City of Toronto bike parking inventories and municipal ward boundary polygons on CKAN, and city-wide annual ridership totals from Toronto Parking Authority (TPA) Year in Review reports. Combining ridership growth, ward-level infrastructure, and theft patterns into a single static site requires offline spatial and time-series precomputation to keep browser delivery fast.
 
-The dataset covers 39,969 Toronto Police bicycle theft records spanning 1975 to 2026 (401 recovered, a 1.00% recovery rate) alongside 17,137 municipal bike parking assets (16,830 active).
+The dataset covers 39,969 Toronto Police bicycle theft records spanning 1975 to 2026 (401 recovered, a 1.00% recovery rate; 39,593 matched to municipal wards and 376 without valid in-ward coordinates) alongside 17,137 municipal bike parking assets (16,830 active; 17,128 mapped to wards 01-25 and 9 unassigned).
 
 <DiagramZoom
   client:visible
   title="Toronto on Two Wheels data pipeline and SPA runtime"
-  caption="An offline Python pipeline aggregates CKAN theft, parking, and ridership records onto 25 wards and exports static JSON consumed alongside live Bike Share Toronto GBFS feeds."
+  caption="An offline Python pipeline maps CKAN theft coordinates onto 25 wards via Point-in-Polygon, groups CKAN bike parking records directly by their WARD attribute, and models city-wide TPA Year in Review annual ridership before exporting static JSON consumed alongside live Bike Share Toronto GBFS feeds."
 >
   <BicycleDayDiagram />
 </DiagramZoom>
@@ -54,8 +54,8 @@ The dataset covers 39,969 Toronto Police bicycle theft records spanning 1975 to 
 
 The Python pipeline (`statsmodels`, `numpy`, `requests`) precomputes ward aggregates and statistical models before deployment:
 
-- **Pure-Python Point-in-Polygon**: A custom ray-casting spatial join assigns all 39,969 theft coordinates and 17,137 bike parking locations to Toronto's 25 municipal wards without installing GDAL, Shapely, or GeoPandas.
-- **Ridership forecasting**: Holt's Linear Exponential Smoothing models Bike Share Toronto annual trip volume, projecting growth from 665,000 rides in 2015 and 7.80M in 2025 to **8.46M in 2026**, **9.30M in 2027**, and **10.14M in 2028**.
+- **Pure-Python Point-in-Polygon and ward grouping**: A custom ray-casting spatial join assigns theft coordinates to Toronto's 25 municipal wards without installing GDAL, Shapely, or GeoPandas (`39,593` of `39,969` theft records matched; `376` without valid in-ward coordinates). Bike parking records (`17,137` total; `16,830` active) already carry a `WARD` attribute (`17,128` mapped to wards 01-25; `9` unassigned) and are aggregated directly by ward.
+- **Ridership forecasting**: Holt's Linear Exponential Smoothing models city-wide Bike Share Toronto annual trip volume sourced from Toronto Parking Authority Year in Review reports, projecting growth from `665K` rides in 2015 and `7.8M` in 2025 to **8.46M in 2026**, **9.30M in 2027**, and **10.14M in 2028**.
 - **Anomaly detection**: A rolling +/-2 sigma band across monthly series flags 10 surge months ranging from +2.0 sigma to +3.2 sigma above local trend.
 
 ## Client-side Naive Bayes risk scorer

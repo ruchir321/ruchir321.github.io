@@ -3,9 +3,9 @@
 ---
 
 <svg
-  viewBox="0 0 780 260"
+  viewBox="0 0 780 280"
   role="img"
-  aria-label="Architecture diagram of Toronto on Two Wheels showing City of Toronto CKAN data processed by a Python offline pipeline with ray-casting point-in-polygon, Holt smoothing, and anomaly detection, combined with live Bike Share GBFS feeds inside a zero-build ES6 SPA"
+  aria-label="Architecture diagram of Toronto on Two Wheels showing City of Toronto CKAN theft and parking data and Toronto Parking Authority annual ridership reports feeding a Python offline pipeline, combined with live Bike Share Toronto GBFS feeds inside a zero-build ES6 SPA"
   class="h-auto w-full"
 >
   <title>Toronto on Two Wheels architecture</title>
@@ -36,9 +36,9 @@
 
   <rect
     x="16"
-    y="18"
+    y="14"
     width="204"
-    height="104"
+    height="88"
     rx="10"
     fill="var(--bg-elevated)"
     stroke="var(--border-strong)"
@@ -46,10 +46,10 @@
   ></rect>
   <text
     x="118"
-    y="46"
+    y="38"
     text-anchor="middle"
     fill="var(--ink-primary)"
-    font-size="12.5"
+    font-size="12"
     font-family="var(--font-sans)"
     font-weight="600"
   >
@@ -57,40 +57,82 @@
   </text>
   <text
     x="118"
-    y="70"
+    y="58"
     text-anchor="middle"
     fill="var(--ink-secondary)"
-    font-size="9.75"
+    font-size="9.25"
     font-family="var(--font-mono)"
   >
-    39,969 thefts (1975-2026)
+    39,969 thefts (39,593 PIP)
   </text>
   <text
     x="118"
-    y="88"
+    y="74"
     text-anchor="middle"
     fill="var(--ink-secondary)"
-    font-size="9.75"
+    font-size="9.25"
     font-family="var(--font-mono)"
   >
-    17,137 racks + 25 wards
+    17,137 racks (WARD attr)
   </text>
   <text
     x="118"
-    y="106"
+    y="90"
     text-anchor="middle"
     fill="var(--ink-muted)"
-    font-size="9.5"
+    font-size="9"
     font-family="var(--font-mono)"
   >
-    annual ridership (2015-2025)
+    25 municipal ward polygons
   </text>
 
   <rect
     x="16"
-    y="140"
+    y="112"
     width="204"
-    height="102"
+    height="60"
+    rx="10"
+    fill="var(--bg-elevated)"
+    stroke="var(--border-strong)"
+    stroke-width="1.5"
+  ></rect>
+  <text
+    x="118"
+    y="134"
+    text-anchor="middle"
+    fill="var(--ink-primary)"
+    font-size="11.5"
+    font-family="var(--font-sans)"
+    font-weight="600"
+  >
+    TPA Year in Review
+  </text>
+  <text
+    x="118"
+    y="150"
+    text-anchor="middle"
+    fill="var(--ink-secondary)"
+    font-size="9.25"
+    font-family="var(--font-mono)"
+  >
+    city-wide ridership (2015-2025)
+  </text>
+  <text
+    x="118"
+    y="164"
+    text-anchor="middle"
+    fill="var(--ink-muted)"
+    font-size="9"
+    font-family="var(--font-mono)"
+  >
+    665K to 7.8M annual trips
+  </text>
+
+  <rect
+    x="16"
+    y="182"
+    width="204"
+    height="84"
     rx="10"
     fill="var(--accent-soft)"
     stroke="var(--accent-primary)"
@@ -98,10 +140,10 @@
   ></rect>
   <text
     x="118"
-    y="168"
+    y="206"
     text-anchor="middle"
     fill="var(--ink-primary)"
-    font-size="12.5"
+    font-size="12"
     font-family="var(--font-sans)"
     font-weight="600"
   >
@@ -109,30 +151,30 @@
   </text>
   <text
     x="118"
-    y="192"
+    y="224"
     text-anchor="middle"
     fill="var(--accent-primary)"
-    font-size="9.75"
+    font-size="9.5"
     font-family="var(--font-mono)"
   >
     live station_information
   </text>
   <text
     x="118"
-    y="210"
+    y="240"
     text-anchor="middle"
     fill="var(--accent-primary)"
-    font-size="9.75"
+    font-size="9.5"
     font-family="var(--font-mono)"
   >
     live station_status
   </text>
   <text
     x="118"
-    y="228"
+    y="256"
     text-anchor="middle"
     fill="var(--ink-muted)"
-    font-size="9.5"
+    font-size="9.25"
     font-family="var(--font-mono)"
   >
     real-time dock counts
@@ -140,19 +182,28 @@
 
   <line
     x1="220"
-    y1="70"
+    y1="58"
     x2="270"
-    y2="70"
+    y2="58"
     stroke="var(--accent-primary)"
     stroke-width="1.75"
     marker-end="url(#bike-arrow-accent)"
   ></line>
+  <line
+    x1="220"
+    y1="142"
+    x2="270"
+    y2="142"
+    stroke="var(--border-strong)"
+    stroke-width="1.5"
+    marker-end="url(#bike-arrow-muted)"
+  ></line>
 
   <rect
     x="276"
-    y="18"
+    y="14"
     width="224"
-    height="148"
+    height="158"
     rx="10"
     fill="var(--bg-elevated)"
     stroke="var(--accent-primary)"
@@ -160,7 +211,7 @@
   ></rect>
   <text
     x="388"
-    y="46"
+    y="42"
     text-anchor="middle"
     fill="var(--ink-primary)"
     font-size="12.5"
@@ -171,30 +222,30 @@
   </text>
   <text
     x="388"
-    y="70"
+    y="66"
     text-anchor="middle"
     fill="var(--ink-secondary)"
-    font-size="9.75"
+    font-size="9.25"
     font-family="var(--font-mono)"
   >
-    Ray-casting Point-in-Polygon
+    Theft PIP + Parking WARD group
   </text>
   <text
     x="388"
-    y="90"
+    y="86"
     text-anchor="middle"
     fill="var(--ink-secondary)"
-    font-size="9.75"
+    font-size="9.5"
     font-family="var(--font-mono)"
   >
     Holt Smoothing (2026-2028)
   </text>
   <text
     x="388"
-    y="110"
+    y="108"
     text-anchor="middle"
     fill="var(--ink-secondary)"
-    font-size="9.75"
+    font-size="9.5"
     font-family="var(--font-mono)"
   >
     Rolling +/-2 sigma Anomalies
@@ -204,17 +255,17 @@
     y="130"
     text-anchor="middle"
     fill="var(--ink-muted)"
-    font-size="9.5"
+    font-size="9.25"
     font-family="var(--font-mono)"
   >
     statsmodels, numpy, requests
   </text>
   <text
     x="388"
-    y="150"
+    y="152"
     text-anchor="middle"
     fill="var(--accent-primary)"
-    font-size="9.5"
+    font-size="9.25"
     font-family="var(--font-mono)"
   >
     zero GIS binary dependencies
@@ -222,9 +273,9 @@
 
   <line
     x1="500"
-    y1="92"
+    y1="93"
     x2="548"
-    y2="92"
+    y2="93"
     stroke="var(--border-strong)"
     stroke-width="1.5"
     marker-end="url(#bike-arrow-muted)"
@@ -232,16 +283,16 @@
 
   <line
     x1="220"
-    y1="196"
+    y1="224"
     x2="548"
-    y2="196"
+    y2="224"
     stroke="var(--accent-primary)"
     stroke-width="1.5"
     marker-end="url(#bike-arrow-accent)"
   ></line>
   <text
     x="388"
-    y="186"
+    y="214"
     text-anchor="middle"
     fill="var(--ink-muted)"
     font-size="9.25"
@@ -252,9 +303,9 @@
 
   <rect
     x="554"
-    y="18"
+    y="14"
     width="210"
-    height="224"
+    height="252"
     rx="10"
     fill="var(--bg-elevated)"
     stroke="var(--border-strong)"
@@ -262,7 +313,7 @@
   ></rect>
   <text
     x="659"
-    y="46"
+    y="44"
     text-anchor="middle"
     fill="var(--ink-primary)"
     font-size="12.5"
@@ -274,9 +325,9 @@
 
   <rect
     x="568"
-    y="62"
+    y="64"
     width="182"
-    height="46"
+    height="52"
     rx="6"
     fill="var(--bg-surface)"
     stroke="var(--border-hairline)"
@@ -284,7 +335,7 @@
   ></rect>
   <text
     x="659"
-    y="89"
+    y="94"
     text-anchor="middle"
     fill="var(--ink-primary)"
     font-size="10.25"
@@ -295,9 +346,9 @@
 
   <rect
     x="568"
-    y="118"
+    y="130"
     width="182"
-    height="46"
+    height="52"
     rx="6"
     fill="var(--bg-surface)"
     stroke="var(--border-hairline)"
@@ -305,7 +356,7 @@
   ></rect>
   <text
     x="659"
-    y="145"
+    y="160"
     text-anchor="middle"
     fill="var(--ink-primary)"
     font-size="10.25"
@@ -316,9 +367,9 @@
 
   <rect
     x="568"
-    y="174"
+    y="196"
     width="182"
-    height="46"
+    height="52"
     rx="6"
     fill="var(--accent-soft)"
     stroke="var(--accent-primary)"
@@ -326,7 +377,7 @@
   ></rect>
   <text
     x="659"
-    y="201"
+    y="226"
     text-anchor="middle"
     fill="var(--accent-primary)"
     font-size="10.25"
