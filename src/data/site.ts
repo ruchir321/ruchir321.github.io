@@ -22,7 +22,6 @@ export const SITE = {
     { label: 'Projects', href: '/projects/' },
     { label: 'Resume', href: '/resume/' },
     { label: 'Writing', href: '/writing/' },
-    { label: 'Reading', href: '/reading/' },
   ] satisfies NavItem[],
   socials: [
     { label: 'GitHub', href: 'https://github.com/ruchir321' },

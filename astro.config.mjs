@@ -33,7 +33,6 @@ export default defineConfig({
   redirects: {
     '/cv': '/resume/',
     '/blog': '/writing/',
-    '/books': '/reading/',
   },
   vite: {
     plugins: [tailwindcss()],

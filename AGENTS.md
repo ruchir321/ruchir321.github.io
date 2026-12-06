@@ -24,7 +24,7 @@ Run all commands from the repository root with Node 24+:
 - `src/components/primitives/` - zero-JS Astro UI primitives
 - `src/components/islands/` - bounded React islands (`ThemeToggle`, `CommandPalette`, `CopyMarkdownControl`, `DiagramZoom`)
 - `src/content/projects/`, `src/content/writing/` - Content Layer MDX collections (`src/content.config.ts`)
-- `src/data/` - structured site metadata (`site.ts`), resume (`resume.ts`), and reading shelf (`reading.json`)
+- `src/data/` - structured site metadata (`site.ts`) and resume (`resume.ts`)
 - `scripts/` - dependency vetting, lockfile checks, PII scanning, agent Markdown generation, QA, and public repo audit
 
 ## Design system
@@ -46,5 +46,6 @@ Run all commands from the repository root with Node 24+:
 
 ## Agent outputs
 
-- `scripts/generate-agent-outputs.mjs` builds `dist/llms.txt`, `dist/llms-full.txt`, `dist/resume.md`, `dist/reading.md`, `dist/projects/<id>.md`, and `dist/writing/<id>.md` while excluding `draft: true` entries.
+- `scripts/generate-agent-outputs.mjs` builds `dist/llms.txt`, `dist/llms-full.txt`, `dist/resume.md`, `dist/projects/<id>.md`, and `dist/writing/<id>.md` while excluding `draft: true` entries.
 - Keep `src/data/` and `src/content/` as the single source of truth; do not hand-edit files in `dist/`.
+- Never fabricate personal facts, reading lists, project metrics, or bio claims. Every personal entry in `src/data/` and `src/content/` must come directly from verified owner-provided sources.

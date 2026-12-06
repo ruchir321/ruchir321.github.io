@@ -45,8 +45,8 @@ Interactive UI is bounded to four small React islands: `ThemeToggle`, `CommandPa
 Every HTML page and every machine-readable endpoint is built from the same source files in `src/data/` and `src/content/`. During `npm run build`, `scripts/generate-agent-outputs.mjs` runs right after `astro build` and emits:
 
 - `/llms.txt` as a compact index of canonical URLs and one-line descriptions
-- `/llms-full.txt` concatenating bio, resume, published projects, writing, and reading into one plain-text export
-- Individual Markdown mirrors at `/resume.md`, `/reading.md`, `/projects/<id>.md`, and `/writing/<id>.md`
+- `/llms-full.txt` concatenating bio, resume, published projects, and writing into one plain-text export
+- Individual Markdown mirrors at `/resume.md`, `/projects/<id>.md`, and `/writing/<id>.md`
 
 Draft entries (`draft: true`) are filtered out of both the Astro static routes and the generated Markdown mirrors. For MDX case studies that embed inline SVG diagrams inside `<DiagramZoom>`, the generator strips SVG markup and emits the diagram title and caption as readable Markdown so LLM consumers receive the structural summary without raw XML noise.
 

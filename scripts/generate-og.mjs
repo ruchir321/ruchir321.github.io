@@ -10,7 +10,6 @@ const DIST_DIR = resolve(ROOT_DIR, 'dist');
 const OG_OUT_DIR = resolve(DIST_DIR, 'og');
 const PROJECTS_DIR = resolve(ROOT_DIR, 'src/content/projects');
 const WRITING_DIR = resolve(ROOT_DIR, 'src/content/writing');
-const READING_PATH = resolve(ROOT_DIR, 'src/data/reading.json');
 
 const FONT_ASSETS = {
   '/fonts/newsreader.woff2': resolve(
@@ -175,10 +174,9 @@ function formatDate(value, length) {
   return String(value).slice(0, length);
 }
 
-function buildCardSpecs(projects, writing, readingData) {
+function buildCardSpecs(projects, writing) {
   const flagshipCount = projects.filter((p) => p.data.tier === 'flagship').length;
   const labCount = projects.filter((p) => p.data.tier === 'lab').length;
-  const totalBooks = readingData.shelves.reduce((count, shelf) => count + shelf.items.length, 0);
 
   const cards = [
     {
@@ -220,16 +218,6 @@ function buildCardSpecs(projects, writing, readingData) {
         'Engineering tradeoffs on agentic systems, read-only MCP design, evaluation harnesses, and static web security.',
       tags: ['MCP', 'Static Sites', 'Security', 'Agentic Web'],
       footerMeta: '/writing/',
-    },
-    {
-      outPath: join(OG_OUT_DIR, 'reading.png'),
-      eyebrow: 'Curated Library',
-      topMeta: `${totalBooks} Titles`,
-      title: 'Reading Shelf',
-      subtitle:
-        'Selected technical books and essays covering systems engineering, machine learning, and analytical nonfiction.',
-      tags: ['Systems Engineering', 'Machine Learning', 'Reference'],
-      footerMeta: `Updated ${readingData.updatedAt}`,
     },
   ];
 
@@ -554,7 +542,6 @@ async function main() {
   }
 
   const startedAt = Date.now();
-  const readingData = JSON.parse(readFileSync(READING_PATH, 'utf8'));
   const projects = loadCollection(PROJECTS_DIR).sort((a, b) => {
     const orderDiff = (a.data.order ?? 100) - (b.data.order ?? 100);
     if (orderDiff !== 0) return orderDiff;
@@ -565,7 +552,7 @@ async function main() {
       Date.parse(String(b.data.publishedAt ?? 0)) - Date.parse(String(a.data.publishedAt ?? 0)),
   );
 
-  const cards = buildCardSpecs(projects, writing, readingData);
+  const cards = buildCardSpecs(projects, writing);
   const { server, baseUrl } = await startLocalServer();
   const executablePath = resolveBrowserExecutable();
 

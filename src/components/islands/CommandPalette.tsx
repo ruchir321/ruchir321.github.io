@@ -236,14 +236,6 @@ export default function CommandPalette({ mode = 'full', className = '' }: Comman
         run: () => navigate('/writing/'),
       },
       {
-        id: 'nav-reading',
-        group: 'Navigation',
-        label: 'Reading',
-        hint: '/reading/',
-        keywords: 'books shelf library',
-        run: () => navigate('/reading/'),
-      },
-      {
         id: 'nav-design-system',
         group: 'Navigation',
         label: 'Design System',

@@ -12,7 +12,6 @@ const REQUIRED_FILES = [
   'llms.txt',
   'llms-full.txt',
   'resume.md',
-  'reading.md',
   'rss.xml',
   'sitemap-index.xml',
   'sitemap-0.xml',

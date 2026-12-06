@@ -7,7 +7,6 @@ const ROOT_DIR = process.cwd();
 const DIST_DIR = resolve(ROOT_DIR, 'dist');
 const PROJECTS_DIR = resolve(ROOT_DIR, 'src/content/projects');
 const WRITING_DIR = resolve(ROOT_DIR, 'src/content/writing');
-const READING_PATH = resolve(ROOT_DIR, 'src/data/reading.json');
 
 function unquote(raw) {
   const value = raw.trim();
@@ -282,30 +281,6 @@ function renderResumeMarkdown() {
   return `${lines.join('\n').trim()}\n`;
 }
 
-function renderReadingMarkdown(readingData) {
-  const lines = [
-    `# Reading Shelf - ${SITE.name}`,
-    '',
-    `> Curated public reading shelf (updated ${readingData.updatedAt}).`,
-    '',
-  ];
-
-  for (const shelf of readingData.shelves) {
-    lines.push(`## ${shelf.title}`, '');
-    for (const item of shelf.items) {
-      lines.push(`### ${item.title}`);
-      lines.push(`*by ${item.author} | ${item.status} | ${item.year}*`);
-      if (item.note) {
-        lines.push('');
-        lines.push(item.note);
-      }
-      lines.push('');
-    }
-  }
-
-  return `${lines.join('\n').trim()}\n`;
-}
-
 function renderProjectMarkdown(project) {
   const { data, body, id } = project;
   const pageUrl = `${SITE.url}/projects/${id}/`;
@@ -396,9 +371,8 @@ function renderLlmsTxt(projects, writing) {
     '## Core',
     '',
     `- [Resume](${SITE.url}/resume.md): Work experience, education, technical skills, and project highlights.`,
-    `- [Reading shelf](${SITE.url}/reading.md): Technical books and essays with short notes.`,
     `- [RSS feed](${SITE.url}/rss.xml): Syndication feed of published writing and flagship project case studies.`,
-    `- [Full site context](${SITE.url}/llms-full.txt): Single-file plain Markdown export of bio, resume, published projects, writing, and reading.`,
+    `- [Full site context](${SITE.url}/llms-full.txt): Single-file plain Markdown export of bio, resume, published projects, and writing.`,
     '',
     '## Projects',
     '',
@@ -419,7 +393,7 @@ function renderLlmsTxt(projects, writing) {
   return `${lines.join('\n').trim()}\n`;
 }
 
-function renderLlmsFullTxt(resumeMd, projectsMd, writingMd, readingMd) {
+function renderLlmsFullTxt(resumeMd, projectsMd, writingMd) {
   const sections = [
     `# ${SITE.name} - Full Site Export`,
     '',
@@ -441,9 +415,9 @@ function renderLlmsFullTxt(resumeMd, projectsMd, writingMd, readingMd) {
     ...projectsMd.flatMap((md) => [md.trim(), '', '---', '']),
     '# Writing',
     '',
-    ...writingMd.flatMap((md) => [md.trim(), '', '---', '']),
-    readingMd.trim(),
-    '',
+    ...writingMd.flatMap((md, idx) =>
+      idx < writingMd.length - 1 ? [md.trim(), '', '---', ''] : [md.trim(), ''],
+    ),
   ];
 
   return `${sections.join('\n').trim()}\n`;
@@ -460,8 +434,6 @@ function main() {
     process.exit(1);
   }
 
-  const readingData = JSON.parse(readFileSync(READING_PATH, 'utf8'));
-
   const projects = loadCollection(PROJECTS_DIR).sort((a, b) => {
     const orderDiff = (a.data.order ?? 100) - (b.data.order ?? 100);
     if (orderDiff !== 0) return orderDiff;
@@ -474,10 +446,8 @@ function main() {
   );
 
   const resumeMd = renderResumeMarkdown();
-  const readingMd = renderReadingMarkdown(readingData);
 
   writeOutput(join(DIST_DIR, 'resume.md'), resumeMd);
-  writeOutput(join(DIST_DIR, 'reading.md'), readingMd);
 
   const projectMarkdownList = [];
   for (const project of projects) {
@@ -494,18 +464,13 @@ function main() {
   }
 
   const llmsTxt = renderLlmsTxt(projects, writing);
-  const llmsFullTxt = renderLlmsFullTxt(
-    resumeMd,
-    projectMarkdownList,
-    writingMarkdownList,
-    readingMd,
-  );
+  const llmsFullTxt = renderLlmsFullTxt(resumeMd, projectMarkdownList, writingMarkdownList);
 
   writeOutput(join(DIST_DIR, 'llms.txt'), llmsTxt);
   writeOutput(join(DIST_DIR, 'llms-full.txt'), llmsFullTxt);
 
   console.log(
-    `Generated agent outputs in dist/: llms.txt, llms-full.txt, resume.md, reading.md, ${projects.length} project .md file(s), ${writing.length} writing .md file(s).`,
+    `Generated agent outputs in dist/: llms.txt, llms-full.txt, resume.md, ${projects.length} project .md file(s), ${writing.length} writing .md file(s).`,
   );
 }
 

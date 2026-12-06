@@ -26,7 +26,6 @@ const ROUTES = [
   '/writing/',
   '/writing/portfolio-architecture/',
   '/writing/designing-read-only-mcp-servers/',
-  '/reading/',
   '/design-system/',
 ];
 
