@@ -5,7 +5,7 @@
 <svg
   viewBox="0 0 780 250"
   role="img"
-  aria-label="Architecture diagram of Canadian Marine Freight Flow Analytics showing Statistics Canada Table 23-10-0269-01 feeding time-series decomposition and exporting to both a Streamlit dashboard and a static GitHub Pages Plotly site"
+  aria-label="Architecture diagram of Canadian Marine Freight Flow Analytics showing Statistics Canada Table 23-10-0269-01 feeding statsmodels seasonal decomposition on aggregate TEUs, a local Streamlit explorer in app.py, and 5 static Plotly HTML figures on GitHub Pages"
   class="h-auto w-full"
 >
   <title>Canadian Marine Freight Flow Analytics architecture</title>
@@ -67,33 +67,33 @@
   </text>
   <text
     x="114"
-    y="130"
+    y="124"
     text-anchor="middle"
     fill="var(--ink-secondary)"
-    font-size="10.25"
-    font-family="var(--font-mono)"
-  >
-    465 monthly records
-  </text>
-  <text
-    x="114"
-    y="152"
-    text-anchor="middle"
-    fill="var(--ink-muted)"
     font-size="9.75"
     font-family="var(--font-mono)"
   >
-    2017-01 to 2024-09
+    93 months (465 records)
   </text>
   <text
     x="114"
-    y="174"
+    y="146"
     text-anchor="middle"
     fill="var(--ink-muted)"
-    font-size="9.75"
+    font-size="9.25"
     font-family="var(--font-mono)"
   >
-    5 marine TEU corridors
+    2017-01 to 2024-09 (3,441 raw)
+  </text>
+  <text
+    x="114"
+    y="168"
+    text-anchor="middle"
+    fill="var(--ink-muted)"
+    font-size="9.25"
+    font-family="var(--font-mono)"
+  >
+    5 StatCan series (TEU + $)
   </text>
 
   <line
@@ -142,30 +142,30 @@
     y="128"
     text-anchor="middle"
     fill="var(--ink-secondary)"
-    font-size="10"
+    font-size="9.75"
     font-family="var(--font-mono)"
   >
-    12-month additive trend
+    period=12 on aggregate TEUs
   </text>
   <text
     x="368"
     y="150"
     text-anchor="middle"
     fill="var(--ink-secondary)"
-    font-size="10"
+    font-size="9.75"
     font-family="var(--font-mono)"
   >
-    seasonal + residual split
+    trend + seasonal + residual
   </text>
   <text
     x="368"
     y="180"
     text-anchor="middle"
     fill="var(--ink-muted)"
-    font-size="9.75"
+    font-size="9.5"
     font-family="var(--font-mono)"
   >
-    6 interactive Plotly figures
+    4 ports TEU + 4 $ series
   </text>
 
   <line
@@ -206,27 +206,27 @@
     font-family="var(--font-sans)"
     font-weight="600"
   >
-    Streamlit App
+    Streamlit App (app.py)
   </text>
   <text
     x="652"
     y="74"
     text-anchor="middle"
     fill="var(--ink-secondary)"
-    font-size="9.75"
+    font-size="9.5"
     font-family="var(--font-mono)"
   >
-    local interactive slicing
+    Mode: Marine / TEU selector
   </text>
   <text
     x="652"
     y="94"
     text-anchor="middle"
     fill="var(--ink-muted)"
-    font-size="9.75"
+    font-size="9"
     font-family="var(--font-mono)"
   >
-    corridor &amp; date controls
+    Show Destination Analysis toggle
   </text>
 
   <rect
@@ -255,19 +255,19 @@
     y="190"
     text-anchor="middle"
     fill="var(--accent-primary)"
-    font-size="9.5"
+    font-size="9.25"
     font-family="var(--font-mono)"
   >
-    ruchir321.github.io/freight-flow
+    5 Plotly HTML in docs/index.html
   </text>
   <text
     x="652"
     y="210"
     text-anchor="middle"
     fill="var(--ink-muted)"
-    font-size="9.75"
+    font-size="9"
     font-family="var(--font-mono)"
   >
-    zero server runtime cost
+    generate_static_dashboard.py
   </text>
 </svg>

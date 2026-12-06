@@ -1,6 +1,6 @@
 ---
 title: 'SEC 10-K Industry Text Analytics'
-summary: 'NLP pipeline comparing corporate 10-K disclosures across two-digit SIC industries using NLTK preprocessing, TF-IDF keyword extraction, and Gensim Word2Vec.'
+summary: 'NLP pipeline filtering 68 two-digit SIC groups to Miscellaneous Retail (SIC 59) for 2020 Item 1 10-K term-frequency, TF-IDF, word-cloud, Gensim Word2Vec, and financial-ratio analysis.'
 tier: 'lab'
 featured: false
 order: 11
@@ -21,10 +21,10 @@ draft: false
 
 ## Scope
 
-Annual SEC 10-K filings contain qualitative risk and operating disclosures that complement numeric financial statements. This BAIT-508 team notebook (`BAIT_508_Group_10.ipynb`) groups corporate filings by two-digit Standard Industrial Classification (SIC) codes to compare sector vocabulary.
+Annual SEC 10-K filings contain qualitative risk and operating disclosures that complement numeric financial statements. This BAIT-508 team notebook (`code/BAIT_508_Group_10.ipynb`) filters 68 two-digit Standard Industrial Classification (SIC) groups down to Miscellaneous Retail (SIC 59) for 2020 Item 1 disclosure analysis alongside firm-level financial ratios.
 
 ## Pipeline
 
-- Normalizes filing text by lowercasing, stripping punctuation, and filtering NLTK English stopwords.
-- Extracts distinguishing industry terms with both term-frequency counts (`collections.Counter`) and `scikit-learn` `TfidfVectorizer`.
-- Trains `gensim` Word2Vec embeddings over cleaned filings to evaluate semantic neighborhood similarity around sector terms.
+- Normalizes 2020 Item 1 filing text by lowercasing, stripping punctuation, and filtering NLTK English stopwords.
+- Extracts Miscellaneous Retail (SIC 59) terms with term-frequency counts (`collections.Counter`), `scikit-learn` `TfidfVectorizer`, and word-cloud visualizations.
+- Trains `gensim` Word2Vec embeddings across 2020 Item 1 filings to inspect semantic similarity around retail keywords and examines firm-level financial ratios.

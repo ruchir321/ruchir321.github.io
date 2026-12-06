@@ -6,7 +6,6 @@ import { SITE } from '../src/data/site.ts';
 const ROOT_DIR = process.cwd();
 const DIST_DIR = resolve(ROOT_DIR, 'dist');
 const PROJECTS_DIR = resolve(ROOT_DIR, 'src/content/projects');
-const WRITING_DIR = resolve(ROOT_DIR, 'src/content/writing');
 
 function unquote(raw) {
   const value = raw.trim();
@@ -333,34 +332,7 @@ function renderProjectMarkdown(project) {
   return `${lines.join('\n').trim()}\n`;
 }
 
-function renderWritingMarkdown(post) {
-  const { data, body, id } = post;
-  const pageUrl = `${SITE.url}/writing/${id}/`;
-  const lines = [
-    `# ${data.title}`,
-    '',
-    `> ${data.description}`,
-    '',
-    `- URL: ${pageUrl}`,
-    `- Author: ${SITE.name}`,
-    `- Published: ${formatIsoDate(data.publishedAt, 10)}`,
-  ];
-
-  if (data.updatedAt) {
-    lines.push(`- Updated: ${formatIsoDate(data.updatedAt, 10)}`);
-  }
-  if (Array.isArray(data.tags) && data.tags.length > 0) {
-    lines.push(`- Tags: ${data.tags.join(', ')}`);
-  }
-
-  if (body) {
-    lines.push('', body);
-  }
-
-  return `${lines.join('\n').trim()}\n`;
-}
-
-function renderLlmsTxt(projects, writing) {
+function renderLlmsTxt(projects) {
   const lines = [
     `# ${SITE.name}`,
     '',
@@ -371,8 +343,8 @@ function renderLlmsTxt(projects, writing) {
     '## Core',
     '',
     `- [Resume](${SITE.url}/resume.md): Work experience, education, technical skills, and project highlights.`,
-    `- [RSS feed](${SITE.url}/rss.xml): Syndication feed of published writing and flagship project case studies.`,
-    `- [Full site context](${SITE.url}/llms-full.txt): Single-file plain Markdown export of bio, resume, published projects, and writing.`,
+    `- [RSS feed](${SITE.url}/rss.xml): Syndication feed of flagship project case studies.`,
+    `- [Full site context](${SITE.url}/llms-full.txt): Single-file plain Markdown export of bio, resume, and published projects.`,
     '',
     '## Projects',
     '',
@@ -381,19 +353,12 @@ function renderLlmsTxt(projects, writing) {
         `- [${project.data.title}](${SITE.url}/projects/${project.id}.md): ${project.data.summary}`,
     ),
     '',
-    '## Writing',
-    '',
-    ...writing.map(
-      (post) =>
-        `- [${post.data.title}](${SITE.url}/writing/${post.id}.md): ${post.data.description}`,
-    ),
-    '',
   ];
 
   return `${lines.join('\n').trim()}\n`;
 }
 
-function renderLlmsFullTxt(resumeMd, projectsMd, writingMd) {
+function renderLlmsFullTxt(resumeMd, projectsMd) {
   const sections = [
     `# ${SITE.name} - Full Site Export`,
     '',
@@ -412,11 +377,8 @@ function renderLlmsFullTxt(resumeMd, projectsMd, writingMd) {
     '',
     '# Projects',
     '',
-    ...projectsMd.flatMap((md) => [md.trim(), '', '---', '']),
-    '# Writing',
-    '',
-    ...writingMd.flatMap((md, idx) =>
-      idx < writingMd.length - 1 ? [md.trim(), '', '---', ''] : [md.trim(), ''],
+    ...projectsMd.flatMap((md, idx) =>
+      idx < projectsMd.length - 1 ? [md.trim(), '', '---', ''] : [md.trim(), ''],
     ),
   ];
 
@@ -440,11 +402,6 @@ function main() {
     return Date.parse(String(b.data.date ?? 0)) - Date.parse(String(a.data.date ?? 0));
   });
 
-  const writing = loadCollection(WRITING_DIR).sort(
-    (a, b) =>
-      Date.parse(String(b.data.publishedAt ?? 0)) - Date.parse(String(a.data.publishedAt ?? 0)),
-  );
-
   const resumeMd = renderResumeMarkdown();
 
   writeOutput(join(DIST_DIR, 'resume.md'), resumeMd);
@@ -456,21 +413,14 @@ function main() {
     writeOutput(join(DIST_DIR, 'projects', `${project.id}.md`), md);
   }
 
-  const writingMarkdownList = [];
-  for (const post of writing) {
-    const md = renderWritingMarkdown(post);
-    writingMarkdownList.push(md);
-    writeOutput(join(DIST_DIR, 'writing', `${post.id}.md`), md);
-  }
-
-  const llmsTxt = renderLlmsTxt(projects, writing);
-  const llmsFullTxt = renderLlmsFullTxt(resumeMd, projectMarkdownList, writingMarkdownList);
+  const llmsTxt = renderLlmsTxt(projects);
+  const llmsFullTxt = renderLlmsFullTxt(resumeMd, projectMarkdownList);
 
   writeOutput(join(DIST_DIR, 'llms.txt'), llmsTxt);
   writeOutput(join(DIST_DIR, 'llms-full.txt'), llmsFullTxt);
 
   console.log(
-    `Generated agent outputs in dist/: llms.txt, llms-full.txt, resume.md, ${projects.length} project .md file(s), ${writing.length} writing .md file(s).`,
+    `Generated agent outputs in dist/: llms.txt, llms-full.txt, resume.md, ${projects.length} project .md file(s).`,
   );
 }
 

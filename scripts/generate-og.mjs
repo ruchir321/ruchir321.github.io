@@ -9,7 +9,6 @@ const ROOT_DIR = process.cwd();
 const DIST_DIR = resolve(ROOT_DIR, 'dist');
 const OG_OUT_DIR = resolve(DIST_DIR, 'og');
 const PROJECTS_DIR = resolve(ROOT_DIR, 'src/content/projects');
-const WRITING_DIR = resolve(ROOT_DIR, 'src/content/writing');
 
 const FONT_ASSETS = {
   '/fonts/newsreader.woff2': resolve(
@@ -174,7 +173,7 @@ function formatDate(value, length) {
   return String(value).slice(0, length);
 }
 
-function buildCardSpecs(projects, writing) {
+function buildCardSpecs(projects) {
   const flagshipCount = projects.filter((p) => p.data.tier === 'flagship').length;
   const labCount = projects.filter((p) => p.data.tier === 'lab').length;
 
@@ -182,12 +181,12 @@ function buildCardSpecs(projects, writing) {
     {
       outPath: join(OG_OUT_DIR, 'default.png'),
       eyebrow: `Portfolio · ${SITE.location}`,
-      topMeta: 'AI & ML Engineer',
-      title: 'Building agentic AI systems and production ML pipelines.',
+      topMeta: 'AI, ML & Data Systems',
+      title: 'Building production AI systems and enterprise ML that drive decisions.',
       subtitle:
         'Portfolio of Ruchir Attri covering agentic LLM workflows, read-only MCP servers, NLP pipelines, and production data systems.',
-      tags: ['Agentic Systems', 'MCP', 'NLP', 'MLOps'],
-      footerMeta: 'Projects · Resume · Writing',
+      tags: ['Agentic Systems', 'MCP', 'NLP', 'Data Systems'],
+      footerMeta: 'Projects · Resume',
     },
     {
       outPath: join(OG_OUT_DIR, 'projects.png'),
@@ -203,21 +202,11 @@ function buildCardSpecs(projects, writing) {
       outPath: join(OG_OUT_DIR, 'resume.png'),
       eyebrow: `Resume · ${SITE.location}`,
       topMeta: 'PDF & Markdown',
-      title: `${SITE.name} | AI & Machine Learning Engineer`,
+      title: `${SITE.name} | AI, ML & Data Systems Engineer`,
       subtitle:
         'Experience across Accenture and CIBC, UBC Sauder Master of Business Analytics, and production AI system delivery.',
       tags: ['Accenture', 'CIBC', 'UBC Sauder MBAN'],
       footerMeta: '/resume/',
-    },
-    {
-      outPath: join(OG_OUT_DIR, 'writing.png'),
-      eyebrow: 'Essays & Notes',
-      topMeta: `${writing.length} Published`,
-      title: 'Technical Writing',
-      subtitle:
-        'Engineering tradeoffs on agentic systems, read-only MCP design, evaluation harnesses, and static web security.',
-      tags: ['MCP', 'Static Sites', 'Security', 'Agentic Web'],
-      footerMeta: '/writing/',
     },
   ];
 
@@ -236,21 +225,6 @@ function buildCardSpecs(projects, writing) {
       subtitle: String(project.data.summary ?? ''),
       tags: stack.slice(0, 4).map(String),
       footerMeta: `${primaryDomain} · /projects/${project.id}/`,
-    });
-  }
-
-  for (const post of writing) {
-    const tags = Array.isArray(post.data.tags) ? post.data.tags : [];
-    const dateLabel = formatDate(post.data.publishedAt, 10);
-
-    cards.push({
-      outPath: join(OG_OUT_DIR, 'writing', `${post.id}.png`),
-      eyebrow: 'Writing · Essay',
-      topMeta: dateLabel,
-      title: String(post.data.title ?? post.id),
-      subtitle: String(post.data.description ?? ''),
-      tags: tags.slice(0, 4).map(String),
-      footerMeta: `Published ${dateLabel}`,
     });
   }
 
@@ -547,12 +521,8 @@ async function main() {
     if (orderDiff !== 0) return orderDiff;
     return Date.parse(String(b.data.date ?? 0)) - Date.parse(String(a.data.date ?? 0));
   });
-  const writing = loadCollection(WRITING_DIR).sort(
-    (a, b) =>
-      Date.parse(String(b.data.publishedAt ?? 0)) - Date.parse(String(a.data.publishedAt ?? 0)),
-  );
 
-  const cards = buildCardSpecs(projects, writing);
+  const cards = buildCardSpecs(projects);
   const { server, baseUrl } = await startLocalServer();
   const executablePath = resolveBrowserExecutable();
 

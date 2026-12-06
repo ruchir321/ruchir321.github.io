@@ -18,16 +18,7 @@ const FLAGSHIP_DIAGRAM_ROUTES = [
   '/projects/freight-flow/',
 ];
 
-const ROUTES = [
-  '/',
-  '/projects/',
-  ...FLAGSHIP_DIAGRAM_ROUTES,
-  '/resume/',
-  '/writing/',
-  '/writing/portfolio-architecture/',
-  '/writing/designing-read-only-mcp-servers/',
-  '/design-system/',
-];
+const ROUTES = ['/', '/projects/', ...FLAGSHIP_DIAGRAM_ROUTES, '/resume/', '/design-system/'];
 
 const VIEWPORTS = [
   { name: 'desktop', width: 1440, height: 900 },
@@ -566,7 +557,7 @@ async function runInteractiveChecks(browser, baseUrl) {
       );
     }
 
-    // 4. DiagramZoom modal + axe check + inline SVG integrity across all 5 Flagship project pages
+    // 4. DiagramZoom modal + axe check + inline SVG integrity across all 6 Flagship project pages
     for (const route of FLAGSHIP_DIAGRAM_ROUTES) {
       await page.goto(`${baseUrl}${route}`, { waitUntil: 'networkidle' });
       const diagramFigure = page.locator('[data-diagram-zoom]').first();

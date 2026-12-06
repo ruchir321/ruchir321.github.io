@@ -138,9 +138,9 @@ export const RESUME: ResumeData = {
     {
       institution: 'University of Mumbai',
       location: 'Mumbai, India',
-      degree: 'BTech. in Electronics & Communication Engineering',
-      area: 'Electronics & Communication Engineering',
-      gpa: '8.5 / 10',
+      degree: 'BTech. in Electronics & Telecommunication Engineering',
+      area: 'Electronics & Telecommunication Engineering',
+      gpa: '8.45 / 10',
       startDate: '2017-07',
       endDate: '2021-07',
       courses: [
@@ -252,9 +252,9 @@ export const RESUME: ResumeData = {
     {
       name: 'WikiHow RAG Application',
       summary:
-        'Retrieval-Augmented Generation (RAG) chatbot over wikiHow articles built with pgvector, LangChain, Gemma 3, Redis caching, and LangSmith evaluations.',
+        'Retrieval-Augmented Generation (RAG) chatbot over wikiHow articles built with Redis vector search, LangChain, Gemma 3, Redis caching, and LangSmith evaluations.',
       highlights: [
-        'Built a Retrieval-Augmented Generation (RAG) chatbot over wikiHow articles using pgvector, LangChain, and Gemma 3 to support grounded how-to question answering.',
+        'Built a Retrieval-Augmented Generation (RAG) chatbot over wikiHow articles using Redis vector search, LangChain, and Gemma 3 to support grounded how-to question answering.',
         'Improved output quality and retrieval latency by integrating Redis for LLM memory and caching.',
         'Defined an evaluation framework in LangSmith that rated LLM output on recall and coherence to validate RAG answer quality.',
       ],

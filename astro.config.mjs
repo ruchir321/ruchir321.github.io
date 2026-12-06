@@ -30,10 +30,6 @@ export default defineConfig({
       filter: (page) => !page.endsWith('/design-system/'),
     }),
   ],
-  redirects: {
-    '/cv': '/resume/',
-    '/blog': '/writing/',
-  },
   vite: {
     plugins: [tailwindcss()],
     build: {

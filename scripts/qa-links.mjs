@@ -325,7 +325,6 @@ function main() {
     }
   }
 
-  // Also ensure every link target in dist/projects/*.md or writing/*.md directory exists when referenced
   if (errors.length > 0) {
     console.error(`Link QA failed (${errors.length} issue(s)):`);
     for (const err of errors) {

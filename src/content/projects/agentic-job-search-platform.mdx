@@ -24,7 +24,7 @@ domains:
 metrics:
   - label: 'Architecture'
     value: '4-layer DAG'
-    context: '18 Python packages separating platform, storage/inference, domain core, and runtime surfaces'
+    context: '18 Python packages total: 17 runtime DAG packages plus 1 offline evaluation package'
   - label: 'Grounding'
     value: 'Provenance v2'
     context: 'Value-bound career facts, exact job-passage quotes, and deterministic ATS/quality gates'
@@ -43,7 +43,7 @@ import DiagramZoom from '../../components/islands/DiagramZoom';
 
 Most LLM automation breaks down in production for two reasons: unconstrained agents hallucinate facts or silently mutate state, and single-script prototypes collapse under real operational failure modes (rate limits, portal changes, secret handling, and stale drafts). I built this self-hosted platform to run an end-to-end job discovery, resume tailoring, and application-support workflow with deterministic boundaries, strict provenance, and human approval gates.
 
-The codebase enforces a strict four-layer package DAG across 18 Python packages (`platform`, `storage/inference/integrations/browser`, domain core, and `web/worker/bot/mcp/cli` runtimes) plus an offline evaluation package. All candidate policy, role-family targeting rules, and style guides live outside source control as strict Pydantic v2 JSON schemas (`extra="forbid"`), keeping the runtime code decoupled from personal state.
+The codebase enforces a strict four-layer package DAG across 17 runtime Python packages (`platform`, `storage/inference/integrations/browser`, domain core, and `web/worker/bot/mcp/cli` runtimes) plus 1 offline evaluation package (18 total). All candidate policy, role-family targeting rules, and style guides live outside source control as strict Pydantic v2 JSON schemas (`extra="forbid"`), keeping the runtime code decoupled from personal state.
 
 <DiagramZoom
   client:visible
@@ -66,7 +66,7 @@ Each LLM call holds a single fixed responsibility behind a shared inference laye
 Generated resumes pass a multi-stage verification pipeline before any file is published:
 
 - **Prose and ATS auditing:** Deterministic validators check chronology ordering, spelling locale, opening-verb variety, bullet length budgets, and must-have keyword coverage across dated experience entries, allowing at most one bounded retry with structured feedback.
-- **Progressive layout repair:** When rendered output exceeds two US Letter pages, a staged repair ladder adjusts margins, project counts, and bullet caps deterministically without dropping verified metrics.
+- **Progressive layout repair:** When rendered output exceeds two US Letter pages, a staged repair ladder adjusts margins and trims lower-priority projects and bullets within strict floors without fabricating or altering verified metrics.
 - **Sandboxed PDF compilation:** XeLaTeX/Tectonic compilation executes inside a temporary staging directory under Linux Landlock filesystem isolation and `RLIMIT_*` resource caps, followed by `pypdf` checks confirming valid dimensions, non-blank text extraction, clean glyph rendering, and intact hyperlinks.
 
 ## Security boundaries, observability, and read-only MCP

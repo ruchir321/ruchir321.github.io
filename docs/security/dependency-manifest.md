@@ -8,9 +8,9 @@ All direct dependencies are pinned to exact versions in `package.json`, installe
 | ---------------------------------------- | -------- | ---------- | ------- | --------------- | --------------- | ---------------------------------------------------------------- |
 | `astro`                                  | `7.4.13` | 2026-11-18 | MIT     | SLSA            | none            | Static site generator with native CSP and Content Layer          |
 | `@astrojs/react`                         | `7.1.9`  | 2026-11-13 | MIT     | SLSA            | none            | Island hydration for interactive UI primitives                   |
-| `@astrojs/mdx`                           | `8.1.6`  | 2026-11-13 | MIT     | SLSA            | none            | Authoring format for project case studies and writing            |
+| `@astrojs/mdx`                           | `8.1.6`  | 2026-11-13 | MIT     | SLSA            | none            | Authoring format for project case studies                        |
 | `@astrojs/sitemap`                       | `3.7.6`  | 2026-11-18 | MIT     | SLSA            | none            | Static sitemap generation with `/design-system/` excluded        |
-| `@astrojs/rss`                           | `4.0.19` | 2026-06-30 | MIT     | SLSA            | none            | RSS feed generation for writing entries                          |
+| `@astrojs/rss`                           | `4.0.19` | 2026-06-30 | MIT     | SLSA            | none            | RSS feed generation for flagship project entries                 |
 | `tailwindcss`                            | `4.3.5`  | 2026-11-06 | MIT     | SLSA            | none            | CSS utility compiler for design tokens and layout                |
 | `@tailwindcss/vite`                      | `4.3.5`  | 2026-11-06 | MIT     | SLSA            | none            | Vite integration for Tailwind CSS v4                             |
 | `react`                                  | `19.3.1` | 2026-10-14 | MIT     | SLSA            | none            | Runtime for accessible dialog and search islands                 |
@@ -41,7 +41,7 @@ All direct dependencies are pinned to exact versions in `package.json`, installe
 ## Omitted packages
 
 - `motion`: omitted because native CSS transitions and View Transitions cover motion needs with zero extra runtime dependency.
-- `satori` and `@resvg/resvg-js`: omitted because Open Graph image capture will use Playwright in M5, avoiding native WASM/N-API image rendering dependencies in the site bundle.
+- `satori` and `@resvg/resvg-js`: omitted because Open Graph image capture uses Playwright via `scripts/generate-og.mjs`, avoiding native WASM/N-API image rendering dependencies in the site bundle.
 
 ## Transitive lockfile notes
 

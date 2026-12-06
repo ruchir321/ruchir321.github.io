@@ -228,22 +228,6 @@ export default function CommandPalette({ mode = 'full', className = '' }: Comman
         run: () => navigate('/resume/'),
       },
       {
-        id: 'nav-writing',
-        group: 'Navigation',
-        label: 'Writing',
-        hint: '/writing/',
-        keywords: 'notes essays articles blog',
-        run: () => navigate('/writing/'),
-      },
-      {
-        id: 'nav-design-system',
-        group: 'Navigation',
-        label: 'Design System',
-        hint: '/design-system/',
-        keywords: 'tokens theme primitives swatches',
-        run: () => navigate('/design-system/'),
-      },
-      {
         id: 'action-llms',
         group: 'Actions',
         label: 'Open /llms.txt',
@@ -427,7 +411,7 @@ export default function CommandPalette({ mode = 'full', className = '' }: Comman
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={handleInputKeyDown}
-              placeholder="Search projects, writing, or run a command..."
+              placeholder="Search projects, resume, or run a command..."
               autoComplete="off"
               className="w-full bg-transparent text-sm text-ink-primary placeholder:text-ink-muted focus:outline-none"
             />

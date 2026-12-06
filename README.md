@@ -4,11 +4,10 @@ Personal engineering portfolio for Ruchir Attri, built as a static Astro 7 site 
 
 ## Architecture
 
-- **Framework**: Astro 7 (`output: 'static'`) with Content Layer collections for projects (`src/content/projects/`) and writing (`src/content/writing/`).
+- **Framework**: Astro 7 (`output: 'static'`) with a Content Layer collection for projects (`src/content/projects/`).
 - **Styling & Typography**: Tailwind CSS v4 via `@tailwindcss/vite` with self-hosted variable fonts (`Newsreader`, `Plus Jakarta Sans`, `JetBrains Mono`).
 - **Search**: Static Pagefind index generated against `dist/` at build time.
 - **Interactive islands**: React 19 with `@radix-ui/react-dialog` hydrated only where interactive controls are needed.
-- **Redirects**: Legacy `/cv` and `/blog` paths redirect to `/resume` and `/writing`.
 
 ## Commands
 

@@ -19,12 +19,12 @@ metrics:
   - label: 'MILP Runs'
     value: '605'
     context: '11x11 donor/patient grid across 5 seeded Monte Carlo trials per cell'
-  - label: 'Optimal Ratio'
+  - label: 'Peak-Trial Ratio'
     value: '0.95'
-    context: 'Donor-to-patient ratio maximizing total compatible assignments'
+    context: 'Peak single-trial donor-to-patient ratio (95/100) across 605 seeded runs'
   - label: 'Peak Matches'
     value: '87'
-    context: 'Highest compatible match count achieved in the simulated pool sweep'
+    context: 'Highest compatible match count achieved in the 95/100 single trial'
 repoUrl: 'https://github.com/ruchir321/BAMS-508'
 architectureSummary: 'Binary integer linear program formulated with scipy.optimize.milp over empirical 8-group ABO/Rh blood-type and 5 tissue-type compatibility matrices across a 50-100 donor/patient grid.'
 draft: false
@@ -51,12 +51,12 @@ This operations research study models transplant assignment as a Binary Integer 
 
 Each candidate transplant edge `x_ij` between donor `i` and patient `j` is constrained by `Bounds(0, 1)` with integrality enforced across all decision variables in `scipy.optimize.milp`.
 
-- **Empirical biological compatibility**: Synthetic donors and patients are drawn from empirical 8-group ABO/Rh blood-type distributions paired with 5 tissue-type compatibility classes. Incompatible pairs receive zero weight in the feasibility matrix.
-- **Capacity constraints**: `LinearConstraint` matrices ensure each donor contributes at most one kidney and each patient receives at most one transplant.
+- **Empirical biological compatibility**: Synthetic donors and patients are drawn from empirical 8-group ABO/Rh blood-type distributions paired with 5 tissue-type compatibility classes. Incompatible pairs receive zero weight in the compatibility matrix `c_ij`.
+- **Capacity constraints**: `LinearConstraint` matrices enforce that each donor contributes at most one kidney and each patient receives at most one transplant.
 - **Objective**: Maximize total feasible compatible transplants across the active registry pool.
 
 ## Monte Carlo sensitivity sweep
 
 To evaluate pool scaling and donor-to-patient imbalance, the experiment sweeps an 11x11 grid ranging from 50 to 100 donors against 50 to 100 patients. Each cell runs 5 seeded Monte Carlo trials, producing **605 MILP optimization solves** in total.
 
-Across the sweep, the model identified an optimal donor-to-patient ratio of **0.95**, reaching a peak of **87 compatible matches** at the upper pool boundary while quantifying diminishing match gains when either side of the registry becomes disproportionately large.
+Across the 605 seeded runs, the peak single-trial result reached **87 compatible matches** at a **0.95** donor-to-patient ratio (`95/100`), while match gains taper off when either side of the registry becomes disproportionately large.
