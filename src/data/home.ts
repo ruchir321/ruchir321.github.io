@@ -1,83 +1,113 @@
-export interface CapabilityPillar {
-  index: string;
-  domain: string;
-  title: string;
-  proofBadge: string;
+export interface HomeAction {
+  label: string;
+  href: string;
+  variant: 'primary' | 'secondary';
+  download?: string;
+}
+
+export interface BackgroundExperienceItem {
+  organization: string;
+  role: string;
+  location: string;
+  period: string;
   summary: string;
-  evidence: string[];
-  linkLabel: string;
-  linkHref: string;
+}
+
+export interface BackgroundEducationItem {
+  institution: string;
+  degree: string;
+  location: string;
+  period: string;
+  gpa: string;
+  summary: string;
 }
 
 export const HOME_HERO = {
-  eyebrow: 'Toronto, ON · AI, Machine Learning & Data Systems',
-  headline: 'Building production AI systems and enterprise ML that drive decisions.',
+  eyebrow: 'Toronto, ON · AI Engineering & Applied Machine Learning',
+  headlinePrefix: 'AI and machine learning systems',
+  headlineEmphasis: 'built for real decisions.',
+  headline: 'AI and machine learning systems built for real decisions.',
   pitch:
-    'UBC Sauder MBAN graduate and engineer with hands-on delivery across Accenture, CIBC, and shipped LLM applications. I connect enterprise data pipelines and applied machine learning to measurable business outcomes.',
+    'I am Ruchir Attri, a Toronto-based engineer with 3+ years of hands-on machine learning and AI work across CIBC and Accenture, alongside independent LLM systems. I hold a Master of Business Analytics from UBC Sauder School of Business and a BTech in Electronics and Telecommunication Engineering from the University of Mumbai. My work turns messy enterprise and civic data into explainable models and AI tools with explicit guardrails and auditable outputs.',
+  actions: [
+    { label: 'Explore selected work', href: '#selected-work', variant: 'primary' },
+    { label: 'Read full resume', href: '/resume/', variant: 'primary' },
+    {
+      label: 'Download resume PDF',
+      href: '/assets/pdf/Resume_Ruchir_Attri.pdf',
+      variant: 'secondary',
+      download: 'Resume_Ruchir_Attri.pdf',
+    },
+    { label: 'Email Ruchir', href: 'mailto:ruchir.attri99@gmail.com', variant: 'secondary' },
+  ] satisfies HomeAction[],
 } as const;
 
-export const CAPABILITY_PILLARS: CapabilityPillar[] = [
-  {
-    index: '01',
-    domain: 'AI & Agentic Systems',
-    title: 'Shipped LLM tools, RAG, and multi-agent workflows',
-    proofBadge: 'Toronto Open Data Awards Honoree',
-    summary:
-      'Builds bounded, observable AI applications with deterministic orchestration, offline evaluations, and human review gates.',
-    evidence: [
-      'Earned a Toronto Open Data Awards Honorable Mention for Innovation and pitched Agentic AI adoption to the City of Toronto Open Data Team with CKAN MCP Server.',
-      'Built a self-hosted multi-agent job-search and resume platform with offline LLM evaluations, Langfuse and Prometheus observability, and read-only MCP access.',
-    ],
-    linkLabel: 'Read multi-agent case study',
-    linkHref: '/projects/agentic-job-search-platform/',
-  },
-  {
-    index: '02',
-    domain: 'Enterprise ML & Analytics',
-    title: 'Multi-million-row modeling for business decisions',
-    proofBadge: 'CIBC & Accenture (Fortune 500)',
-    summary:
-      'Turns fragmented enterprise warehouses into explainable models and production NLP pipelines trusted by business stakeholders.',
-    evidence: [
-      'Joined 14 million CIBC client records with Environics, Manifold, and Netezza payments data across 10+ CIW tables into 250+ features and SHAP-explainable models guiding credit-product acquisition and retention strategy.',
-      'Improved sensitive data detection accuracy by 60% at Accenture by integrating spaCy and BERT NLP models with custom regex and exact-match rules in a Fortune 500 data governance platform.',
-    ],
-    linkLabel: 'View experience timeline',
-    linkHref: '/resume/#experience-heading',
-  },
-  {
-    index: '03',
-    domain: 'Cloud & Backend Engineering',
-    title: 'Cost-efficient data pipelines and production systems',
-    proofBadge: '$3,000/mo AWS Spend Saved',
-    summary:
-      'Builds maintainable Python backends, automated cloud integrations, and lean infrastructure tuned for operating cost.',
-    evidence: [
-      'Saved an estimated $3,000 in monthly AWS cloud expenses at Accenture by reorganizing software architecture and selecting optimal EC2 compute and S3 storage solutions.',
-      'Automated enterprise reporting across 10+ client data sources at Accenture by building connectors for AWS Redshift, DynamoDB, Azure CosmosDB, Hadoop, SAS, and Snowflake.',
-    ],
-    linkLabel: 'Inspect technical skills',
-    linkHref: '/resume/#skills-heading',
-  },
-  {
-    index: '04',
-    domain: 'Delivery & Stakeholder Bridge',
-    title: 'Cross-functional leadership and business translation',
-    proofBadge: '+50% Velocity · UBC Sauder MBAN',
-    summary:
-      'Connects engineering execution with business priorities, translating model behavior and technical tradeoffs for partner teams.',
-    evidence: [
-      'Elevated team velocity by 50% as Scrum master for an 8-person software engineering and data science team at Accenture, and coordinated cross-functional Agile delivery across India and Costa Rica teams.',
-      'Combines a UBC Sauder Master of Business Analytics (3.8 GPA) with a BTech in Electronics & Telecommunication Engineering to bridge business strategy and production software.',
-    ],
-    linkLabel: 'Full background & education',
-    linkHref: '/resume/#education-heading',
-  },
-];
+export const HOME_SELECTED_WORK = {
+  eyebrow: '01 · Portfolio',
+  title: 'Selected work',
+  intro:
+    'Three independent projects built to turn complex data into usable tools for real people, backed by measurable outcomes and transparent verification.',
+  archivePointer:
+    'Six additional case studies and graduate analytics projects live in the Projects archive. For smaller experiments and complete public repository history, visit GitHub.',
+} as const;
+
+export const HOME_BACKGROUND = {
+  eyebrow: '02 · Career',
+  title: 'Background',
+  intro:
+    'Enterprise machine learning in banking and global consulting, backed by graduate business analytics and engineering degrees.',
+  experience: [
+    {
+      organization: 'CIBC',
+      role: 'Data Scientist',
+      location: 'Toronto, ON',
+      period: 'Sep 2024 to Dec 2024',
+      summary:
+        'Built a 250+ variable customer dataset by joining 14 million CIBC client records with external demographic and payments data, then used explainable predictive models (SHAP) so marketing leaders could act on credit acquisition and retention drivers.',
+    },
+    {
+      organization: 'Accenture',
+      role: 'Machine Learning Engineer',
+      location: 'Bengaluru, India',
+      period: 'Jul 2021 to Jul 2023',
+      summary:
+        'Raised sensitive-data detection accuracy by 60% for Fortune 500 governance clients by pairing spaCy and BERT NLP models with custom pattern rules, and automated enterprise reporting across 10+ client data platforms. Cut monthly AWS spend by an estimated $3,000 through compute and storage restructuring. Lifted velocity by 50% as Scrum master for an 8-person engineering and data science team, and coordinated cross-functional delivery across India and Costa Rica teams.',
+    },
+  ] satisfies BackgroundExperienceItem[],
+  education: [
+    {
+      institution: 'UBC Sauder School of Business',
+      degree: 'Master of Business Analytics',
+      location: 'Vancouver, BC',
+      period: 'Aug 2023 to Sep 2024',
+      gpa: '3.8 / 4.0',
+      summary:
+        'Graduate training in applied machine learning, forecasting, data management, and business analytics programming.',
+    },
+    {
+      institution: 'University of Mumbai',
+      degree: 'BTech in Electronics and Telecommunication Engineering',
+      location: 'Mumbai, India',
+      period: 'Jul 2017 to Jul 2021',
+      gpa: '8.45 / 10',
+      summary:
+        'Undergraduate engineering foundation in algorithms, data structures, neural networks, and big data analytics.',
+    },
+  ] satisfies BackgroundEducationItem[],
+} as const;
 
 export const HOME_CTA = {
-  eyebrow: 'Next role',
-  title: 'Open to AI Engineering, Applied ML, Data Science, and Analytics roles in Canada.',
+  eyebrow: '03 · Contact',
+  title: 'Next role',
   description:
-    'Based in Toronto and ready to contribute on teams shipping LLM systems, production ML pipelines, or decision analytics.',
+    'I am based in Toronto and open to AI Engineering, Applied Machine Learning, Data Science, and Analytics roles across Canada. If your team builds production AI systems or applied machine learning for business decisions, reach out directly.',
+} as const;
+
+export const PROJECTS_ARCHIVE = {
+  eyebrow: 'Archive',
+  title: 'Projects',
+  intro:
+    'Independent software builds and earlier graduate analytics work, each framed around the problem solved and its verified outcome.',
+  githubNote:
+    'This archive curates nine documented projects. For smaller experiments and full public repository history, browse GitHub.',
 } as const;

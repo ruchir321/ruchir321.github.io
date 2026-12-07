@@ -1,10 +1,14 @@
 ---
 title: 'CKAN MCP Server'
-summary: 'Read-only Python Model Context Protocol server bridging language models with public CKAN open data portals, built with SSRF-hardened document crawling and offline BM25 retrieval.'
+summary: "Gives everyday residents and journalists plain-language access to Toronto's open data without writing SQL or API code. This open-source Model Context Protocol server earned an Honorable Mention for Innovation at the Toronto Open Data Awards and backs natural-language queries with 8 read-only default tools and 78 offline tests."
+impact: "Toronto's open-data portal holds hundreds of civic datasets, yet most residents and journalists cannot inspect them without writing SQL or API code. This open-source Model Context Protocol server lets non-technical users ask plain-language questions of municipal datasets directly through an AI assistant. The default setup exposes 8 read-only tools that search catalogs, inspect table schemas, query rows, and search attached PDF documentation behind network-safety guards and 78 offline tests."
+byline: 'Maintainer · Toronto Open Data Awards Honorable Mention (Innovation) · Live demo to the City of Toronto Open Data Team'
 tier: 'flagship'
 featured: true
 order: 1
-date: 2026-11-12
+periodStart: '2026-01'
+periodEnd: '2026-01'
+publishedAt: 2026-01-15
 role: 'Maintainer'
 stack:
   - 'Python 3.13'
@@ -36,11 +40,13 @@ draft: false
 import CkanMcpDiagram from '../../components/diagrams/CkanMcpDiagram.astro';
 import DiagramZoom from '../../components/islands/DiagramZoom';
 
-## Problem and scope
+## Why civic open data stays out of reach
 
-Public CKAN portals host thousands of municipal datasets, schema notes, and PDF data dictionaries across inconsistent resource formats. When language models call open data portals directly, large tool lists crowd context windows, raw datastore dumps waste tokens, and following unvalidated documentation links creates server-side request forgery (SSRF) risk.
+Public municipal portals hold thousands of datasets on transit, housing, budgets, and infrastructure, yet most of that information stays behind technical barriers. A resident looking up neighborhood records or a journalist checking municipal figures usually has to dig through nested CKAN portals and write SQL or API queries before getting a single answer.
 
-This maintained fork of `ondics/ckan-mcp-server` (MPL-2.0) was migrated to Python 3.13+ managed with `uv` on FastMCP 3.4+ and extended through release `v1.3.0` with `aiohttp`, `beautifulsoup4`, `markdownify`, `pypdf`, `pytest`, and `ruff`. The server received an honorable mention for Innovation at the Toronto Open Data Awards.
+CKAN MCP Server removes that barrier. Anyone using an AI assistant can ask plain-language questions about Toronto's open data and get answers grounded in live portal tables and attached municipal documentation. The project earned an Honorable Mention for Innovation at the Toronto Open Data Awards and was demonstrated live as a proof of concept to the City of Toronto Open Data Team.
+
+Connecting language models to live municipal portals introduces real failure modes: bloated tool lists crowd context limits, and unverified documentation links create server-side request forgery (SSRF) risks. Maintained from the `ondics/ckan-mcp-server` fork (MPL-2.0) and upgraded to Python 3.13+ on FastMCP 3.4+, the server handles those constraints through 8 read-only default tools (with 8 additional tools gated behind an opt-in flag), a guided four-step lookup sequence (discover, inspect, query, ground), a network-safe web and PDF reader with built-in BM25 ranking, and 78 offline automated tests.
 
 <DiagramZoom
   client:visible

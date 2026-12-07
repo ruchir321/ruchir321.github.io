@@ -1,10 +1,14 @@
 ---
 title: 'Agentic Job-Search & Resume Platform'
-summary: 'Self-hosted multi-agent LLM orchestration system combining deterministic workflow routing, provenance-locked resume curation, offline evaluations, and full-stack observability.'
+summary: 'A self-hosted multi-agent platform that turns fragmented job boards into a reviewed shortlist and tailors resumes strictly from verified career facts. Across 40+ alert senders and 230+ employer boards, it has filtered 9,400+ postings down to 860+ target roles for owner review and pauses in Telegram for human sign-off on uncertain decisions.'
+impact: 'Job seekers lose hours sorting fragmented career alerts, and unconstrained AI writing tools often invent credentials or break document layouts. This self-hosted platform monitors 40+ alert senders and 230+ employer boards across 10 hiring systems. It has collected 9,400+ postings and filtered 860+ target roles for owner review. Role-separated agents pause in Telegram for human sign-off on uncertain calls and tie every resume edit to verified career records and exact job-posting passages. Offline evaluations across 2,000+ scrubbed runs catch model regressions early, while sandboxed PDF compilation isolates final document builds.'
+byline: 'Architect & Sole Developer · Self-hosted multi-agent career platform'
 tier: 'flagship'
 featured: true
 order: 2
-date: 2026-11-30
+periodStart: '2026-06'
+periodEnd: 'Present'
+publishedAt: 2026-06-15
 role: 'Architect & Sole Developer'
 stack:
   - 'Python'
@@ -39,11 +43,13 @@ draft: false
 import AgenticPlatformDiagram from '../../components/diagrams/AgenticPlatformDiagram.astro';
 import DiagramZoom from '../../components/islands/DiagramZoom';
 
-## Problem and architectural goal
+## Why job-search automation breaks trust
 
-Most LLM automation breaks down in production for two reasons: unconstrained agents hallucinate facts or silently mutate state, and single-script prototypes collapse under real operational failure modes (rate limits, portal changes, secret handling, and stale drafts). I built this self-hosted platform to run an end-to-end job discovery, resume tailoring, and application-support workflow with deterministic boundaries, strict provenance, and human approval gates.
+A serious job search means tracking hundreds of employer portals and alert emails while customizing applications without losing factual accuracy. Manual tracking burns hours every week. Generic AI resume tools create a worse problem: unconstrained models invent credentials or produce broken layouts that fail applicant screening.
 
-The codebase enforces a strict four-layer package DAG across 17 runtime Python packages (`platform`, `storage/inference/integrations/browser`, domain core, and `web/worker/bot/mcp/cli` runtimes) plus 1 offline evaluation package (18 total). All candidate policy, role-family targeting rules, and style guides live outside source control as strict Pydantic v2 JSON schemas (`extra="forbid"`), keeping the runtime code decoupled from personal state.
+I built this self-hosted platform to handle job discovery and resume tailoring under strict human control. The intake pipeline monitors 40+ alert senders and 230+ employer boards across 10 hiring systems. It has collected 9,400+ postings and narrowed them to 860+ target roles for owner review. Whenever a role fit or application question is ambiguous, the system pauses in Telegram so a human makes the final call. Every proposed resume edit must cite a verified career record and an exact passage from the job description before entering a draft.
+
+Single-script prototypes fail once real rate limits, portal changes, and secret boundaries enter the picture. To stay maintainable, the codebase enforces a four-layer dependency graph across 18 Python packages (17 runtime packages plus 1 offline evaluation package) that removed 19 circular dependencies. Automated prose and screening checks, Linux-sandboxed PDF compilation, offline evaluations over 2,000+ scrubbed runs, and telemetry via Langfuse traces plus Prometheus and Grafana metrics keep production behavior observable and repeatable.
 
 <DiagramZoom
   client:visible

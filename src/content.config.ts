@@ -13,10 +13,16 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     summary: z.string(),
+    impact: z.string().optional(),
+    byline: z.string().optional(),
     tier: z.enum(['flagship', 'lab']),
     featured: z.boolean().default(false),
     order: z.number().int().default(100),
-    date: z.coerce.date(),
+    periodStart: z.string().regex(/^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/),
+    periodEnd: z
+      .union([z.string().regex(/^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/), z.literal('Present')])
+      .optional(),
+    publishedAt: z.coerce.date(),
     role: z.string().optional(),
     stack: z.array(z.string()).min(1),
     domains: z.array(z.string()).default([]),

@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { RESUME } from '../src/data/resume.ts';
 import { SITE } from '../src/data/site.ts';
+import { formatProjectPeriod } from '../src/utils/period.ts';
 
 const ROOT_DIR = process.cwd();
 const DIST_DIR = resolve(ROOT_DIR, 'dist');
@@ -196,12 +197,6 @@ function loadCollection(baseDir) {
     .filter((entry) => entry.data.draft !== true);
 }
 
-function formatIsoDate(value, length = 10) {
-  if (!value) return '';
-  const str = String(value);
-  return str.slice(0, length);
-}
-
 function renderResumeMarkdown() {
   const lines = [
     `# ${RESUME.basics.name} - Resume`,
@@ -290,7 +285,7 @@ function renderProjectMarkdown(project) {
     '',
     `- URL: ${pageUrl}`,
     `- Tier: ${data.tier ?? 'project'}`,
-    `- Date: ${formatIsoDate(data.date, 7)}`,
+    `- Period: ${formatProjectPeriod(String(data.periodStart ?? ''), data.periodEnd != null ? String(data.periodEnd) : undefined)}`,
   ];
 
   if (data.role) {
@@ -399,7 +394,9 @@ function main() {
   const projects = loadCollection(PROJECTS_DIR).sort((a, b) => {
     const orderDiff = (a.data.order ?? 100) - (b.data.order ?? 100);
     if (orderDiff !== 0) return orderDiff;
-    return Date.parse(String(b.data.date ?? 0)) - Date.parse(String(a.data.date ?? 0));
+    return (
+      Date.parse(String(b.data.publishedAt ?? 0)) - Date.parse(String(a.data.publishedAt ?? 0))
+    );
   });
 
   const resumeMd = renderResumeMarkdown();
