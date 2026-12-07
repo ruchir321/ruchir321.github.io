@@ -16,7 +16,7 @@ const allProjects = (await getCollection('projects', ({ data }) => !data.draft))
 const flagshipProjects = allProjects.filter((project) => project.data.tier === 'flagship');
 const labProjects = allProjects.filter((project) => project.data.tier === 'lab');
 
-const [githubNoteBefore, githubNoteAfter = ''] = PROJECTS_ARCHIVE.githubNote.split('GitHub');
+const githubUrl = SITE.socials.find((s) => s.label === 'GitHub')?.href;
 ---
 
 <BaseLayout
@@ -50,7 +50,9 @@ const [githubNoteBefore, githubNoteAfter = ''] = PROJECTS_ARCHIVE.githubNote.spl
           titleAs="h3"
           description={project.data.summary}
         >
-          <p class="mt-1.5 font-mono text-xs text-ink-muted">{project.data.stack.join(', ')}</p>
+          <p class="mt-1.5 font-mono text-[0.8125rem] text-ink-muted">
+            {project.data.stack.join(', ')}
+          </p>
         </EditorialRow>
       ))}
     </EditorialList>
@@ -74,22 +76,29 @@ const [githubNoteBefore, githubNoteAfter = ''] = PROJECTS_ARCHIVE.githubNote.spl
           titleAs="h3"
           description={project.data.summary}
         >
-          <p class="mt-1.5 font-mono text-xs text-ink-muted">{project.data.stack.join(', ')}</p>
+          <p class="mt-1.5 font-mono text-[0.8125rem] text-ink-muted">
+            {project.data.stack.join(', ')}
+          </p>
         </EditorialRow>
       ))}
     </EditorialList>
   </section>
 
   <p class="mt-10 text-sm leading-relaxed text-ink-muted">
-    {githubNoteBefore}
-    <a
-      href="https://github.com/ruchir321"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="text-ink-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
-    >
-      GitHub
-    </a>
-    {githubNoteAfter}
+    This archive curates nine documented projects. For smaller experiments and full public
+    repository history, browse{' '}
+    {githubUrl ? (
+      <a
+        href={githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-ink-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+      >
+        GitHub
+      </a>
+    ) : (
+      'GitHub'
+    )}
+    .
   </p>
 </BaseLayout>

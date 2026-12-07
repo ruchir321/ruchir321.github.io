@@ -58,6 +58,14 @@
   --ring-focus: #d9935b;
 }
 
+:root,
+[data-theme='light'],
+[data-theme='dark'] {
+  --paper: var(--bg-canvas);
+  --paper-surface: var(--bg-surface);
+  --accent-wash: var(--accent-soft);
+}
+
 :root {
   --font-display: 'Newsreader Variable', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;

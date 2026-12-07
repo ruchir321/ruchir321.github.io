@@ -48,7 +48,7 @@ export default function CopyMarkdownControl({ mdHref, className = '' }: CopyMark
     <div
       data-copy-markdown-control=""
       data-pagefind-ignore=""
-      className={['inline-flex flex-wrap items-center gap-2.5 text-xs', className]
+      className={['inline-flex flex-wrap items-center gap-2.5 text-[0.8125rem]', className]
         .filter(Boolean)
         .join(' ')}
     >
@@ -102,7 +102,7 @@ export default function CopyMarkdownControl({ mdHref, className = '' }: CopyMark
 
       <a
         href={mdHref}
-        className="py-1 font-mono text-[0.72rem] text-ink-muted underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary hover:decoration-accent-primary"
+        className="py-1 font-mono text-[0.8125rem] text-ink-muted underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary hover:decoration-accent-primary"
       >
         .md
       </a>
@@ -113,7 +113,7 @@ export default function CopyMarkdownControl({ mdHref, className = '' }: CopyMark
 
       <a
         href="/llms.txt"
-        className="py-1 font-mono text-[0.72rem] text-ink-muted underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary hover:decoration-accent-primary"
+        className="py-1 font-mono text-[0.8125rem] text-ink-muted underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary hover:decoration-accent-primary"
       >
         /llms.txt
       </a>

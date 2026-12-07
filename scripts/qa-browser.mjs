@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const AXE_MIN_PATH = require.resolve('axe-core/axe.min.js');
 const DIST_DIR = resolve(process.cwd(), 'dist');
 
-const FLAGSHIP_DIAGRAM_ROUTES = [
+const DIAGRAM_ROUTES = [
   '/projects/ckan-mcp-server/',
   '/projects/agentic-job-search-platform/',
   '/projects/world-bicycle-day/',
@@ -18,7 +18,7 @@ const FLAGSHIP_DIAGRAM_ROUTES = [
   '/projects/freight-flow/',
 ];
 
-const ROUTES = ['/', '/projects/', ...FLAGSHIP_DIAGRAM_ROUTES, '/resume/', '/design-system/'];
+const ROUTES = ['/', '/projects/', ...DIAGRAM_ROUTES, '/resume/', '/design-system/'];
 
 const VIEWPORTS = [
   { name: 'desktop', width: 1440, height: 900 },
@@ -557,8 +557,8 @@ async function runInteractiveChecks(browser, baseUrl) {
       );
     }
 
-    // 4. DiagramZoom modal + axe check + inline SVG integrity across all 6 Flagship project pages
-    for (const route of FLAGSHIP_DIAGRAM_ROUTES) {
+    // 4. DiagramZoom modal + axe check + inline SVG integrity across all 6 diagram project pages
+    for (const route of DIAGRAM_ROUTES) {
       await page.goto(`${baseUrl}${route}`, { waitUntil: 'networkidle' });
       const diagramFigure = page.locator('[data-diagram-zoom]').first();
       await diagramFigure.scrollIntoViewIfNeeded();
@@ -678,7 +678,7 @@ async function main() {
     }
 
     console.log(
-      `Browser QA passed (${executablePath ?? 'playwright-default'}): ${matrix.checksCompleted} route/viewport/theme checks (axe WCAG 2.1 AA, CSP, console, overflow) + interactive ThemeToggle, CommandPalette/Pagefind (open-dialog axe), resume.md, all ${FLAGSHIP_DIAGRAM_ROUTES.length} flagship DiagramZoom SVGs (open-dialog axe), and lab performance checks.`,
+      `Browser QA passed (${executablePath ?? 'playwright-default'}): ${matrix.checksCompleted} route/viewport/theme checks (axe WCAG 2.1 AA, CSP, console, overflow) + interactive ThemeToggle, CommandPalette/Pagefind (open-dialog axe), resume.md, all ${DIAGRAM_ROUTES.length} DiagramZoom SVGs (open-dialog axe), and lab performance checks.`,
     );
   } finally {
     if (browser) {

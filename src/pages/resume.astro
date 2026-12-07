@@ -78,7 +78,7 @@ import { formatProjectPeriod } from '../utils/period';
             <span class="mt-0.5 block text-ink-muted">{role.location}</span>
           </Fragment>
 
-          <p class="font-mono text-xs text-ink-muted">
+          <p class="font-mono text-[0.8125rem] text-ink-muted">
             {role.url ? (
               <a
                 href={role.url}
@@ -126,7 +126,7 @@ import { formatProjectPeriod } from '../utils/period';
             <span class="mt-0.5 block text-ink-muted">{edu.location}</span>
           </Fragment>
 
-          <p class="font-mono text-xs text-ink-muted">
+          <p class="font-mono text-[0.8125rem] text-ink-muted tabular-nums">
             {edu.url ? (
               <a
                 href={edu.url}
@@ -144,7 +144,7 @@ import { formatProjectPeriod } from '../utils/period';
 
           {edu.courses.length > 0 && (
             <p class="mt-2 text-sm leading-relaxed text-ink-secondary">
-              <span class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">
+              <span class="font-mono text-[0.8125rem] uppercase tracking-[0.06em] text-ink-muted">
                 Coursework:
               </span>{' '}
               {edu.courses.join(', ')}

@@ -20,12 +20,9 @@ const allProjects = (await getCollection('projects', ({ data }) => !data.draft))
 const featuredProjects = allProjects.filter((project) => project.data.featured).slice(0, 3);
 
 const linkedInProfile = RESUME.basics.profiles.find((p) => p.network === 'LinkedIn');
-const githubProfile = RESUME.basics.profiles.find((p) => p.network === 'GitHub');
-const githubUrl = githubProfile?.url ?? 'https://github.com/ruchir321';
-
-const [archiveBeforeProjects, archiveAfterProjects = ''] =
-  HOME_SELECTED_WORK.archivePointer.split('Projects archive');
-const [archiveBeforeGithub, archiveAfterGithub = ''] = archiveAfterProjects.split('GitHub');
+const githubUrl =
+  SITE.socials.find((s) => s.label === 'GitHub')?.href ??
+  RESUME.basics.profiles.find((p) => p.network === 'GitHub')?.url;
 
 const homeJsonLd = [
   {
@@ -135,7 +132,7 @@ const homeJsonLd = [
           description={project.data.impact ?? project.data.summary}
         >
           {(project.data.byline ?? project.data.role) && (
-            <p class="mt-1.5 font-mono text-xs text-ink-muted">
+            <p class="mt-1.5 font-mono text-[0.8125rem] text-ink-muted">
               {project.data.byline ?? project.data.role}
             </p>
           )}
@@ -144,23 +141,27 @@ const homeJsonLd = [
     </EditorialList>
 
     <p class="text-sm leading-relaxed text-ink-muted">
-      {archiveBeforeProjects}
+      Six additional case studies and graduate analytics projects live in the{' '}
       <a
         href="/projects/"
         class="text-ink-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
       >
         Projects archive
       </a>
-      {archiveBeforeGithub}
-      <a
-        href={githubUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="text-ink-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
-      >
-        GitHub
-      </a>
-      {archiveAfterGithub}
+      . For smaller experiments and complete public repository history, visit{' '}
+      {githubUrl ? (
+        <a
+          href={githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-ink-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+        >
+          GitHub
+        </a>
+      ) : (
+        'GitHub'
+      )}
+      .
     </p>
   </section>
 
@@ -212,7 +213,7 @@ const homeJsonLd = [
     class="mt-14 space-y-4 border-t-2 border-rule-strong pt-8"
     aria-labelledby="contact-cta-heading"
   >
-    <p class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink-muted">
+    <p class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.12em] text-ink-muted">
       {HOME_CTA.eyebrow}
     </p>
     <h2
@@ -254,14 +255,16 @@ const homeJsonLd = [
           Connect on LinkedIn
         </a>
       )}
-      <a
-        href={githubUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
-      >
-        Browse GitHub
-      </a>
+      {githubUrl && (
+        <a
+          href={githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+        >
+          Browse GitHub
+        </a>
+      )}
     </div>
   </section>
 </BaseLayout>

@@ -321,7 +321,7 @@ export default function CommandPalette({ mode = 'full', className = '' }: Comman
           .join(' ')}
       >
         <span>Search &amp; commands</span>
-        <kbd aria-hidden="true" className="font-mono text-[0.68rem] text-ink-muted">
+        <kbd aria-hidden="true" className="font-mono text-[0.8125rem] text-ink-muted">
           ⌘K
         </kbd>
       </button>
@@ -337,7 +337,7 @@ export default function CommandPalette({ mode = 'full', className = '' }: Comman
           type="button"
           data-command-palette-trigger=""
           className={[
-            'inline-flex h-8 cursor-pointer items-center gap-2 rounded-sm border border-rule-hairline bg-transparent px-2.5 text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
+            'inline-flex h-8 cursor-pointer items-center gap-2 rounded-sm border border-rule-hairline bg-transparent px-2.5 text-[0.8125rem] text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
             className,
           ]
             .filter(Boolean)
@@ -360,7 +360,7 @@ export default function CommandPalette({ mode = 'full', className = '' }: Comman
           <span>Search</span>
           <kbd
             aria-hidden="true"
-            className="font-mono text-[0.68rem] tracking-[0.04em] text-ink-muted"
+            className="font-mono text-[0.8125rem] tracking-[0.04em] text-ink-muted"
           >
             ⌘K
           </kbd>

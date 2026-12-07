@@ -33,7 +33,7 @@ const gridClasses =
   >
     {items.map((item) => (
       <div class="flex flex-col gap-1">
-        <dt class="font-mono text-[0.7rem] font-medium uppercase tracking-[0.09em] text-ink-muted">
+        <dt class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.09em] text-ink-muted">
           {item.label}
         </dt>
         <dd
@@ -45,7 +45,7 @@ const gridClasses =
           {item.value}
         </dd>
         {item.context && (
-          <dd class="mt-0.5 text-xs leading-relaxed text-ink-secondary">{item.context}</dd>
+          <dd class="mt-0.5 text-[0.8125rem] leading-relaxed text-ink-secondary">{item.context}</dd>
         )}
       </div>
     ))}

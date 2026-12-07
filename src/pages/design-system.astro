@@ -199,7 +199,7 @@ const sampleMetricsTwo = [
   containerSize="wide"
 >
   <header class="space-y-4">
-    <p class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink-muted">
+    <p class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.12em] text-ink-muted">
       Internal Verification Catalog &middot; Editorial Bone &amp; Ink
     </p>
     <h1 class="font-display text-4xl leading-[1.09] font-medium tracking-[-0.022em] text-ink-primary sm:text-5xl">
@@ -230,12 +230,14 @@ const sampleMetricsTwo = [
       >
         <div class="mb-4 flex items-baseline justify-between border-b-[1.5px] border-rule-strong pb-3">
           <div>
-            <p class="font-mono text-xs uppercase tracking-[0.12em] text-accent-primary">
+            <p class="font-mono text-[0.8125rem] uppercase tracking-[0.12em] text-accent-primary">
               Default Theme
             </p>
             <h3 class="font-display text-xl font-medium text-ink-primary">Bone Ochre</h3>
           </div>
-          <span class="font-mono text-xs text-ink-muted">data-theme=&quot;light&quot;</span>
+          <span class="font-mono text-[0.8125rem] text-ink-muted">
+            data-theme=&quot;light&quot;
+          </span>
         </div>
 
         <ul class="m-0 list-none divide-y divide-rule-hairline p-0">
@@ -247,15 +249,17 @@ const sampleMetricsTwo = [
                   aria-hidden="true"
                 />
                 <div>
-                  <p class="font-mono text-xs font-medium text-ink-primary">{item.token}</p>
-                  <p class="text-xs text-ink-muted">{item.role}</p>
+                  <p class="font-mono text-[0.8125rem] font-medium text-ink-primary">
+                    {item.token}
+                  </p>
+                  <p class="text-[0.8125rem] text-ink-muted">{item.role}</p>
                 </div>
               </div>
-              <div class="text-right font-mono text-xs tabular-nums">
+              <div class="text-right font-mono text-[0.8125rem] tabular-nums">
                 <p class="text-ink-primary">
                   <code>{item.lightHex}</code>
                 </p>
-                <p class="text-[0.68rem] text-ink-muted">{item.lightContrast}</p>
+                <p class="text-[0.8125rem] text-ink-muted">{item.lightContrast}</p>
               </div>
             </li>
           ))}
@@ -269,12 +273,12 @@ const sampleMetricsTwo = [
       >
         <div class="mb-4 flex items-baseline justify-between border-b-[1.5px] border-rule-strong pb-3">
           <div>
-            <p class="font-mono text-xs uppercase tracking-[0.12em] text-accent-primary">
+            <p class="font-mono text-[0.8125rem] uppercase tracking-[0.12em] text-accent-primary">
               Alternate Theme
             </p>
             <h3 class="font-display text-xl font-medium text-ink-primary">Charcoal Amber</h3>
           </div>
-          <span class="font-mono text-xs text-ink-muted">data-theme=&quot;dark&quot;</span>
+          <span class="font-mono text-[0.8125rem] text-ink-muted">data-theme=&quot;dark&quot;</span>
         </div>
 
         <ul class="m-0 list-none divide-y divide-rule-hairline p-0">
@@ -286,15 +290,17 @@ const sampleMetricsTwo = [
                   aria-hidden="true"
                 />
                 <div>
-                  <p class="font-mono text-xs font-medium text-ink-primary">{item.token}</p>
-                  <p class="text-xs text-ink-muted">{item.role}</p>
+                  <p class="font-mono text-[0.8125rem] font-medium text-ink-primary">
+                    {item.token}
+                  </p>
+                  <p class="text-[0.8125rem] text-ink-muted">{item.role}</p>
                 </div>
               </div>
-              <div class="text-right font-mono text-xs tabular-nums">
+              <div class="text-right font-mono text-[0.8125rem] tabular-nums">
                 <p class="text-ink-primary">
                   <code>{item.darkHex}</code>
                 </p>
-                <p class="text-[0.68rem] text-ink-muted">{item.darkContrast}</p>
+                <p class="text-[0.8125rem] text-ink-muted">{item.darkContrast}</p>
               </div>
             </li>
           ))}
@@ -364,13 +370,13 @@ const sampleMetricsTwo = [
 
     {/* EditorialList & EditorialRow */}
     <div class="space-y-4">
-      <h3 class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink-muted">
+      <h3 class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.12em] text-ink-muted">
         EditorialList &amp; EditorialRow (booktabs ledger + focal row inset)
       </h3>
       <EditorialList ariaLabel="Sample project ledger">
         <div
           slot="header"
-          class="grid grid-cols-1 gap-x-6 sm:grid-cols-[minmax(6.5rem,9.5rem)_minmax(0,1fr)_auto]"
+          class="grid grid-cols-1 gap-x-6 sm:grid-cols-[minmax(8rem,11.5rem)_minmax(0,1fr)_auto]"
         >
           <span>Year / Role</span>
           <span>Work</span>
@@ -382,6 +388,7 @@ const sampleMetricsTwo = [
           href="/projects/ckan-mcp-server/"
           meta="2026 · Maintainer"
           title="CKAN MCP Server"
+          titleAs="h4"
           subtitle="Python 3.13 · FastMCP · BM25 · SSRF guard"
           description="Read-only MCP server bridging language models with municipal CKAN open data portals. Focal row preserves 14px horizontal inset padding."
           trailing="Flagship"
@@ -390,6 +397,7 @@ const sampleMetricsTwo = [
           href="/projects/"
           meta="2025 · Builder"
           title="Open-rule linked row"
+          titleAs="h4"
           subtitle="Astro 7 · Semantic tokens"
           description="Standard hairline row without box borders; title shifts to accent on hover."
           trailing="Read"
@@ -397,6 +405,7 @@ const sampleMetricsTwo = [
         <EditorialRow
           meta="2024 · Research"
           title="Static metadata row"
+          titleAs="h4"
           subtitle="Tabular numerals · Zero pill chips"
           description="Supports experience timelines, education entries, and grouped technical skills."
           trailing="Toronto, ON"
@@ -406,7 +415,7 @@ const sampleMetricsTwo = [
 
     {/* MetricStrips */}
     <div class="space-y-4">
-      <h3 class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink-muted">
+      <h3 class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.12em] text-ink-muted">
         MetricStrip (open 2px / 1.5px rules)
       </h3>
       <MetricStrip items={sampleMetricsThree} columns={3} />
@@ -415,7 +424,7 @@ const sampleMetricsTwo = [
 
     {/* Callouts */}
     <div class="space-y-4">
-      <h3 class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink-muted">
+      <h3 class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.12em] text-ink-muted">
         Callout sliver (3px left accent rule on soft wash)
       </h3>
       <div class="grid gap-4 md:grid-cols-3">
@@ -435,7 +444,7 @@ const sampleMetricsTwo = [
 
     {/* Buttons */}
     <div class="space-y-4">
-      <h3 class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink-muted">
+      <h3 class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.12em] text-ink-muted">
         Buttons
       </h3>
       <div class="space-y-3 border-t border-rule-hairline pt-4">
@@ -469,7 +478,7 @@ const sampleMetricsTwo = [
 
     {/* Dividers */}
     <div class="space-y-4">
-      <h3 class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink-muted">
+      <h3 class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.12em] text-ink-muted">
         Dividers (hairline &amp; strong)
       </h3>
       <Divider variant="hairline" />

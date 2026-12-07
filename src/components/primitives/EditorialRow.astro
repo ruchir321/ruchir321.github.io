@@ -37,16 +37,23 @@ const RowTag = as;
 const TitleTag = titleAs;
 const resolvedRel = rel ?? (target === '_blank' ? 'noopener noreferrer' : undefined);
 
+const renderedDefaultSlot = Astro.slots.has('default')
+  ? (await Astro.slots.render('default')).trim()
+  : '';
+const renderedTrailingSlot = Astro.slots.has('trailing')
+  ? (await Astro.slots.render('trailing')).trim()
+  : '';
+
 const hasMeta = Boolean(meta) || Astro.slots.has('meta');
 const hasTitle = Boolean(title) || Astro.slots.has('title');
-const hasDefaultSlot = Astro.slots.has('default');
+const hasDefaultSlot = renderedDefaultSlot.length > 0;
 const hasTrailing =
-  Boolean(trailing) || (Boolean(href) && showArrow) || Astro.slots.has('trailing');
+  Boolean(trailing) || (Boolean(href) && showArrow) || renderedTrailingSlot.length > 0;
 
 const gridColsClass = hasMeta
   ? hasTrailing
-    ? 'sm:grid-cols-[minmax(6.5rem,9.5rem)_minmax(0,1fr)_auto]'
-    : 'sm:grid-cols-[minmax(6.5rem,9.5rem)_minmax(0,1fr)]'
+    ? 'sm:grid-cols-[minmax(8rem,11.5rem)_minmax(0,1fr)_auto]'
+    : 'sm:grid-cols-[minmax(8rem,11.5rem)_minmax(0,1fr)]'
   : hasTrailing
     ? 'sm:grid-cols-[minmax(0,1fr)_auto]'
     : 'grid-cols-1';
@@ -79,7 +86,7 @@ const innerClasses = [
       {hasMeta && (
         <div
           class:list={[
-            'font-mono text-xs tracking-[0.04em] tabular-nums',
+            'font-mono text-[0.8125rem] tracking-[0.04em] tabular-nums',
             focal ? 'text-accent-primary' : 'text-ink-muted',
           ]}
         >
@@ -100,23 +107,23 @@ const innerClasses = [
             <slot name="title">{title}</slot>
           </TitleTag>
         )}
-        {subtitle && <p class="font-mono text-xs text-ink-muted">{subtitle}</p>}
+        {subtitle && (
+          <p class="font-mono text-[0.8125rem] text-ink-muted tabular-nums">{subtitle}</p>
+        )}
         {description && <p class="text-sm leading-relaxed text-ink-secondary">{description}</p>}
         {hasDefaultSlot && (
-          <div class="text-sm leading-relaxed text-ink-secondary">
-            <slot />
-          </div>
+          <div class="text-sm leading-relaxed text-ink-secondary" set:html={renderedDefaultSlot} />
         )}
       </div>
 
       {hasTrailing && (
         <div
           class:list={[
-            'flex items-baseline gap-1.5 font-mono text-xs tabular-nums transition-colors duration-[var(--duration-fast)] ease-editorial sm:justify-end',
+            'flex items-baseline gap-1.5 font-mono text-[0.8125rem] tabular-nums transition-colors duration-[var(--duration-fast)] ease-editorial sm:justify-end',
             focal ? 'text-accent-deep' : 'text-ink-muted group-hover:text-accent-primary',
           ]}
         >
-          <slot name="trailing">{trailing}</slot>
+          {renderedTrailingSlot ? <Fragment set:html={renderedTrailingSlot} /> : trailing}
           {showArrow && (
             <span
               aria-hidden="true"
@@ -133,7 +140,7 @@ const innerClasses = [
       {hasMeta && (
         <div
           class:list={[
-            'font-mono text-xs tracking-[0.04em] tabular-nums',
+            'font-mono text-[0.8125rem] tracking-[0.04em] tabular-nums',
             focal ? 'text-accent-primary' : 'text-ink-muted',
           ]}
         >
@@ -152,23 +159,23 @@ const innerClasses = [
             <slot name="title">{title}</slot>
           </TitleTag>
         )}
-        {subtitle && <p class="font-mono text-xs text-ink-muted">{subtitle}</p>}
+        {subtitle && (
+          <p class="font-mono text-[0.8125rem] text-ink-muted tabular-nums">{subtitle}</p>
+        )}
         {description && <p class="text-sm leading-relaxed text-ink-secondary">{description}</p>}
         {hasDefaultSlot && (
-          <div class="text-sm leading-relaxed text-ink-secondary">
-            <slot />
-          </div>
+          <div class="text-sm leading-relaxed text-ink-secondary" set:html={renderedDefaultSlot} />
         )}
       </div>
 
       {hasTrailing && (
         <div
           class:list={[
-            'font-mono text-xs tabular-nums sm:text-right',
+            'font-mono text-[0.8125rem] tabular-nums sm:text-right',
             focal ? 'text-accent-deep' : 'text-ink-muted',
           ]}
         >
-          <slot name="trailing">{trailing}</slot>
+          {renderedTrailingSlot ? <Fragment set:html={renderedTrailingSlot} /> : trailing}
         </div>
       )}
     </div>
