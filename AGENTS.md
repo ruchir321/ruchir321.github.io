@@ -29,11 +29,12 @@ Run all commands from the repository root with Node 24+:
 
 ## Design system
 
-- Variant C (Editorial Bone & Ochre Ink), dark-default (`data-theme="dark"`) with light toggle (`data-theme="light"`).
-- Figma source of truth: `https://www.figma.com/design/lfioBr5IcZ92HDJfsWwoq0` (reference: `docs/design-system.md`).
-- Define colors only in `src/styles/tokens.css`. Use semantic token utilities (`bg-bg-elevated`, `text-ink-primary`, `var(--...)`) in `.astro` and `.tsx` components; keep zero raw hex colors in components.
-- Use self-hosted `@fontsource-variable` fonts (Newsreader, Plus Jakarta Sans, JetBrains Mono).
-- Use native CSS transitions and `@view-transition { navigation: auto; }` with `@media (prefers-reduced-motion: reduce)` support. Do not add JS animation libraries or Astro `<ClientRouter />` (incompatible with Astro 7 CSP).
+- Editorial Bone & Ink: Bone Ochre light default (`data-theme="light"`) with Charcoal Amber dark toggle (`data-theme="dark"`).
+- Canonical visual source of truth: `~/Documents/repositories/editorial-design-system` (reference: `docs/design-system.md`).
+- Define colors only in `src/styles/tokens.css`. Use semantic token utilities (`bg-bg-canvas`, `text-ink-primary`, `border-rule-strong`, `var(--...)`) in `.astro` and `.tsx` components; keep zero raw hex colors in components.
+- Use open `booktabs` rule primitives (`EditorialList`, `EditorialRow`, `MetricStrip`, `Callout` sliver, `SectionHeader`, `Divider`) and omit nested card frames, status dots, and decorative pill chips.
+- Use self-hosted `@fontsource-variable` fonts (Newsreader roman + `wght-italic.css`, Plus Jakarta Sans, JetBrains Mono) and the CSP-safe inline SVG `.paper-grain` overlay with zero inline `style` attributes.
+- Use native CSS transitions (`160ms`/`220ms`, never `transition: all`) and `@view-transition { navigation: auto; }` with `@media (prefers-reduced-motion: reduce)` support. Do not add JS animation libraries or Astro `<ClientRouter />` (incompatible with Astro 7 CSP).
 - Verify visual changes on `/design-system/` (excluded from sitemap and search indexing).
 
 ## Security and dependencies

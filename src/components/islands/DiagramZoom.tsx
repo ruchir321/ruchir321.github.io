@@ -27,21 +27,18 @@ export default function DiagramZoom({
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <figure
         data-diagram-zoom=""
-        className={[
-          'my-6 overflow-hidden rounded-lg border border-border-hairline bg-bg-surface',
-          className,
-        ]
+        className={['my-8 border-t-2 border-rule-strong border-b border-b-rule-hairline', className]
           .filter(Boolean)
           .join(' ')}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-hairline bg-bg-elevated px-4 py-2.5">
-          <span className="font-mono text-xs font-medium uppercase tracking-[0.06em] text-ink-secondary">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule-hairline py-2.5">
+          <span className="font-mono text-xs font-medium uppercase tracking-[0.1em] text-ink-muted">
             {title}
           </span>
           <Dialog.Trigger asChild>
             <button
               type="button"
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-border-strong bg-bg-surface px-2.5 py-1 font-mono text-[0.72rem] text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-rule-hairline bg-transparent px-2.5 py-1 font-mono text-[0.72rem] text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
             >
               <svg
                 width="13"
@@ -64,10 +61,10 @@ export default function DiagramZoom({
           </Dialog.Trigger>
         </div>
 
-        <div className="overflow-x-auto p-4 sm:p-5">{children}</div>
+        <div className="overflow-x-auto py-5">{children}</div>
 
         {caption && (
-          <figcaption className="border-t border-border-hairline px-4 py-2.5 text-xs leading-relaxed text-ink-muted">
+          <figcaption className="border-t border-rule-hairline py-2.5 font-mono text-xs leading-relaxed text-ink-muted">
             {caption}
           </figcaption>
         )}
@@ -79,8 +76,8 @@ export default function DiagramZoom({
           onClick={() => setOpen(false)}
           className="fixed inset-0 z-50 bg-bg-canvas/85 backdrop-blur-xs"
         />
-        <Dialog.Content className="fixed top-1/2 left-1/2 z-50 flex max-h-[90vh] w-[min(94vw,68rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg border border-border-strong bg-bg-elevated text-ink-primary shadow-xl focus:outline-none">
-          <div className="flex items-start justify-between gap-4 border-b border-border-hairline px-5 py-4">
+        <Dialog.Content className="fixed top-1/2 left-1/2 z-50 flex max-h-[90vh] w-[min(94vw,68rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-sm border border-border-strong bg-bg-canvas text-ink-primary shadow-lg focus:outline-none">
+          <div className="flex items-start justify-between gap-4 border-b border-rule-hairline px-5 py-4">
             <div className="space-y-1">
               <Dialog.Title className="font-display text-xl font-medium text-ink-primary">
                 {title}
@@ -99,7 +96,7 @@ export default function DiagramZoom({
               <button
                 type="button"
                 aria-label="Close expanded diagram"
-                className="shrink-0 cursor-pointer rounded-sm border border-border-strong bg-bg-surface px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+                className="shrink-0 cursor-pointer rounded-sm border border-rule-hairline bg-transparent px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
               >
                 Close
               </button>
@@ -110,7 +107,7 @@ export default function DiagramZoom({
             tabIndex={0}
             role="region"
             aria-label={`Expanded diagram: ${title}`}
-            className="flex-1 overflow-auto bg-bg-surface p-6 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring-focus"
+            className="flex-1 overflow-auto bg-bg-canvas p-6 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring-focus"
           >
             <div className="mx-auto w-full min-w-[32rem]">{children}</div>
           </div>

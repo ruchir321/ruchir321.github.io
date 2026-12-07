@@ -1,20 +1,27 @@
 ---
 interface Props {
+  variant?: 'hairline' | 'strong';
   label?: string;
   class?: string;
 }
 
-const { label, class: className = '' } = Astro.props;
+const { variant = 'hairline', label, class: className = '' } = Astro.props;
+
+const ruleClasses = variant === 'strong' ? 'h-[2px] bg-rule-strong' : 'h-px bg-rule-hairline';
+const hrClasses =
+  variant === 'strong'
+    ? 'border-0 border-t-2 border-rule-strong'
+    : 'border-0 border-t border-rule-hairline';
 ---
 
 {label ? (
   <div class:list={['flex items-center gap-3', className]} role="separator" aria-label={label}>
-    <span class="h-px flex-1 bg-border-hairline" aria-hidden="true" />
-    <span class="font-mono text-[0.7rem] font-medium uppercase tracking-[0.1em] text-ink-muted">
+    <span class:list={['flex-1', ruleClasses]} aria-hidden="true" />
+    <span class="font-mono text-[0.7rem] font-medium uppercase tracking-[0.12em] text-ink-muted">
       {label}
     </span>
-    <span class="h-px flex-1 bg-border-hairline" aria-hidden="true" />
+    <span class:list={['flex-1', ruleClasses]} aria-hidden="true" />
   </div>
 ) : (
-  <hr class:list={['border-0 border-t border-border-hairline', className]} />
+  <hr class:list={[hrClasses, className]} />
 )}

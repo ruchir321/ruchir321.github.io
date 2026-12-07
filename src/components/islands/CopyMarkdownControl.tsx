@@ -48,10 +48,7 @@ export default function CopyMarkdownControl({ mdHref, className = '' }: CopyMark
     <div
       data-copy-markdown-control=""
       data-pagefind-ignore=""
-      className={[
-        'inline-flex flex-wrap items-center gap-2 rounded-md border border-border-hairline bg-bg-surface px-2.5 py-1.5 text-xs',
-        className,
-      ]
+      className={['inline-flex flex-wrap items-center gap-2.5 text-xs', className]
         .filter(Boolean)
         .join(' ')}
     >
@@ -59,7 +56,7 @@ export default function CopyMarkdownControl({ mdHref, className = '' }: CopyMark
         type="button"
         onClick={handleCopy}
         disabled={state === 'copying'}
-        className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-border-strong bg-bg-elevated px-2.5 py-1 font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex cursor-pointer items-center gap-1.5 rounded-sm border border-border-strong bg-transparent px-2.5 py-1 font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-60"
       >
         {state === 'copied' ? (
           <svg
@@ -105,18 +102,18 @@ export default function CopyMarkdownControl({ mdHref, className = '' }: CopyMark
 
       <a
         href={mdHref}
-        className="px-1.5 py-1 font-mono text-[0.72rem] text-ink-muted underline decoration-border-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary hover:decoration-accent-primary"
+        className="py-1 font-mono text-[0.72rem] text-ink-muted underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary hover:decoration-accent-primary"
       >
         .md
       </a>
 
-      <span className="text-border-strong" aria-hidden="true">
+      <span className="text-rule-hairline" aria-hidden="true">
         /
       </span>
 
       <a
         href="/llms.txt"
-        className="px-1.5 py-1 font-mono text-[0.72rem] text-ink-muted underline decoration-border-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary hover:decoration-accent-primary"
+        className="py-1 font-mono text-[0.72rem] text-ink-muted underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary hover:decoration-accent-primary"
       >
         /llms.txt
       </a>

@@ -1,0 +1,176 @@
+---
+interface Props {
+  as?: 'li' | 'div';
+  href?: string;
+  target?: string;
+  rel?: string;
+  meta?: string;
+  title?: string;
+  titleAs?: 'h2' | 'h3' | 'h4' | 'p' | 'span';
+  subtitle?: string;
+  description?: string;
+  trailing?: string;
+  focal?: boolean;
+  dense?: boolean;
+  showArrow?: boolean;
+  class?: string;
+}
+
+const {
+  as = 'li',
+  href,
+  target,
+  rel,
+  meta,
+  title,
+  titleAs = 'h3',
+  subtitle,
+  description,
+  trailing,
+  focal = false,
+  dense = false,
+  showArrow = Boolean(href),
+  class: className = '',
+} = Astro.props;
+
+const RowTag = as;
+const TitleTag = titleAs;
+const resolvedRel = rel ?? (target === '_blank' ? 'noopener noreferrer' : undefined);
+
+const hasMeta = Boolean(meta) || Astro.slots.has('meta');
+const hasTitle = Boolean(title) || Astro.slots.has('title');
+const hasDefaultSlot = Astro.slots.has('default');
+const hasTrailing =
+  Boolean(trailing) || (Boolean(href) && showArrow) || Astro.slots.has('trailing');
+
+const gridColsClass = hasMeta
+  ? hasTrailing
+    ? 'sm:grid-cols-[minmax(6.5rem,9.5rem)_minmax(0,1fr)_auto]'
+    : 'sm:grid-cols-[minmax(6.5rem,9.5rem)_minmax(0,1fr)]'
+  : hasTrailing
+    ? 'sm:grid-cols-[minmax(0,1fr)_auto]'
+    : 'grid-cols-1';
+
+const innerClasses = [
+  'grid grid-cols-1 items-baseline gap-x-6 gap-y-1.5',
+  gridColsClass,
+  dense ? 'py-3.5' : 'py-5',
+  focal ? 'px-[var(--inset-focal)]' : 'px-0',
+];
+---
+
+<RowTag
+  class:list={[
+    'border-b last:border-b-0',
+    focal ? 'border-rule-accent bg-accent-soft' : 'border-rule-hairline',
+    className,
+  ]}
+>
+  {href ? (
+    <a
+      href={href}
+      target={target}
+      rel={resolvedRel}
+      class:list={[
+        ...innerClasses,
+        'group focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring-focus',
+      ]}
+    >
+      {hasMeta && (
+        <div
+          class:list={[
+            'font-mono text-xs tracking-[0.04em] tabular-nums',
+            focal ? 'text-accent-primary' : 'text-ink-muted',
+          ]}
+        >
+          <slot name="meta">{meta}</slot>
+        </div>
+      )}
+
+      <div class="min-w-0 space-y-1">
+        {hasTitle && (
+          <TitleTag
+            class:list={[
+              'font-display text-lg leading-snug font-medium tracking-[-0.01em] transition-colors duration-[var(--duration-fast)] ease-editorial sm:text-[1.2rem]',
+              focal
+                ? 'text-accent-deep group-hover:text-accent-primary'
+                : 'text-ink-primary group-hover:text-accent-primary',
+            ]}
+          >
+            <slot name="title">{title}</slot>
+          </TitleTag>
+        )}
+        {subtitle && <p class="font-mono text-xs text-ink-muted">{subtitle}</p>}
+        {description && <p class="text-sm leading-relaxed text-ink-secondary">{description}</p>}
+        {hasDefaultSlot && (
+          <div class="text-sm leading-relaxed text-ink-secondary">
+            <slot />
+          </div>
+        )}
+      </div>
+
+      {hasTrailing && (
+        <div
+          class:list={[
+            'flex items-baseline gap-1.5 font-mono text-xs tabular-nums transition-colors duration-[var(--duration-fast)] ease-editorial sm:justify-end',
+            focal ? 'text-accent-deep' : 'text-ink-muted group-hover:text-accent-primary',
+          ]}
+        >
+          <slot name="trailing">{trailing}</slot>
+          {showArrow && (
+            <span
+              aria-hidden="true"
+              class="inline-block transition-transform duration-[var(--duration-fast)] ease-editorial group-hover:translate-x-0.5"
+            >
+              &rarr;
+            </span>
+          )}
+        </div>
+      )}
+    </a>
+  ) : (
+    <div class:list={innerClasses}>
+      {hasMeta && (
+        <div
+          class:list={[
+            'font-mono text-xs tracking-[0.04em] tabular-nums',
+            focal ? 'text-accent-primary' : 'text-ink-muted',
+          ]}
+        >
+          <slot name="meta">{meta}</slot>
+        </div>
+      )}
+
+      <div class="min-w-0 space-y-1">
+        {hasTitle && (
+          <TitleTag
+            class:list={[
+              'font-display text-lg leading-snug font-medium tracking-[-0.01em] sm:text-[1.2rem]',
+              focal ? 'text-accent-deep' : 'text-ink-primary',
+            ]}
+          >
+            <slot name="title">{title}</slot>
+          </TitleTag>
+        )}
+        {subtitle && <p class="font-mono text-xs text-ink-muted">{subtitle}</p>}
+        {description && <p class="text-sm leading-relaxed text-ink-secondary">{description}</p>}
+        {hasDefaultSlot && (
+          <div class="text-sm leading-relaxed text-ink-secondary">
+            <slot />
+          </div>
+        )}
+      </div>
+
+      {hasTrailing && (
+        <div
+          class:list={[
+            'font-mono text-xs tabular-nums sm:text-right',
+            focal ? 'text-accent-deep' : 'text-ink-muted',
+          ]}
+        >
+          <slot name="trailing">{trailing}</slot>
+        </div>
+      )}
+    </div>
+  )}
+</RowTag>

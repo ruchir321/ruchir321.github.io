@@ -2,7 +2,7 @@
 interface Props {
   id?: string;
   eyebrow?: string;
-  title: string;
+  title?: string;
   description?: string;
   actionLabel?: string;
   actionHref?: string;
@@ -33,12 +33,12 @@ const headingClasses: Record<NonNullable<Props['as']>, string> = {
 <div class:list={['flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between', className]}>
   <div class="space-y-1.5">
     {eyebrow && (
-      <p class="font-mono text-xs font-medium uppercase tracking-[0.1em] text-ink-muted">
+      <p class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink-muted">
         {eyebrow}
       </p>
     )}
     <Heading id={id} class={headingClasses[as]}>
-      {title}
+      <slot name="title">{title}</slot>
     </Heading>
     {description && (
       <p class="max-w-2xl text-sm leading-relaxed text-ink-secondary">{description}</p>
@@ -47,7 +47,7 @@ const headingClasses: Record<NonNullable<Props['as']>, string> = {
   {actionLabel && actionHref && (
     <a
       href={actionHref}
-      class="inline-flex shrink-0 items-center gap-1 self-start font-sans text-sm font-medium text-accent-primary underline decoration-border-strong underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover sm:self-end"
+      class="inline-flex shrink-0 items-center gap-1 self-start font-sans text-sm font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover sm:self-end"
     >
       <span>{actionLabel}</span>
       <span aria-hidden="true">&rarr;</span>

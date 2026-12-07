@@ -44,14 +44,14 @@ const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
 const ogImageUrl = new URL(ogImage, SITE.url).toString();
 
 const themeInitScript =
-  "(() => { try { if (window.localStorage.getItem('theme') === 'light') { document.documentElement.dataset.theme = 'light'; } } catch {} })();";
+  "(() => { try { if (window.localStorage.getItem('theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch {} })();";
 const themeInitHash =
   `sha256-${createHash('sha256').update(themeInitScript).digest('base64')}` as const;
 Astro.csp?.insertScriptHash(themeInitHash);
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -83,14 +83,27 @@ Astro.csp?.insertScriptHash(themeInitHash);
     <script is:inline set:html={themeInitScript} />
   </head>
   <body class="flex min-h-screen flex-col bg-bg-canvas text-ink-primary antialiased">
+    <svg class="paper-grain" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <filter id="archival-grain">
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="0.82"
+          numOctaves="3"
+          stitchTiles="stitch"
+        />
+        <feColorMatrix type="saturate" values="0" />
+      </filter>
+      <rect width="100%" height="100%" filter="url(#archival-grain)" />
+    </svg>
+
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-50 focus:rounded-md focus:bg-accent-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-ink-on-accent focus:outline-2 focus:outline-offset-2 focus:outline-ring-focus"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-50 focus:rounded-sm focus:bg-accent-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-ink-on-accent focus:outline-2 focus:outline-offset-2 focus:outline-ring-focus"
     >
       Skip to content
     </a>
 
-    <header class="sticky top-0 z-40 border-b border-border-hairline bg-bg-canvas/85 backdrop-blur-md">
+    <header class="sticky top-0 z-40 border-b border-rule-hairline bg-bg-canvas/95 backdrop-blur-xs">
       <Container size="default" class="flex min-h-16 items-center justify-between gap-4 py-3">
         <a
           href="/"
@@ -131,13 +144,13 @@ Astro.csp?.insertScriptHash(themeInitHash);
         <details class="relative sm:hidden">
           <summary
             aria-label="Toggle navigation menu"
-            class="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-sm border border-border-strong bg-bg-elevated px-3 py-1.5 font-mono text-xs uppercase tracking-[0.06em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:bg-bg-surface"
+            class="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-sm border border-rule-hairline bg-transparent px-3 py-1.5 font-mono text-xs uppercase tracking-[0.1em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong"
           >
             <span>Menu</span>
           </summary>
           <nav
             aria-label="Mobile navigation"
-            class="absolute right-0 mt-2 w-56 rounded-lg border border-border-hairline bg-bg-elevated p-2 shadow-sm"
+            class="absolute right-0 mt-2 w-56 rounded-sm border border-border-strong bg-bg-canvas p-2 shadow-sm"
           >
             <ul class="space-y-1">
               {SITE.nav.map((item) => {
@@ -148,28 +161,19 @@ Astro.csp?.insertScriptHash(themeInitHash);
                       href={item.href}
                       aria-current={active ? 'page' : undefined}
                       class:list={[
-                        'flex items-center justify-between rounded-sm px-3 py-2 text-sm transition-colors duration-[var(--duration-fast)] ease-editorial',
+                        'flex items-center justify-between px-3 py-2 text-sm transition-colors duration-[var(--duration-fast)] ease-editorial',
                         active
-                          ? 'bg-accent-soft font-medium text-accent-primary'
+                          ? 'border-l-2 border-l-accent-primary bg-accent-soft font-medium text-accent-primary'
                           : 'text-ink-secondary hover:bg-bg-surface hover:text-ink-primary',
                       ]}
                     >
                       <span>{item.label}</span>
-                      {active && (
-                        <span
-                          class="h-1.5 w-1.5 rounded-pill bg-accent-primary"
-                          aria-hidden="true"
-                        />
-                      )}
                     </a>
                   </li>
                 );
               })}
             </ul>
-            <div
-              class="mt-2 space-y-1.5 border-t border-border-hairline pt-2"
-              data-mobile-utilities
-            >
+            <div class="mt-2 space-y-1.5 border-t border-rule-hairline pt-2" data-mobile-utilities>
               <CommandPalette mode="trigger-only" client:idle />
               <ThemeToggle showLabel={true} client:idle />
               <slot name="mobile-utilities" />
@@ -190,12 +194,12 @@ Astro.csp?.insertScriptHash(themeInitHash);
       </Container>
     </main>
 
-    <footer class="border-t border-border-hairline bg-bg-surface/50">
+    <footer class="border-t border-rule-hairline">
       <Container size="default" class="py-8 sm:py-10">
         <div class="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div class="space-y-1.5">
             <p class="font-display text-base font-medium text-ink-primary">{SITE.name}</p>
-            <p class="text-xs text-ink-muted">{SITE.location}</p>
+            <p class="font-mono text-xs text-ink-muted">{SITE.location}</p>
             <p class="max-w-md text-xs leading-relaxed text-ink-muted">
               Set in Newsreader, Plus Jakarta Sans, and JetBrains Mono. Built statically with Astro
               and strict CSP.
@@ -211,7 +215,7 @@ Astro.csp?.insertScriptHash(themeInitHash);
                     href={social.href}
                     target={isExternal ? '_blank' : undefined}
                     rel={isExternal ? 'noopener noreferrer' : undefined}
-                    class="text-ink-secondary underline decoration-border-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+                    class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
                   >
                     {social.label}
                   </a>

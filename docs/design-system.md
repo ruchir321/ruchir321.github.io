@@ -1,58 +1,65 @@
 # Design system reference
 
-## Source and variant selection
+## Source and theme pairing
 
-- Figma source: `https://www.figma.com/design/lfioBr5IcZ92HDJfsWwoq0`
-- Selected variant: **Variant C (Editorial Bone & Ochre Ink)**
-- Default theme: **Dark Mode** (`:root` and `<html data-theme="dark">`), with **Light Mode** available via `[data-theme='light']` and persisted in `localStorage.getItem('theme')`.
+- Canonical visual source of truth: `~/Documents/repositories/editorial-design-system` (`DESIGN.md`, `tokens/themes/bone-ochre.tokens.json`, `tokens/themes/charcoal-amber.tokens.json`, `adapters/web/surface-rules.md`).
+- System name: **Editorial Bone & Ink**
+- Default theme: **Bone Ochre (Light Mode)** (`:root` and `<html data-theme="light">`).
+- Alternate theme: **Charcoal Amber (Dark Mode)** (`[data-theme='dark']`), persisted in `localStorage.getItem('theme')`.
 
-Variant C pairs deep charcoal-ink dark surfaces (`#0F0F0E`) and warm bone light surfaces (`#FDFCFA`) with ochre accents (`#D9935B` in dark, `#8F5323` in light). Every text and interactive foreground token clears WCAG 2.1 AA, and primary and secondary ink tokens clear WCAG 2.1 AAA in both modes.
+Bone Ochre sets the default canvas on warm archival paper (`#FDFCFA`) with deep charcoal ink (`#0F0F0E`) and restrained ochre accent (`#8F5323`). Charcoal Amber flips to a dark archival charcoal canvas (`#0F0F0E`) with bone-chalk ink (`#F7F5F0`) and warm amber accent (`#D9935B`). Primary ink clears WCAG 2.1 AAA (`>= 7.0:1`), and secondary ink, muted ink, primary accent, and deep accent on wash clear WCAG 2.1 AA (`>= 4.5:1`) in both modes.
 
 ## Semantic color tokens
 
-All tokens live in `src/styles/tokens.css` and are mapped into Tailwind CSS v4 `@theme inline` inside `src/styles/global.css`. Components inside `src/components/` and `src/pages/` reference semantic token utilities only and contain no raw hex color values (except documentation labels on `/design-system/`).
+All color tokens live in `src/styles/tokens.css` and map into Tailwind CSS v4 `@theme inline` inside `src/styles/global.css`. Components inside `src/components/` and `src/layouts/` consume semantic token utilities only and hold zero raw hex color literals.
 
-| Token               | Dark (Default) | Dark Contrast               | Light     | Light Contrast              | Usage                                        |
-| ------------------- | -------------- | --------------------------- | --------- | --------------------------- | -------------------------------------------- |
-| `--bg-canvas`       | `#0F0F0E`      | Base                        | `#FDFCFA` | Base                        | Primary page background                      |
-| `--bg-surface`      | `#1A1917`      | 1.14:1 vs canvas            | `#F3F0EA` | 1.11:1 vs canvas            | Secondary panels, metric cards, code blocks  |
-| `--bg-elevated`     | `#242320`      | 1.29:1 vs canvas            | `#FFFFFF` | 1.03:1 vs canvas            | Primary cards, controls, menus               |
-| `--ink-primary`     | `#F7F5F0`      | 17.60:1 vs canvas (AAA)     | `#0F0F0E` | 18.70:1 vs canvas (AAA)     | Display headings and high-emphasis copy      |
-| `--ink-secondary`   | `#C6C2B9`      | 10.79:1 vs canvas (AAA)     | `#45433E` | 9.64:1 vs canvas (AAA)      | Body copy and MDX prose                      |
-| `--ink-muted`       | `#979288`      | 6.19:1 vs canvas (AA)       | `#66635C` | 5.84:1 vs canvas (AA)       | Metadata, dates, eyebrows                    |
-| `--border-hairline` | `#2B2925`      | 1px divider                 | `#E5DFD5` | 1px divider                 | Hairline borders and rules                   |
-| `--border-strong`   | `#423E38`      | Control outline             | `#C7BFAF` | Control outline             | Secondary buttons and interactive borders    |
-| `--accent-primary`  | `#D9935B`      | 7.56:1 vs canvas (AAA)      | `#8F5323` | 5.97:1 vs canvas (AA)       | Primary buttons, links, active nav indicator |
-| `--accent-hover`    | `#E6AA78`      | 9.48:1 vs canvas (AAA)      | `#724018` | 8.32:1 vs canvas (AAA)      | Hover and pressed accent states              |
-| `--accent-soft`     | `#2E2116`      | 6.15:1 with accent ink (AA) | `#F5EAE0` | 5.17:1 with accent ink (AA) | Accent badges, callouts, selection fill      |
-| `--ink-on-accent`   | `#0F0F0E`      | 7.56:1 on accent (AAA)      | `#FDFCFA` | 5.97:1 on accent (AA)       | Text inside solid accent controls            |
-| `--ring-focus`      | `#D9935B`      | 7.56:1 vs canvas (AA UI)    | `#8F5323` | 5.97:1 vs canvas (AA UI)    | 2px keyboard focus-visible outline           |
+| Token                | Bone Ochre (Default) | Light Contrast            | Charcoal Amber (Dark) | Dark Contrast             | Usage                                        |
+| -------------------- | -------------------- | ------------------------- | --------------------- | ------------------------- | -------------------------------------------- |
+| `--bg-canvas`        | `#FDFCFA`            | Canvas base               | `#0F0F0E`             | Canvas base               | Primary archival paper background            |
+| `--bg-surface`       | `#F3F0EA`            | Surface wash              | `#1A1917`             | Surface wash              | Code blocks and subtle recessed regions      |
+| `--bg-elevated`      | `#FFFFFF`            | Elevated layer            | `#242320`             | Elevated layer            | Dialogs and elevated menus                   |
+| `--ink-primary`      | `#0F0F0E`            | 18.70:1 vs canvas (AAA)   | `#F7F5F0`             | 17.60:1 vs canvas (AAA)   | Display headings and high-emphasis copy      |
+| `--ink-secondary`    | `#45433E`            | 9.64:1 vs canvas (AAA)    | `#C6C2B9`             | 10.79:1 vs canvas (AAA)   | Body copy and MDX prose                      |
+| `--ink-muted`        | `#66635C`            | 5.84:1 vs canvas (AA)     | `#979288`             | 6.19:1 vs canvas (AA)     | Running heads, dates, captions, metadata     |
+| `--border-hairline`  | `#E2DCD0`            | 1px divider               | `#2B2925`             | 1px divider               | Hairline structural borders                  |
+| `--border-strong`    | `#C7BFAF`            | Control outline           | `#423E38`             | Control outline           | Secondary buttons and interactive outlines   |
+| `--rule-hairline`    | `#E2DCD0`            | 1px rule                  | `#2B2925`             | 1px rule                  | Row separators and quiet dividers            |
+| `--rule-strong`      | `#1A1917`            | 2px rule                  | `#E6E1D8`             | 2px rule                  | Booktabs top/bottom rules and metric strips  |
+| `--rule-accent`      | `#D5C0AB`            | Accent rule               | `#7A5334`             | Accent rule               | Focal row dividers and link underlines       |
+| `--rule-accent-soft` | `#E4D2C1`            | Soft accent rule          | `#473120`             | Soft accent rule          | Secondary dividers inside focal accent wash  |
+| `--accent-primary`   | `#8F5323`            | 5.97:1 vs canvas (AA)     | `#D9935B`             | 7.56:1 vs canvas (AAA)    | Italic headline turns, links, callout sliver |
+| `--accent-deep`      | `#6E3E18`            | 7.50:1 on wash (AAA)      | `#E8AA79`             | 7.77:1 on wash (AAA)      | Hover states and focal wash labels           |
+| `--accent-hover`     | `#6E3E18`            | 7.50:1 on wash (AAA)      | `#E8AA79`             | 7.77:1 on wash (AAA)      | Hover and pressed accent states              |
+| `--accent-soft`      | `#F5EAE0`            | 16.19:1 primary ink (AAA) | `#2E2116`             | 14.33:1 primary ink (AAA) | Callout slivers, focal rows, text selection  |
+| `--ink-on-accent`    | `#FDFCFA`            | 5.97:1 on accent (AA)     | `#0F0F0E`             | 7.56:1 on accent (AAA)    | Text rendered inside solid accent controls   |
+| `--ring-focus`       | `#8F5323`            | 5.97:1 vs canvas (AA UI)  | `#D9935B`             | 7.56:1 vs canvas (AA UI)  | 2px keyboard focus-visible outline           |
 
-## Typography scale
+## Typography scale and paper surface
 
-Fonts are self-hosted via `@fontsource-variable` packages so `font-src 'self'` remains strict under CSP.
+Fonts are self-hosted via `@fontsource-variable` packages so `font-src 'self'` stays strict under CSP.
 
-- `--font-display`: `'Newsreader Variable', Georgia, serif` for H1 (`36px-48px`), H2 (`24px-28px`), H3 (`20px`), and blockquotes.
+- `--font-display`: `'Newsreader Variable', Georgia, serif` (roman via `@fontsource-variable/newsreader` and true variable italic via `@fontsource-variable/newsreader/wght-italic.css`) for display headings, italic accent turns (`<em>`), metric numerals, and blockquotes.
 - `--font-sans`: `'Plus Jakarta Sans Variable', system-ui, sans-serif` for UI labels (`14px`) and body copy (`16px-17px`, line height `1.65-1.75`).
-- `--font-mono`: `'JetBrains Mono Variable', ui-monospace, monospace` for micro-labels (`11px-12px` uppercase), dates, tabular numbers (`tabular-nums`), and code snippets.
+- `--font-mono`: `'JetBrains Mono Variable', ui-monospace, monospace` for tracked running heads (`0.12em`), dates, tabular numerals (`tabular-nums`), and code snippets.
+- Archival grain: `BaseLayout.astro` mounts a CSP-safe inline `<svg class="paper-grain" aria-hidden="true">` `<feTurbulence>` filter with zero inline `style` attributes. Opacity stays at `0.03` in light mode, `0.04` in dark mode, and `display: none` in print media.
 
-## Radii, motion, and CSP compliance
+## Invariants, motion, and CSP compliance
 
-- Radii: `--radius-sm: 6px`, `--radius-md: 10px`, `--radius-lg: 14px`, `--radius-pill: 9999px`.
-- Motion: `--ease-editorial: cubic-bezier(0.22, 1, 0.36, 1)`, `--duration-fast: 160ms`, `--duration-base: 260ms`. Under `@media (prefers-reduced-motion: reduce)`, durations collapse to `0ms` and transitions/animations disable.
-- View transitions and CSP: Astro 7 `security.csp` explicitly does not support `<ClientRouter />` (see Astro 7 config docs). This site uses browser-native CSS cross-document view transitions (`@view-transition { navigation: auto; }`) combined with native CSS transitions. No JavaScript motion library is installed, and `astro.config.mjs` keeps strict CSP hashes with no `'unsafe-inline'`.
+- Spacing invariants: `--inset-focal: 14px` (guaranteed horizontal inset padding on any tinted `.focal-row` or `EditorialRow focal={true}` so text never touches the wash edge) and `--sliver-width: 3px` for callout slivers.
+- Motion: `--ease-editorial: cubic-bezier(0.22, 1, 0.36, 1)`, `--duration-fast: 160ms`, `--duration-base: 220ms`. Avoid `transition: all`. Under `@media (prefers-reduced-motion: reduce)`, durations collapse to `0ms`.
+- View transitions and CSP: Astro 7 `security.csp` does not support `<ClientRouter />`. This site uses native CSS cross-document view transitions (`@view-transition { navigation: auto; }`) and strict CSP script hashes in `astro.config.mjs` with zero `'unsafe-inline'` exceptions.
 
 ## Primitive usage rules
 
-All primitives live in `src/components/primitives/`:
+Zero-JS Astro primitives live in `src/components/primitives/`:
 
 - `Container.astro`: Editorial width wrapper (`narrow` `44rem`, `default` `60rem`, `wide` `70rem`).
+- `EditorialList.astro`: Open `booktabs` ruled ledger (`2px` `--rule-strong` top and bottom rules, optional `header` slot with `1.5px` rule, zero outer box borders).
+- `EditorialRow.astro`: Single ruled row inside `EditorialList` supporting `meta` (tabular-nums mono column), `title`, `subtitle`, `description`, default slot, `trailing`, optional full-row `href`, and optional `focal={true}` (`--accent-soft` wash with `--inset-focal` horizontal padding and `--rule-accent` separator).
+- `MetricStrip.astro`: Open ruled `<dl>` strip (`2px` top and `1.5px` bottom `--rule-strong` rules, Newsreader numerals with `tabular-nums`, mono uppercase labels, optional `accent` highlight per item).
+- `Callout.astro`: Canonical `.callout-sliver` (`3px` solid left accent border on `--accent-soft` wash, zero four-sided box border or rounded frame).
+- `SectionHeader.astro`: Tracked monospace eyebrow (`0.12em`), Newsreader heading (`h1 | h2 | h3`, supporting a `title` prop or `title` slot), optional description, and quiet underlined action link.
+- `Divider.astro`: `hairline` (`1px` `--rule-hairline`) or `strong` (`2px` `--rule-strong`) horizontal rule with optional centered mono label.
 - `Button.astro`: `primary | secondary | ghost` in `sm | md`. Renders `<a>` when `href` is passed and `<button>` otherwise, adding `rel="noopener noreferrer"` automatically for `target="_blank"`.
-- `Badge.astro`: `default | accent | outline` monospace micro-label pills.
-- `Card.astro`: `surface | elevated` bordered containers; switches to an interactive hoverable `<a>` when `href` is provided.
-- `Callout.astro`: `note | metric | warning` editorial callouts with a 2px left accent border.
-- `SectionHeader.astro`: Monospace eyebrow, Newsreader heading (`h1 | h2 | h3`), optional description, and optional right-aligned link.
-- `MetricStrip.astro`: Semantic `<dl>` wrapping `<div><dt>` + `<dd>` pairs in a responsive 2-column or 3-column grid.
-- `Divider.astro`: 1px hairline `<hr>` or labeled separator.
 
 Verify live tokens and components at `/design-system/` (excluded from indexing and sitemap).

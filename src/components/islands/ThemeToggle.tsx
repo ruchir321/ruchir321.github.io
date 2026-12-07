@@ -9,9 +9,9 @@ type Theme = 'dark' | 'light';
 
 function readDocumentTheme(): Theme {
   if (typeof document === 'undefined') {
-    return 'dark';
+    return 'light';
   }
-  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 }
 
 export function applyTheme(next: Theme): void {
@@ -27,7 +27,7 @@ export function applyTheme(next: Theme): void {
 }
 
 export default function ThemeToggle({ showLabel = false, className = '' }: ThemeToggleProps) {
-  const [theme, setTheme] = useState<Theme>('dark');
+  const [theme, setTheme] = useState<Theme>('light');
 
   useEffect(() => {
     setTheme(readDocumentTheme());
@@ -42,7 +42,7 @@ export default function ThemeToggle({ showLabel = false, className = '' }: Theme
 
     const handleStorage = (event: StorageEvent) => {
       if (event.key === 'theme') {
-        const next: Theme = event.newValue === 'light' ? 'light' : 'dark';
+        const next: Theme = event.newValue === 'dark' ? 'dark' : 'light';
         document.documentElement.dataset.theme = next;
         setTheme(next);
       }
@@ -68,9 +68,9 @@ export default function ThemeToggle({ showLabel = false, className = '' }: Theme
       onClick={handleToggle}
       data-theme-toggle=""
       aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-      aria-pressed={theme === 'light'}
+      aria-pressed={theme === 'dark'}
       className={[
-        'inline-flex cursor-pointer items-center justify-center gap-2 rounded-sm border border-border-strong bg-bg-elevated text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
+        'inline-flex cursor-pointer items-center justify-center gap-2 rounded-sm border border-rule-hairline bg-transparent text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
         showLabel ? 'w-full justify-start px-3 py-2 text-sm' : 'h-8 w-8',
         className,
       ]

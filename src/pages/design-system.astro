@@ -1,11 +1,11 @@
 ---
 import CopyMarkdownControl from '../components/islands/CopyMarkdownControl';
 import DiagramZoom from '../components/islands/DiagramZoom';
-import Badge from '../components/primitives/Badge.astro';
 import Button from '../components/primitives/Button.astro';
 import Callout from '../components/primitives/Callout.astro';
-import Card from '../components/primitives/Card.astro';
 import Divider from '../components/primitives/Divider.astro';
+import EditorialList from '../components/primitives/EditorialList.astro';
+import EditorialRow from '../components/primitives/EditorialRow.astro';
 import MetricStrip from '../components/primitives/MetricStrip.astro';
 import SectionHeader from '../components/primitives/SectionHeader.astro';
 import { SITE } from '../data/site';
@@ -14,10 +14,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 interface TokenSwatch {
   token: string;
   swatchClass: string;
-  darkHex: string;
   lightHex: string;
-  darkContrast: string;
+  darkHex: string;
   lightContrast: string;
+  darkContrast: string;
   role: string;
 }
 
@@ -25,132 +25,151 @@ const tokenSwatches: TokenSwatch[] = [
   {
     token: '--bg-canvas',
     swatchClass: 'bg-bg-canvas',
-    darkHex: '#0F0F0E',
     lightHex: '#FDFCFA',
-    darkContrast: 'Canvas base',
+    darkHex: '#0F0F0E',
     lightContrast: 'Canvas base',
-    role: 'Primary page background',
+    darkContrast: 'Canvas base',
+    role: 'Primary archival paper background',
   },
   {
     token: '--bg-surface',
     swatchClass: 'bg-bg-surface',
-    darkHex: '#1A1917',
     lightHex: '#F3F0EA',
-    darkContrast: '1.14:1 vs canvas',
-    lightContrast: '1.11:1 vs canvas',
-    role: 'Secondary panels, code blocks, metric cards',
+    darkHex: '#1A1917',
+    lightContrast: 'Surface wash',
+    darkContrast: 'Surface wash',
+    role: 'Code blocks and recessed regions',
   },
   {
     token: '--bg-elevated',
     swatchClass: 'bg-bg-elevated',
-    darkHex: '#242320',
     lightHex: '#FFFFFF',
-    darkContrast: '1.29:1 vs canvas',
-    lightContrast: '1.03:1 vs canvas',
-    role: 'Primary cards, controls, menus',
+    darkHex: '#242320',
+    lightContrast: 'Elevated layer',
+    darkContrast: 'Elevated layer',
+    role: 'Modals and floating menus',
   },
   {
     token: '--ink-primary',
     swatchClass: 'bg-ink-primary',
-    darkHex: '#F7F5F0',
     lightHex: '#0F0F0E',
-    darkContrast: '17.60:1 (AAA)',
+    darkHex: '#F7F5F0',
     lightContrast: '18.70:1 (AAA)',
-    role: 'Headings and high-emphasis copy',
+    darkContrast: '17.60:1 (AAA)',
+    role: 'Display headings and primary copy',
   },
   {
     token: '--ink-secondary',
     swatchClass: 'bg-ink-secondary',
-    darkHex: '#C6C2B9',
     lightHex: '#45433E',
-    darkContrast: '10.79:1 (AAA)',
+    darkHex: '#C6C2B9',
     lightContrast: '9.64:1 (AAA)',
+    darkContrast: '10.79:1 (AAA)',
     role: 'Body copy and editorial prose',
   },
   {
     token: '--ink-muted',
     swatchClass: 'bg-ink-muted',
-    darkHex: '#979288',
     lightHex: '#66635C',
-    darkContrast: '6.19:1 (AA)',
+    darkHex: '#979288',
     lightContrast: '5.84:1 (AA)',
-    role: 'Metadata, dates, eyebrows',
+    darkContrast: '6.19:1 (AA)',
+    role: 'Running heads, dates, captions',
   },
   {
-    token: '--border-hairline',
-    swatchClass: 'bg-border-hairline',
+    token: '--rule-hairline',
+    swatchClass: 'bg-rule-hairline',
+    lightHex: '#E2DCD0',
     darkHex: '#2B2925',
-    lightHex: '#E5DFD5',
-    darkContrast: '1px divider',
-    lightContrast: '1px divider',
-    role: 'Subtle card and section borders',
+    lightContrast: '1px rule',
+    darkContrast: '1px rule',
+    role: 'Row separators and subtle hairlines',
+  },
+  {
+    token: '--rule-strong',
+    swatchClass: 'bg-rule-strong',
+    lightHex: '#1A1917',
+    darkHex: '#E6E1D8',
+    lightContrast: '2px rule',
+    darkContrast: '2px rule',
+    role: 'Booktabs top/bottom and header rules',
+  },
+  {
+    token: '--rule-accent',
+    swatchClass: 'bg-rule-accent',
+    lightHex: '#D5C0AB',
+    darkHex: '#7A5334',
+    lightContrast: 'Accent rule',
+    darkContrast: 'Accent rule',
+    role: 'Focal row dividers and underlines',
+  },
+  {
+    token: '--rule-accent-soft',
+    swatchClass: 'bg-rule-accent-soft',
+    lightHex: '#E4D2C1',
+    darkHex: '#473120',
+    lightContrast: 'Soft rule',
+    darkContrast: 'Soft rule',
+    role: 'Secondary dividers inside focal wash',
   },
   {
     token: '--border-strong',
     swatchClass: 'bg-border-strong',
-    darkHex: '#423E38',
     lightHex: '#C7BFAF',
-    darkContrast: 'Control border',
+    darkHex: '#423E38',
     lightContrast: 'Control border',
-    role: 'Interactive outlines and secondary buttons',
+    darkContrast: 'Control border',
+    role: 'Interactive button and dialog outlines',
   },
   {
     token: '--accent-primary',
     swatchClass: 'bg-accent-primary',
-    darkHex: '#D9935B',
     lightHex: '#8F5323',
-    darkContrast: '7.56:1 (AAA)',
+    darkHex: '#D9935B',
     lightContrast: '5.97:1 (AA)',
-    role: 'Primary actions, links, active nav indicator',
+    darkContrast: '7.56:1 (AAA)',
+    role: 'Italic turns, links, focal sliver',
   },
   {
-    token: '--accent-hover',
-    swatchClass: 'bg-accent-hover',
-    darkHex: '#E6AA78',
-    lightHex: '#724018',
-    darkContrast: '9.48:1 (AAA)',
-    lightContrast: '8.32:1 (AAA)',
-    role: 'Hover and pressed accent states',
+    token: '--accent-deep',
+    swatchClass: 'bg-accent-deep',
+    lightHex: '#6E3E18',
+    darkHex: '#E8AA79',
+    lightContrast: '7.50:1 on wash (AAA)',
+    darkContrast: '7.77:1 on wash (AAA)',
+    role: 'Hover states and focal wash labels',
   },
   {
     token: '--accent-soft',
     swatchClass: 'bg-accent-soft',
-    darkHex: '#2E2116',
     lightHex: '#F5EAE0',
-    darkContrast: '6.15:1 accent ink',
-    lightContrast: '5.17:1 accent ink',
-    role: 'Accent badges, callouts, text selection',
+    darkHex: '#2E2116',
+    lightContrast: '16.19:1 primary ink',
+    darkContrast: '14.33:1 primary ink',
+    role: 'Callout slivers, focal rows, selection',
   },
   {
     token: '--ink-on-accent',
     swatchClass: 'bg-ink-on-accent',
-    darkHex: '#0F0F0E',
     lightHex: '#FDFCFA',
-    darkContrast: '7.56:1 on accent',
+    darkHex: '#0F0F0E',
     lightContrast: '5.97:1 on accent',
-    role: 'Text rendered inside primary accent fills',
-  },
-  {
-    token: '--ring-focus',
-    swatchClass: 'bg-ring-focus',
-    darkHex: '#D9935B',
-    lightHex: '#8F5323',
-    darkContrast: '7.56:1 (AA UI)',
-    lightContrast: '5.97:1 (AA UI)',
-    role: '2px keyboard focus-visible outline',
+    darkContrast: '7.56:1 on accent',
+    role: 'Text inside solid accent controls',
   },
 ];
 
 const sampleMetricsThree = [
   {
-    label: 'Primary Contrast',
-    value: '17.6:1',
-    context: 'Variant C Dark primary ink over canvas',
+    label: 'Primary Ink (Bone Ochre)',
+    value: '18.70:1',
+    context: 'Primary charcoal ink on archival paper (WCAG AAA)',
+    accent: true,
   },
   {
-    label: 'Accent Contrast',
-    value: '7.56:1',
-    context: 'Ochre accent over dark canvas (5.97:1 in light)',
+    label: 'Accent on Wash',
+    value: '7.50:1',
+    context: 'Deep ochre on soft wash in light mode (7.77:1 in dark)',
   },
   {
     label: 'Motion Budget',
@@ -161,74 +180,70 @@ const sampleMetricsThree = [
 
 const sampleMetricsTwo = [
   {
-    label: 'Default Mode',
-    value: 'Dark',
-    context: 'Rendered on initial paint via data-theme="dark"',
+    label: 'Default Theme',
+    value: 'Bone Ochre',
+    context: 'Light archival paper via data-theme="light"',
   },
   {
-    label: 'Alternate Mode',
-    value: 'Light',
-    context: 'Applied via data-theme="light" and localStorage',
+    label: 'Alternate Theme',
+    value: 'Charcoal Amber',
+    context: 'Dark archival charcoal via data-theme="dark"',
   },
 ];
 ---
 
 <BaseLayout
   title={`Design System | ${SITE.name}`}
-  description="Internal Variant C Editorial Bone and Ochre Ink design system verification catalog."
+  description="Internal Editorial Bone and Ink design system verification catalog."
   noindex={true}
   containerSize="wide"
 >
   <header class="space-y-4">
-    <SectionHeader
-      as="h1"
-      eyebrow="Internal Verification Catalog"
-      title="Editorial Bone & Ochre Ink (Variant C)"
-      description="Live specimen route for semantic tokens, typography, and layout primitives. Excluded from search indexing and sitemap."
-    />
-    <div class="flex flex-wrap items-center gap-2">
-      <Badge variant="accent">Variant C</Badge>
-      <Badge variant="default">Default: Dark Mode</Badge>
-      <Badge variant="outline">WCAG AA/AAA Verified</Badge>
-    </div>
+    <p class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink-muted">
+      Internal Verification Catalog &middot; Editorial Bone &amp; Ink
+    </p>
+    <h1 class="font-display text-4xl leading-[1.09] font-medium tracking-[-0.022em] text-ink-primary sm:text-5xl">
+      Archival paper, open rules, and <em class="italic text-accent-primary">restrained ochre</em>.
+    </h1>
+    <p class="max-w-2xl text-base leading-relaxed text-ink-secondary">
+      Live specimen route for semantic tokens, true variable italic typography, open booktabs
+      primitives, and bounded React islands. Excluded from sitemap and search indexing.
+    </p>
   </header>
 
-  <Divider class="my-10" />
+  <Divider variant="strong" class="my-10" />
 
-  {/* Token Swatches: Dark (Default) & Light side-by-side */}
+  {/* Token Swatches: Bone Ochre (Default) & Charcoal Amber (Alternate) side-by-side */}
   <section class="space-y-6" aria-labelledby="tokens-heading">
     <SectionHeader
       id="tokens-heading"
       eyebrow="Color Tokens"
-      title="Dark default & light mode swatches"
-      description="Each panel activates its own data-theme attribute so swatches render directly from CSS custom properties."
+      title="Bone Ochre default & Charcoal Amber dark swatches"
+      description="Each column sets its own data-theme attribute so swatches render directly from semantic CSS custom properties."
     />
 
-    <div class="grid gap-6 lg:grid-cols-2">
-      {/* Dark Mode Panel */}
+    <div class="grid gap-8 lg:grid-cols-2">
+      {/* Bone Ochre Light Panel (Default) */}
       <div
-        data-theme="dark"
-        class="rounded-lg border border-border-hairline bg-bg-canvas p-5 text-ink-primary sm:p-6"
+        data-theme="light"
+        class="border-t-2 border-rule-strong border-b-2 border-b-rule-strong bg-bg-canvas px-4 py-5 text-ink-primary sm:px-6"
       >
-        <div class="mb-4 flex items-center justify-between border-b border-border-hairline pb-3">
+        <div class="mb-4 flex items-baseline justify-between border-b-[1.5px] border-rule-strong pb-3">
           <div>
-            <p class="font-mono text-xs uppercase tracking-[0.08em] text-accent-primary">
+            <p class="font-mono text-xs uppercase tracking-[0.12em] text-accent-primary">
               Default Theme
             </p>
-            <h3 class="font-display text-xl font-medium text-ink-primary">Variant C Dark</h3>
+            <h3 class="font-display text-xl font-medium text-ink-primary">Bone Ochre</h3>
           </div>
-          <span class="font-mono text-xs text-ink-muted">data-theme=&quot;dark&quot;</span>
+          <span class="font-mono text-xs text-ink-muted">data-theme=&quot;light&quot;</span>
         </div>
 
-        <ul class="space-y-2.5">
+        <ul class="m-0 list-none divide-y divide-rule-hairline p-0">
           {tokenSwatches.map((item) => (
-            <li class="flex items-center justify-between gap-3 rounded-md border border-border-hairline bg-bg-surface px-3 py-2">
+            <li class="flex items-center justify-between gap-3 py-2.5">
               <div class="flex items-center gap-3">
                 <span
-                  class:list={[
-                    'h-8 w-8 shrink-0 rounded-sm border border-border-strong',
-                    item.swatchClass,
-                  ]}
+                  class:list={['h-7 w-7 shrink-0 border border-border-strong', item.swatchClass]}
                   aria-hidden="true"
                 />
                 <div>
@@ -237,38 +252,37 @@ const sampleMetricsTwo = [
                 </div>
               </div>
               <div class="text-right font-mono text-xs tabular-nums">
-                <p class="text-ink-primary">{item.darkHex}</p>
-                <p class="text-[0.68rem] text-ink-muted">{item.darkContrast}</p>
+                <p class="text-ink-primary">
+                  <code>{item.lightHex}</code>
+                </p>
+                <p class="text-[0.68rem] text-ink-muted">{item.lightContrast}</p>
               </div>
             </li>
           ))}
         </ul>
       </div>
 
-      {/* Light Mode Panel */}
+      {/* Charcoal Amber Dark Panel (Alternate) */}
       <div
-        data-theme="light"
-        class="rounded-lg border border-border-hairline bg-bg-canvas p-5 text-ink-primary sm:p-6"
+        data-theme="dark"
+        class="border-t-2 border-rule-strong border-b-2 border-b-rule-strong bg-bg-canvas px-4 py-5 text-ink-primary sm:px-6"
       >
-        <div class="mb-4 flex items-center justify-between border-b border-border-hairline pb-3">
+        <div class="mb-4 flex items-baseline justify-between border-b-[1.5px] border-rule-strong pb-3">
           <div>
-            <p class="font-mono text-xs uppercase tracking-[0.08em] text-accent-primary">
+            <p class="font-mono text-xs uppercase tracking-[0.12em] text-accent-primary">
               Alternate Theme
             </p>
-            <h3 class="font-display text-xl font-medium text-ink-primary">Variant C Light</h3>
+            <h3 class="font-display text-xl font-medium text-ink-primary">Charcoal Amber</h3>
           </div>
-          <span class="font-mono text-xs text-ink-muted">data-theme=&quot;light&quot;</span>
+          <span class="font-mono text-xs text-ink-muted">data-theme=&quot;dark&quot;</span>
         </div>
 
-        <ul class="space-y-2.5">
+        <ul class="m-0 list-none divide-y divide-rule-hairline p-0">
           {tokenSwatches.map((item) => (
-            <li class="flex items-center justify-between gap-3 rounded-md border border-border-hairline bg-bg-surface px-3 py-2">
+            <li class="flex items-center justify-between gap-3 py-2.5">
               <div class="flex items-center gap-3">
                 <span
-                  class:list={[
-                    'h-8 w-8 shrink-0 rounded-sm border border-border-strong',
-                    item.swatchClass,
-                  ]}
+                  class:list={['h-7 w-7 shrink-0 border border-border-strong', item.swatchClass]}
                   aria-hidden="true"
                 />
                 <div>
@@ -277,8 +291,10 @@ const sampleMetricsTwo = [
                 </div>
               </div>
               <div class="text-right font-mono text-xs tabular-nums">
-                <p class="text-ink-primary">{item.lightHex}</p>
-                <p class="text-[0.68rem] text-ink-muted">{item.lightContrast}</p>
+                <p class="text-ink-primary">
+                  <code>{item.darkHex}</code>
+                </p>
+                <p class="text-[0.68rem] text-ink-muted">{item.darkContrast}</p>
               </div>
             </li>
           ))}
@@ -294,58 +310,43 @@ const sampleMetricsTwo = [
     <SectionHeader
       id="typography-heading"
       eyebrow="Typeface System"
-      title="Typography scale"
-      description="Self-hosted variable fonts: Newsreader for editorial display headings, Plus Jakarta Sans for UI and body text, and JetBrains Mono for technical metadata."
+      title="Typography scale & true variable italic"
+      description="Strict three-font ceiling self-hosted via @fontsource-variable: Newsreader (roman + wght-italic), Plus Jakarta Sans, and JetBrains Mono."
     />
 
-    <Card variant="elevated" padding="lg" class="space-y-6">
-      <div class="space-y-1 border-b border-border-hairline pb-5">
-        <p class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
-          Display H1 &middot; Newsreader Variable &middot; 48px / 1.1
+    <EditorialList ariaLabel="Typography specimens">
+      <EditorialRow meta="Display H1 · 48px" dense={true}>
+        <p class="font-display text-4xl leading-[1.1] font-medium tracking-[-0.022em] text-ink-primary sm:text-5xl">
+          Editorial Bone &amp; <em class="italic text-accent-primary">Ochre Ink</em>
         </p>
-        <p class="font-display text-4xl leading-[1.1] font-medium tracking-[-0.025em] text-ink-primary sm:text-5xl">
-          Editorial Bone &amp; Ochre Ink
-        </p>
-      </div>
+      </EditorialRow>
 
-      <div class="space-y-1 border-b border-border-hairline pb-5">
-        <p class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
-          Section H2 &middot; Newsreader Variable &middot; 28px / 1.25
-        </p>
+      <EditorialRow meta="Section H2 · 28px" dense={true}>
         <p class="font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary sm:text-[1.75rem]">
-          Deterministic orchestration for agentic LLM workflows
+          Deterministic orchestration for <em class="italic text-accent-primary">agentic</em> LLM
+          workflows
         </p>
-      </div>
+      </EditorialRow>
 
-      <div class="space-y-1 border-b border-border-hairline pb-5">
-        <p class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
-          Card H3 &middot; Newsreader Variable &middot; 20px / 1.3
-        </p>
+      <EditorialRow meta="Item H3 · 20px" dense={true}>
         <p class="font-display text-xl font-medium text-ink-primary">
-          Typed FastMCP tool registration with Pydantic validation
+          Typed FastMCP tool registration with offline BM25 retrieval
         </p>
-      </div>
+      </EditorialRow>
 
-      <div class="space-y-1 border-b border-border-hairline pb-5">
-        <p class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
-          Body Copy &middot; Plus Jakarta Sans Variable &middot; 16px / 1.65
-        </p>
+      <EditorialRow meta="Body · 16px" dense={true}>
         <p class="max-w-2xl text-base leading-relaxed text-ink-secondary">
-          Clear visual hierarchy relies on warm neutral surfaces, hairline borders, and restrained
-          ochre accents. Every text pairing meets WCAG 2.1 AA or AAA contrast targets in both dark
-          and light themes.
+          Clear visual hierarchy relies on warm archival paper, open rules, and a single focal
+          accent. Primary ink clears WCAG 2.1 AAA and muted metadata clears AA across both themes.
         </p>
-      </div>
+      </EditorialRow>
 
-      <div class="space-y-1">
-        <p class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
-          Technical Metadata &middot; JetBrains Mono Variable &middot; 12px-14px
-        </p>
+      <EditorialRow meta="Mono · tabular-nums" dense={true}>
         <p class="font-mono text-sm text-ink-primary tabular-nums">
-          2026-12-06 &middot; 01:23:45 &middot; 1,234.56 &middot; 0.00
+          2026-12-07 &middot; 01:23:45 &middot; 1,234.56 &middot; 18.70:1
         </p>
-      </div>
-    </Card>
+      </EditorialRow>
+    </EditorialList>
   </section>
 
   <Divider class="my-12" />
@@ -355,100 +356,67 @@ const sampleMetricsTwo = [
     <SectionHeader
       id="primitives-heading"
       eyebrow="Components"
-      title="UI primitives"
-      description="Reusable Astro components styled exclusively with semantic CSS custom properties."
+      title="Open-rule UI primitives"
+      description="Zero-JS Astro primitives framed by booktabs rules and semantic tokens, omitting nested card frames and pill chips."
+      actionLabel="View projects"
+      actionHref="/projects/"
     />
 
-    {/* Buttons & Badges */}
-    <div class="grid gap-6 md:grid-cols-2">
-      <Card variant="surface" padding="md" class="space-y-5">
-        <h3 class="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-muted">
-          Buttons
-        </h3>
-        <div class="space-y-3">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <Button variant="primary" size="md">
-              Primary MD
-            </Button>
-            <Button variant="secondary" size="md">
-              Secondary MD
-            </Button>
-            <Button variant="ghost" size="md">
-              Ghost MD
-            </Button>
-          </div>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <Button variant="primary" size="sm">
-              Primary SM
-            </Button>
-            <Button variant="secondary" size="sm">
-              Secondary SM
-            </Button>
-            <Button variant="ghost" size="sm">
-              Ghost SM
-            </Button>
-            <Button variant="secondary" size="sm" disabled={true}>
-              Disabled
-            </Button>
-          </div>
+    {/* EditorialList & EditorialRow */}
+    <div class="space-y-4">
+      <h3 class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink-muted">
+        EditorialList &amp; EditorialRow (booktabs ledger + focal row inset)
+      </h3>
+      <EditorialList ariaLabel="Sample project ledger">
+        <div
+          slot="header"
+          class="grid grid-cols-1 gap-x-6 sm:grid-cols-[minmax(6.5rem,9.5rem)_minmax(0,1fr)_auto]"
+        >
+          <span>Year / Role</span>
+          <span>Work</span>
+          <span class="hidden sm:inline sm:text-right">Status</span>
         </div>
-      </Card>
 
-      <Card variant="surface" padding="md" class="space-y-5">
-        <h3 class="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-muted">
-          Badges
-        </h3>
-        <div class="flex flex-wrap items-center gap-2">
-          <Badge variant="default">Default</Badge>
-          <Badge variant="default">FastMCP</Badge>
-          <Badge variant="accent">Flagship</Badge>
-          <Badge variant="accent">Ochre Accent</Badge>
-          <Badge variant="outline">Outline</Badge>
-          <Badge variant="outline">Toronto, ON</Badge>
-        </div>
-      </Card>
+        <EditorialRow
+          focal={true}
+          href="/projects/ckan-mcp-server/"
+          meta="2026 · Maintainer"
+          title="CKAN MCP Server"
+          subtitle="Python 3.13 · FastMCP · BM25 · SSRF guard"
+          description="Read-only MCP server bridging language models with municipal CKAN open data portals. Focal row preserves 14px horizontal inset padding."
+          trailing="Flagship"
+        />
+        <EditorialRow
+          href="/projects/"
+          meta="2025 · Builder"
+          title="Open-rule linked row"
+          subtitle="Astro 7 · Semantic tokens"
+          description="Standard hairline row without box borders; title shifts to accent on hover."
+          trailing="Read"
+        />
+        <EditorialRow
+          meta="2024 · Research"
+          title="Static metadata row"
+          subtitle="Tabular numerals · Zero pill chips"
+          description="Supports experience timelines, education entries, and grouped technical skills."
+          trailing="Toronto, ON"
+        />
+      </EditorialList>
     </div>
 
-    {/* Cards */}
+    {/* MetricStrips */}
     <div class="space-y-4">
-      <h3 class="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-muted">
-        Cards
+      <h3 class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink-muted">
+        MetricStrip (open 2px / 1.5px rules)
       </h3>
-      <div class="grid gap-4 md:grid-cols-3">
-        <Card variant="surface" padding="md">
-          <Badge variant="outline">Surface</Badge>
-          <h4 class="mt-3 font-display text-lg font-medium text-ink-primary">
-            Static surface card
-          </h4>
-          <p class="mt-1.5 text-sm text-ink-secondary">
-            Used for grouped metadata, project previews, and supporting sections.
-          </p>
-        </Card>
-        <Card variant="elevated" padding="md">
-          <Badge variant="default">Elevated</Badge>
-          <h4 class="mt-3 font-display text-lg font-medium text-ink-primary">
-            Static elevated card
-          </h4>
-          <p class="mt-1.5 text-sm text-ink-secondary">
-            Used for primary content blocks on the base canvas.
-          </p>
-        </Card>
-        <Card variant="elevated" padding="md" href="/projects/">
-          <Badge variant="accent">Interactive</Badge>
-          <h4 class="mt-3 font-display text-lg font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial group-hover:text-accent-primary">
-            Linked card with hover state
-          </h4>
-          <p class="mt-1.5 text-sm text-ink-secondary">
-            Border shifts toward the ochre accent on hover and keyboard focus.
-          </p>
-        </Card>
-      </div>
+      <MetricStrip items={sampleMetricsThree} columns={3} />
+      <MetricStrip items={sampleMetricsTwo} columns={2} />
     </div>
 
     {/* Callouts */}
     <div class="space-y-4">
-      <h3 class="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-muted">
-        Callouts
+      <h3 class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink-muted">
+        Callout sliver (3px left accent rule on soft wash)
       </h3>
       <div class="grid gap-4 md:grid-cols-3">
         <Callout variant="note" title="Architecture note">
@@ -456,7 +424,8 @@ const sampleMetricsTwo = [
           endpoints.
         </Callout>
         <Callout variant="metric" title="Metric specimen">
-          Specimen note showing callout spacing, left accent rule, and body copy contrast.
+          Callout slivers replace four-sided card boxes with a 3px accent bar and open vertical
+          rhythm.
         </Callout>
         <Callout variant="warning" title="CSP constraint">
           Astro 7 strict CSP hashes inline scripts and disallows unsafe-inline style attributes.
@@ -464,22 +433,48 @@ const sampleMetricsTwo = [
       </div>
     </div>
 
-    {/* MetricStrips */}
+    {/* Buttons */}
     <div class="space-y-4">
-      <h3 class="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-muted">
-        MetricStrip (3-column &amp; 2-column)
+      <h3 class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink-muted">
+        Buttons
       </h3>
-      <MetricStrip items={sampleMetricsThree} columns={3} />
-      <MetricStrip items={sampleMetricsTwo} columns={2} />
+      <div class="space-y-3 border-t border-rule-hairline pt-4">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <Button variant="primary" size="md">
+            Primary MD
+          </Button>
+          <Button variant="secondary" size="md">
+            Secondary MD
+          </Button>
+          <Button variant="ghost" size="md">
+            Ghost MD
+          </Button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <Button variant="primary" size="sm">
+            Primary SM
+          </Button>
+          <Button variant="secondary" size="sm">
+            Secondary SM
+          </Button>
+          <Button variant="ghost" size="sm">
+            Ghost SM
+          </Button>
+          <Button variant="secondary" size="sm" disabled={true}>
+            Disabled
+          </Button>
+        </div>
+      </div>
     </div>
 
     {/* Dividers */}
     <div class="space-y-4">
-      <h3 class="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-muted">
-        Dividers
+      <h3 class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink-muted">
+        Dividers (hairline &amp; strong)
       </h3>
-      <Divider />
-      <Divider label="Section break" />
+      <Divider variant="hairline" />
+      <Divider variant="strong" />
+      <Divider variant="hairline" label="Section break" />
     </div>
   </section>
 
@@ -493,7 +488,7 @@ const sampleMetricsTwo = [
       title="Editorial prose specimen (.prose-editorial)"
     />
 
-    <Card variant="elevated" padding="lg">
+    <div class="border-t border-rule-hairline pt-6">
       <div class="prose-editorial max-w-[42rem]">
         <h2>Evaluating retrieval latency under load</h2>
         <p>
@@ -505,8 +500,8 @@ const sampleMetricsTwo = [
 
         <h3>Design checks</h3>
         <ul>
-          <li>Semantic CSS custom properties prevent drift between code and Figma tokens.</li>
-          <li>Hairline tables align technical benchmarks without visual clutter.</li>
+          <li>Semantic CSS custom properties prevent drift from canonical design tokens.</li>
+          <li>Open booktabs tables align technical benchmarks without vertical lines.</li>
         </ul>
 
         <blockquote>
@@ -525,8 +520,9 @@ const sampleMetricsTwo = [
           <thead>
             <tr>
               <th>Surface</th>
-              <th>Dark Token</th>
-              <th>Light Token</th>
+              <th>Token</th>
+              <th>Light Contrast</th>
+              <th>Dark Contrast</th>
             </tr>
           </thead>
           <tbody>
@@ -535,23 +531,29 @@ const sampleMetricsTwo = [
               <td>
                 <code>--bg-canvas</code>
               </td>
+              <td>Base</td>
+              <td>Base</td>
+            </tr>
+            <tr class="focal-row">
+              <td>Accent (Focal Row)</td>
               <td>
-                <code>--bg-canvas</code>
+                <code>--accent-primary</code>
               </td>
+              <td>5.97:1 (AA)</td>
+              <td>7.56:1 (AAA)</td>
             </tr>
             <tr>
-              <td>Accent</td>
+              <td>Primary Ink</td>
               <td>
-                <code>--accent-primary</code>
+                <code>--ink-primary</code>
               </td>
-              <td>
-                <code>--accent-primary</code>
-              </td>
+              <td>18.70:1 (AAA)</td>
+              <td>17.60:1 (AAA)</td>
             </tr>
           </tbody>
         </table>
       </div>
-    </Card>
+    </div>
   </section>
 
   <Divider class="my-12" />
@@ -562,35 +564,27 @@ const sampleMetricsTwo = [
       id="islands-heading"
       eyebrow="Bounded React Islands"
       title="Interactive controls"
-      description="Four hydrated islands using Radix UI primitives, semantic tokens, and zero unsafe-inline CSP exceptions."
+      description="Four hydrated islands using Radix UI primitives, hairline editorial framing, and zero unsafe-inline CSP exceptions."
     />
 
-    <div class="grid gap-4 md:grid-cols-2">
-      <Card variant="surface" padding="md" class="space-y-3">
-        <h3 class="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-muted">
-          Header islands
-        </h3>
-        <p class="text-sm leading-relaxed text-ink-secondary">
-          <code>ThemeToggle</code> persists dark or light mode to <code>localStorage</code> and
-          synchronizes across desktop and mobile navigation. <code>CommandPalette</code> opens via
-          the header button or <code>Cmd+K</code> / <code>Ctrl+K</code> and queries the static
-          Pagefind index.
+    <EditorialList ariaLabel="Interactive island descriptions">
+      <EditorialRow meta="Header · client:idle" title="ThemeToggle & CommandPalette" dense={true}>
+        <p>
+          <code>ThemeToggle</code> defaults to Bone Ochre light mode, persists dark or light mode to
+          <code>localStorage</code>, and synchronizes across desktop and mobile navigation.
+          <code>CommandPalette</code> opens via the header button or <code>Cmd+K</code> /
+          <code>Ctrl+K</code> and queries the static Pagefind index.
         </p>
-      </Card>
+      </EditorialRow>
 
-      <Card variant="surface" padding="md" class="space-y-3">
-        <h3 class="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-muted">
-          CopyMarkdownControl
-        </h3>
-        <p class="text-sm leading-relaxed text-ink-secondary">
+      <EditorialRow meta="Page Utility · client:idle" title="CopyMarkdownControl" dense={true}>
+        <p class="mb-3">
           Fetches the build-time Markdown representation of the page and copies it to the clipboard
           with polite screen-reader confirmation.
         </p>
-        <div>
-          <CopyMarkdownControl client:idle mdHref="/resume.md" />
-        </div>
-      </Card>
-    </div>
+        <CopyMarkdownControl client:idle mdHref="/resume.md" />
+      </EditorialRow>
+    </EditorialList>
 
     <DiagramZoom
       client:idle
@@ -608,8 +602,8 @@ const sampleMetricsTwo = [
           y="46"
           width="176"
           height="96"
-          rx="10"
-          fill="var(--bg-elevated)"
+          rx="4"
+          fill="var(--bg-surface)"
           stroke="var(--border-strong)"
           stroke-width="1.5"
         />
@@ -650,7 +644,7 @@ const sampleMetricsTwo = [
           y="46"
           width="196"
           height="96"
-          rx="10"
+          rx="4"
           fill="var(--accent-soft)"
           stroke="var(--accent-primary)"
           stroke-width="1.5"
@@ -670,7 +664,7 @@ const sampleMetricsTwo = [
           x="368"
           y="112"
           text-anchor="middle"
-          fill="var(--accent-primary)"
+          fill="var(--accent-deep)"
           font-size="11"
           font-family="var(--font-mono)"
         >
@@ -693,9 +687,9 @@ const sampleMetricsTwo = [
           y="16"
           width="208"
           height="46"
-          rx="8"
-          fill="var(--bg-elevated)"
-          stroke="var(--border-hairline)"
+          rx="4"
+          fill="var(--bg-surface)"
+          stroke="var(--rule-hairline)"
           stroke-width="1.5"
         />
         <text
@@ -714,9 +708,9 @@ const sampleMetricsTwo = [
           y="71"
           width="208"
           height="46"
-          rx="8"
-          fill="var(--bg-elevated)"
-          stroke="var(--border-hairline)"
+          rx="4"
+          fill="var(--bg-surface)"
+          stroke="var(--rule-hairline)"
           stroke-width="1.5"
         />
         <text
@@ -735,9 +729,9 @@ const sampleMetricsTwo = [
           y="126"
           width="208"
           height="46"
-          rx="8"
-          fill="var(--bg-elevated)"
-          stroke="var(--border-hairline)"
+          rx="4"
+          fill="var(--bg-surface)"
+          stroke="var(--rule-hairline)"
           stroke-width="1.5"
         />
         <text

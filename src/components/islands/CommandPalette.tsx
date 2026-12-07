@@ -256,10 +256,10 @@ export default function CommandPalette({ mode = 'full', className = '' }: Comman
         id: 'action-toggle-theme',
         group: 'Actions',
         label: 'Toggle theme',
-        hint: 'Dark / Light',
-        keywords: 'color mode appearance dark light',
+        hint: 'Light / Dark',
+        keywords: 'color mode appearance light dark bone charcoal',
         run: () => {
-          const current = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+          const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
           const next = current === 'dark' ? 'light' : 'dark';
           applyTheme(next);
           setStatusMessage(`Switched to ${next} theme`);
@@ -314,17 +314,14 @@ export default function CommandPalette({ mode = 'full', className = '' }: Comman
         type="button"
         onClick={() => window.dispatchEvent(new CustomEvent(OPEN_EVENT))}
         className={[
-          'inline-flex w-full cursor-pointer items-center justify-between gap-2 rounded-sm border border-border-strong bg-bg-elevated px-3 py-2 text-sm text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
+          'inline-flex w-full cursor-pointer items-center justify-between gap-2 rounded-sm border border-rule-hairline bg-transparent px-3 py-2 text-sm text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
           className,
         ]
           .filter(Boolean)
           .join(' ')}
       >
         <span>Search &amp; commands</span>
-        <kbd
-          aria-hidden="true"
-          className="rounded-sm border border-border-hairline bg-bg-surface px-1.5 py-0.5 font-mono text-[0.68rem] text-ink-muted"
-        >
+        <kbd aria-hidden="true" className="font-mono text-[0.68rem] text-ink-muted">
           ⌘K
         </kbd>
       </button>
@@ -340,7 +337,7 @@ export default function CommandPalette({ mode = 'full', className = '' }: Comman
           type="button"
           data-command-palette-trigger=""
           className={[
-            'inline-flex h-8 cursor-pointer items-center gap-2 rounded-sm border border-border-strong bg-bg-elevated px-2.5 text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
+            'inline-flex h-8 cursor-pointer items-center gap-2 rounded-sm border border-rule-hairline bg-transparent px-2.5 text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
             className,
           ]
             .filter(Boolean)
@@ -378,14 +375,14 @@ export default function CommandPalette({ mode = 'full', className = '' }: Comman
         />
         <Dialog.Content
           aria-describedby="command-palette-description"
-          className="fixed top-[12vh] left-1/2 z-50 w-[min(92vw,38rem)] -translate-x-1/2 overflow-hidden rounded-lg border border-border-strong bg-bg-elevated text-ink-primary shadow-lg focus:outline-none"
+          className="fixed top-[12vh] left-1/2 z-50 w-[min(92vw,38rem)] -translate-x-1/2 overflow-hidden rounded-sm border border-border-strong bg-bg-canvas text-ink-primary shadow-md focus:outline-none"
         >
           <Dialog.Title className="sr-only">Command palette and site search</Dialog.Title>
           <Dialog.Description id="command-palette-description" className="sr-only">
             Search site pages with Pagefind or trigger navigation and theme actions.
           </Dialog.Description>
 
-          <div className="flex items-center gap-3 border-b border-border-hairline px-4 py-3">
+          <div className="flex items-center gap-3 border-b border-rule-hairline px-4 py-3">
             <svg
               width="16"
               height="16"
@@ -418,7 +415,7 @@ export default function CommandPalette({ mode = 'full', className = '' }: Comman
             <Dialog.Close asChild>
               <button
                 type="button"
-                className="shrink-0 cursor-pointer rounded-sm border border-border-hairline bg-bg-surface px-2 py-0.5 font-mono text-[0.68rem] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+                className="shrink-0 cursor-pointer rounded-sm border border-rule-hairline bg-transparent px-2 py-0.5 font-mono text-[0.68rem] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
               >
                 <span aria-hidden="true">ESC</span>
                 <span className="sr-only">Close command palette</span>
@@ -502,7 +499,7 @@ export default function CommandPalette({ mode = 'full', className = '' }: Comman
             )}
           </div>
 
-          <div className="flex items-center justify-between border-t border-border-hairline bg-bg-surface px-4 py-2 font-mono text-[0.7rem] text-ink-muted">
+          <div className="flex items-center justify-between border-t border-rule-hairline px-4 py-2 font-mono text-[0.7rem] text-ink-muted">
             <span role="status" aria-live="polite">
               {statusMessage || 'Arrow keys to move, Enter to select'}
             </span>

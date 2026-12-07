@@ -1,0 +1,28 @@
+---
+interface Props {
+  as?: 'ul' | 'ol' | 'div';
+  ariaLabel?: string;
+  ariaLabelledby?: string;
+  class?: string;
+}
+
+const { as = 'ul', ariaLabel, ariaLabelledby, class: className = '' } = Astro.props;
+
+const Tag = as;
+const hasHeader = Astro.slots.has('header');
+---
+
+<div class:list={['border-t-2 border-rule-strong border-b-2 border-b-rule-strong', className]}>
+  {hasHeader && (
+    <div class="border-b-[1.5px] border-rule-strong py-3 font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink-muted">
+      <slot name="header" />
+    </div>
+  )}
+  <Tag
+    aria-label={ariaLabel}
+    aria-labelledby={ariaLabelledby}
+    class:list={[as !== 'div' && 'm-0 list-none p-0']}
+  >
+    <slot />
+  </Tag>
+</div>
