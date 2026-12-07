@@ -1,137 +1,95 @@
 ---
 import { getCollection } from 'astro:content';
-import Badge from '../../components/primitives/Badge.astro';
-import Card from '../../components/primitives/Card.astro';
 import Divider from '../../components/primitives/Divider.astro';
+import EditorialList from '../../components/primitives/EditorialList.astro';
+import EditorialRow from '../../components/primitives/EditorialRow.astro';
 import SectionHeader from '../../components/primitives/SectionHeader.astro';
+import { PROJECTS_ARCHIVE } from '../../data/home';
 import { SITE } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatProjectPeriod } from '../../utils/period';
 
 const allProjects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
-  (a, b) => a.data.order - b.data.order || b.data.date.valueOf() - a.data.date.valueOf(),
+  (a, b) =>
+    a.data.order - b.data.order || b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
 );
 const flagshipProjects = allProjects.filter((project) => project.data.tier === 'flagship');
 const labProjects = allProjects.filter((project) => project.data.tier === 'lab');
+
+const [githubNoteBefore, githubNoteAfter = ''] = PROJECTS_ARCHIVE.githubNote.split('GitHub');
 ---
 
 <BaseLayout
   title={`Projects | ${SITE.name}`}
-  description="Flagship AI systems, Model Context Protocol tooling, and compact engineering lab builds."
+  description={PROJECTS_ARCHIVE.intro}
   ogImage="/og/projects.png"
 >
   <header class="space-y-3">
-    <SectionHeader
-      as="h1"
-      eyebrow="Archive"
-      title="Projects"
-      description="Case studies on agentic systems, open-data protocol servers, and machine learning pipelines."
-    />
+    <p class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.12em] text-ink-muted">
+      {PROJECTS_ARCHIVE.eyebrow}
+    </p>
+    <h1 class="font-display text-3xl leading-tight font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl">
+      {PROJECTS_ARCHIVE.title}
+    </h1>
+    <p class="max-w-2xl text-base leading-relaxed text-ink-secondary">{PROJECTS_ARCHIVE.intro}</p>
   </header>
 
   <section class="mt-10 space-y-5" aria-labelledby="flagship-heading">
-    <div class="flex items-center justify-between">
-      <h2
-        id="flagship-heading"
-        class="font-mono text-xs font-medium uppercase tracking-[0.1em] text-ink-muted"
-      >
-        Flagship Case Studies ({flagshipProjects.length})
-      </h2>
-    </div>
+    <SectionHeader
+      id="flagship-heading"
+      eyebrow={`01 · ${flagshipProjects.length} projects`}
+      title="Selected case studies"
+    />
 
-    <div class="grid gap-5">
+    <EditorialList ariaLabel="Selected case studies">
       {flagshipProjects.map((project) => (
-        <Card href={`/projects/${project.id}/`} variant="elevated" padding="md">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <Badge variant="accent">Flagship</Badge>
-              {project.data.role && <Badge variant="outline">{project.data.role}</Badge>}
-            </div>
-            <time
-              datetime={project.data.date.toISOString().slice(0, 10)}
-              class="font-mono text-xs text-ink-muted tabular-nums"
-            >
-              {project.data.date.toISOString().slice(0, 7)}
-            </time>
-          </div>
-
-          <h3 class="mt-3 font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial group-hover:text-accent-primary">
-            {project.data.title}
-          </h3>
-          <p class="mt-2 max-w-3xl text-sm leading-relaxed text-ink-secondary">
-            {project.data.summary}
-          </p>
-
-          {project.data.architectureSummary && (
-            <p class="mt-3 border-l-2 border-border-strong pl-3 text-xs leading-relaxed text-ink-muted">
-              {project.data.architectureSummary}
-            </p>
-          )}
-
-          {project.data.metrics.length > 0 && (
-            <div class="mt-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-border-hairline pt-3.5 text-xs">
-              {project.data.metrics.map((metric) => (
-                <div class="flex items-baseline gap-1.5">
-                  <span class="font-mono uppercase tracking-[0.06em] text-ink-muted">
-                    {metric.label}:
-                  </span>
-                  <span class="font-medium text-ink-primary">{metric.value}</span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <div class="mt-4 flex flex-wrap gap-1.5">
-            {project.data.stack.map((tech) => (
-              <Badge variant="default">{tech}</Badge>
-            ))}
-          </div>
-        </Card>
+        <EditorialRow
+          href={`/projects/${project.id}/`}
+          meta={formatProjectPeriod(project.data.periodStart, project.data.periodEnd)}
+          title={project.data.title}
+          titleAs="h3"
+          description={project.data.summary}
+        >
+          <p class="mt-1.5 font-mono text-xs text-ink-muted">{project.data.stack.join(', ')}</p>
+        </EditorialRow>
       ))}
-    </div>
+    </EditorialList>
   </section>
 
   <Divider class="my-12" />
 
   <section class="space-y-5" aria-labelledby="lab-heading">
-    <h2
+    <SectionHeader
       id="lab-heading"
-      class="font-mono text-xs font-medium uppercase tracking-[0.1em] text-ink-muted"
-    >
-      Compact Lab ({labProjects.length})
-    </h2>
+      eyebrow={`02 · ${labProjects.length} projects`}
+      title="Earlier and academic work"
+    />
 
-    {labProjects.length > 0 ? (
-      <div class="grid gap-4 sm:grid-cols-2">
-        {labProjects.map((project) => (
-          <Card href={`/projects/${project.id}/`} variant="surface" padding="sm">
-            <div class="flex items-center justify-between gap-2">
-              <Badge variant="outline">Lab</Badge>
-              <time
-                datetime={project.data.date.toISOString().slice(0, 10)}
-                class="font-mono text-xs text-ink-muted tabular-nums"
-              >
-                {project.data.date.toISOString().slice(0, 7)}
-              </time>
-            </div>
-            <h3 class="mt-2.5 font-display text-xl font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial group-hover:text-accent-primary">
-              {project.data.title}
-            </h3>
-            <p class="mt-1.5 text-sm leading-relaxed text-ink-secondary">{project.data.summary}</p>
-            <div class="mt-3 flex flex-wrap gap-1.5">
-              {project.data.stack.map((tech) => (
-                <Badge variant="default">{tech}</Badge>
-              ))}
-            </div>
-          </Card>
-        ))}
-      </div>
-    ) : (
-      <Card variant="surface" padding="sm">
-        <p class="text-sm text-ink-muted">
-          Smaller prototypes, transformer implementations, and evaluation utilities are published
-          here as standalone lab notes.
-        </p>
-      </Card>
-    )}
+    <EditorialList ariaLabel="Earlier and academic work">
+      {labProjects.map((project) => (
+        <EditorialRow
+          href={`/projects/${project.id}/`}
+          meta={formatProjectPeriod(project.data.periodStart, project.data.periodEnd)}
+          title={project.data.title}
+          titleAs="h3"
+          description={project.data.summary}
+        >
+          <p class="mt-1.5 font-mono text-xs text-ink-muted">{project.data.stack.join(', ')}</p>
+        </EditorialRow>
+      ))}
+    </EditorialList>
   </section>
+
+  <p class="mt-10 text-sm leading-relaxed text-ink-muted">
+    {githubNoteBefore}
+    <a
+      href="https://github.com/ruchir321"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="text-ink-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+    >
+      GitHub
+    </a>
+    {githubNoteAfter}
+  </p>
 </BaseLayout>

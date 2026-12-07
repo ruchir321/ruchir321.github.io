@@ -1,13 +1,14 @@
 ---
 import CopyMarkdownControl from '../components/islands/CopyMarkdownControl';
-import Badge from '../components/primitives/Badge.astro';
 import Button from '../components/primitives/Button.astro';
-import Card from '../components/primitives/Card.astro';
 import Divider from '../components/primitives/Divider.astro';
+import EditorialList from '../components/primitives/EditorialList.astro';
+import EditorialRow from '../components/primitives/EditorialRow.astro';
 import SectionHeader from '../components/primitives/SectionHeader.astro';
 import { RESUME } from '../data/resume';
 import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatProjectPeriod } from '../utils/period';
 ---
 
 <BaseLayout
@@ -17,7 +18,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 >
   <header class="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
     <div class="space-y-3">
-      <p class="font-mono text-xs font-medium uppercase tracking-[0.1em] text-ink-muted">
+      <p class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.1em] text-ink-muted">
         {RESUME.basics.label} &middot; {RESUME.basics.location}
       </p>
       <h1 class="font-display text-3xl leading-tight font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl">
@@ -27,7 +28,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <div class="flex flex-wrap items-center gap-4 pt-1 text-sm">
         <a
           href={`mailto:${RESUME.basics.email}`}
-          class="text-accent-primary underline decoration-border-strong underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover"
+          class="text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover"
         >
           {RESUME.basics.email}
         </a>
@@ -36,7 +37,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
             href={profile.url}
             target="_blank"
             rel="noopener noreferrer"
-            class="text-ink-secondary underline decoration-border-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+            class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
           >
             {profile.network}
           </a>
@@ -52,12 +53,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         href="/assets/pdf/Resume_Ruchir_Attri.pdf"
         download="Resume_Ruchir_Attri.pdf"
         variant="primary"
-        size="sm"
+        size="md"
         ariaLabel="Download PDF of sanitized public resume"
       >
         Download PDF
       </Button>
-      <span class="font-mono text-[0.68rem] uppercase tracking-[0.06em] text-ink-muted">
+      <span class="font-mono text-[0.8125rem] text-ink-muted">
         Sanitized public edition &middot; Letter PDF
       </span>
     </div>
@@ -65,186 +66,150 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
   <Divider class="my-10" />
 
-  {/* Experience Timeline */}
+  {/* Experience */}
   <section class="space-y-6" aria-labelledby="experience-heading">
-    <SectionHeader id="experience-heading" eyebrow="Career" title="Experience" />
+    <SectionHeader id="experience-heading" eyebrow="01 · Career" title="Experience" />
 
-    <div class="space-y-5">
+    <EditorialList ariaLabel="Work experience">
       {RESUME.work.map((role) => (
-        <Card as="article" variant="elevated" padding="md">
-          <div class="grid gap-3 md:grid-cols-[12rem_1fr] md:gap-6">
-            <div class="space-y-1">
-              <p class="font-mono text-xs text-ink-muted tabular-nums">
-                {role.startDate} to {role.endDate}
-              </p>
-              <p class="text-xs text-ink-muted">{role.location}</p>
-            </div>
+        <EditorialRow title={role.position} titleAs="h3">
+          <Fragment slot="meta">
+            <span class="block">{formatProjectPeriod(role.startDate, role.endDate)}</span>
+            <span class="mt-0.5 block text-ink-muted">{role.location}</span>
+          </Fragment>
 
-            <div class="space-y-3">
-              <div>
-                <h3 class="font-display text-xl font-medium text-ink-primary">{role.position}</h3>
-                {role.url ? (
-                  <a
-                    href={role.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="text-sm font-medium text-accent-primary underline decoration-border-strong underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover"
-                  >
-                    {role.organization}
-                  </a>
-                ) : (
-                  <p class="text-sm font-medium text-ink-secondary">{role.organization}</p>
-                )}
-              </div>
+          <p class="font-mono text-xs text-ink-muted">
+            {role.url ? (
+              <a
+                href={role.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover"
+              >
+                {role.organization}
+              </a>
+            ) : (
+              role.organization
+            )}
+          </p>
 
-              <p class="text-sm leading-relaxed text-ink-secondary">{role.summary}</p>
+          <p class="mt-2 text-sm leading-relaxed text-ink-secondary">{role.summary}</p>
 
-              <ul class="list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-ink-secondary marker:text-ink-muted">
-                {role.highlights.map((item) => (
-                  <li>{item}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </Card>
+          <ul class="mt-2.5 list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-ink-secondary marker:text-ink-muted">
+            {role.highlights.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </EditorialRow>
       ))}
-    </div>
+    </EditorialList>
   </section>
 
   <Divider class="my-12" />
 
   {/* Education */}
   <section class="space-y-6" aria-labelledby="education-heading">
-    <SectionHeader id="education-heading" eyebrow="Academic" title="Education" />
+    <SectionHeader id="education-heading" eyebrow="02 · Academic" title="Education" />
 
-    <div class="grid gap-4 md:grid-cols-2">
+    <EditorialList ariaLabel="Education">
       {RESUME.education.map((edu) => (
-        <Card
-          as="article"
-          variant="surface"
-          padding="md"
-          class="flex flex-col justify-between gap-4"
+        <EditorialRow
+          title={
+            edu.degree.toLowerCase().includes(edu.area.toLowerCase())
+              ? edu.degree
+              : `${edu.degree}, ${edu.area}`
+          }
+          titleAs="h3"
         >
-          <div class="space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="font-mono text-xs text-ink-muted tabular-nums">
-                {edu.startDate} to {edu.endDate}
-              </span>
-              {edu.gpa && <Badge variant="accent">GPA {edu.gpa}</Badge>}
-            </div>
+          <Fragment slot="meta">
+            <span class="block">{formatProjectPeriod(edu.startDate, edu.endDate)}</span>
+            <span class="mt-0.5 block text-ink-muted">{edu.location}</span>
+          </Fragment>
 
-            <h3 class="font-display text-xl font-medium text-ink-primary">
-              {edu.degree.toLowerCase().includes(edu.area.toLowerCase())
-                ? edu.degree
-                : `${edu.degree}, ${edu.area}`}
-            </h3>
-
-            <p class="text-sm text-ink-secondary">
-              {edu.url ? (
-                <a
-                  href={edu.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="underline decoration-border-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary"
-                >
-                  {edu.institution}
-                </a>
-              ) : (
-                edu.institution
-              )}{' '}
-              <span class="text-ink-muted">({edu.location})</span>
-            </p>
-          </div>
+          <p class="font-mono text-xs text-ink-muted">
+            {edu.url ? (
+              <a
+                href={edu.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-ink-primary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+              >
+                {edu.institution}
+              </a>
+            ) : (
+              <span class="text-ink-primary">{edu.institution}</span>
+            )}
+            {edu.gpa && ` · GPA ${edu.gpa}`}
+          </p>
 
           {edu.courses.length > 0 && (
-            <div class="border-t border-border-hairline pt-3">
-              <p class="mb-2 font-mono text-[0.68rem] uppercase tracking-[0.08em] text-ink-muted">
-                Coursework
-              </p>
-              <div class="flex flex-wrap gap-1.5">
-                {edu.courses.map((course) => (
-                  <Badge variant="outline">{course}</Badge>
-                ))}
-              </div>
-            </div>
+            <p class="mt-2 text-sm leading-relaxed text-ink-secondary">
+              <span class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">
+                Coursework:
+              </span>{' '}
+              {edu.courses.join(', ')}
+            </p>
           )}
-        </Card>
+        </EditorialRow>
       ))}
-    </div>
+    </EditorialList>
   </section>
 
   <Divider class="my-12" />
 
-  {/* Skills Grid */}
+  {/* Technical Skills */}
   <section class="space-y-6" aria-labelledby="skills-heading">
-    <SectionHeader id="skills-heading" eyebrow="Capabilities" title="Technical skills" />
+    <SectionHeader id="skills-heading" eyebrow="03 · Capabilities" title="Technical skills" />
 
-    <dl class="grid gap-4 sm:grid-cols-2">
+    <EditorialList ariaLabel="Technical skills">
       {RESUME.skills.map((group) => (
-        <div class="rounded-lg border border-border-hairline bg-bg-elevated p-5">
-          <dt class="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-muted">
-            {group.name}
-          </dt>
-          <dd class="mt-3 flex flex-wrap gap-1.5">
-            {group.keywords.map((keyword) => (
-              <Badge variant="default">{keyword}</Badge>
-            ))}
-          </dd>
-        </div>
+        <EditorialRow meta={group.name} dense={true}>
+          <p class="text-sm leading-relaxed text-ink-secondary">{group.keywords.join(', ')}</p>
+        </EditorialRow>
       ))}
-    </dl>
+    </EditorialList>
   </section>
 
   <Divider class="my-12" />
 
-  {/* Technical Projects */}
-  <section class="space-y-6" aria-labelledby="resume-projects-heading">
+  {/* Selected Technical Projects */}
+  <section class="space-y-6" aria-labelledby="projects-heading">
     <SectionHeader
-      id="resume-projects-heading"
-      eyebrow="Selected builds"
-      title="Technical projects"
+      id="projects-heading"
+      eyebrow="04 · Selected builds"
+      title="Selected technical projects"
       actionLabel="Project case studies"
       actionHref="/projects/"
     />
 
-    <div class="grid gap-4 sm:grid-cols-2">
+    <EditorialList ariaLabel="Selected technical projects">
       {RESUME.projects.map((project) => (
-        <Card
-          as="article"
-          variant="surface"
-          padding="md"
-          class="flex flex-col justify-between gap-4"
+        <EditorialRow
+          meta={formatProjectPeriod(project.startDate, project.endDate)}
+          title={project.name}
+          titleAs="h3"
+          description={project.summary}
         >
-          <div class="space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="font-mono text-xs text-ink-muted tabular-nums">
-                {project.startDate === project.endDate
-                  ? project.startDate
-                  : `${project.startDate} to ${project.endDate}`}
-              </span>
-              {project.url && (
-                <a
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="font-mono text-xs uppercase tracking-[0.06em] text-accent-primary underline decoration-border-strong underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover"
-                >
-                  GitHub &rarr;
-                </a>
-              )}
-            </div>
+          {project.url && (
+            <Fragment slot="trailing">
+              <a
+                href={project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover"
+              >
+                GitHub &rarr;
+              </a>
+            </Fragment>
+          )}
 
-            <h3 class="font-display text-xl font-medium text-ink-primary">{project.name}</h3>
-            <p class="text-sm leading-relaxed text-ink-secondary">{project.summary}</p>
-
-            <ul class="list-disc space-y-1 pl-4 text-xs leading-relaxed text-ink-secondary marker:text-ink-muted">
-              {project.highlights.map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
-          </div>
-        </Card>
+          <ul class="mt-2 list-disc space-y-1 pl-4 text-sm leading-relaxed text-ink-secondary marker:text-ink-muted">
+            {project.highlights.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </EditorialRow>
       ))}
-    </div>
+    </EditorialList>
   </section>
 </BaseLayout>

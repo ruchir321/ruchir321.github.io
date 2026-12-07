@@ -3,7 +3,9 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node
 import { createServer } from 'node:http';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
+import { HOME_HERO, PROJECTS_ARCHIVE } from '../src/data/home.ts';
 import { SITE } from '../src/data/site.ts';
+import { formatProjectPeriod } from '../src/utils/period.ts';
 
 const ROOT_DIR = process.cwd();
 const DIST_DIR = resolve(ROOT_DIR, 'dist');
@@ -168,11 +170,6 @@ function loadCollection(baseDir) {
     .filter((entry) => entry.data.draft !== true);
 }
 
-function formatDate(value, length) {
-  if (!value) return '';
-  return String(value).slice(0, length);
-}
-
 function buildCardSpecs(projects) {
   const flagshipCount = projects.filter((p) => p.data.tier === 'flagship').length;
   const labCount = projects.filter((p) => p.data.tier === 'lab').length;
@@ -181,21 +178,19 @@ function buildCardSpecs(projects) {
     {
       outPath: join(OG_OUT_DIR, 'default.png'),
       eyebrow: `Portfolio · ${SITE.location}`,
-      topMeta: 'AI, ML & Data Systems',
-      title: 'Building production AI systems and enterprise ML that drive decisions.',
-      subtitle:
-        'Portfolio of Ruchir Attri covering agentic LLM workflows, read-only MCP servers, NLP pipelines, and production data systems.',
-      tags: ['Agentic Systems', 'MCP', 'NLP', 'Data Systems'],
+      topMeta: 'AI Engineering & Applied ML',
+      title: HOME_HERO.headline,
+      subtitle: SITE.description,
+      metaLine: 'Agentic Systems · Model Context Protocol · NLP · Data Systems',
       footerMeta: 'Projects · Resume',
     },
     {
       outPath: join(OG_OUT_DIR, 'projects.png'),
-      eyebrow: 'Archive · Projects',
-      topMeta: `${flagshipCount} Flagship · ${labCount} Lab`,
+      eyebrow: `Archive · ${PROJECTS_ARCHIVE.title}`,
+      topMeta: `${flagshipCount} Case Studies · ${labCount} Earlier & Academic`,
       title: 'Projects & Engineering Case Studies',
-      subtitle:
-        'Production AI systems, Model Context Protocol tooling, operations research models, and focused lab builds.',
-      tags: ['Case Studies', 'Open Data', 'Applied ML', 'Optimization'],
+      subtitle: PROJECTS_ARCHIVE.intro,
+      metaLine: 'Case Studies · Open Data · Applied ML · Optimization',
       footerMeta: '/projects/',
     },
     {
@@ -205,7 +200,7 @@ function buildCardSpecs(projects) {
       title: `${SITE.name} | AI, ML & Data Systems Engineer`,
       subtitle:
         'Experience across Accenture and CIBC, UBC Sauder Master of Business Analytics, and production AI system delivery.',
-      tags: ['Accenture', 'CIBC', 'UBC Sauder MBAN'],
+      metaLine: 'Accenture · CIBC · UBC Sauder MBAN',
       footerMeta: '/resume/',
     },
   ];
@@ -214,16 +209,21 @@ function buildCardSpecs(projects) {
     const isFlagship = project.data.tier === 'flagship';
     const domains = Array.isArray(project.data.domains) ? project.data.domains : [];
     const stack = Array.isArray(project.data.stack) ? project.data.stack : [];
-    const dateLabel = formatDate(project.data.date, 7);
+    const periodLabel = project.data.periodStart
+      ? formatProjectPeriod(
+          String(project.data.periodStart),
+          project.data.periodEnd ? String(project.data.periodEnd) : undefined,
+        )
+      : '';
     const primaryDomain = domains[0] ?? 'Engineering';
 
     cards.push({
       outPath: join(OG_OUT_DIR, 'projects', `${project.id}.png`),
-      eyebrow: isFlagship ? 'Flagship Case Study' : 'Engineering Lab',
-      topMeta: dateLabel,
+      eyebrow: isFlagship ? 'Selected Case Study' : 'Earlier & Academic Work',
+      topMeta: periodLabel,
       title: String(project.data.title ?? project.id),
       subtitle: String(project.data.summary ?? ''),
-      tags: stack.slice(0, 4).map(String),
+      metaLine: stack.slice(0, 5).map(String).join(' · '),
       footerMeta: `${primaryDomain} · /projects/${project.id}/`,
     });
   }
@@ -270,8 +270,8 @@ const OG_TEMPLATE_HTML = `<!doctype html>
         width: 1200px;
         height: 630px;
         overflow: hidden;
-        background: #0f0f0e;
-        color: #f7f5f0;
+        background: #FDFCFA;
+        color: #0F0F0E;
         font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
         -webkit-font-smoothing: antialiased;
       }
@@ -279,78 +279,52 @@ const OG_TEMPLATE_HTML = `<!doctype html>
       .canvas {
         width: 1200px;
         height: 630px;
-        padding: 34px;
-        background:
-          radial-gradient(circle at 88% 12%, rgba(217, 147, 91, 0.11), transparent 44%),
-          #0f0f0e;
+        padding: 46px 64px;
+        background: #FDFCFA;
         display: flex;
       }
 
-      .frame {
-        position: relative;
+      .sheet {
         width: 100%;
         height: 100%;
-        background: #1a1917;
-        border: 1px solid #2b2925;
-        border-radius: 14px;
-        padding: 46px 56px 38px;
+        border-top: 2px solid #1A1917;
+        border-bottom: 2px solid #1A1917;
+        padding: 26px 0;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        overflow: hidden;
-      }
-
-      .frame::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 3px;
-        background: linear-gradient(90deg, #d9935b 0%, rgba(217, 147, 91, 0.25) 55%, transparent 100%);
       }
 
       .top-bar {
         display: flex;
-        align-items: center;
+        align-items: baseline;
         justify-content: space-between;
-        gap: 20px;
+        gap: 24px;
+        padding-bottom: 18px;
+        border-bottom: 1px solid #E2DCD0;
       }
 
       .eyebrow {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        padding: 7px 14px;
-        border-radius: 9999px;
-        background: #2e2116;
-        border: 1px solid rgba(217, 147, 91, 0.32);
-        color: #d9935b;
+        color: #8F5323;
         font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
-        font-size: 14px;
+        font-size: 15px;
         font-weight: 500;
-        letter-spacing: 0.09em;
+        letter-spacing: 0.12em;
         text-transform: uppercase;
-      }
-
-      .eyebrow-dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 9999px;
-        background: #d9935b;
       }
 
       .top-meta {
         font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
-        font-size: 14px;
-        color: #979288;
+        font-size: 15px;
+        color: #66635C;
         letter-spacing: 0.04em;
+        font-variant-numeric: tabular-nums;
       }
 
       .content {
         margin-top: auto;
         margin-bottom: auto;
-        padding: 18px 0;
+        padding: 20px 0;
       }
 
       .title {
@@ -359,7 +333,7 @@ const OG_TEMPLATE_HTML = `<!doctype html>
         font-weight: 500;
         line-height: 1.1;
         letter-spacing: -0.022em;
-        color: #f7f5f0;
+        color: #0F0F0E;
         display: -webkit-box;
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
@@ -373,73 +347,67 @@ const OG_TEMPLATE_HTML = `<!doctype html>
 
       .subtitle {
         margin-top: 20px;
-        max-width: 940px;
+        max-width: 960px;
         font-size: 22px;
         line-height: 1.48;
-        color: #c6c2b9;
+        color: #45433E;
         display: -webkit-box;
         -webkit-line-clamp: 3;
         -webkit-box-orient: vertical;
         overflow: hidden;
       }
 
-      .tags {
+      .meta-line {
         margin-top: 24px;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-      }
-
-      .tag {
-        padding: 6px 12px;
-        border-radius: 6px;
-        background: #242320;
-        border: 1px solid #2b2925;
-        color: #c6c2b9;
         font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
-        font-size: 13px;
+        font-size: 15px;
+        line-height: 1.4;
+        color: #66635C;
         letter-spacing: 0.02em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .footer {
-        padding-top: 20px;
-        border-top: 1px solid #2b2925;
+        padding-top: 18px;
+        border-top: 1px solid #E2DCD0;
         display: flex;
-        align-items: center;
+        align-items: baseline;
         justify-content: space-between;
         gap: 20px;
       }
 
       .brand {
         display: flex;
-        align-items: center;
+        align-items: baseline;
         gap: 12px;
       }
 
       .brand-name {
         font-family: 'Newsreader Variable', Georgia, serif;
-        font-size: 21px;
+        font-size: 22px;
         font-weight: 500;
-        color: #f7f5f0;
+        color: #0F0F0E;
         letter-spacing: -0.01em;
       }
 
       .brand-sep {
-        color: #979288;
+        color: #66635C;
         font-size: 18px;
       }
 
       .brand-host {
         font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
         font-size: 15px;
-        color: #d9935b;
+        color: #8F5323;
       }
 
       .footer-meta {
         font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
-        font-size: 14px;
-        color: #979288;
-        max-width: 460px;
+        font-size: 15px;
+        color: #66635C;
+        max-width: 480px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -448,19 +416,16 @@ const OG_TEMPLATE_HTML = `<!doctype html>
   </head>
   <body>
     <div class="canvas">
-      <div class="frame">
+      <div class="sheet">
         <div class="top-bar">
-          <div class="eyebrow">
-            <span class="eyebrow-dot" aria-hidden="true"></span>
-            <span id="og-eyebrow"></span>
-          </div>
+          <div class="eyebrow" id="og-eyebrow"></div>
           <div class="top-meta" id="og-top-meta"></div>
         </div>
 
         <div class="content">
           <h1 class="title" id="og-title"></h1>
           <p class="subtitle" id="og-subtitle"></p>
-          <div class="tags" id="og-tags"></div>
+          <p class="meta-line" id="og-meta-line"></p>
         </div>
 
         <div class="footer">
@@ -519,7 +484,9 @@ async function main() {
   const projects = loadCollection(PROJECTS_DIR).sort((a, b) => {
     const orderDiff = (a.data.order ?? 100) - (b.data.order ?? 100);
     if (orderDiff !== 0) return orderDiff;
-    return Date.parse(String(b.data.date ?? 0)) - Date.parse(String(a.data.date ?? 0));
+    return (
+      Date.parse(String(b.data.publishedAt ?? 0)) - Date.parse(String(a.data.publishedAt ?? 0))
+    );
   });
 
   const cards = buildCardSpecs(projects);
@@ -555,7 +522,7 @@ async function main() {
         const topMetaEl = document.getElementById('og-top-meta');
         const titleEl = document.getElementById('og-title');
         const subtitleEl = document.getElementById('og-subtitle');
-        const tagsEl = document.getElementById('og-tags');
+        const metaLineEl = document.getElementById('og-meta-line');
         const footerMetaEl = document.getElementById('og-footer-meta');
 
         if (eyebrowEl) eyebrowEl.textContent = payload.eyebrow;
@@ -565,17 +532,8 @@ async function main() {
           titleEl.classList.toggle('compact', payload.title.length > 40);
         }
         if (subtitleEl) subtitleEl.textContent = payload.subtitle;
+        if (metaLineEl) metaLineEl.textContent = payload.metaLine;
         if (footerMetaEl) footerMetaEl.textContent = payload.footerMeta;
-
-        if (tagsEl) {
-          tagsEl.textContent = '';
-          for (const tag of payload.tags) {
-            const span = document.createElement('span');
-            span.className = 'tag';
-            span.textContent = tag;
-            tagsEl.appendChild(span);
-          }
-        }
       }, card);
 
       mkdirSync(dirname(card.outPath), { recursive: true });

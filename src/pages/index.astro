@@ -2,23 +2,30 @@
 import { Picture } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import portraitImage from '../assets/images/portrait.jpeg';
-import Badge from '../components/primitives/Badge.astro';
 import Button from '../components/primitives/Button.astro';
-import Card from '../components/primitives/Card.astro';
 import Divider from '../components/primitives/Divider.astro';
+import EditorialList from '../components/primitives/EditorialList.astro';
+import EditorialRow from '../components/primitives/EditorialRow.astro';
 import SectionHeader from '../components/primitives/SectionHeader.astro';
-import { CAPABILITY_PILLARS, HOME_CTA, HOME_HERO } from '../data/home';
+import { HOME_BACKGROUND, HOME_CTA, HOME_HERO, HOME_SELECTED_WORK } from '../data/home';
 import { RESUME } from '../data/resume';
 import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatProjectPeriod } from '../utils/period';
 
 const allProjects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
-  (a, b) => a.data.order - b.data.order || b.data.date.valueOf() - a.data.date.valueOf(),
+  (a, b) =>
+    a.data.order - b.data.order || b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
 );
 const featuredProjects = allProjects.filter((project) => project.data.featured).slice(0, 3);
 
 const linkedInProfile = RESUME.basics.profiles.find((p) => p.network === 'LinkedIn');
 const githubProfile = RESUME.basics.profiles.find((p) => p.network === 'GitHub');
+const githubUrl = githubProfile?.url ?? 'https://github.com/ruchir321';
+
+const [archiveBeforeProjects, archiveAfterProjects = ''] =
+  HOME_SELECTED_WORK.archivePointer.split('Projects archive');
+const [archiveBeforeGithub, archiveAfterGithub = ''] = archiveAfterProjects.split('GitHub');
 
 const homeJsonLd = [
   {
@@ -52,29 +59,41 @@ const homeJsonLd = [
   {/* Editorial Hero */}
   <section class="grid items-start gap-8 md:grid-cols-[1fr_auto] md:gap-12">
     <div class="space-y-5">
-      <p class="font-mono text-xs font-medium uppercase tracking-[0.1em] text-ink-muted">
+      <p class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.1em] text-ink-muted">
         {HOME_HERO.eyebrow}
       </p>
-      <h1 class="font-display text-4xl leading-[1.1] font-medium tracking-[-0.025em] text-ink-primary sm:text-5xl">
-        {HOME_HERO.headline}
+      <h1 class="font-display text-4xl leading-[1.09] font-medium tracking-[-0.025em] text-ink-primary sm:text-5xl">
+        {HOME_HERO.headlinePrefix}{' '}
+        <em class="italic text-accent-primary">{HOME_HERO.headlineEmphasis}</em>
       </h1>
       <p class="max-w-2xl text-base leading-relaxed text-ink-secondary sm:text-lg">
         {HOME_HERO.pitch}
       </p>
-      <div class="flex flex-wrap items-center gap-3 pt-1">
-        <Button href="#selected-work" variant="primary">
-          Selected work
-        </Button>
-        <Button href="/resume/" variant="secondary">
-          View resume
-        </Button>
-        <Button href={`mailto:${SITE.email}`} variant="ghost">
-          Email
-        </Button>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-3 pt-1">
+        {HOME_HERO.actions.map((action, index) =>
+          action.variant === 'primary' ? (
+            <Button
+              href={action.href}
+              variant={index === 0 ? 'primary' : 'secondary'}
+              size="md"
+              download={action.download}
+            >
+              {action.label}
+            </Button>
+          ) : (
+            <a
+              href={action.href}
+              download={action.download}
+              class="text-sm font-medium text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+            >
+              {action.label}
+            </a>
+          ),
+        )}
       </div>
     </div>
 
-    <figure class="w-fit rounded-lg border border-border-hairline bg-bg-elevated p-2 md:mt-2">
+    <figure class="w-fit md:mt-2">
       <Picture
         src={portraitImage}
         formats={['avif', 'webp']}
@@ -84,222 +103,165 @@ const homeJsonLd = [
         alt="Portrait of Ruchir Attri"
         loading="eager"
         fetchpriority="high"
-        class="h-28 w-28 rounded-md object-cover sm:h-36 sm:w-36"
+        class="h-28 w-28 border border-rule-hairline object-cover sm:h-36 sm:w-36"
       />
     </figure>
   </section>
 
   <Divider class="my-14" />
 
-  {/* Core Capabilities & Grounded Evidence */}
-  <section class="space-y-6" aria-labelledby="capabilities-heading">
+  {/* Selected Work */}
+  <section
+    id="selected-work"
+    class="scroll-mt-24 space-y-6"
+    aria-labelledby="selected-work-heading"
+  >
     <SectionHeader
-      id="capabilities-heading"
-      eyebrow="Capabilities"
-      title="Grounded strengths"
-      description="Four core areas backed by enterprise delivery, shipped AI systems, and measurable outcomes."
-    />
-
-    <div class="grid gap-4 sm:gap-5 md:grid-cols-2">
-      {CAPABILITY_PILLARS.map((pillar) => (
-        <Card
-          as="article"
-          variant="surface"
-          padding="md"
-          class="flex flex-col justify-between gap-5"
-        >
-          <div class="space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="font-mono text-[0.7rem] font-medium uppercase tracking-[0.08em] text-ink-muted tabular-nums">
-                {pillar.index} &middot; {pillar.domain}
-              </span>
-              <Badge variant="accent">{pillar.proofBadge}</Badge>
-            </div>
-
-            <h3 class="font-display text-xl leading-snug font-medium tracking-[-0.015em] text-ink-primary">
-              {pillar.title}
-            </h3>
-
-            <p class="text-sm leading-relaxed text-ink-secondary">{pillar.summary}</p>
-
-            <ul class="list-disc space-y-1.5 border-t border-border-hairline pt-3 pl-4 text-xs leading-relaxed text-ink-secondary marker:text-accent-primary">
-              {pillar.evidence.map((point) => (
-                <li>{point}</li>
-              ))}
-            </ul>
-          </div>
-
-          <div class="pt-1">
-            <a
-              href={pillar.linkHref}
-              class="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.06em] text-accent-primary underline decoration-border-strong underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover"
-            >
-              <span>{pillar.linkLabel}</span>
-              <span aria-hidden="true">&rarr;</span>
-            </a>
-          </div>
-        </Card>
-      ))}
-    </div>
-  </section>
-
-  <Divider class="my-14" />
-
-  {/* Featured Systems */}
-  <section class="space-y-6" aria-labelledby="selected-work">
-    <SectionHeader
-      id="selected-work"
-      eyebrow="Selected work"
-      title="Featured systems"
-      description="Shipped AI tooling, multi-agent orchestration, and live civic data applications."
-      actionLabel="All projects"
+      id="selected-work-heading"
+      eyebrow={HOME_SELECTED_WORK.eyebrow}
+      title={HOME_SELECTED_WORK.title}
+      description={HOME_SELECTED_WORK.intro}
+      actionLabel="All nine projects"
       actionHref="/projects/"
     />
 
-    <div class="grid gap-4 sm:gap-5">
+    <EditorialList ariaLabel="Selected work">
       {featuredProjects.map((project) => (
-        <Card href={`/projects/${project.id}/`} variant="elevated" padding="md">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <Badge variant="accent">{project.data.tier}</Badge>
-              {project.data.role && <Badge variant="outline">{project.data.role}</Badge>}
-            </div>
-            <time
-              datetime={project.data.date.toISOString().slice(0, 10)}
-              class="font-mono text-xs text-ink-muted tabular-nums"
-            >
-              {project.data.date.toISOString().slice(0, 7)}
-            </time>
-          </div>
-
-          <h3 class="mt-3 font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial group-hover:text-accent-primary">
-            {project.data.title}
-          </h3>
-          <p class="mt-2 max-w-3xl text-sm leading-relaxed text-ink-secondary">
-            {project.data.summary}
-          </p>
-
-          {project.data.metrics.length > 0 && (
-            <div class="mt-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-border-hairline pt-3.5 text-xs">
-              {project.data.metrics.slice(0, 3).map((metric) => (
-                <div class="flex items-baseline gap-1.5">
-                  <span class="font-mono uppercase tracking-[0.06em] text-ink-muted">
-                    {metric.label}:
-                  </span>
-                  <span class="font-medium text-ink-primary">{metric.value}</span>
-                </div>
-              ))}
-            </div>
+        <EditorialRow
+          href={`/projects/${project.id}/`}
+          meta={formatProjectPeriod(project.data.periodStart, project.data.periodEnd)}
+          title={project.data.title}
+          titleAs="h3"
+          description={project.data.impact ?? project.data.summary}
+        >
+          {(project.data.byline ?? project.data.role) && (
+            <p class="mt-1.5 font-mono text-xs text-ink-muted">
+              {project.data.byline ?? project.data.role}
+            </p>
           )}
-
-          <div class="mt-4 flex flex-wrap gap-1.5">
-            {project.data.stack.slice(0, 6).map((tech) => (
-              <Badge variant="default">{tech}</Badge>
-            ))}
-          </div>
-        </Card>
+        </EditorialRow>
       ))}
-    </div>
+    </EditorialList>
+
+    <p class="text-sm leading-relaxed text-ink-muted">
+      {archiveBeforeProjects}
+      <a
+        href="/projects/"
+        class="text-ink-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+      >
+        Projects archive
+      </a>
+      {archiveBeforeGithub}
+      <a
+        href={githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-ink-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+      >
+        GitHub
+      </a>
+      {archiveAfterGithub}
+    </p>
   </section>
 
   <Divider class="my-14" />
 
-  {/* Experience & Education Snapshot */}
-  <section class="space-y-6" aria-labelledby="background-heading">
+  {/* Background */}
+  <section id="background" class="scroll-mt-24 space-y-6" aria-labelledby="background-heading">
     <SectionHeader
       id="background-heading"
-      eyebrow="Background"
-      title="Experience and education"
+      eyebrow={HOME_BACKGROUND.eyebrow}
+      title={HOME_BACKGROUND.title}
+      description={HOME_BACKGROUND.intro}
       actionLabel="Full resume"
       actionHref="/resume/"
     />
 
-    <div class="divide-y divide-border-hairline rounded-lg border border-border-hairline bg-bg-elevated">
-      {RESUME.work.map((role) => (
-        <article class="grid gap-3 p-5 sm:grid-cols-[11rem_1fr] sm:gap-6 sm:p-6">
-          <div class="space-y-1">
-            <p class="font-mono text-xs text-ink-muted tabular-nums">
-              {role.startDate} to {role.endDate}
-            </p>
-            <p class="text-xs text-ink-muted">{role.location}</p>
-          </div>
-          <div class="space-y-2.5">
-            <h3 class="font-display text-xl font-medium text-ink-primary">
-              {role.position} <span class="text-ink-muted">at {role.organization}</span>
-            </h3>
-            <p class="text-sm leading-relaxed text-ink-secondary">{role.summary}</p>
-            <ul class="list-disc space-y-1 pl-4 text-xs leading-relaxed text-ink-secondary marker:text-ink-muted">
-              {role.highlights.slice(0, 2).map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
-          </div>
-        </article>
+    <EditorialList ariaLabel="Experience and education">
+      {HOME_BACKGROUND.experience.map((item) => (
+        <EditorialRow
+          title={`${item.role}, ${item.organization}`}
+          titleAs="h3"
+          description={item.summary}
+        >
+          <Fragment slot="meta">
+            <span class="block">{item.period}</span>
+            <span class="mt-0.5 block text-ink-muted">{item.location}</span>
+          </Fragment>
+        </EditorialRow>
       ))}
-    </div>
 
-    <div class="grid gap-4 md:grid-cols-2">
-      {RESUME.education.map((edu) => (
-        <Card as="article" variant="surface" padding="sm" class="space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-mono text-xs text-ink-muted tabular-nums">
-              {edu.startDate} to {edu.endDate}
-            </span>
-            {edu.gpa && <Badge variant="accent">GPA {edu.gpa}</Badge>}
-          </div>
-          <h3 class="font-display text-lg font-medium text-ink-primary">
-            {edu.degree.toLowerCase().includes(edu.area.toLowerCase())
-              ? edu.degree
-              : `${edu.degree}, ${edu.area}`}
-          </h3>
-          <p class="text-xs text-ink-secondary">
-            {edu.institution} <span class="text-ink-muted">({edu.location})</span>
-          </p>
-        </Card>
+      {HOME_BACKGROUND.education.map((item) => (
+        <EditorialRow
+          title={item.degree}
+          titleAs="h3"
+          subtitle={`${item.institution} · GPA ${item.gpa}`}
+          description={item.summary}
+        >
+          <Fragment slot="meta">
+            <span class="block">{item.period}</span>
+            <span class="mt-0.5 block text-ink-muted">{item.location}</span>
+          </Fragment>
+        </EditorialRow>
       ))}
-    </div>
+    </EditorialList>
   </section>
 
-  <Divider class="my-14" />
-
-  {/* Closing Contact & Target Roles CTA */}
-  <section aria-labelledby="contact-cta-heading">
-    <Card variant="elevated" padding="lg" class="space-y-4">
-      <p class="font-mono text-xs font-medium uppercase tracking-[0.1em] text-ink-muted">
-        {HOME_CTA.eyebrow}
-      </p>
-      <h2
-        id="contact-cta-heading"
-        class="font-display text-2xl leading-snug font-medium tracking-[-0.02em] text-ink-primary sm:text-3xl"
+  {/* Closing CTA */}
+  <section
+    class="mt-14 space-y-4 border-t-2 border-rule-strong pt-8"
+    aria-labelledby="contact-cta-heading"
+  >
+    <p class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink-muted">
+      {HOME_CTA.eyebrow}
+    </p>
+    <h2
+      id="contact-cta-heading"
+      class="font-display text-2xl leading-snug font-medium tracking-[-0.015em] text-ink-primary sm:text-[1.75rem]"
+    >
+      {HOME_CTA.title}
+    </h2>
+    <p class="max-w-2xl text-sm leading-relaxed text-ink-secondary sm:text-base">
+      {HOME_CTA.description}
+    </p>
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-2.5 pt-1 text-sm font-medium">
+      <a
+        href={`mailto:${SITE.email}`}
+        class="text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover"
       >
-        {HOME_CTA.title}
-      </h2>
-      <p class="max-w-2xl text-sm leading-relaxed text-ink-secondary sm:text-base">
-        {HOME_CTA.description}
-      </p>
-      <div class="flex flex-wrap items-center gap-3 pt-1">
-        <Button href={`mailto:${SITE.email}`} variant="primary" size="sm">
-          Email me
-        </Button>
-        <Button
-          href="/assets/pdf/Resume_Ruchir_Attri.pdf"
-          download="Resume_Ruchir_Attri.pdf"
-          variant="secondary"
-          size="sm"
+        Email Ruchir
+      </a>
+      <a
+        href="/resume/"
+        class="text-ink-primary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+      >
+        Read full resume
+      </a>
+      <a
+        href="/assets/pdf/Resume_Ruchir_Attri.pdf"
+        download="Resume_Ruchir_Attri.pdf"
+        class="text-ink-primary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+      >
+        Download resume PDF
+      </a>
+      {linkedInProfile && (
+        <a
+          href={linkedInProfile.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
         >
-          Download resume PDF
-        </Button>
-        {linkedInProfile && (
-          <Button href={linkedInProfile.url} target="_blank" variant="ghost" size="sm">
-            LinkedIn
-          </Button>
-        )}
-        {githubProfile && (
-          <Button href={githubProfile.url} target="_blank" variant="ghost" size="sm">
-            GitHub
-          </Button>
-        )}
-      </div>
-    </Card>
+          Connect on LinkedIn
+        </a>
+      )}
+      <a
+        href={githubUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+      >
+        Browse GitHub
+      </a>
+    </div>
   </section>
 </BaseLayout>

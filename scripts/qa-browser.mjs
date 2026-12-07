@@ -25,7 +25,7 @@ const VIEWPORTS = [
   { name: 'mobile', width: 390, height: 844 },
 ];
 
-const THEMES = ['dark', 'light'];
+const THEMES = ['light', 'dark'];
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -331,8 +331,8 @@ async function runAuditMatrix(browser, baseUrl, screenshotsDir) {
             lineNumber: event.lineNumber,
           });
         });
-        if (selectedTheme === 'light') {
-          localStorage.setItem('theme', 'light');
+        if (selectedTheme === 'dark') {
+          localStorage.setItem('theme', 'dark');
         } else {
           localStorage.removeItem('theme');
         }
@@ -440,29 +440,29 @@ async function runInteractiveChecks(browser, baseUrl) {
     // 1. ThemeToggle persistence
     await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
     const initialTheme = await page.evaluate(() => document.documentElement.dataset.theme);
-    if (initialTheme !== 'dark') {
-      failures.push(`interactive/theme: expected initial dark theme, got "${initialTheme}"`);
+    if (initialTheme !== 'light') {
+      failures.push(`interactive/theme: expected initial light theme, got "${initialTheme}"`);
     }
 
     const themeButton = page.locator('[data-header-utilities] [data-theme-toggle]');
     await themeButton.waitFor({ state: 'visible', timeout: 5000 });
     await themeButton.click();
 
-    await page.waitForFunction(() => document.documentElement.dataset.theme === 'light', null, {
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark', null, {
       timeout: 5000,
     });
 
     await page.reload({ waitUntil: 'networkidle' });
     const persistedTheme = await page.evaluate(() => document.documentElement.dataset.theme);
-    if (persistedTheme !== 'light') {
+    if (persistedTheme !== 'dark') {
       failures.push(
-        `interactive/theme: light theme did not persist across reload (got "${persistedTheme}")`,
+        `interactive/theme: dark theme did not persist across reload (got "${persistedTheme}")`,
       );
     }
 
-    // Toggle back to dark to keep checks balanced
+    // Toggle back to light to keep checks balanced
     await themeButton.click();
-    await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark', null, {
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'light', null, {
       timeout: 5000,
     });
 
@@ -664,7 +664,7 @@ async function main() {
     if (perf.metrics) {
       const jsKb = (perf.metrics.jsDecodedBytes / 1024).toFixed(1);
       console.log(
-        `Lab performance (/ desktop dark): FCP=${perf.metrics.fcpMs ?? 'n/a'}ms, LCP=${perf.metrics.lcpMs ?? 'n/a'}ms, CLS=${perf.metrics.cls}, DOMContentLoaded=${perf.metrics.domContentLoadedMs ?? 'n/a'}ms, JS=${jsKb} KB decoded (${perf.metrics.jsDecodedBytes} B), requests=${perf.metrics.requestCount} (${perf.metrics.externalOriginCount} external origins).`,
+        `Lab performance (/ desktop light): FCP=${perf.metrics.fcpMs ?? 'n/a'}ms, LCP=${perf.metrics.lcpMs ?? 'n/a'}ms, CLS=${perf.metrics.cls}, DOMContentLoaded=${perf.metrics.domContentLoadedMs ?? 'n/a'}ms, JS=${jsKb} KB decoded (${perf.metrics.jsDecodedBytes} B), requests=${perf.metrics.requestCount} (${perf.metrics.externalOriginCount} external origins).`,
       );
     }
 

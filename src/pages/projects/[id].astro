@@ -1,13 +1,13 @@
 ---
 import { getCollection, render } from 'astro:content';
 import CopyMarkdownControl from '../../components/islands/CopyMarkdownControl';
-import Badge from '../../components/primitives/Badge.astro';
 import Button from '../../components/primitives/Button.astro';
 import Callout from '../../components/primitives/Callout.astro';
 import Divider from '../../components/primitives/Divider.astro';
 import MetricStrip from '../../components/primitives/MetricStrip.astro';
 import { SITE } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatProjectPeriod } from '../../utils/period';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects', ({ data }) => !data.draft);
@@ -20,6 +20,11 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 
+const periodLabel = formatProjectPeriod(entry.data.periodStart, entry.data.periodEnd);
+const metadataLine = [periodLabel, entry.data.role, entry.data.stack.join(', ')]
+  .filter(Boolean)
+  .join(' · ');
+
 const projectUrl = `${SITE.url}/projects/${entry.id}/`;
 const projectJsonLd = {
   '@context': 'https://schema.org',
@@ -27,7 +32,7 @@ const projectJsonLd = {
   name: entry.data.title,
   description: entry.data.summary,
   url: projectUrl,
-  datePublished: entry.data.date.toISOString().slice(0, 10),
+  datePublished: entry.data.publishedAt.toISOString().slice(0, 10),
   author: {
     '@type': 'Person',
     name: SITE.name,
@@ -47,49 +52,33 @@ const projectJsonLd = {
   ogImage={`/og/projects/${entry.id}.png`}
 >
   <article class="space-y-8">
-    <header class="space-y-5">
+    <header class="space-y-4">
       <a
         href="/projects/"
-        class="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.08em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary"
+        class="inline-flex items-center gap-1.5 font-mono text-[0.8125rem] uppercase tracking-[0.08em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary"
       >
         <span aria-hidden="true">&larr;</span>
         <span>Back to projects</span>
       </a>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <Badge variant="accent">{entry.data.tier}</Badge>
-        {entry.data.role && <Badge variant="outline">{entry.data.role}</Badge>}
-        <time
-          datetime={entry.data.date.toISOString().slice(0, 10)}
-          class="font-mono text-xs text-ink-muted tabular-nums"
-        >
-          {entry.data.date.toISOString().slice(0, 7)}
-        </time>
-      </div>
-
       <h1 class="font-display text-3xl leading-tight font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl">
         {entry.data.title}
       </h1>
 
-      <p class="text-base leading-relaxed text-ink-secondary sm:text-lg">{entry.data.summary}</p>
+      <p class="font-mono text-[0.8125rem] leading-relaxed text-ink-muted tabular-nums">
+        {metadataLine}
+      </p>
 
-      <div class="flex flex-wrap gap-1.5">
-        {entry.data.stack.map((tech) => (
-          <Badge variant="default">{tech}</Badge>
-        ))}
-        {entry.data.domains.map((domain) => (
-          <Badge variant="outline">{domain}</Badge>
-        ))}
-      </div>
+      <p class="text-base leading-relaxed text-ink-secondary sm:text-lg">{entry.data.summary}</p>
 
       <div class="flex flex-wrap items-center gap-2.5 pt-1">
         {entry.data.repoUrl && (
-          <Button href={entry.data.repoUrl} target="_blank" variant="primary" size="sm">
+          <Button href={entry.data.repoUrl} target="_blank" variant="primary" size="md">
             View repository
           </Button>
         )}
         {entry.data.demoUrl && (
-          <Button href={entry.data.demoUrl} target="_blank" variant="secondary" size="sm">
+          <Button href={entry.data.demoUrl} target="_blank" variant="secondary" size="md">
             Open live demo
           </Button>
         )}
