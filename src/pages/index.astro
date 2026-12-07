@@ -11,11 +11,10 @@ import { HOME_BACKGROUND, HOME_CTA, HOME_HERO, HOME_SELECTED_WORK } from '../dat
 import { RESUME } from '../data/resume';
 import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { formatProjectPeriod } from '../utils/period';
+import { compareProjectPeriodsDesc, formatProjectPeriod } from '../utils/period';
 
-const allProjects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
-  (a, b) =>
-    a.data.order - b.data.order || b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
+const allProjects = (await getCollection('projects', ({ data }) => !data.draft)).sort((a, b) =>
+  compareProjectPeriodsDesc(a.data, b.data),
 );
 const featuredProjects = allProjects.filter((project) => project.data.featured).slice(0, 3);
 

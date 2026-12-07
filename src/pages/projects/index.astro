@@ -7,11 +7,10 @@ import SectionHeader from '../../components/primitives/SectionHeader.astro';
 import { PROJECTS_ARCHIVE } from '../../data/home';
 import { SITE } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { formatProjectPeriod } from '../../utils/period';
+import { compareProjectPeriodsDesc, formatProjectPeriod } from '../../utils/period';
 
-const allProjects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
-  (a, b) =>
-    a.data.order - b.data.order || b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
+const allProjects = (await getCollection('projects', ({ data }) => !data.draft)).sort((a, b) =>
+  compareProjectPeriodsDesc(a.data, b.data),
 );
 const flagshipProjects = allProjects.filter((project) => project.data.tier === 'flagship');
 const labProjects = allProjects.filter((project) => project.data.tier === 'lab');

@@ -5,7 +5,7 @@ import { dirname, extname, join, relative, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { HOME_HERO, PROJECTS_ARCHIVE } from '../src/data/home.ts';
 import { SITE } from '../src/data/site.ts';
-import { formatProjectPeriod } from '../src/utils/period.ts';
+import { compareProjectPeriodsDesc, formatProjectPeriod } from '../src/utils/period.ts';
 
 const ROOT_DIR = process.cwd();
 const DIST_DIR = resolve(ROOT_DIR, 'dist');
@@ -481,13 +481,9 @@ async function main() {
   }
 
   const startedAt = Date.now();
-  const projects = loadCollection(PROJECTS_DIR).sort((a, b) => {
-    const orderDiff = (a.data.order ?? 100) - (b.data.order ?? 100);
-    if (orderDiff !== 0) return orderDiff;
-    return (
-      Date.parse(String(b.data.publishedAt ?? 0)) - Date.parse(String(a.data.publishedAt ?? 0))
-    );
-  });
+  const projects = loadCollection(PROJECTS_DIR).sort((a, b) =>
+    compareProjectPeriodsDesc(a.data, b.data),
+  );
 
   const cards = buildCardSpecs(projects);
   const { server, baseUrl } = await startLocalServer();

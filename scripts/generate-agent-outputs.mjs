@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { RESUME } from '../src/data/resume.ts';
 import { SITE } from '../src/data/site.ts';
-import { formatProjectPeriod } from '../src/utils/period.ts';
+import { compareProjectPeriodsDesc, formatProjectPeriod } from '../src/utils/period.ts';
 
 const ROOT_DIR = process.cwd();
 const DIST_DIR = resolve(ROOT_DIR, 'dist');
@@ -391,13 +391,9 @@ function main() {
     process.exit(1);
   }
 
-  const projects = loadCollection(PROJECTS_DIR).sort((a, b) => {
-    const orderDiff = (a.data.order ?? 100) - (b.data.order ?? 100);
-    if (orderDiff !== 0) return orderDiff;
-    return (
-      Date.parse(String(b.data.publishedAt ?? 0)) - Date.parse(String(a.data.publishedAt ?? 0))
-    );
-  });
+  const projects = loadCollection(PROJECTS_DIR).sort((a, b) =>
+    compareProjectPeriodsDesc(a.data, b.data),
+  );
 
   const resumeMd = renderResumeMarkdown();
 
