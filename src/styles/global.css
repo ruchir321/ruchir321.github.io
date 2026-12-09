@@ -101,9 +101,28 @@
   mix-blend-mode: screen;
 }
 
-@media print {
+@media (pointer: coarse) {
+  /* Skip full-viewport SVG feTurbulence compositing on mobile touch GPUs */
   .paper-grain {
     display: none;
+  }
+}
+
+.editorial-dialog::backdrop {
+  background-color: color-mix(in srgb, var(--bg-canvas) 82%, transparent);
+  backdrop-filter: blur(2px);
+}
+
+@media print {
+  .paper-grain,
+  [data-site-header],
+  [data-site-footer],
+  [data-print-hide] {
+    display: none !important;
+  }
+
+  main {
+    padding-block: 0 !important;
   }
 }
 

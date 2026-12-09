@@ -1,6 +1,6 @@
 # Repository guide
 
-Static portfolio for Ruchir Attri built with Astro 7, Tailwind CSS v4, React 19 islands, MDX, and Pagefind.
+Static portfolio for Ruchir Attri built with Astro 7, Tailwind CSS v4, native HTML `<dialog>` interactive controls, MDX, and Pagefind.
 
 ## Commands
 
@@ -22,7 +22,7 @@ Run all commands from the repository root with Node 24+:
 - `src/styles/tokens.css`, `src/styles/global.css` - semantic CSS custom properties and Tailwind `@theme inline`
 - `src/layouts/BaseLayout.astro` - shared layout, strict CSP script hashing, JSON-LD, navigation, footer
 - `src/components/primitives/` - zero-JS Astro UI primitives
-- `src/components/islands/` - bounded React islands (`ThemeToggle`, `CommandPalette`, `CopyMarkdownControl`, `DiagramZoom`)
+- `src/components/interactive/` - zero-React Astro interactive controls (`ThemeToggle`, `CommandPalette`, `CopyMarkdownControl`, `DiagramZoom`, `ProjectPreviewDialog`) using native `<dialog>` and CSP-safe static ES modules
 - `src/content/projects/` - Content Layer MDX collection (`src/content.config.ts`)
 - `src/data/` - structured site metadata (`site.ts`), home page copy (`home.ts`), and resume (`resume.ts`)
 - `scripts/` - dependency vetting, lockfile checks, PII scanning, agent Markdown generation, OG and resume PDF generation (`generate-og.mjs`, `generate-resume-pdf.mjs`), QA, and public repo audit

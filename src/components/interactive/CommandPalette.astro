@@ -1,0 +1,543 @@
+---
+import { SITE } from '../../data/site';
+
+interface Props {
+  mode?: 'full' | 'trigger-only';
+  class?: string;
+}
+
+const { mode = 'full', class: className = '' } = Astro.props;
+---
+
+{mode === 'trigger-only' ? (
+  <button
+    type="button"
+    data-command-palette-open=""
+    class:list={[
+      'inline-flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-sm border border-rule-hairline bg-transparent px-3 py-2 text-sm text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
+      className,
+    ]}
+  >
+    <span>Search &amp; commands</span>
+    <kbd aria-hidden="true" class="font-mono text-[0.8125rem] text-ink-muted">
+      &#8984;K
+    </kbd>
+  </button>
+) : (
+  <>
+    <button
+      type="button"
+      data-command-palette-trigger=""
+      data-command-palette-open=""
+      class:list={[
+        'inline-flex h-9 cursor-pointer items-center gap-2 rounded-sm border border-rule-hairline bg-transparent px-2.5 text-[0.8125rem] text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
+        className,
+      ]}
+    >
+      <svg
+        width="13"
+        height="13"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <span>Search</span>
+      <kbd aria-hidden="true" class="font-mono text-[0.8125rem] tracking-[0.04em] text-ink-muted">
+        &#8984;K
+      </kbd>
+    </button>
+
+    <dialog
+      id="command-palette-dialog"
+      role="dialog"
+      aria-labelledby="command-palette-title"
+      aria-describedby="command-palette-description"
+      data-site-email={SITE.email}
+      class="editorial-dialog fixed top-[10vh] right-auto bottom-auto left-1/2 m-0 w-[min(92vw,38rem)] -translate-x-1/2 overflow-hidden rounded-sm border border-border-strong bg-bg-canvas p-0 text-ink-primary shadow-md"
+    >
+      <h2 id="command-palette-title" class="sr-only">
+        Command palette and site search
+      </h2>
+      <p id="command-palette-description" class="sr-only">
+        Search site pages with Pagefind or trigger navigation and theme actions.
+      </p>
+
+      <div class="flex items-center gap-3 border-b border-rule-hairline px-4 py-3">
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="shrink-0 text-ink-muted"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <label for="command-palette-input" class="sr-only">
+          Search pages or commands
+        </label>
+        <input
+          id="command-palette-input"
+          type="search"
+          placeholder="Search projects, resume, or run a command..."
+          autocomplete="off"
+          class="w-full bg-transparent text-sm text-ink-primary placeholder:text-ink-muted focus:outline-none"
+        />
+        <button
+          type="button"
+          data-palette-close=""
+          class="shrink-0 cursor-pointer rounded-sm border border-rule-hairline bg-transparent px-2 py-0.5 font-mono text-[0.75rem] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+        >
+          <span aria-hidden="true">ESC</span>
+          <span class="sr-only">Close command palette</span>
+        </button>
+      </div>
+
+      <div data-palette-results="" class="max-h-[60vh] overflow-y-auto p-2"></div>
+
+      <div class="flex items-center justify-between border-t border-rule-hairline px-4 py-2 font-mono text-xs text-ink-muted">
+        <span data-palette-status="" role="status" aria-live="polite">
+          Arrow keys to move, Enter to select
+        </span>
+        <span>Pagefind static index</span>
+      </div>
+    </dialog>
+  </>
+)}
+
+<script>
+  interface PagefindResultData {
+    url: string;
+    excerpt: string;
+    meta?: {
+      title?: string;
+    };
+  }
+
+  interface PagefindModule {
+    init?: () => Promise<void>;
+    search: (query: string) => Promise<{
+      results: Array<{ id: string; data: () => Promise<PagefindResultData> }>;
+    }>;
+  }
+
+  interface PaletteItem {
+    id: string;
+    group: 'Search results' | 'Navigation' | 'Actions';
+    label: string;
+    hint?: string;
+    excerpt?: string;
+    keywords?: string;
+    run: () => void;
+  }
+
+  function decodeEntities(text: string): string {
+    return text
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&#x27;/g, "'");
+  }
+
+  function appendSafeExcerpt(parent: HTMLElement, rawHtml: string): void {
+    const parts = rawHtml.split(/(<mark>[\s\S]*?<\/mark>)/gi);
+    for (const part of parts) {
+      const markMatch = part.match(/^<mark>([\s\S]*?)<\/mark>$/i);
+      if (markMatch) {
+        const mark = document.createElement('mark');
+        mark.className = 'rounded-sm bg-accent-soft px-0.5 font-medium text-accent-primary';
+        mark.textContent = decodeEntities(markMatch[1].replace(/<[^>]+>/g, ''));
+        parent.appendChild(mark);
+      } else {
+        const span = document.createElement('span');
+        span.textContent = decodeEntities(part.replace(/<[^>]+>/g, ''));
+        parent.appendChild(span);
+      }
+    }
+  }
+
+  const w = window as Window & { __portfolioPaletteBound?: boolean };
+  if (!w.__portfolioPaletteBound) {
+    w.__portfolioPaletteBound = true;
+
+    const dialog = document.getElementById('command-palette-dialog') as HTMLDialogElement | null;
+    const input = document.getElementById('command-palette-input') as HTMLInputElement | null;
+    const resultsContainer = dialog?.querySelector<HTMLElement>('[data-palette-results]') ?? null;
+    const statusEl = dialog?.querySelector<HTMLElement>('[data-palette-status]') ?? null;
+    const closeBtn = dialog?.querySelector<HTMLButtonElement>('[data-palette-close]') ?? null;
+
+    if (dialog && input && resultsContainer && statusEl) {
+      const siteEmail = dialog.dataset.siteEmail ?? '';
+      let pagefindMod: PagefindModule | null = null;
+      let pagefindPromise: Promise<PagefindModule | null> | null = null;
+      let searchUnavailable = false;
+      let searching = false;
+      let searchResults: PagefindResultData[] = [];
+      let activeIndex = 0;
+      let searchTimer: number | null = null;
+      let renderedItems: PaletteItem[] = [];
+
+      const setStatus = (msg: string) => {
+        statusEl.textContent = msg;
+      };
+
+      const closePalette = () => {
+        if (dialog.open) {
+          dialog.close();
+        }
+      };
+
+      const navigate = (href: string) => {
+        closePalette();
+        window.location.assign(href);
+      };
+
+      const staticItems: PaletteItem[] = [
+        {
+          id: 'nav-home',
+          group: 'Navigation',
+          label: 'Home',
+          hint: '/',
+          keywords: 'index overview portfolio',
+          run: () => navigate('/'),
+        },
+        {
+          id: 'nav-projects',
+          group: 'Navigation',
+          label: 'Projects',
+          hint: '/projects/',
+          keywords: 'work case studies flagship',
+          run: () => navigate('/projects/'),
+        },
+        {
+          id: 'nav-resume',
+          group: 'Navigation',
+          label: 'Resume',
+          hint: '/resume/',
+          keywords: 'cv experience education skills',
+          run: () => navigate('/resume/'),
+        },
+        {
+          id: 'action-pdf',
+          group: 'Actions',
+          label: 'Download resume PDF',
+          hint: 'Letter PDF',
+          keywords: 'resume pdf cv download',
+          run: () => navigate('/assets/pdf/Resume_Ruchir_Attri.pdf'),
+        },
+        {
+          id: 'action-llms',
+          group: 'Actions',
+          label: 'Open /llms.txt',
+          hint: 'Markdown index',
+          keywords: 'llm agent markdown context',
+          run: () => navigate('/llms.txt'),
+        },
+        {
+          id: 'action-copy-email',
+          group: 'Actions',
+          label: 'Copy email',
+          hint: siteEmail,
+          keywords: 'contact mail address',
+          run: () => {
+            void (async () => {
+              try {
+                await navigator.clipboard.writeText(siteEmail);
+                setStatus(`Copied ${siteEmail}`);
+              } catch {
+                setStatus(`Email: ${siteEmail}`);
+              }
+            })();
+          },
+        },
+        {
+          id: 'action-toggle-theme',
+          group: 'Actions',
+          label: 'Toggle theme',
+          hint: 'Light / Dark',
+          keywords: 'color mode appearance light dark bone charcoal',
+          run: () => {
+            window.dispatchEvent(new CustomEvent('portfolio:toggle-theme'));
+            const next = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+            setStatus(`Switched to ${next} theme`);
+          },
+        },
+      ];
+
+      const ensurePagefind = (): Promise<PagefindModule | null> => {
+        if (pagefindMod) return Promise.resolve(pagefindMod);
+        if (pagefindPromise) return pagefindPromise;
+        pagefindPromise = (async () => {
+          try {
+            const pagefindPath = '/pagefind/pagefind.js';
+            const mod = (await import(/* @vite-ignore */ pagefindPath)) as PagefindModule;
+            if (typeof mod.init === 'function') {
+              await mod.init();
+            }
+            pagefindMod = mod;
+            return mod;
+          } catch {
+            searchUnavailable = true;
+            return null;
+          }
+        })();
+        return pagefindPromise;
+      };
+
+      const render = () => {
+        const trimmed = input.value.trim().toLowerCase();
+        const filteredStatic = trimmed
+          ? staticItems.filter((item) =>
+              `${item.label} ${item.hint ?? ''} ${item.keywords ?? ''}`
+                .toLowerCase()
+                .includes(trimmed),
+            )
+          : staticItems;
+
+        const searchItems: PaletteItem[] = searchResults.map((result, idx) => ({
+          id: `search-${idx}-${result.url}`,
+          group: 'Search results',
+          label: result.meta?.title || result.url,
+          hint: result.url,
+          excerpt: result.excerpt,
+          run: () => navigate(result.url),
+        }));
+
+        renderedItems = [...searchItems, ...filteredStatic];
+        if (activeIndex >= renderedItems.length) {
+          activeIndex = 0;
+        }
+
+        resultsContainer.replaceChildren();
+
+        if (searching) {
+          const loadingP = document.createElement('p');
+          loadingP.className = 'px-3 py-2 font-mono text-xs text-ink-muted';
+          loadingP.textContent = 'Searching index...';
+          resultsContainer.appendChild(loadingP);
+        }
+
+        if (searchUnavailable && trimmed.length > 0) {
+          const unavailableP = document.createElement('p');
+          unavailableP.className = 'px-3 py-2 text-xs text-ink-muted';
+          unavailableP.textContent = 'Static search index loads after running npm run build.';
+          resultsContainer.appendChild(unavailableP);
+        }
+
+        const groups: Array<PaletteItem['group']> = ['Search results', 'Navigation', 'Actions'];
+        for (const group of groups) {
+          const groupItems = renderedItems.filter((item) => item.group === group);
+          if (groupItems.length === 0) continue;
+
+          const wrapper = document.createElement('div');
+          wrapper.className = 'mb-2 last:mb-0';
+
+          const heading = document.createElement('p');
+          heading.className =
+            'px-3 py-1.5 font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-muted';
+          heading.textContent = group;
+          wrapper.appendChild(heading);
+
+          const list = document.createElement('ul');
+          list.setAttribute('aria-label', group);
+          list.className = 'space-y-0.5';
+
+          for (const item of groupItems) {
+            const flatIndex = renderedItems.findIndex((candidate) => candidate.id === item.id);
+            const isActive = flatIndex === activeIndex;
+
+            const li = document.createElement('li');
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            if (isActive) {
+              btn.setAttribute('aria-current', 'true');
+            }
+            btn.className = [
+              'flex w-full cursor-pointer flex-col gap-1 rounded-sm px-3 py-2 text-left transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
+              isActive
+                ? 'bg-accent-soft text-ink-primary'
+                : 'text-ink-secondary hover:bg-bg-surface hover:text-ink-primary',
+            ].join(' ');
+            btn.addEventListener('mouseenter', () => {
+              if (activeIndex !== flatIndex) {
+                activeIndex = flatIndex;
+                render();
+              }
+            });
+            btn.addEventListener('click', () => item.run());
+
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between gap-3';
+
+            const labelSpan = document.createElement('span');
+            labelSpan.className = [
+              'text-sm font-medium',
+              isActive ? 'text-accent-primary' : 'text-ink-primary',
+            ].join(' ');
+            labelSpan.textContent = item.label;
+            row.appendChild(labelSpan);
+
+            if (item.hint) {
+              const hintSpan = document.createElement('span');
+              hintSpan.className = 'shrink-0 font-mono text-xs text-ink-muted';
+              hintSpan.textContent = item.hint;
+              row.appendChild(hintSpan);
+            }
+            btn.appendChild(row);
+
+            if (item.excerpt) {
+              const excerptP = document.createElement('p');
+              excerptP.className = 'line-clamp-2 text-xs leading-relaxed text-ink-secondary';
+              appendSafeExcerpt(excerptP, item.excerpt);
+              btn.appendChild(excerptP);
+            }
+
+            li.appendChild(btn);
+            list.appendChild(li);
+          }
+
+          wrapper.appendChild(list);
+          resultsContainer.appendChild(wrapper);
+        }
+
+        if (!searching && renderedItems.length === 0) {
+          const emptyP = document.createElement('p');
+          emptyP.className = 'px-3 py-6 text-center text-sm text-ink-muted';
+          emptyP.textContent = `No matching pages or commands for "${input.value.trim()}".`;
+          resultsContainer.appendChild(emptyP);
+        }
+      };
+
+      const openPalette = () => {
+        // Close mobile navigation drawer if open
+        document.querySelectorAll<HTMLDetailsElement>('header details[open]').forEach((d) => {
+          d.open = false;
+        });
+        if (!dialog.open) {
+          dialog.showModal();
+          document.documentElement.classList.add('overflow-hidden');
+        }
+        input.value = '';
+        searchResults = [];
+        searching = false;
+        activeIndex = 0;
+        setStatus('Arrow keys to move, Enter to select');
+        render();
+        void ensurePagefind();
+        window.setTimeout(() => input.focus(), 0);
+      };
+
+      dialog.addEventListener('close', () => {
+        document.documentElement.classList.remove('overflow-hidden');
+        if (searchTimer !== null) {
+          window.clearTimeout(searchTimer);
+          searchTimer = null;
+        }
+      });
+
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) {
+          closePalette();
+        }
+      });
+
+      closeBtn?.addEventListener('click', closePalette);
+
+      input.addEventListener('input', () => {
+        const trimmed = input.value.trim();
+        activeIndex = 0;
+        if (searchTimer !== null) {
+          window.clearTimeout(searchTimer);
+          searchTimer = null;
+        }
+        if (!trimmed) {
+          searchResults = [];
+          searching = false;
+          render();
+          return;
+        }
+
+        searching = true;
+        render();
+
+        searchTimer = window.setTimeout(async () => {
+          const pf = await ensurePagefind();
+          if (!pf || !dialog.open || input.value.trim() !== trimmed) {
+            searching = false;
+            render();
+            return;
+          }
+          try {
+            const response = await pf.search(trimmed);
+            const top = await Promise.all(
+              response.results.slice(0, 6).map((result) => result.data()),
+            );
+            if (dialog.open && input.value.trim() === trimmed) {
+              searchResults = top;
+              searching = false;
+              render();
+            }
+          } catch {
+            searchResults = [];
+            searching = false;
+            render();
+          }
+        }, 120);
+      });
+
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          closePalette();
+          return;
+        }
+        if (renderedItems.length === 0) return;
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          activeIndex = (activeIndex + 1) % renderedItems.length;
+          render();
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          activeIndex = (activeIndex - 1 + renderedItems.length) % renderedItems.length;
+          render();
+        } else if (event.key === 'Enter') {
+          event.preventDefault();
+          renderedItems[activeIndex]?.run();
+        }
+      });
+
+      document.addEventListener('click', (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        if (target.closest('[data-command-palette-open]')) {
+          openPalette();
+        }
+      });
+
+      window.addEventListener('keydown', (event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+          event.preventDefault();
+          if (dialog.open) {
+            closePalette();
+          } else {
+            openPalette();
+          }
+        }
+      });
+    }
+  }
+</script>

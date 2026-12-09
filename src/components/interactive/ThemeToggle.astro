@@ -1,0 +1,138 @@
+---
+interface Props {
+  showLabel?: boolean;
+  class?: string;
+}
+
+const { showLabel = false, class: className = '' } = Astro.props;
+---
+
+<button
+  type="button"
+  data-theme-toggle=""
+  aria-label="Switch to dark theme"
+  aria-pressed="false"
+  class:list={[
+    'inline-flex cursor-pointer items-center justify-center gap-2 rounded-sm border border-rule-hairline bg-transparent text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
+    showLabel ? 'min-h-11 w-full justify-start px-3 py-2 text-sm' : 'h-9 w-9',
+    className,
+  ]}
+>
+  <svg
+    data-theme-icon="sun"
+    class="hidden"
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.75"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="4"></circle>
+    <path d="M12 2v2"></path>
+    <path d="M12 20v2"></path>
+    <path d="m4.93 4.93 1.41 1.41"></path>
+    <path d="m17.66 17.66 1.41 1.41"></path>
+    <path d="M2 12h2"></path>
+    <path d="M20 12h2"></path>
+    <path d="m6.34 17.66-1.41 1.41"></path>
+    <path d="m19.07 4.93-1.41 1.41"></path>
+  </svg>
+  <svg
+    data-theme-icon="moon"
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.75"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+  </svg>
+  {showLabel && <span data-theme-label="">Switch to dark theme</span>}
+</button>
+
+<script>
+  type Theme = 'dark' | 'light';
+
+  const THEME_COLORS: Record<Theme, string> = {
+    light: '#FDFCFA',
+    dark: '#0F0F0E',
+  };
+
+  function readTheme(): Theme {
+    return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+  }
+
+  function syncThemeUI(theme: Theme): void {
+    const isDark = theme === 'dark';
+    const nextLabel = isDark ? 'Switch to light theme' : 'Switch to dark theme';
+
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(isDark));
+      button.setAttribute('aria-label', nextLabel);
+      const sun = button.querySelector<SVGElement>('[data-theme-icon="sun"]');
+      const moon = button.querySelector<SVGElement>('[data-theme-icon="moon"]');
+      const label = button.querySelector<HTMLElement>('[data-theme-label]');
+      sun?.classList.toggle('hidden', !isDark);
+      moon?.classList.toggle('hidden', isDark);
+      if (label) {
+        label.textContent = nextLabel;
+      }
+    });
+
+    const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute('content', THEME_COLORS[theme]);
+    }
+  }
+
+  function applyTheme(next: Theme): void {
+    document.documentElement.dataset.theme = next;
+    try {
+      window.localStorage.setItem('theme', next);
+    } catch {
+      // Ignore storage errors in restricted contexts.
+    }
+    syncThemeUI(next);
+  }
+
+  function toggleTheme(): Theme {
+    const next: Theme = readTheme() === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    return next;
+  }
+
+  const w = window as Window & { __portfolioThemeBound?: boolean };
+  if (!w.__portfolioThemeBound) {
+    w.__portfolioThemeBound = true;
+
+    document.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest('[data-theme-toggle]')) {
+        toggleTheme();
+      }
+    });
+
+    window.addEventListener('portfolio:toggle-theme', () => {
+      toggleTheme();
+    });
+
+    window.addEventListener('storage', (event) => {
+      if (event.key === 'theme') {
+        const next: Theme = event.newValue === 'dark' ? 'dark' : 'light';
+        document.documentElement.dataset.theme = next;
+        syncThemeUI(next);
+      }
+    });
+  }
+
+  syncThemeUI(readTheme());
+</script>

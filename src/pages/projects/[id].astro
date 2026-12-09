@@ -1,47 +1,69 @@
 ---
 import { getCollection, render } from 'astro:content';
-import CopyMarkdownControl from '../../components/islands/CopyMarkdownControl';
+import CopyMarkdownControl from '../../components/interactive/CopyMarkdownControl.astro';
 import Button from '../../components/primitives/Button.astro';
 import Callout from '../../components/primitives/Callout.astro';
 import Divider from '../../components/primitives/Divider.astro';
 import MetricStrip from '../../components/primitives/MetricStrip.astro';
 import { SITE } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { formatProjectPeriod } from '../../utils/period';
+import { compareProjectPeriodsDesc, formatProjectPeriod } from '../../utils/period';
 
 export async function getStaticPaths() {
-  const projects = await getCollection('projects', ({ data }) => !data.draft);
-  return projects.map((entry) => ({
+  const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort((a, b) =>
+    compareProjectPeriodsDesc(a.data, b.data),
+  );
+  return projects.map((entry, idx) => ({
     params: { id: entry.id },
-    props: { entry },
+    props: {
+      entry,
+      prevProject: idx > 0 ? projects[idx - 1] : null,
+      nextProject: idx < projects.length - 1 ? projects[idx + 1] : null,
+    },
   }));
 }
 
-const { entry } = Astro.props;
-const { Content } = await render(entry);
+const { entry, prevProject, nextProject } = Astro.props;
+const { Content, headings } = await render(entry);
+const tocHeadings = headings.filter((h) => h.depth === 2);
 
 const periodLabel = formatProjectPeriod(entry.data.periodStart, entry.data.periodEnd);
 const metadataLine = [periodLabel, entry.data.role, entry.data.stack.join(', ')]
   .filter(Boolean)
   .join(' · ');
 
+const isPdfDemo = Boolean(entry.data.demoUrl?.toLowerCase().endsWith('.pdf'));
+
 const projectUrl = `${SITE.url}/projects/${entry.id}/`;
-const projectJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': entry.data.repoUrl ? 'SoftwareSourceCode' : 'CreativeWork',
-  name: entry.data.title,
-  description: entry.data.summary,
-  url: projectUrl,
-  datePublished: entry.data.publishedAt.toISOString().slice(0, 10),
-  author: {
-    '@type': 'Person',
-    name: SITE.name,
-    url: `${SITE.url}/`,
+const publishedIso = entry.data.publishedAt.toISOString();
+const projectJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': entry.data.repoUrl ? 'SoftwareSourceCode' : 'ScholarlyArticle',
+    name: entry.data.title,
+    headline: entry.data.title,
+    description: entry.data.summary,
+    url: projectUrl,
+    datePublished: publishedIso.slice(0, 10),
+    author: {
+      '@type': 'Person',
+      name: SITE.name,
+      url: `${SITE.url}/`,
+    },
+    keywords: [...entry.data.stack, ...entry.data.domains],
+    ...(entry.data.repoUrl ? { codeRepository: entry.data.repoUrl } : {}),
+    ...(entry.data.demoUrl ? { sameAs: entry.data.demoUrl } : {}),
   },
-  keywords: [...entry.data.stack, ...entry.data.domains],
-  ...(entry.data.repoUrl ? { codeRepository: entry.data.repoUrl } : {}),
-  ...(entry.data.demoUrl ? { sameAs: entry.data.demoUrl } : {}),
-};
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Projects', item: `${SITE.url}/projects/` },
+      { '@type': 'ListItem', position: 3, name: entry.data.title, item: projectUrl },
+    ],
+  },
+];
 ---
 
 <BaseLayout
@@ -49,13 +71,15 @@ const projectJsonLd = {
   description={entry.data.summary}
   containerSize="narrow"
   jsonLd={projectJsonLd}
+  ogType="article"
+  publishedTime={publishedIso}
   ogImage={`/og/projects/${entry.id}.png`}
 >
-  <article class="space-y-8">
+  <article class="space-y-7">
     <header class="space-y-4">
       <a
         href="/projects/"
-        class="inline-flex items-center gap-1.5 font-mono text-[0.8125rem] uppercase tracking-[0.08em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary"
+        class="inline-flex min-h-9 items-center gap-1.5 font-mono text-[0.8125rem] uppercase tracking-[0.08em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary"
       >
         <span aria-hidden="true">&larr;</span>
         <span>Back to projects</span>
@@ -78,13 +102,36 @@ const projectJsonLd = {
           </Button>
         )}
         {entry.data.demoUrl && (
-          <Button href={entry.data.demoUrl} target="_blank" variant="secondary" size="md">
-            Open live demo
+          <Button
+            href={entry.data.demoUrl}
+            target="_blank"
+            variant={entry.data.repoUrl ? 'secondary' : 'primary'}
+            size="md"
+          >
+            {isPdfDemo ? 'Read paper (PDF)' : 'Open live demo'}
           </Button>
         )}
-        <CopyMarkdownControl client:idle mdHref={`/projects/${entry.id}.md`} />
+        <CopyMarkdownControl mdHref={`/projects/${entry.id}.md`} />
       </div>
     </header>
+
+    {tocHeadings.length >= 2 && (
+      <nav
+        aria-label="On this page"
+        data-print-hide=""
+        class="flex flex-wrap items-baseline gap-x-4 gap-y-1.5 border-t border-b border-rule-hairline py-2.5 text-sm"
+      >
+        <span class="font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">Jump to</span>
+        {tocHeadings.map((heading) => (
+          <a
+            href={`#${heading.slug}`}
+            class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+          >
+            {heading.text}
+          </a>
+        ))}
+      </nav>
+    )}
 
     {entry.data.metrics.length > 0 && (
       <section aria-label="Project metrics">
@@ -109,5 +156,44 @@ const projectJsonLd = {
     <div class="prose-editorial">
       <Content />
     </div>
+
+    {(prevProject || nextProject) && (
+      <nav
+        aria-label="Adjacent projects"
+        data-print-hide=""
+        class="grid grid-cols-1 gap-4 border-t-2 border-rule-strong pt-6 sm:grid-cols-2"
+      >
+        <div>
+          {prevProject && (
+            <a
+              href={`/projects/${prevProject.id}/`}
+              class="group inline-flex flex-col gap-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              <span class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+                &larr; Newer project
+              </span>
+              <span class="font-display text-lg font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial group-hover:text-accent-primary">
+                {prevProject.data.title}
+              </span>
+            </a>
+          )}
+        </div>
+        <div class="sm:text-right">
+          {nextProject && (
+            <a
+              href={`/projects/${nextProject.id}/`}
+              class="group inline-flex flex-col gap-1 sm:items-end focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              <span class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+                Earlier project &rarr;
+              </span>
+              <span class="font-display text-lg font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial group-hover:text-accent-primary">
+                {nextProject.data.title}
+              </span>
+            </a>
+          )}
+        </div>
+      </nav>
+    )}
   </article>
 </BaseLayout>

@@ -1,5 +1,4 @@
 import mdx from '@astrojs/mdx';
-import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
@@ -7,6 +6,10 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
   output: 'static',
   site: 'https://ruchir321.github.io',
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover',
+  },
   security: {
     csp: {
       directives: [
@@ -24,7 +27,6 @@ export default defineConfig({
     syntaxHighlight: 'prism',
   },
   integrations: [
-    react(),
     mdx(),
     sitemap({
       filter: (page) => !page.endsWith('/design-system/'),

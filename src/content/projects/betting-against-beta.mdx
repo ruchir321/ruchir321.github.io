@@ -4,9 +4,9 @@ summary: 'Tests the Frazzini and Pedersen (2014) Betting Against Beta strategy a
 tier: 'lab'
 featured: false
 order: 6
-periodStart: '2023'
-periodEnd: '2024'
-publishedAt: 2024-09-01
+periodStart: '2024-02'
+periodEnd: '2024-02'
+publishedAt: 2024-04-06
 role: 'Co-author (UBC Sauder BAFI-508 Group 7)'
 stack:
   - 'Python'
@@ -35,7 +35,7 @@ draft: false
 ---
 
 import BettingAgainstBetaDiagram from '../../components/diagrams/BettingAgainstBetaDiagram.astro';
-import DiagramZoom from '../../components/islands/DiagramZoom';
+import DiagramZoom from '../../components/interactive/DiagramZoom.astro';
 
 ## Research objective
 
@@ -44,7 +44,6 @@ Under standard CAPM assumptions, investors hold the tangency portfolio and scale
 Completed as UBC Sauder BAFI-508 Group 7 (`BAFI508_Group7_BettingAgainstBeta.ipynb`), this empirical replication tests the BAB hypothesis on 2,981,527 post-filter CRSP U.S. stock-month observations and evaluates 1,123 monthly portfolio returns spanning `1930-06` to `2023-12`.
 
 <DiagramZoom
-  client:visible
   title="CRSP Betting Against Beta and OLS evaluation pipeline"
   caption="Monthly CRSP stock returns (ret vs. vwretd) and Fama-French factors flow through 60-month rolling beta estimation, equal-weighted 5-quintile and 2-bucket BAB portfolio construction, and CAPM / FF3 OLS regressions."
 >

@@ -209,10 +209,27 @@ function renderResumeMarkdown() {
     `- Email: ${RESUME.basics.email}`,
     ...RESUME.basics.profiles.map((p) => `- ${p.network}: ${p.url}`),
     '',
-    '## Experience',
+    '## Selected Technical Projects',
     '',
   ];
 
+  for (const project of RESUME.projects) {
+    const period =
+      project.startDate === project.endDate
+        ? project.startDate
+        : `${project.startDate} to ${project.endDate}`;
+    lines.push(`### ${project.name}`);
+    lines.push(`*${period}${project.url ? ` | ${project.url}` : ''}*`);
+    lines.push('');
+    lines.push(project.summary);
+    lines.push('');
+    for (const item of project.highlights) {
+      lines.push(`- ${item}`);
+    }
+    lines.push('');
+  }
+
+  lines.push('## Experience', '');
   for (const role of RESUME.work) {
     lines.push(`### ${role.position}, ${role.organization}`);
     lines.push(`*${role.startDate} to ${role.endDate} | ${role.location}*`);
@@ -246,23 +263,6 @@ function renderResumeMarkdown() {
     lines.push(`- **${group.name}**: ${group.keywords.join(', ')}`);
   }
   lines.push('');
-
-  lines.push('## Selected Technical Projects', '');
-  for (const project of RESUME.projects) {
-    const period =
-      project.startDate === project.endDate
-        ? project.startDate
-        : `${project.startDate} to ${project.endDate}`;
-    lines.push(`### ${project.name}`);
-    lines.push(`*${period}${project.url ? ` | ${project.url}` : ''}*`);
-    lines.push('');
-    lines.push(project.summary);
-    lines.push('');
-    for (const item of project.highlights) {
-      lines.push(`- ${item}`);
-    }
-    lines.push('');
-  }
 
   if (RESUME.languages.length > 0) {
     lines.push('## Languages', '');

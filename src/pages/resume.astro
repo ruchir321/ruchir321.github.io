@@ -1,5 +1,5 @@
 ---
-import CopyMarkdownControl from '../components/islands/CopyMarkdownControl';
+import CopyMarkdownControl from '../components/interactive/CopyMarkdownControl.astro';
 import Button from '../components/primitives/Button.astro';
 import Divider from '../components/primitives/Divider.astro';
 import EditorialList from '../components/primitives/EditorialList.astro';
@@ -9,23 +9,66 @@ import { RESUME } from '../data/resume';
 import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { formatProjectPeriod } from '../utils/period';
+
+function externalLinkLabel(url: string): string {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./, '').toLowerCase();
+    if (host.includes('github.com')) return 'GitHub';
+    if (host.includes('huggingface.co')) return 'Hugging Face';
+    if (host.includes('irjet.net')) return 'IRJET PDF';
+    return 'Link';
+  } catch {
+    return 'Link';
+  }
+}
+
+const leadProjects = RESUME.projects.slice(0, 3);
+const earlierProjects = RESUME.projects.slice(3);
+
+const resumeJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Resume', item: `${SITE.url}/resume/` },
+  ],
+};
 ---
 
 <BaseLayout
   title={`Resume | ${SITE.name}`}
-  description={`Resume of ${RESUME.basics.name}: AI and machine learning engineering experience across Accenture and CIBC, UBC Sauder MBAN education, and technical skills.`}
+  description={`Resume of ${RESUME.basics.name}: recent AI and LLM builds, machine learning experience across CIBC and Accenture, UBC Sauder MBAN education, and technical skills.`}
   ogImage="/og/resume.png"
+  jsonLd={resumeJsonLd}
 >
-  <header class="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-    <div class="space-y-3">
-      <p class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.1em] text-ink-muted">
-        {RESUME.basics.label} &middot; {RESUME.basics.location}
-      </p>
-      <h1 class="font-display text-3xl leading-tight font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl">
-        {RESUME.basics.name}
-      </h1>
-      <p class="max-w-2xl text-base leading-relaxed text-ink-secondary">{RESUME.basics.summary}</p>
-      <div class="flex flex-wrap items-center gap-4 pt-1 text-sm">
+  {/* Balanced full-width resume header with unified links & PDF actions */}
+  <header class="space-y-4">
+    <p class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.1em] text-ink-muted">
+      {RESUME.basics.label} &middot; {RESUME.basics.location}
+    </p>
+    <h1 class="font-display text-3xl leading-tight font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl">
+      {RESUME.basics.name}
+    </h1>
+    <p class="max-w-3xl text-base leading-relaxed text-ink-secondary">{RESUME.basics.summary}</p>
+
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-3 pt-1" data-resume-pdf-slot>
+      <Button
+        href="/assets/pdf/Resume_Ruchir_Attri.pdf"
+        download="Resume_Ruchir_Attri.pdf"
+        variant="primary"
+        size="md"
+        ariaLabel="Download PDF of sanitized public resume"
+      >
+        Download PDF
+      </Button>
+
+      <CopyMarkdownControl mdHref="/resume.md" />
+
+      <span class="hidden text-rule-hairline sm:inline" aria-hidden="true">
+        |
+      </span>
+
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
         <a
           href={`mailto:${RESUME.basics.email}`}
           class="text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover"
@@ -43,32 +86,138 @@ import { formatProjectPeriod } from '../utils/period';
           </a>
         ))}
       </div>
-      <div class="pt-1">
-        <CopyMarkdownControl client:idle mdHref="/resume.md" />
-      </div>
     </div>
 
-    <div class="flex shrink-0 flex-col items-start gap-1.5 sm:items-end" data-resume-pdf-slot>
-      <Button
-        href="/assets/pdf/Resume_Ruchir_Attri.pdf"
-        download="Resume_Ruchir_Attri.pdf"
-        variant="primary"
-        size="md"
-        ariaLabel="Download PDF of sanitized public resume"
-      >
-        Download PDF
-      </Button>
-      <span class="font-mono text-[0.8125rem] text-ink-muted">
-        Sanitized public edition &middot; Letter PDF
-      </span>
-    </div>
+    <p class="font-mono text-xs text-ink-muted" data-print-hide="">
+      Sanitized public edition &middot; Letter PDF
+    </p>
   </header>
+
+  {/* Compact section jump bar */}
+  <nav
+    aria-label="Resume sections"
+    data-print-hide=""
+    class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-b border-rule-hairline py-2.5 text-sm"
+  >
+    <span class="font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">Jump to</span>
+    <a
+      href="#projects-heading"
+      class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+    >
+      01 Selected projects
+    </a>
+    <a
+      href="#experience-heading"
+      class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+    >
+      02 Experience
+    </a>
+    <a
+      href="#education-heading"
+      class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+    >
+      03 Education
+    </a>
+    <a
+      href="#skills-heading"
+      class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+    >
+      04 Technical skills
+    </a>
+  </nav>
+
+  {/* 01 Selected Technical Projects (promoted before Experience) */}
+  <section class="mt-9 scroll-mt-24 space-y-5" aria-labelledby="projects-heading">
+    <SectionHeader
+      id="projects-heading"
+      eyebrow="01 · Selected builds"
+      title="Selected technical projects"
+      actionLabel="Project case studies"
+      actionHref="/projects/"
+    />
+
+    <EditorialList ariaLabel="Lead technical projects">
+      {leadProjects.map((project) => (
+        <EditorialRow
+          meta={formatProjectPeriod(project.startDate, project.endDate)}
+          title={project.name}
+          titleAs="h3"
+          description={project.summary}
+        >
+          {project.url && (
+            <Fragment slot="trailing">
+              <a
+                href={project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover"
+              >
+                {externalLinkLabel(project.url)} &rarr;
+              </a>
+            </Fragment>
+          )}
+
+          <ul class="mt-2 list-disc space-y-1 pl-4 text-sm leading-relaxed text-ink-secondary marker:text-ink-muted">
+            {project.highlights.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </EditorialRow>
+      ))}
+    </EditorialList>
+
+    {earlierProjects.length > 0 && (
+      <details class="group border-b border-rule-hairline pb-3">
+        <summary class="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 font-mono text-[0.8125rem] font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover">
+          <span class="group-open:hidden">
+            Show {earlierProjects.length} additional technical projects
+          </span>
+          <span class="hidden group-open:inline">
+            Hide {earlierProjects.length} additional technical projects
+          </span>
+        </summary>
+
+        <div class="mt-4">
+          <EditorialList ariaLabel="Additional technical projects">
+            {earlierProjects.map((project) => (
+              <EditorialRow
+                dense={true}
+                meta={formatProjectPeriod(project.startDate, project.endDate)}
+                title={project.name}
+                titleAs="h3"
+                description={project.summary}
+              >
+                {project.url && (
+                  <Fragment slot="trailing">
+                    <a
+                      href={project.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover"
+                    >
+                      {externalLinkLabel(project.url)} &rarr;
+                    </a>
+                  </Fragment>
+                )}
+
+                <ul class="mt-2 list-disc space-y-1 pl-4 text-sm leading-relaxed text-ink-secondary marker:text-ink-muted">
+                  {project.highlights.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              </EditorialRow>
+            ))}
+          </EditorialList>
+        </div>
+      </details>
+    )}
+  </section>
 
   <Divider class="my-10" />
 
-  {/* Experience */}
-  <section class="space-y-6" aria-labelledby="experience-heading">
-    <SectionHeader id="experience-heading" eyebrow="01 · Career" title="Experience" />
+  {/* 02 Experience */}
+  <section class="scroll-mt-24 space-y-5" aria-labelledby="experience-heading">
+    <SectionHeader id="experience-heading" eyebrow="02 · Career" title="Experience" />
 
     <EditorialList ariaLabel="Work experience">
       {RESUME.work.map((role) => (
@@ -105,11 +254,11 @@ import { formatProjectPeriod } from '../utils/period';
     </EditorialList>
   </section>
 
-  <Divider class="my-12" />
+  <Divider class="my-10" />
 
-  {/* Education */}
-  <section class="space-y-6" aria-labelledby="education-heading">
-    <SectionHeader id="education-heading" eyebrow="02 · Academic" title="Education" />
+  {/* 03 Education */}
+  <section class="scroll-mt-24 space-y-5" aria-labelledby="education-heading">
+    <SectionHeader id="education-heading" eyebrow="03 · Academic" title="Education" />
 
     <EditorialList ariaLabel="Education">
       {RESUME.education.map((edu) => (
@@ -144,10 +293,7 @@ import { formatProjectPeriod } from '../utils/period';
 
           {edu.courses.length > 0 && (
             <p class="mt-2 text-sm leading-relaxed text-ink-secondary">
-              <span class="font-mono text-[0.8125rem] uppercase tracking-[0.06em] text-ink-muted">
-                Coursework:
-              </span>{' '}
-              {edu.courses.join(', ')}
+              <span class="font-medium text-ink-primary">Coursework:</span> {edu.courses.join(', ')}
             </p>
           )}
         </EditorialRow>
@@ -155,59 +301,16 @@ import { formatProjectPeriod } from '../utils/period';
     </EditorialList>
   </section>
 
-  <Divider class="my-12" />
+  <Divider class="my-10" />
 
-  {/* Technical Skills */}
-  <section class="space-y-6" aria-labelledby="skills-heading">
-    <SectionHeader id="skills-heading" eyebrow="03 · Capabilities" title="Technical skills" />
+  {/* 04 Technical Skills */}
+  <section class="scroll-mt-24 space-y-5" aria-labelledby="skills-heading">
+    <SectionHeader id="skills-heading" eyebrow="04 · Capabilities" title="Technical skills" />
 
     <EditorialList ariaLabel="Technical skills">
       {RESUME.skills.map((group) => (
         <EditorialRow meta={group.name} dense={true}>
           <p class="text-sm leading-relaxed text-ink-secondary">{group.keywords.join(', ')}</p>
-        </EditorialRow>
-      ))}
-    </EditorialList>
-  </section>
-
-  <Divider class="my-12" />
-
-  {/* Selected Technical Projects */}
-  <section class="space-y-6" aria-labelledby="projects-heading">
-    <SectionHeader
-      id="projects-heading"
-      eyebrow="04 · Selected builds"
-      title="Selected technical projects"
-      actionLabel="Project case studies"
-      actionHref="/projects/"
-    />
-
-    <EditorialList ariaLabel="Selected technical projects">
-      {RESUME.projects.map((project) => (
-        <EditorialRow
-          meta={formatProjectPeriod(project.startDate, project.endDate)}
-          title={project.name}
-          titleAs="h3"
-          description={project.summary}
-        >
-          {project.url && (
-            <Fragment slot="trailing">
-              <a
-                href={project.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover"
-              >
-                GitHub &rarr;
-              </a>
-            </Fragment>
-          )}
-
-          <ul class="mt-2 list-disc space-y-1 pl-4 text-sm leading-relaxed text-ink-secondary marker:text-ink-muted">
-            {project.highlights.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
         </EditorialRow>
       ))}
     </EditorialList>

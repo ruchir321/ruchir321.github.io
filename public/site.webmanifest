@@ -1,0 +1,21 @@
+{
+  "name": "Ruchir Attri | AI, ML & Data Systems Engineer",
+  "short_name": "Ruchir Attri",
+  "description": "Portfolio of Ruchir Attri, a Toronto-based AI, machine learning, and data systems engineer.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#FDFCFA",
+  "theme_color": "#FDFCFA",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

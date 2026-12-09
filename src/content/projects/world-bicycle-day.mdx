@@ -38,7 +38,7 @@ draft: false
 ---
 
 import BicycleDayDiagram from '../../components/diagrams/BicycleDayDiagram.astro';
-import DiagramZoom from '../../components/islands/DiagramZoom';
+import DiagramZoom from '../../components/interactive/DiagramZoom.astro';
 
 ## Making Toronto's cycling data legible to riders and planners
 
@@ -49,7 +49,6 @@ Toronto on Two Wheels puts all four civic sources into a single public web appli
 Precomputing the spatial joins and statistical models offline keeps the published site instant and free of server bottlenecks. A Python pipeline maps theft coordinates to all 25 wards with custom ray-casting geometry (avoiding heavy GIS dependencies) and aggregates ward parking counts alongside Holt linear exponential smoothing and +/-2 sigma anomaly bands. In the browser, interactive maps and charts pair live Bike Share feeds with a Laplace-smoothed Naive Bayes classifier that estimates relative theft risk across 17 police divisions, 4 time-of-day windows, and 6 premises categories.
 
 <DiagramZoom
-  client:visible
   title="Toronto on Two Wheels data pipeline and SPA runtime"
   caption="An offline Python pipeline maps CKAN theft coordinates onto 25 wards via Point-in-Polygon, groups CKAN bike parking records directly by their WARD attribute, and models city-wide TPA Year in Review annual ridership before exporting static JSON consumed alongside live Bike Share Toronto GBFS feeds."
 >

@@ -220,6 +220,7 @@ export const RESUME: ResumeData = {
         'Directed an intake and screening pipeline across 40+ alert senders and 230+ employer boards (10 ATS providers), collecting 9,400+ postings and filtering 860+ target roles for review.',
         'Designed a role-separated multi-agent runtime (relevance judge, employer scout, resume curator) on a leased SQLite worker queue so agents pause in Telegram for human review on uncertain decisions.',
         'Specified offline and runtime LLM evaluation gates (schema checks, paired baselines, human labeling, 2,000+ scrubbed runs, 2-run release canaries, 48h guards) to identify regressions early.',
+        'Established 3-provider LLM failover (Anthropic, Gemini, Claude CLI) with cooldowns, file-locked spend caps, Langfuse traces, and Prometheus/Grafana alerts.',
       ],
       startDate: '2026-06',
       endDate: 'Present',
@@ -252,9 +253,9 @@ export const RESUME: ResumeData = {
     {
       name: 'WikiHow RAG Application',
       summary:
-        'Retrieval-Augmented Generation (RAG) chatbot over wikiHow articles built with Redis vector search, LangChain, Gemma 3, Redis caching, and LangSmith evaluations.',
+        'Retrieval-Augmented Generation (RAG) chatbot over wikiHow articles built with pgvector, LangChain, Gemma 3, Redis caching, and LangSmith evaluations.',
       highlights: [
-        'Built a Retrieval-Augmented Generation (RAG) chatbot over wikiHow articles using Redis vector search, LangChain, and Gemma 3 to support grounded how-to question answering.',
+        'Created a wikiHow chatbot by developing a Retrieval-Augmented Generation (RAG) application using pgvector, LangChain, and Gemma 3.',
         'Improved output quality and retrieval latency by integrating Redis for LLM memory and caching.',
         'Defined an evaluation framework in LangSmith that rated LLM output on recall and coherence to validate RAG answer quality.',
       ],
@@ -280,6 +281,7 @@ export const RESUME: ResumeData = {
       ],
       startDate: '2025-09',
       endDate: '2025-09',
+      url: 'https://huggingface.co/ruchir99/transformer-101',
     },
     {
       name: 'Google Hackathon',
@@ -296,13 +298,14 @@ export const RESUME: ResumeData = {
     {
       name: 'Colorization of Black and White Images',
       summary:
-        'MobileNetV2-based GAN trained end-to-end in TensorFlow on 7,200+ images in LAB color space; published in IRJET.',
+        'MobileNetV2-based Pix2Pix GAN trained end-to-end in TensorFlow on 7,200 curated images in CIE LAB color space (26.87 dB PSNR, 0.0107 MSE); published in IRJET (Vol. 8, Issue 10).',
       highlights: [
-        'Trained a MobileNetV2-based GAN in LAB color space with transfer learning on 7,200+ images in TensorFlow to automate grayscale image colorization.',
-        'Published a research paper in The International Research Journal of Engineering and Technology.',
+        'Trained a MobileNetV2-based Pix2Pix GAN in CIE LAB color space with transfer learning on 7,200 curated landscape images in TensorFlow, achieving 0.0107 MSE and 26.87 dB PSNR at ~61 ms average inference time.',
+        'Published peer-reviewed capstone paper in the International Research Journal of Engineering and Technology (IRJET), Vol. 8, Issue 10, Oct 2021.',
       ],
       startDate: '2020-08',
       endDate: '2021-05',
+      url: 'https://www.irjet.net/archives/V8/i10/IRJET-V8I10231.pdf',
     },
   ],
 };

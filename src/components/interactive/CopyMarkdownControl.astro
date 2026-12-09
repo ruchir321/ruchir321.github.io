@@ -1,0 +1,143 @@
+---
+interface Props {
+  mdHref: string;
+  class?: string;
+}
+
+const { mdHref, class: className = '' } = Astro.props;
+---
+
+<div
+  data-copy-markdown-control=""
+  data-md-href={mdHref}
+  data-pagefind-ignore=""
+  data-print-hide=""
+  class:list={['inline-flex flex-wrap items-center gap-2.5 text-[0.8125rem]', className]}
+>
+  <button
+    type="button"
+    data-copy-md-btn=""
+    class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-sm border border-border-strong bg-transparent px-3 py-1.5 font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-60"
+  >
+    <svg
+      data-copy-icon="copy"
+      width="13"
+      height="13"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+    </svg>
+    <svg
+      data-copy-icon="check"
+      class="hidden text-accent-primary"
+      width="13"
+      height="13"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M20 6 9 17l-5-5"></path>
+    </svg>
+    <span data-copy-md-label="">Copy as Markdown</span>
+  </button>
+
+  <a
+    href={mdHref}
+    class="py-1 font-mono text-[0.8125rem] text-ink-muted underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary hover:decoration-accent-primary"
+  >
+    .md
+  </a>
+
+  <span class="text-rule-hairline" aria-hidden="true">
+    /
+  </span>
+
+  <a
+    href="/llms.txt"
+    class="py-1 font-mono text-[0.8125rem] text-ink-muted underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary hover:decoration-accent-primary"
+  >
+    /llms.txt
+  </a>
+
+  <span data-copy-md-status="" role="status" aria-live="polite" class="sr-only"></span>
+</div>
+
+<script>
+  const w = window as Window & { __portfolioCopyMdBound?: boolean };
+  if (!w.__portfolioCopyMdBound) {
+    w.__portfolioCopyMdBound = true;
+
+    const resetTimers = new WeakMap<HTMLElement, number>();
+
+    document.addEventListener('click', async (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const btn = target.closest<HTMLButtonElement>('[data-copy-md-btn]');
+      if (!btn) return;
+      const root = btn.closest<HTMLElement>('[data-copy-markdown-control]');
+      if (!root) return;
+
+      const mdHref = root.dataset.mdHref;
+      if (!mdHref) return;
+
+      const labelEl = btn.querySelector<HTMLElement>('[data-copy-md-label]');
+      const copyIcon = btn.querySelector<SVGElement>('[data-copy-icon="copy"]');
+      const checkIcon = btn.querySelector<SVGElement>('[data-copy-icon="check"]');
+      const statusEl = root.querySelector<HTMLElement>('[data-copy-md-status]');
+
+      const prevTimer = resetTimers.get(root);
+      if (prevTimer !== undefined) {
+        window.clearTimeout(prevTimer);
+      }
+
+      btn.disabled = true;
+      if (labelEl) labelEl.textContent = 'Copying...';
+
+      try {
+        const response = await fetch(mdHref, { headers: { Accept: 'text/markdown, text/plain' } });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const markdown = await response.text();
+        await navigator.clipboard.writeText(markdown);
+        copyIcon?.classList.add('hidden');
+        checkIcon?.classList.remove('hidden');
+        if (labelEl) labelEl.textContent = 'Copied Markdown';
+        if (statusEl) statusEl.textContent = 'Copied Markdown';
+
+        resetTimers.set(
+          root,
+          window.setTimeout(() => {
+            copyIcon?.classList.remove('hidden');
+            checkIcon?.classList.add('hidden');
+            if (labelEl) labelEl.textContent = 'Copy as Markdown';
+            if (statusEl) statusEl.textContent = '';
+          }, 2500),
+        );
+      } catch {
+        if (labelEl) labelEl.textContent = 'Copy failed';
+        if (statusEl) statusEl.textContent = 'Failed to copy Markdown';
+        resetTimers.set(
+          root,
+          window.setTimeout(() => {
+            if (labelEl) labelEl.textContent = 'Copy as Markdown';
+            if (statusEl) statusEl.textContent = '';
+          }, 3000),
+        );
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+</script>

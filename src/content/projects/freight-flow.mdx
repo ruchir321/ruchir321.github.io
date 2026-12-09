@@ -35,7 +35,7 @@ draft: false
 ---
 
 import FreightFlowDiagram from '../../components/diagrams/FreightFlowDiagram.astro';
-import DiagramZoom from '../../components/islands/DiagramZoom';
+import DiagramZoom from '../../components/interactive/DiagramZoom.astro';
 
 ## Scope and dataset
 
@@ -46,7 +46,6 @@ Maritime container throughput and marine trade values track Canadian port volume
 - `From Rest Of World` and `To Rest Of World` (marine trade value in Dollars)
 
 <DiagramZoom
-  client:visible
   title="Canadian Marine Freight Flow analytics and publishing architecture"
   caption="Statistics Canada Table 23-10-0269-01 (3,441 raw rows condensed to 465 monthly records across 5 series) feeds statsmodels seasonal decomposition on aggregate TEUs, a local Streamlit explorer (app.py), and 5 static Plotly HTML figures on GitHub Pages."
 >

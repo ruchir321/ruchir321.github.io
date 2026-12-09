@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node
 import { createServer } from 'node:http';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
-import { HOME_HERO, PROJECTS_ARCHIVE } from '../src/data/home.ts';
+import { HOME_HERO, PROJECTS_PAGE } from '../src/data/home.ts';
 import { SITE } from '../src/data/site.ts';
 import { compareProjectPeriodsDesc, formatProjectPeriod } from '../src/utils/period.ts';
 
@@ -186,11 +186,11 @@ function buildCardSpecs(projects) {
     },
     {
       outPath: join(OG_OUT_DIR, 'projects.png'),
-      eyebrow: `Archive · ${PROJECTS_ARCHIVE.title}`,
-      topMeta: `${flagshipCount} Case Studies · ${labCount} Earlier & Academic`,
+      eyebrow: `Portfolio · ${PROJECTS_PAGE.title}`,
+      topMeta: `${flagshipCount} Featured Builds · ${labCount} Earlier & Academic`,
       title: 'Projects & Engineering Case Studies',
-      subtitle: PROJECTS_ARCHIVE.intro,
-      metaLine: 'Case Studies · Open Data · Applied ML · Optimization',
+      subtitle: PROJECTS_PAGE.intro,
+      metaLine: 'Agentic Systems · Civic Open Data · Applied ML · Optimization',
       footerMeta: '/projects/',
     },
     {

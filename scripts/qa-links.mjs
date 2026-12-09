@@ -15,6 +15,8 @@ const REQUIRED_FILES = [
   'rss.xml',
   'sitemap-index.xml',
   'sitemap-0.xml',
+  'site.webmanifest',
+  'apple-touch-icon.png',
   'og/default.png',
   'pagefind/pagefind.js',
   'assets/pdf/Resume_Ruchir_Attri.pdf',

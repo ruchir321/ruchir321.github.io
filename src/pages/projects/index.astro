@@ -1,10 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
-import Divider from '../../components/primitives/Divider.astro';
-import EditorialList from '../../components/primitives/EditorialList.astro';
-import EditorialRow from '../../components/primitives/EditorialRow.astro';
-import SectionHeader from '../../components/primitives/SectionHeader.astro';
-import { PROJECTS_ARCHIVE } from '../../data/home';
+import ProjectPreviewDialog, {
+  type ProjectPreviewItem,
+} from '../../components/interactive/ProjectPreviewDialog.astro';
+import { PROJECTS_PAGE } from '../../data/home';
 import { SITE } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { compareProjectPeriodsDesc, formatProjectPeriod } from '../../utils/period';
@@ -12,80 +11,206 @@ import { compareProjectPeriodsDesc, formatProjectPeriod } from '../../utils/peri
 const allProjects = (await getCollection('projects', ({ data }) => !data.draft)).sort((a, b) =>
   compareProjectPeriodsDesc(a.data, b.data),
 );
-const flagshipProjects = allProjects.filter((project) => project.data.tier === 'flagship');
-const labProjects = allProjects.filter((project) => project.data.tier === 'lab');
+
+function getCategoryKeys(entry: (typeof allProjects)[number]): string[] {
+  const keys = new Set<string>(['all']);
+  if (entry.data.tier === 'flagship') {
+    keys.add('featured');
+  }
+  const blob = `${entry.data.domains.join(' ')} ${entry.data.stack.join(' ')}`.toLowerCase();
+  if (/(agent|llm|mcp|rag|nlp|text)/.test(blob)) {
+    keys.add('ai');
+  }
+  if (/(civic|open data|geospatial|maritime|supply chain|trade|dashboard)/.test(blob)) {
+    keys.add('civic');
+  }
+  if (
+    /(finance|operations|optimization|vision|deep learning|generative|marketing|people|analytics)/.test(
+      blob,
+    )
+  ) {
+    keys.add('ml');
+  }
+  return Array.from(keys);
+}
+
+const enrichedProjects = allProjects.map((project) => ({
+  project,
+  period: formatProjectPeriod(project.data.periodStart, project.data.periodEnd),
+  categories: getCategoryKeys(project),
+}));
+
+const filters = [
+  { id: 'all', label: 'All', count: enrichedProjects.length },
+  {
+    id: 'featured',
+    label: 'Featured builds',
+    count: enrichedProjects.filter((p) => p.categories.includes('featured')).length,
+  },
+  {
+    id: 'ai',
+    label: 'AI & Agents',
+    count: enrichedProjects.filter((p) => p.categories.includes('ai')).length,
+  },
+  {
+    id: 'civic',
+    label: 'Civic & Data',
+    count: enrichedProjects.filter((p) => p.categories.includes('civic')).length,
+  },
+  {
+    id: 'ml',
+    label: 'ML & Research',
+    count: enrichedProjects.filter((p) => p.categories.includes('ml')).length,
+  },
+];
+
+const previewItems: ProjectPreviewItem[] = enrichedProjects.map(({ project, period }) => ({
+  id: project.id,
+  title: project.data.title,
+  period,
+  role: project.data.byline ?? project.data.role,
+  summary: project.data.summary,
+  impact: project.data.impact,
+  stack: project.data.stack,
+  domains: project.data.domains,
+  metrics: project.data.metrics,
+  href: `/projects/${project.id}/`,
+  repoUrl: project.data.repoUrl,
+  demoUrl: project.data.demoUrl,
+  demoLabel: project.data.demoUrl?.endsWith('.pdf') ? 'Read paper (PDF)' : 'Open live demo',
+}));
 
 const githubUrl = SITE.socials.find((s) => s.label === 'GitHub')?.href;
+
+const projectsJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Projects', item: `${SITE.url}/projects/` },
+  ],
+};
 ---
 
 <BaseLayout
   title={`Projects | ${SITE.name}`}
-  description={PROJECTS_ARCHIVE.intro}
+  description={PROJECTS_PAGE.intro}
   ogImage="/og/projects.png"
+  jsonLd={projectsJsonLd}
 >
   <header class="space-y-3">
-    <p class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.12em] text-ink-muted">
-      {PROJECTS_ARCHIVE.eyebrow}
-    </p>
     <h1 class="font-display text-3xl leading-tight font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl">
-      {PROJECTS_ARCHIVE.title}
+      {PROJECTS_PAGE.title}
     </h1>
-    <p class="max-w-2xl text-base leading-relaxed text-ink-secondary">{PROJECTS_ARCHIVE.intro}</p>
+    <p class="max-w-2xl text-base leading-relaxed text-ink-secondary">{PROJECTS_PAGE.intro}</p>
   </header>
 
-  <section class="mt-10 space-y-5" aria-labelledby="flagship-heading">
-    <SectionHeader
-      id="flagship-heading"
-      eyebrow={`01 · ${flagshipProjects.length} projects`}
-      title="Selected case studies"
-    />
+  {/* Progressive-enhancement domain filter bar */}
+  <nav
+    aria-label="Filter projects by category"
+    data-project-filters=""
+    class="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-rule-hairline pb-3"
+  >
+    {filters.map((filter, idx) => (
+      <button
+        type="button"
+        data-filter-btn={filter.id}
+        aria-pressed={idx === 0 ? 'true' : 'false'}
+        class:list={[
+          'inline-flex min-h-9 cursor-pointer items-baseline gap-1.5 border-b-2 pb-1 text-sm transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
+          idx === 0
+            ? 'border-accent-primary font-medium text-ink-primary'
+            : 'border-transparent text-ink-secondary hover:text-ink-primary',
+        ]}
+      >
+        <span>{filter.label}</span>
+        <span class="font-mono text-xs text-ink-muted tabular-nums">({filter.count})</span>
+      </button>
+    ))}
+  </nav>
 
-    <EditorialList ariaLabel="Selected case studies">
-      {flagshipProjects.map((project) => (
-        <EditorialRow
-          href={`/projects/${project.id}/`}
-          meta={formatProjectPeriod(project.data.periodStart, project.data.periodEnd)}
-          title={project.data.title}
-          titleAs="h3"
-          description={project.data.summary}
-        >
-          <p class="mt-1.5 font-mono text-[0.8125rem] text-ink-muted">
-            {project.data.stack.join(', ')}
-          </p>
-        </EditorialRow>
-      ))}
-    </EditorialList>
+  <p data-filter-status="" role="status" aria-live="polite" class="sr-only">
+    Showing all {enrichedProjects.length} projects.
+  </p>
+
+  {/* Compact 2-column editorial grid on desktop */}
+  <section class="mt-6" aria-label="Project list">
+    <div
+      data-project-grid=""
+      class="grid grid-cols-1 border-t-2 border-rule-strong border-b-2 border-b-rule-strong md:grid-cols-2"
+    >
+      {enrichedProjects.map(({ project, period, categories }) => {
+        const primaryMetric = project.data.metrics[0];
+        return (
+          <article
+            data-project-card=""
+            data-categories={categories.join(' ')}
+            class="flex flex-col justify-between gap-4 border-b border-rule-hairline py-5 md:odd:border-r md:odd:pr-6 md:even:pl-6"
+          >
+            <div class="space-y-2">
+              <div class="flex items-baseline justify-between gap-3">
+                <p class="font-mono text-xs tracking-[0.04em] text-ink-muted tabular-nums">
+                  {period}
+                </p>
+                {project.data.tier === 'flagship' && (
+                  <span class="font-mono text-xs uppercase tracking-[0.1em] text-accent-primary">
+                    Featured
+                  </span>
+                )}
+              </div>
+
+              <h2 class="font-display text-xl leading-snug font-medium tracking-[-0.012em] text-ink-primary">
+                <a
+                  href={`/projects/${project.id}/`}
+                  class="transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+                >
+                  {project.data.title}
+                </a>
+              </h2>
+
+              <p class="line-clamp-3 text-sm leading-relaxed text-ink-secondary">
+                {project.data.summary}
+              </p>
+
+              <p class="font-mono text-xs leading-relaxed text-ink-muted">
+                {project.data.stack.slice(0, 5).join(', ')}
+                {project.data.stack.length > 5 ? ` +${project.data.stack.length - 5}` : ''}
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-rule-hairline/70 pt-2.5 text-sm">
+              <div class="flex items-center gap-4">
+                <button
+                  type="button"
+                  data-project-preview={project.id}
+                  class="inline-flex min-h-9 cursor-pointer items-center font-mono text-xs font-medium text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+                >
+                  Quick peek
+                </button>
+                {primaryMetric && (
+                  <span class="font-mono text-xs text-ink-muted tabular-nums">
+                    {primaryMetric.label}:{' '}
+                    <strong class="font-medium text-ink-primary">{primaryMetric.value}</strong>
+                  </span>
+                )}
+              </div>
+
+              <a
+                href={`/projects/${project.id}/`}
+                class="inline-flex min-h-9 items-center gap-1 font-medium text-accent-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover"
+              >
+                <span>Case study</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+            </div>
+          </article>
+        );
+      })}
+    </div>
   </section>
 
-  <Divider class="my-12" />
-
-  <section class="space-y-5" aria-labelledby="lab-heading">
-    <SectionHeader
-      id="lab-heading"
-      eyebrow={`02 · ${labProjects.length} projects`}
-      title="Earlier and academic work"
-    />
-
-    <EditorialList ariaLabel="Earlier and academic work">
-      {labProjects.map((project) => (
-        <EditorialRow
-          href={`/projects/${project.id}/`}
-          meta={formatProjectPeriod(project.data.periodStart, project.data.periodEnd)}
-          title={project.data.title}
-          titleAs="h3"
-          description={project.data.summary}
-        >
-          <p class="mt-1.5 font-mono text-[0.8125rem] text-ink-muted">
-            {project.data.stack.join(', ')}
-          </p>
-        </EditorialRow>
-      ))}
-    </EditorialList>
-  </section>
-
-  <p class="mt-10 text-sm leading-relaxed text-ink-muted">
-    This archive curates nine documented projects. For smaller experiments and full public
-    repository history, browse{' '}
+  <p class="mt-8 text-sm leading-relaxed text-ink-muted">
+    {PROJECTS_PAGE.closingNote}{' '}
     {githubUrl ? (
       <a
         href={githubUrl}
@@ -97,7 +222,62 @@ const githubUrl = SITE.socials.find((s) => s.label === 'GitHub')?.href;
       </a>
     ) : (
       'GitHub'
-    )}
+    )}{' '}
+    or{' '}
+    <a
+      href={`mailto:${SITE.email}`}
+      class="text-ink-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+    >
+      shoot me an email
+    </a>
     .
   </p>
+
+  <ProjectPreviewDialog projects={previewItems} />
 </BaseLayout>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-project-filters]');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-project-card]'));
+  const statusEl = document.querySelector<HTMLElement>('[data-filter-status]');
+
+  if (nav && cards.length > 0) {
+    const buttons = Array.from(nav.querySelectorAll<HTMLButtonElement>('[data-filter-btn]'));
+
+    const applyFilter = (category: string) => {
+      let visibleCount = 0;
+      for (const card of cards) {
+        const cats = (card.dataset.categories ?? '').split(/\s+/);
+        const matches = category === 'all' || cats.includes(category);
+        card.classList.toggle('hidden', !matches);
+        if (matches) {
+          visibleCount += 1;
+        }
+      }
+
+      for (const btn of buttons) {
+        const active = btn.dataset.filterBtn === category;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.classList.toggle('border-accent-primary', active);
+        btn.classList.toggle('font-medium', active);
+        btn.classList.toggle('text-ink-primary', active);
+        btn.classList.toggle('border-transparent', !active);
+        btn.classList.toggle('text-ink-secondary', !active);
+      }
+
+      if (statusEl) {
+        statusEl.textContent = `Showing ${visibleCount} project${visibleCount === 1 ? '' : 's'}.`;
+      }
+    };
+
+    nav.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const btn = target.closest<HTMLButtonElement>('[data-filter-btn]');
+      const filterId = btn?.dataset.filterBtn;
+      if (filterId) {
+        applyFilter(filterId);
+      }
+    });
+  }
+</script>

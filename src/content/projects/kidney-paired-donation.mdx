@@ -4,9 +4,9 @@ summary: "Models Canadian Blood Services' living-donor kidney exchange with bina
 tier: 'lab'
 featured: false
 order: 5
-periodStart: '2023'
-periodEnd: '2024'
-publishedAt: 2024-09-01
+periodStart: '2023-10'
+periodEnd: '2023-10'
+publishedAt: 2023-12-15
 role: 'Operations Research Author'
 stack:
   - 'Python'
@@ -33,7 +33,7 @@ draft: false
 ---
 
 import KpdOptimizationDiagram from '../../components/diagrams/KpdOptimizationDiagram.astro';
-import DiagramZoom from '../../components/islands/DiagramZoom';
+import DiagramZoom from '../../components/interactive/DiagramZoom.astro';
 
 ## Problem formulation
 
@@ -42,7 +42,6 @@ Living kidney donors are frequently medically incompatible with their intended r
 This operations research study models transplant assignment as a Binary Integer Linear Program (BILP) to quantify how registry size and donor-to-patient pool balance affect total feasible matches.
 
 <DiagramZoom
-  client:visible
   title="Kidney Paired Donation MILP and Monte Carlo sweep pipeline"
   caption="Seeded synthetic donor-patient pools pass through empirical ABO/Rh and tissue compatibility filters into scipy.optimize.milp across 605 grid experiments."
 >

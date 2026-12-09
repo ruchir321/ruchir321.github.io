@@ -1,6 +1,6 @@
 ---
-import CopyMarkdownControl from '../components/islands/CopyMarkdownControl';
-import DiagramZoom from '../components/islands/DiagramZoom';
+import CopyMarkdownControl from '../components/interactive/CopyMarkdownControl.astro';
+import DiagramZoom from '../components/interactive/DiagramZoom.astro';
 import Button from '../components/primitives/Button.astro';
 import Callout from '../components/primitives/Callout.astro';
 import Divider from '../components/primitives/Divider.astro';
@@ -207,7 +207,7 @@ const sampleMetricsTwo = [
     </h1>
     <p class="max-w-2xl text-base leading-relaxed text-ink-secondary">
       Live specimen route for semantic tokens, true variable italic typography, open booktabs
-      primitives, and bounded React islands. Excluded from sitemap and search indexing.
+      primitives, and zero-React native dialog controls. Excluded from sitemap and search indexing.
     </p>
   </header>
 
@@ -571,32 +571,32 @@ const sampleMetricsTwo = [
   <section class="space-y-6" aria-labelledby="islands-heading">
     <SectionHeader
       id="islands-heading"
-      eyebrow="Bounded React Islands"
+      eyebrow="Native Interactive Controls"
       title="Interactive controls"
-      description="Four hydrated islands using Radix UI primitives, hairline editorial framing, and zero unsafe-inline CSP exceptions."
+      description="Zero-React Astro components using native HTML dialog elements, hairline editorial framing, and strict CSP."
     />
 
-    <EditorialList ariaLabel="Interactive island descriptions">
-      <EditorialRow meta="Header · client:idle" title="ThemeToggle & CommandPalette" dense={true}>
+    <EditorialList ariaLabel="Interactive control descriptions">
+      <EditorialRow meta="Header · Native ES" title="ThemeToggle & CommandPalette" dense={true}>
         <p>
           <code>ThemeToggle</code> defaults to Bone Ochre light mode, persists dark or light mode to
-          <code>localStorage</code>, and synchronizes across desktop and mobile navigation.
-          <code>CommandPalette</code> opens via the header button or <code>Cmd+K</code> /
-          <code>Ctrl+K</code> and queries the static Pagefind index.
+          <code>localStorage</code>, syncs <code>theme-color</code>, and coordinates desktop and
+          mobile controls. <code>CommandPalette</code> opens a native <code>&lt;dialog&gt;</code>{' '}
+          via the header button or <code>Cmd+K</code> / <code>Ctrl+K</code> and lazy-loads the
+          static Pagefind index on demand.
         </p>
       </EditorialRow>
 
-      <EditorialRow meta="Page Utility · client:idle" title="CopyMarkdownControl" dense={true}>
+      <EditorialRow meta="Page Utility · Native ES" title="CopyMarkdownControl" dense={true}>
         <p class="mb-3">
           Fetches the build-time Markdown representation of the page and copies it to the clipboard
           with polite screen-reader confirmation.
         </p>
-        <CopyMarkdownControl client:idle mdHref="/resume.md" />
+        <CopyMarkdownControl mdHref="/resume.md" />
       </EditorialRow>
     </EditorialList>
 
     <DiagramZoom
-      client:idle
       title="Static build and agentic output pipeline"
       caption="Single-source Astro Content Layer and TypeScript data feed HTML pages, Markdown endpoints, and the static Pagefind search index."
     >

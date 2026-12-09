@@ -232,7 +232,8 @@ export function buildPortfolioJobResume(
     makeItem(basics.url, basics.profiles.length + 3, { label: 'portfolio' }),
   ];
 
-  const pdfProjects = projects.filter((project) => project.includeInPdf !== false);
+  // Follow ResumeLayoutPolicy (projects-first caps lead projects at 3).
+  const pdfProjects = projects.filter((project) => project.includeInPdf !== false).slice(0, 3);
 
   const sections = [
     {
@@ -283,9 +284,46 @@ export function buildPortfolioJobResume(
     },
     {
       item_id: randomUUID(),
+      kind: 'projects',
+      title: 'Technical Projects',
+      order: 3,
+      included: true,
+      state: 'base',
+      evidence_ids: ['portfolio_projects'],
+      source_references: PORTFOLIO_SOURCE_REF,
+      content: {
+        entries: pdfProjects.map((project, projIdx) => ({
+          item_id: randomUUID(),
+          name: project.name,
+          link: '',
+          organization: '',
+          location: '',
+          start_date: project.startDate,
+          end_date: normalizeEndDate(project.endDate),
+          field_ids: makeFieldIds([
+            'name',
+            'link',
+            'organization',
+            'location',
+            'start_date',
+            'end_date',
+          ]),
+          order: projIdx,
+          included: true,
+          state: 'base',
+          evidence_ids: ['portfolio_projects'],
+          source_references: PORTFOLIO_SOURCE_REF,
+          bullets: project.highlights
+            .slice(0, 4)
+            .map((bullet, bulletIdx) => makeItem(bullet, bulletIdx)),
+        })),
+      },
+    },
+    {
+      item_id: randomUUID(),
       kind: 'employment',
       title: 'Professional Experience',
-      order: 3,
+      order: 4,
       included: true,
       state: 'base',
       evidence_ids: ['portfolio_work'],
@@ -313,41 +351,6 @@ export function buildPortfolioJobResume(
           evidence_ids: ['portfolio_work'],
           source_references: PORTFOLIO_SOURCE_REF,
           bullets: role.highlights.map((bullet, bulletIdx) => makeItem(bullet, bulletIdx)),
-        })),
-      },
-    },
-    {
-      item_id: randomUUID(),
-      kind: 'projects',
-      title: 'Technical Projects',
-      order: 4,
-      included: true,
-      state: 'base',
-      evidence_ids: ['portfolio_projects'],
-      source_references: PORTFOLIO_SOURCE_REF,
-      content: {
-        entries: pdfProjects.map((project, projIdx) => ({
-          item_id: randomUUID(),
-          name: project.name,
-          link: '',
-          organization: '',
-          location: '',
-          start_date: project.startDate,
-          end_date: normalizeEndDate(project.endDate),
-          field_ids: makeFieldIds([
-            'name',
-            'link',
-            'organization',
-            'location',
-            'start_date',
-            'end_date',
-          ]),
-          order: projIdx,
-          included: true,
-          state: 'base',
-          evidence_ids: ['portfolio_projects'],
-          source_references: PORTFOLIO_SOURCE_REF,
-          bullets: project.highlights.map((bullet, bulletIdx) => makeItem(bullet, bulletIdx)),
         })),
       },
     },

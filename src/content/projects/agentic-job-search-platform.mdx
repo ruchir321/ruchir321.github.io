@@ -41,7 +41,7 @@ draft: false
 ---
 
 import AgenticPlatformDiagram from '../../components/diagrams/AgenticPlatformDiagram.astro';
-import DiagramZoom from '../../components/islands/DiagramZoom';
+import DiagramZoom from '../../components/interactive/DiagramZoom.astro';
 
 ## Why job-search automation breaks trust
 
@@ -52,7 +52,6 @@ I built this self-hosted platform to handle job discovery and resume tailoring u
 Single-script prototypes fail once real rate limits, portal changes, and secret boundaries enter the picture. To stay maintainable, the codebase enforces a four-layer dependency graph across 18 Python packages (17 runtime packages plus 1 offline evaluation package) that removed 19 circular dependencies. Automated prose and screening checks, Linux-sandboxed PDF compilation, offline evaluations over 2,000+ scrubbed runs, and telemetry via Langfuse traces plus Prometheus and Grafana metrics keep production behavior observable and repeatable.
 
 <DiagramZoom
-  client:visible
   title="Agentic Job-Search and Resume Platform architecture"
   caption="Fixed-role LLM agents operate inside deterministic workflow stages backed by value-bound career provenance, Landlock-sandboxed PDF compilation, human approval gates, and shared telemetry."
 >

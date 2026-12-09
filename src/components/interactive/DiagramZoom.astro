@@ -1,0 +1,156 @@
+---
+interface Props {
+  title: string;
+  caption?: string;
+  class?: string;
+}
+
+const { title, caption, class: className = '' } = Astro.props;
+const uid = `diagram-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<figure
+  data-diagram-zoom=""
+  class:list={['my-8 border-t-2 border-rule-strong border-b border-b-rule-hairline', className]}
+>
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule-hairline py-2.5">
+    <span class="font-mono text-xs font-medium uppercase tracking-[0.1em] text-ink-muted">
+      {title}
+    </span>
+    <button
+      type="button"
+      data-diagram-expand=""
+      data-print-hide=""
+      class="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-sm border border-rule-hairline bg-transparent px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+    >
+      <svg
+        width="13"
+        height="13"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M15 3h6v6"></path>
+        <path d="M9 21H3v-6"></path>
+        <path d="m21 3-7 7"></path>
+        <path d="m3 21 7-7"></path>
+      </svg>
+      <span>Expand diagram</span>
+    </button>
+  </div>
+
+  <div data-diagram-source="" class="overflow-x-auto py-5">
+    <slot />
+  </div>
+
+  {caption && (
+    <figcaption class="border-t border-rule-hairline py-2.5 font-mono text-xs leading-relaxed text-ink-muted">
+      {caption}
+    </figcaption>
+  )}
+
+  <dialog
+    data-diagram-dialog=""
+    role="dialog"
+    aria-labelledby={`${uid}-title`}
+    aria-describedby={`${uid}-desc`}
+    class="editorial-dialog fixed top-1/2 left-1/2 m-0 max-h-[90vh] w-[min(94vw,68rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-sm border border-border-strong bg-bg-canvas p-0 text-ink-primary shadow-lg open:flex"
+  >
+    <div class="flex items-start justify-between gap-4 border-b border-rule-hairline px-5 py-4">
+      <div class="space-y-1">
+        <h2 id={`${uid}-title`} class="font-display text-xl font-medium text-ink-primary">
+          {title}
+        </h2>
+        <p
+          id={`${uid}-desc`}
+          class={caption ? 'text-xs leading-relaxed text-ink-muted' : 'sr-only'}
+        >
+          {caption ?? `Expanded view of ${title}`}
+        </p>
+      </div>
+      <button
+        type="button"
+        data-diagram-close=""
+        aria-label="Close expanded diagram"
+        class="shrink-0 cursor-pointer rounded-sm border border-rule-hairline bg-transparent px-3 py-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      >
+        Close
+      </button>
+    </div>
+
+    <div
+      tabindex="0"
+      role="region"
+      aria-label={`Expanded diagram: ${title}`}
+      class="flex-1 overflow-auto bg-bg-canvas p-6 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring-focus"
+    >
+      <div data-diagram-stage="" class="mx-auto w-full min-w-[32rem]"></div>
+    </div>
+  </dialog>
+</figure>
+
+<script>
+  const w = window as Window & { __portfolioDiagramZoomBound?: boolean };
+  if (!w.__portfolioDiagramZoomBound) {
+    w.__portfolioDiagramZoomBound = true;
+
+    const activeState = new WeakMap<
+      HTMLDialogElement,
+      { source: HTMLElement; movedNodes: Node[] }
+    >();
+
+    const restoreDiagram = (dialog: HTMLDialogElement) => {
+      const state = activeState.get(dialog);
+      if (state) {
+        for (const node of state.movedNodes) {
+          state.source.appendChild(node);
+        }
+        activeState.delete(dialog);
+      }
+      document.documentElement.classList.remove('overflow-hidden');
+    };
+
+    document.querySelectorAll<HTMLDialogElement>('[data-diagram-dialog]').forEach((dialog) => {
+      dialog.addEventListener('close', () => restoreDiagram(dialog));
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) {
+          dialog.close();
+        }
+      });
+    });
+
+    document.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+
+      const closeBtn = target.closest<HTMLButtonElement>('[data-diagram-close]');
+      if (closeBtn) {
+        const dialog = closeBtn.closest<HTMLDialogElement>('[data-diagram-dialog]');
+        dialog?.close();
+        return;
+      }
+
+      const expandBtn = target.closest<HTMLButtonElement>('[data-diagram-expand]');
+      if (!expandBtn) return;
+
+      const figure = expandBtn.closest<HTMLElement>('[data-diagram-zoom]');
+      const source = figure?.querySelector<HTMLElement>('[data-diagram-source]');
+      const dialog = figure?.querySelector<HTMLDialogElement>('[data-diagram-dialog]');
+      const stage = dialog?.querySelector<HTMLElement>('[data-diagram-stage]');
+      if (!source || !dialog || !stage || dialog.open) return;
+
+      // Move inline SVG into the dialog stage while open to avoid duplicate SVG defs/IDs.
+      const movedNodes = Array.from(source.childNodes);
+      for (const node of movedNodes) {
+        stage.appendChild(node);
+      }
+      activeState.set(dialog, { source, movedNodes });
+      dialog.showModal();
+      document.documentElement.classList.add('overflow-hidden');
+    });
+  }
+</script>

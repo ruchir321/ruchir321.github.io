@@ -1,0 +1,240 @@
+---
+export interface ProjectPreviewItem {
+  id: string;
+  title: string;
+  period: string;
+  role?: string;
+  summary: string;
+  impact?: string;
+  stack: string[];
+  domains: string[];
+  metrics: Array<{ label: string; value: string; context?: string }>;
+  href: string;
+  repoUrl?: string;
+  demoUrl?: string;
+  demoLabel?: string;
+}
+
+interface Props {
+  projects: ProjectPreviewItem[];
+}
+
+const { projects } = Astro.props;
+const serialized = JSON.stringify(projects).replace(/</g, '\\u003c');
+---
+
+<script id="project-preview-data" type="application/json" set:html={serialized} />
+<dialog
+  id="project-preview-dialog"
+  role="dialog"
+  aria-labelledby="project-preview-title"
+  aria-describedby="project-preview-summary"
+  class="editorial-dialog fixed top-1/2 left-1/2 m-0 max-h-[88vh] w-[min(94vw,44rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-sm border border-border-strong bg-bg-canvas p-0 text-ink-primary shadow-lg open:flex"
+>
+  <div class="flex items-start justify-between gap-4 border-b border-rule-hairline px-5 py-4 sm:px-6">
+    <div class="min-w-0 space-y-1">
+      <p
+        data-preview-meta=""
+        class="font-mono text-xs font-medium uppercase tracking-[0.1em] text-ink-muted tabular-nums"
+      ></p>
+      <h2
+        id="project-preview-title"
+        data-preview-title=""
+        class="font-display text-2xl leading-tight font-medium tracking-[-0.015em] text-ink-primary"
+      ></h2>
+    </div>
+    <button
+      type="button"
+      data-preview-close=""
+      aria-label="Close project quick preview"
+      class="shrink-0 cursor-pointer rounded-sm border border-rule-hairline bg-transparent px-3 py-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+    >
+      Close
+    </button>
+  </div>
+
+  <div class="flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
+    <p
+      id="project-preview-summary"
+      data-preview-summary=""
+      class="text-sm leading-relaxed text-ink-secondary sm:text-base"
+    ></p>
+
+    <dl
+      data-preview-metrics=""
+      class="hidden grid-cols-1 gap-x-6 gap-y-3 border-t-2 border-rule-strong border-b-[1.5px] border-b-rule-strong py-3.5 sm:grid-cols-3"
+    ></dl>
+
+    <div class="space-y-1">
+      <p class="font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">Stack</p>
+      <p
+        data-preview-stack=""
+        class="font-mono text-[0.8125rem] leading-relaxed text-ink-secondary"
+      ></p>
+    </div>
+  </div>
+
+  <div
+    data-preview-actions=""
+    class="flex flex-wrap items-center gap-3 border-t border-rule-hairline bg-bg-surface/60 px-5 py-4 sm:px-6"
+  ></div>
+</dialog>
+
+<script>
+  interface PreviewMetric {
+    label: string;
+    value: string;
+    context?: string;
+  }
+
+  interface PreviewItem {
+    id: string;
+    title: string;
+    period: string;
+    role?: string;
+    summary: string;
+    impact?: string;
+    stack: string[];
+    domains: string[];
+    metrics: PreviewMetric[];
+    href: string;
+    repoUrl?: string;
+    demoUrl?: string;
+    demoLabel?: string;
+  }
+
+  const w = window as Window & { __portfolioPreviewBound?: boolean };
+  if (!w.__portfolioPreviewBound) {
+    w.__portfolioPreviewBound = true;
+
+    const dataEl = document.getElementById('project-preview-data');
+    const dialog = document.getElementById('project-preview-dialog') as HTMLDialogElement | null;
+
+    if (dataEl && dialog) {
+      let items: PreviewItem[];
+      try {
+        items = JSON.parse(dataEl.textContent || '[]') as PreviewItem[];
+      } catch {
+        items = [];
+      }
+      const byId = new Map(items.map((item) => [item.id, item]));
+
+      const metaEl = dialog.querySelector<HTMLElement>('[data-preview-meta]');
+      const titleEl = dialog.querySelector<HTMLElement>('[data-preview-title]');
+      const summaryEl = dialog.querySelector<HTMLElement>('[data-preview-summary]');
+      const metricsEl = dialog.querySelector<HTMLElement>('[data-preview-metrics]');
+      const stackEl = dialog.querySelector<HTMLElement>('[data-preview-stack]');
+      const actionsEl = dialog.querySelector<HTMLElement>('[data-preview-actions]');
+      const closeBtn = dialog.querySelector<HTMLButtonElement>('[data-preview-close]');
+
+      const openPreview = (id: string) => {
+        const project = byId.get(id);
+        if (!project) return;
+
+        if (metaEl) {
+          metaEl.textContent = [project.period, project.role].filter(Boolean).join(' · ');
+        }
+        if (titleEl) {
+          titleEl.textContent = project.title;
+        }
+        if (summaryEl) {
+          summaryEl.textContent = project.impact ?? project.summary;
+        }
+
+        if (metricsEl) {
+          metricsEl.replaceChildren();
+          const topMetrics = project.metrics.slice(0, 3);
+          if (topMetrics.length > 0) {
+            metricsEl.classList.remove('hidden');
+            metricsEl.classList.add('grid');
+            for (const metric of topMetrics) {
+              const cell = document.createElement('div');
+              cell.className = 'flex flex-col gap-0.5';
+
+              const dt = document.createElement('dt');
+              dt.className = 'font-mono text-xs uppercase tracking-[0.08em] text-ink-muted';
+              dt.textContent = metric.label;
+
+              const dd = document.createElement('dd');
+              dd.className =
+                'font-display text-xl leading-tight font-medium tracking-[-0.015em] text-ink-primary tabular-nums';
+              dd.textContent = metric.value;
+
+              cell.appendChild(dt);
+              cell.appendChild(dd);
+              metricsEl.appendChild(cell);
+            }
+          } else {
+            metricsEl.classList.add('hidden');
+            metricsEl.classList.remove('grid');
+          }
+        }
+
+        if (stackEl) {
+          stackEl.textContent = project.stack.join(', ');
+        }
+
+        if (actionsEl) {
+          actionsEl.replaceChildren();
+
+          const primaryLink = document.createElement('a');
+          primaryLink.href = project.href;
+          primaryLink.className =
+            'inline-flex min-h-10 items-center justify-center gap-1.5 rounded-sm border border-accent-primary bg-accent-primary px-4 py-2 text-sm font-medium text-ink-on-accent transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-hover hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus';
+          primaryLink.textContent = 'Read full case study →';
+          actionsEl.appendChild(primaryLink);
+
+          if (project.repoUrl) {
+            const repoLink = document.createElement('a');
+            repoLink.href = project.repoUrl;
+            repoLink.target = '_blank';
+            repoLink.rel = 'noopener noreferrer';
+            repoLink.className =
+              'inline-flex min-h-10 items-center justify-center rounded-sm border border-border-strong bg-transparent px-4 py-2 text-sm font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus';
+            repoLink.textContent = 'View repository';
+            actionsEl.appendChild(repoLink);
+          }
+
+          if (project.demoUrl) {
+            const demoLink = document.createElement('a');
+            demoLink.href = project.demoUrl;
+            demoLink.target = '_blank';
+            demoLink.rel = 'noopener noreferrer';
+            demoLink.className =
+              'inline-flex min-h-10 items-center justify-center text-sm font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover';
+            demoLink.textContent = project.demoLabel ?? 'Open live demo';
+            actionsEl.appendChild(demoLink);
+          }
+        }
+
+        if (!dialog.open) {
+          dialog.showModal();
+          document.documentElement.classList.add('overflow-hidden');
+        }
+      };
+
+      dialog.addEventListener('close', () => {
+        document.documentElement.classList.remove('overflow-hidden');
+      });
+
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) {
+          dialog.close();
+        }
+      });
+
+      closeBtn?.addEventListener('click', () => dialog.close());
+
+      document.addEventListener('click', (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const trigger = target.closest<HTMLElement>('[data-project-preview]');
+        if (!trigger) return;
+        const id = trigger.dataset.projectPreview;
+        if (id) {
+          openPreview(id);
+        }
+      });
+    }
+  }
+</script>

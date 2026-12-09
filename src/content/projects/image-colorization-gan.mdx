@@ -1,0 +1,66 @@
+---
+title: 'Colorization of Black and White Images'
+summary: 'Compares CNN and conditional Pix2Pix GAN architectures in CIE LAB and RGB color spaces across 7,200 curated landscape images in TensorFlow. Pretrained MobileNetV2 Pix2Pix in LAB space achieved the lowest MSE (0.0107) and 26.87 dB PSNR at ~61 ms inference latency; published in IRJET (Vol. 8, Issue 10).'
+tier: 'lab'
+featured: false
+order: 10
+periodStart: '2020-08'
+periodEnd: '2021-05'
+publishedAt: 2021-10-27
+role: 'Co-author (BTech Capstone, K.J. Somaiya College of Engineering)'
+stack:
+  - 'Python'
+  - 'TensorFlow'
+  - 'MobileNetV2'
+  - 'DenseNet121'
+  - 'Pix2Pix GAN'
+  - 'CIE LAB'
+domains:
+  - 'Computer Vision'
+  - 'Deep Learning'
+  - 'Generative Models'
+metrics:
+  - label: 'Dataset'
+    value: '7,200 images'
+    context: 'Curated 256x256 nature and landscape corpus split 90% train and 10% test'
+  - label: 'Best LAB GAN'
+    value: '26.87 dB'
+    context: 'Pix2Pix MobileNetV2 (LAB): 0.0107 MSE and ~61 ms average inference time'
+  - label: 'Publication'
+    value: 'IRJET V8 I10'
+    context: 'Published Oct 2021 (pp. 1478-1484, e-ISSN 2395-0056)'
+demoUrl: 'https://www.irjet.net/archives/V8/i10/IRJET-V8I10231.pdf'
+architectureSummary: 'Modified 5-layer U-Net Pix2Pix conditional GAN replacing the encoder with ImageNet-pretrained MobileNetV2 and DenseNet121 backbones, trained with adversarial binary cross-entropy plus L1 loss (lambda = 100) to predict CIE LAB a/b channels from grayscale lightness L.'
+draft: false
+---
+
+## Problem and color-space formulation
+
+Manual photo colorization in image editors is slow and labor-intensive. Predicting raw RGB channels directly is hard to stabilize, so we framed grayscale colorization in **CIE LAB color space**: the single lightness channel (`L`, normalized from `[0, 100]`) is the model input, while the network predicts the two chrominance channels (`a` and `b`, normalized to `[-1, 1]` via `tanh`). Recombining `L` with predicted `a, b` preserves sharp image structure while constraining the color prediction problem.
+
+Completed as an undergraduate engineering capstone at K.J. Somaiya College of Engineering (University of Mumbai) and published in the _International Research Journal of Engineering and Technology (IRJET)_, Vol. 8, Issue 10 (Oct 2021, pp. 1478–1484).
+
+## Architectures compared
+
+We curated **7,200 RGB nature and landscape images** (beaches, forests, fields, lakes, waterfalls, and mountains), filtered out grayscale, washed-out, or overly cluttered frames, resized them to `256x256`, and split them 90% train / 10% test in TensorFlow:
+
+1. **Baseline Custom CNN (~231k params, LAB)**: Encoder-decoder CNN trained with MSE loss for 150 epochs (Adam `lr = 1e-3`, decayed to `1e-4` after epoch 100, batch size 32).
+2. **Inception-ResNet-v2 CNN (~6.5M params, LAB)**: Fuses ImageNet `1001x1x1` embeddings with encoder features prior to upsampling.
+3. **Pix2Pix Conditional GAN with MobileNetV2 / DenseNet121 (LAB and RGB)**: Modified U-Net generator reduced from 8 to 5 downsampling/upsampling stages with pretrained ImageNet encoders and PatchGAN discriminator, trained for 100 epochs (batch size 16, Adam `lr = 2e-4`, `beta1 = 0.5`) optimizing adversarial loss plus `L1` loss (`lambda = 100`).
+
+## Quantitative results
+
+| Model                     | Color Space | MSE          | PSNR (dB)    | Avg Inference Time |
+| ------------------------- | ----------- | ------------ | ------------ | ------------------ |
+| Baseline CNN              | LAB         | `0.0120`     | `26.443`     | `~56 ms`           |
+| Inception-ResNet-v2 CNN   | LAB         | `0.0121`     | `26.630`     | `~159 ms`          |
+| **Pix2Pix + MobileNetV2** | **LAB**     | **`0.0107`** | **`26.870`** | **`~61 ms`**       |
+| Pix2Pix + DenseNet121     | LAB         | `0.0108`     | `26.872`     | `~117 ms`          |
+| Pix2Pix + MobileNetV2     | RGB         | `0.0289`     | `22.590`     | `~53 ms`           |
+| Pix2Pix + DenseNet121     | RGB         | `0.0237`     | `23.725`     | `~103 ms`          |
+
+## Findings
+
+- **LAB outperformed RGB decisively**: Pix2Pix models trained directly in RGB required roughly twice the training effort and introduced visible corner and grid artifacts (`22.59–23.73 dB` PSNR), whereas LAB models achieved `26.87 dB` PSNR with clean natural tones.
+- **MobileNetV2 gave the best accuracy-to-speed balance**: MobileNetV2 matched DenseNet121 on MSE (`0.0107` vs. `0.0108`) and PSNR (`26.870` vs. `26.872 dB`) while running in roughly half the inference time (`~61 ms` vs. `~117 ms`).
+- **Qualitative evaluation matters alongside MSE/PSNR**: Plausible sky or foliage colors that differ from ground truth can score worse on pixelwise MSE despite looking natural, so visual inspection on held-out landscapes was paired with quantitative benchmarks.

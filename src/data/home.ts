@@ -28,34 +28,38 @@ export const HOME_HERO = {
   headlineEmphasis: 'built for real decisions.',
   headline: 'AI and machine learning systems built for real decisions.',
   pitch:
-    'I am Ruchir Attri, a Toronto-based engineer with 3+ years of hands-on machine learning and AI work across CIBC and Accenture, alongside independent LLM systems. I hold a Master of Business Analytics from UBC Sauder School of Business and a BTech in Electronics and Telecommunication Engineering from the University of Mumbai. My work turns messy enterprise and civic data into explainable models and AI tools with explicit guardrails and auditable outputs.',
+    'I am Ruchir Attri, a Toronto-based engineer with 3+ years of machine learning and AI experience across CIBC, Accenture, and independent LLM systems. I hold a Master of Business Analytics from UBC Sauder and turn messy enterprise and civic data into explainable models and auditable AI tools.',
   actions: [
-    { label: 'Explore selected work', href: '#selected-work', variant: 'primary' },
-    { label: 'Read full resume', href: '/resume/', variant: 'primary' },
+    { label: 'Explore projects', href: '/projects/', variant: 'primary' },
+    { label: 'Read resume', href: '/resume/', variant: 'primary' },
     {
       label: 'Download resume PDF',
       href: '/assets/pdf/Resume_Ruchir_Attri.pdf',
       variant: 'secondary',
       download: 'Resume_Ruchir_Attri.pdf',
     },
-    { label: 'Email Ruchir', href: 'mailto:ruchir.attri99@gmail.com', variant: 'secondary' },
   ] satisfies HomeAction[],
+} as const;
+
+export const HOME_CTA = {
+  eyebrow: 'Open to opportunities · Canada',
+  title: 'Looking for my next AI, ML, or Data Systems role',
+  description:
+    'Based in Toronto and open to AI Engineering, Applied Machine Learning, Data Science, and Analytics roles across Canada. Reach out directly if your team builds production AI or decision systems.',
 } as const;
 
 export const HOME_SELECTED_WORK = {
   eyebrow: '01 · Portfolio',
   title: 'Selected work',
   intro:
-    'Three independent projects built to turn complex data into usable tools for real people, backed by measurable outcomes and transparent verification.',
-  archivePointer:
-    'Six additional case studies and graduate analytics projects live in the Projects archive. For smaller experiments and complete public repository history, visit GitHub.',
+    'Three recent builds with measurable outcomes. Open a quick peek or jump into the full case study.',
 } as const;
 
 export const HOME_BACKGROUND = {
   eyebrow: '02 · Career',
   title: 'Background',
   intro:
-    'Enterprise machine learning in banking and global consulting, backed by graduate business analytics and engineering degrees.',
+    'Enterprise ML in banking and consulting, backed by UBC Sauder MBAN and Mumbai BTech degrees.',
   experience: [
     {
       organization: 'CIBC',
@@ -63,7 +67,7 @@ export const HOME_BACKGROUND = {
       location: 'Toronto, ON',
       period: 'Sep 2024 to Dec 2024',
       summary:
-        'Built a 250+ variable customer dataset by joining 14 million CIBC client records with external demographic and payments data, then used explainable predictive models (SHAP) so marketing leaders could act on credit acquisition and retention drivers.',
+        'Joined 14M client records into a 250+ feature dataset and built SHAP-explainable credit acquisition and retention classifiers.',
     },
     {
       organization: 'Accenture',
@@ -71,7 +75,7 @@ export const HOME_BACKGROUND = {
       location: 'Bengaluru, India',
       period: 'Jul 2021 to Jul 2023',
       summary:
-        'Raised sensitive-data detection accuracy by 60% for Fortune 500 governance clients by pairing spaCy and BERT NLP models with custom pattern rules, and automated enterprise reporting across 10+ client data platforms. Cut monthly AWS spend by an estimated $3,000 through compute and storage restructuring. Lifted velocity by 50% as Scrum master for an 8-person engineering and data science team, and coordinated cross-functional delivery across India and Costa Rica teams.',
+        'Lifted sensitive-data detection accuracy 60% with spaCy + BERT, cut ~$3K/mo AWS spend, and raised 8-person team velocity 50%.',
     },
   ] satisfies BackgroundExperienceItem[],
   education: [
@@ -81,8 +85,7 @@ export const HOME_BACKGROUND = {
       location: 'Vancouver, BC',
       period: 'Aug 2023 to Sep 2024',
       gpa: '3.8 / 4.0',
-      summary:
-        'Graduate training in applied machine learning, forecasting, data management, and business analytics programming.',
+      summary: 'Applied machine learning, forecasting, data management, and decision optimization.',
     },
     {
       institution: 'University of Mumbai',
@@ -90,24 +93,14 @@ export const HOME_BACKGROUND = {
       location: 'Mumbai, India',
       period: 'Jul 2017 to Jul 2021',
       gpa: '8.45 / 10',
-      summary:
-        'Undergraduate engineering foundation in algorithms, data structures, neural networks, and big data analytics.',
+      summary: 'Algorithms, neural networks, computer vision, and big data analytics.',
     },
   ] satisfies BackgroundEducationItem[],
 } as const;
 
-export const HOME_CTA = {
-  eyebrow: '03 · Contact',
-  title: 'Next role',
-  description:
-    'I am based in Toronto and open to AI Engineering, Applied Machine Learning, Data Science, and Analytics roles across Canada. If your team builds production AI systems or applied machine learning for business decisions, reach out directly.',
-} as const;
-
-export const PROJECTS_ARCHIVE = {
-  eyebrow: 'Archive',
+export const PROJECTS_PAGE = {
   title: 'Projects',
   intro:
-    'Independent software builds and earlier graduate analytics work, each framed around the problem solved and its verified outcome.',
-  githubNote:
-    'This archive curates nine documented projects. For smaller experiments and full public repository history, browse GitHub.',
+    'Independent software builds, civic open-data tools, and graduate analytics studies, each framed around the problem solved and its verified outcome.',
+  closingNote: 'Looking for more? Check out the rest of my work on',
 } as const;

@@ -18,7 +18,14 @@ const DIAGRAM_ROUTES = [
   '/projects/freight-flow/',
 ];
 
-const ROUTES = ['/', '/projects/', ...DIAGRAM_ROUTES, '/resume/', '/design-system/'];
+const ROUTES = [
+  '/',
+  '/projects/',
+  ...DIAGRAM_ROUTES,
+  '/projects/image-colorization-gan/',
+  '/resume/',
+  '/design-system/',
+];
 
 const VIEWPORTS = [
   { name: 'desktop', width: 1440, height: 900 },
@@ -40,6 +47,7 @@ const MIME_TYPES = {
   '.avif': 'image/avif',
   '.woff2': 'font/woff2',
   '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
   '.md': 'text/markdown; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8',
@@ -289,6 +297,12 @@ async function measureHomeLabPerformance(browser, baseUrl) {
       );
     }
 
+    if (metrics.jsDecodedBytes > 25 * 1024) {
+      failures.push(
+        `perf/home: decoded JS budget exceeded (${metrics.jsDecodedBytes} B > 25600 B)`,
+      );
+    }
+
     return {
       failures,
       metrics: {
@@ -468,7 +482,7 @@ async function runInteractiveChecks(browser, baseUrl) {
 
     // 2. CommandPalette (Ctrl+K) + Pagefind search for CKAN
     await page.keyboard.press('Control+k');
-    const dialog = page.locator('[role="dialog"]');
+    const dialog = page.locator('dialog[open]').first();
     await dialog.waitFor({ state: 'visible', timeout: 5000 });
 
     const searchInput = page.locator('#command-palette-input');
@@ -482,6 +496,27 @@ async function runInteractiveChecks(browser, baseUrl) {
 
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden', timeout: 5000 });
+
+    // 2b. Home Quick-peek native <dialog> + open-dialog axe check
+    const homePeekBtn = page.locator('[data-project-preview]').first();
+    await homePeekBtn.waitFor({ state: 'visible', timeout: 5000 });
+    await homePeekBtn.click();
+    await dialog.waitFor({ state: 'visible', timeout: 5000 });
+    await runAxeCheck(page, baseUrl, 'interactive/project-preview-open', failures);
+    await page.getByRole('button', { name: /Close project quick preview/i }).click();
+    await dialog.waitFor({ state: 'hidden', timeout: 5000 });
+
+    // 2c. Projects domain filter tabs
+    await page.goto(`${baseUrl}/projects/`, { waitUntil: 'networkidle' });
+    const allCardCount = await page.locator('[data-project-card]:not(.hidden)').count();
+    await page.locator('[data-filter-btn="featured"]').click();
+    const featuredCardCount = await page.locator('[data-project-card]:not(.hidden)').count();
+    if (allCardCount < 10 || featuredCardCount < 1 || featuredCardCount >= allCardCount) {
+      failures.push(
+        `interactive/projects-filter: unexpected counts (all=${allCardCount}, featured=${featuredCardCount})`,
+      );
+    }
+    await page.locator('[data-filter-btn="all"]').click();
 
     // 3. Resume Markdown endpoint + CopyMarkdownControl
     await page.goto(`${baseUrl}/resume/`, { waitUntil: 'networkidle' });

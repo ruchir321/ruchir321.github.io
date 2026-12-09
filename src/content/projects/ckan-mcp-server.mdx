@@ -38,7 +38,7 @@ draft: false
 ---
 
 import CkanMcpDiagram from '../../components/diagrams/CkanMcpDiagram.astro';
-import DiagramZoom from '../../components/islands/DiagramZoom';
+import DiagramZoom from '../../components/interactive/DiagramZoom.astro';
 
 ## Why civic open data stays out of reach
 
@@ -49,7 +49,6 @@ CKAN MCP Server removes that barrier. Anyone using an AI assistant can ask plain
 Connecting language models to live municipal portals introduces real failure modes: bloated tool lists crowd context limits, and unverified documentation links create server-side request forgery (SSRF) risks. Maintained from the `ondics/ckan-mcp-server` fork (MPL-2.0) and upgraded to Python 3.13+ on FastMCP 3.4+, the server handles those constraints through 8 read-only default tools (with 8 additional tools gated behind an opt-in flag), a guided four-step lookup sequence (discover, inspect, query, ground), a network-safe web and PDF reader with built-in BM25 ranking, and 78 offline automated tests.
 
 <DiagramZoom
-  client:visible
   title="CKAN MCP Server v1.3.0 request and grounding flow"
   caption="An MCP client follows the progressively disclosed Agent Skill across 8 read-only default tools, querying the CKAN Action API and grounding definitions through an SSRF-hardened crawler and built-in BM25 scorer."
 >
