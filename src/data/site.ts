@@ -20,6 +20,7 @@ export const SITE = {
   nav: [
     { label: 'Home', href: '/' },
     { label: 'Projects', href: '/projects/' },
+    { label: 'Writing', href: '/writing/' },
     { label: 'Resume', href: '/resume/' },
   ] satisfies NavItem[],
   socials: [

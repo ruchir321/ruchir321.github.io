@@ -3,14 +3,16 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node
 import { createServer } from 'node:http';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
-import { HOME_HERO, PROJECTS_PAGE } from '../src/data/home.ts';
+import { HOME_HERO, PROJECTS_PAGE, WRITING_PAGE } from '../src/data/home.ts';
 import { SITE } from '../src/data/site.ts';
 import { compareProjectPeriodsDesc, formatProjectPeriod } from '../src/utils/period.ts';
+import { formatWritingDate } from '../src/utils/writing.ts';
 
 const ROOT_DIR = process.cwd();
 const DIST_DIR = resolve(ROOT_DIR, 'dist');
 const OG_OUT_DIR = resolve(DIST_DIR, 'og');
 const PROJECTS_DIR = resolve(ROOT_DIR, 'src/content/projects');
+const WRITING_DIR = resolve(ROOT_DIR, 'src/content/writing');
 
 const FONT_ASSETS = {
   '/fonts/newsreader.woff2': resolve(
@@ -170,7 +172,7 @@ function loadCollection(baseDir) {
     .filter((entry) => entry.data.draft !== true);
 }
 
-function buildCardSpecs(projects) {
+function buildCardSpecs(projects, writing) {
   const flagshipCount = projects.filter((p) => p.data.tier === 'flagship').length;
   const labCount = projects.filter((p) => p.data.tier === 'lab').length;
 
@@ -182,7 +184,7 @@ function buildCardSpecs(projects) {
       title: HOME_HERO.headline,
       subtitle: SITE.description,
       metaLine: 'Agentic Systems · Model Context Protocol · NLP · Data Systems',
-      footerMeta: 'Projects · Resume',
+      footerMeta: 'Projects · Writing · Resume',
     },
     {
       outPath: join(OG_OUT_DIR, 'projects.png'),
@@ -192,6 +194,15 @@ function buildCardSpecs(projects) {
       subtitle: PROJECTS_PAGE.intro,
       metaLine: 'Agentic Systems · Civic Open Data · Applied ML · Optimization',
       footerMeta: '/projects/',
+    },
+    {
+      outPath: join(OG_OUT_DIR, 'writing.png'),
+      eyebrow: `Writing · ${SITE.location}`,
+      topMeta: `${writing.length} ${writing.length === 1 ? 'Article' : 'Articles'}`,
+      title: 'Engineering Notes & Architecture Writeups',
+      subtitle: WRITING_PAGE.intro,
+      metaLine: 'Multi-Agent Systems · Production ML · Software Architecture',
+      footerMeta: '/writing/',
     },
     {
       outPath: join(OG_OUT_DIR, 'resume.png'),
@@ -225,6 +236,22 @@ function buildCardSpecs(projects) {
       subtitle: String(project.data.summary ?? ''),
       metaLine: stack.slice(0, 5).map(String).join(' · '),
       footerMeta: `${primaryDomain} · /projects/${project.id}/`,
+    });
+  }
+
+  for (const post of writing) {
+    const tags = Array.isArray(post.data.tags) ? post.data.tags : [];
+    const rawDate = post.data.publishedAt ? new Date(String(post.data.publishedAt)) : null;
+    const dateLabel = rawDate && !Number.isNaN(rawDate.valueOf()) ? formatWritingDate(rawDate) : '';
+
+    cards.push({
+      outPath: join(OG_OUT_DIR, 'writing', `${post.id}.png`),
+      eyebrow: 'Engineering Note',
+      topMeta: dateLabel,
+      title: String(post.data.title ?? post.id),
+      subtitle: String(post.data.description ?? ''),
+      metaLine: tags.slice(0, 5).map(String).join(' · '),
+      footerMeta: `/writing/${post.id}/`,
     });
   }
 
@@ -484,8 +511,13 @@ async function main() {
   const projects = loadCollection(PROJECTS_DIR).sort((a, b) =>
     compareProjectPeriodsDesc(a.data, b.data),
   );
+  const writing = loadCollection(WRITING_DIR).sort((a, b) => {
+    const aTime = new Date(String(a.data.publishedAt ?? 0)).valueOf();
+    const bTime = new Date(String(b.data.publishedAt ?? 0)).valueOf();
+    return bTime - aTime;
+  });
 
-  const cards = buildCardSpecs(projects);
+  const cards = buildCardSpecs(projects, writing);
   const { server, baseUrl } = await startLocalServer();
   const executablePath = resolveBrowserExecutable();
 

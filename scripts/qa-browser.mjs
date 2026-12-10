@@ -1,5 +1,5 @@
 /* global document, window, localStorage, fetch, performance, PerformanceObserver, URL */
-import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { extname, join, resolve, sep } from 'node:path';
@@ -18,11 +18,28 @@ const DIAGRAM_ROUTES = [
   '/projects/freight-flow/',
 ];
 
+function discoverWritingRoutes() {
+  const writingDistDir = join(DIST_DIR, 'writing');
+  if (!existsSync(writingDistDir)) {
+    return [];
+  }
+  const routes = [];
+  for (const entry of readdirSync(writingDistDir)) {
+    const fullPath = join(writingDistDir, entry);
+    if (statSync(fullPath).isDirectory() && existsSync(join(fullPath, 'index.html'))) {
+      routes.push(`/writing/${entry}/`);
+    }
+  }
+  return routes.sort();
+}
+
 const ROUTES = [
   '/',
   '/projects/',
   ...DIAGRAM_ROUTES,
   '/projects/image-colorization-gan/',
+  '/writing/',
+  ...discoverWritingRoutes(),
   '/resume/',
   '/design-system/',
 ];

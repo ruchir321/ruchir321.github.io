@@ -135,3 +135,9 @@ export const PROJECTS_PAGE = {
     'Independent software builds, civic open-data tools, and applied ML research, each framed around the problem solved and its verified outcome.',
   closingNote: 'Looking for more? Check out the rest of my work on',
 } as const;
+
+export const WRITING_PAGE = {
+  title: 'Writing',
+  intro:
+    'Engineering notes on multi-agent orchestration, production ML pipelines, and systems architecture.',
+} as const;

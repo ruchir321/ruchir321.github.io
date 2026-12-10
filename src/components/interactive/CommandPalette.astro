@@ -111,7 +111,7 @@ const renderDialog = mode === 'full' || mode === 'dialog-only';
       <input
         id="command-palette-input"
         type="search"
-        placeholder="Search projects, resume, or run a command..."
+        placeholder="Search projects, writing, resume, or run a command..."
         autocomplete="off"
         class="w-full rounded-sm bg-transparent px-1.5 py-1.5 text-sm text-ink-primary placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
       />
@@ -301,6 +301,14 @@ const renderDialog = mode === 'full' || mode === 'dialog-only';
           hint: '/projects/',
           keywords: 'work case studies flagship',
           run: () => navigate('/projects/'),
+        },
+        {
+          id: 'nav-writing',
+          group: 'Navigation',
+          label: 'Writing',
+          hint: '/writing/',
+          keywords: 'articles essays blog notes engineering',
+          run: () => navigate('/writing/'),
         },
         {
           id: 'nav-resume',

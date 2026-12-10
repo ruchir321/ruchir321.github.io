@@ -1,0 +1,66 @@
+---
+import { getCollection } from 'astro:content';
+import EditorialList from '../../components/primitives/EditorialList.astro';
+import EditorialRow from '../../components/primitives/EditorialRow.astro';
+import { WRITING_PAGE } from '../../data/home';
+import { SITE } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatWritingDate, resolveReadingTime } from '../../utils/writing';
+
+const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
+);
+
+const writingJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Writing', item: `${SITE.url}/writing/` },
+  ],
+};
+---
+
+<BaseLayout
+  title={`Writing | ${SITE.name}`}
+  description={WRITING_PAGE.intro}
+  ogImage="/og/writing.png"
+  jsonLd={writingJsonLd}
+>
+  <header class="space-y-3">
+    <h1 class="font-display text-3xl leading-tight font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl">
+      {WRITING_PAGE.title}
+    </h1>
+    <p class="max-w-2xl text-base leading-relaxed text-ink-secondary">{WRITING_PAGE.intro}</p>
+  </header>
+
+  <section class="mt-8" aria-label="Published articles">
+    {posts.length > 0 ? (
+      <EditorialList ariaLabel="Articles">
+        {posts.map((post) => {
+          const dateLabel = formatWritingDate(post.data.publishedAt);
+          const readingTime = resolveReadingTime(post.data.readingTime, post.body);
+          const subtitle = post.data.tags.length > 0 ? post.data.tags.join(' · ') : undefined;
+
+          return (
+            <EditorialRow
+              href={`/writing/${post.id}/`}
+              meta={dateLabel}
+              title={post.data.title}
+              titleAs="h2"
+              subtitle={subtitle}
+              description={post.data.description}
+              trailing={readingTime}
+            />
+          );
+        })}
+      </EditorialList>
+    ) : (
+      <div class="border-t-2 border-b-2 border-rule-strong py-8">
+        <p class="text-sm leading-relaxed text-ink-secondary">
+          No published articles yet. Check back soon.
+        </p>
+      </div>
+    )}
+  </section>
+</BaseLayout>
