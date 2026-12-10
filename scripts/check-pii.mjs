@@ -21,6 +21,7 @@ const SKIP_EXTENSIONS = new Set([
   '.otf',
   '.eot',
   '.wasm',
+  '.bin',
   '.pf_fragment',
   '.pf_index',
   '.pf_meta',

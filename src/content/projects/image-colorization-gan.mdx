@@ -30,9 +30,18 @@ metrics:
     value: 'IRJET V8 I10'
     context: 'Published Oct 2021 (pp. 1478-1484, e-ISSN 2395-0056)'
 demoUrl: 'https://www.irjet.net/archives/V8/i10/IRJET-V8I10231.pdf'
+repoUrl: 'https://github.com/ruchir321/image-colorization-lab'
 architectureSummary: 'Modified 5-layer U-Net Pix2Pix conditional GAN replacing the encoder with ImageNet-pretrained MobileNetV2 and DenseNet121 backbones, trained with adversarial binary cross-entropy plus L1 loss (lambda = 100) to predict CIE LAB a/b channels from grayscale lightness L.'
 draft: false
 ---
+
+import ColorizationLab from '../../components/interactive/ColorizationLab.astro';
+
+## Interactive browser lab
+
+Run clean-room TensorFlow.js builds of both the **Pix2Pix + MobileNetV2 (LAB)** generator and the **231,682-parameter Baseline Custom CNN (LAB)** directly in your browser. All tensor inference executes locally on your device via WebGL2 (with automatic CPU fallback) with zero backend servers, zero API keys, and six strictly held-out CC0 nature test scenes.
+
+<ColorizationLab />
 
 ## Problem and color-space formulation
 

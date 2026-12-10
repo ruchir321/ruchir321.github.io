@@ -4,17 +4,21 @@ All direct dependencies are pinned to exact versions in `package.json`, installe
 
 ## Direct runtime and build dependencies
 
-| Package                                  | Version  | Published  | License | SLSA provenance | Install scripts | Justification                                                 |
-| ---------------------------------------- | -------- | ---------- | ------- | --------------- | --------------- | ------------------------------------------------------------- |
-| `astro`                                  | `7.4.13` | 2026-11-18 | MIT     | SLSA            | none            | Static site generator with native CSP and Content Layer       |
-| `@astrojs/mdx`                           | `8.1.6`  | 2026-11-13 | MIT     | SLSA            | none            | Authoring format for project case studies                     |
-| `@astrojs/sitemap`                       | `3.7.6`  | 2026-11-18 | MIT     | SLSA            | none            | Static sitemap generation with `/design-system/` excluded     |
-| `@astrojs/rss`                           | `4.0.19` | 2026-06-30 | MIT     | SLSA            | none            | RSS feed generation for flagship project entries              |
-| `tailwindcss`                            | `4.3.5`  | 2026-11-06 | MIT     | SLSA            | none            | CSS utility compiler for design tokens and layout             |
-| `@tailwindcss/vite`                      | `4.3.5`  | 2026-11-06 | MIT     | SLSA            | none            | Vite integration for Tailwind CSS v4                          |
-| `@fontsource-variable/newsreader`        | `5.3.0`  | 2026-07-19 | OFL-1.1 | SLSA            | none            | Self-hosted variable serif display typeface                   |
-| `@fontsource-variable/plus-jakarta-sans` | `5.3.0`  | 2026-07-19 | OFL-1.1 | SLSA            | none            | Self-hosted variable UI and body sans typeface                |
-| `@fontsource-variable/jetbrains-mono`    | `5.3.0`  | 2026-07-19 | OFL-1.1 | SLSA            | none            | Self-hosted variable monospace typeface for code and metadata |
+| Package                                  | Version  | Published  | License    | SLSA provenance | Install scripts | Justification                                                          |
+| ---------------------------------------- | -------- | ---------- | ---------- | --------------- | --------------- | ---------------------------------------------------------------------- |
+| `astro`                                  | `7.4.13` | 2026-11-18 | MIT        | SLSA            | none            | Static site generator with native CSP and Content Layer                |
+| `@astrojs/mdx`                           | `8.1.6`  | 2026-11-13 | MIT        | SLSA            | none            | Authoring format for project case studies                              |
+| `@astrojs/sitemap`                       | `3.7.6`  | 2026-11-18 | MIT        | SLSA            | none            | Static sitemap generation with `/design-system/` excluded              |
+| `@astrojs/rss`                           | `4.0.19` | 2026-06-30 | MIT        | SLSA            | none            | RSS feed generation for flagship project entries                       |
+| `tailwindcss`                            | `4.3.5`  | 2026-11-06 | MIT        | SLSA            | none            | CSS utility compiler for design tokens and layout                      |
+| `@tailwindcss/vite`                      | `4.3.5`  | 2026-11-06 | MIT        | SLSA            | none            | Vite integration for Tailwind CSS v4                                   |
+| `@fontsource-variable/newsreader`        | `5.3.0`  | 2026-07-19 | OFL-1.1    | SLSA            | none            | Self-hosted variable serif display typeface                            |
+| `@fontsource-variable/plus-jakarta-sans` | `5.3.0`  | 2026-07-19 | OFL-1.1    | SLSA            | none            | Self-hosted variable UI and body sans typeface                         |
+| `@fontsource-variable/jetbrains-mono`    | `5.3.0`  | 2026-07-19 | OFL-1.1    | SLSA            | none            | Self-hosted variable monospace typeface for code and metadata          |
+| `@tensorflow/tfjs-core`                  | `4.22.0` | 2024-10-21 | Apache-2.0 | none            | none            | Lazy-loaded client-side tensor runtime for CIE LAB colorization lab    |
+| `@tensorflow/tfjs-converter`             | `4.22.0` | 2024-10-21 | Apache-2.0 | none            | none            | Lazy-loaded TF.js GraphModel loader for quantized colorization weights |
+| `@tensorflow/tfjs-backend-webgl`         | `4.22.0` | 2024-10-21 | Apache-2.0 | none            | none            | Lazy-loaded WebGL2 GPU inference backend (zero WASM / zero CSP change) |
+| `@tensorflow/tfjs-backend-cpu`           | `4.22.0` | 2024-10-21 | Apache-2.0 | none            | none            | Lazy-loaded CPU fallback backend when WebGL2 is unavailable            |
 
 ## Direct development dependencies
 

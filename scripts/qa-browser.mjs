@@ -53,6 +53,7 @@ const MIME_TYPES = {
   '.xml': 'application/xml; charset=utf-8',
   '.pdf': 'application/pdf',
   '.wasm': 'application/wasm',
+  '.bin': 'application/octet-stream',
   '.pf_fragment': 'application/octet-stream',
   '.pf_index': 'application/octet-stream',
   '.pf_meta': 'application/octet-stream',
@@ -648,6 +649,74 @@ async function runInteractiveChecks(browser, baseUrl) {
     await dialog.waitFor({ state: 'visible', timeout: 5000 });
     await page.getByRole('button', { name: /Close expanded diagram/i }).click();
     await dialog.waitFor({ state: 'hidden', timeout: 5000 });
+
+    // 6. Client-side ColorizationLab on /projects/image-colorization-gan/
+    const modelRequestsBeforeClick = [];
+    const trackModelRequest = (request) => {
+      if (request.url().includes('/models/colorization/')) {
+        modelRequestsBeforeClick.push(request.url());
+      }
+    };
+    page.on('request', trackModelRequest);
+    await page.goto(`${baseUrl}/projects/image-colorization-gan/`, { waitUntil: 'networkidle' });
+    page.off('request', trackModelRequest);
+
+    if (modelRequestsBeforeClick.length > 0) {
+      failures.push(
+        `interactive/colorization-lab: weights fetched before opt-in click (${modelRequestsBeforeClick.join(', ')})`,
+      );
+    }
+
+    const colorizeLab = page.locator('[data-colorization-lab]');
+    await colorizeLab.scrollIntoViewIfNeeded();
+    await colorizeLab.waitFor({ state: 'visible', timeout: 5000 });
+
+    await page.locator('[data-colorize-run]').click();
+    await page.waitForFunction(
+      () => {
+        const el = document.querySelector('[data-colorization-lab]');
+        return el?.getAttribute('data-lab-ready') === 'true';
+      },
+      null,
+      { timeout: 60000 },
+    );
+
+    const ganStats = await page.evaluate(() => {
+      const el = document.querySelector('[data-colorization-lab]');
+      return {
+        model: document.querySelector('[data-metric-model]')?.textContent?.trim() ?? '',
+        psnr: document.querySelector('[data-metric-psnr]')?.textContent?.trim() ?? '',
+        mse: document.querySelector('[data-metric-mse]')?.textContent?.trim() ?? '',
+        meanChroma: Number(el?.getAttribute('data-lab-mean-chroma') ?? '0'),
+      };
+    });
+
+    if (
+      !ganStats.model.includes('Pix2Pix') ||
+      !ganStats.psnr.includes('dB') ||
+      !Number.isFinite(ganStats.meanChroma) ||
+      ganStats.meanChroma < 2.0
+    ) {
+      failures.push(
+        `interactive/colorization-lab(pix2pix): invalid inference metrics (${JSON.stringify(ganStats)})`,
+      );
+    }
+
+    // Switch to Baseline CNN and verify second model executes cleanly
+    await page.locator('[data-colorize-model="baseline-cnn"]').click();
+    await page.waitForFunction(
+      () => {
+        const modelText = document.querySelector('[data-metric-model]')?.textContent?.trim() ?? '';
+        const statusText =
+          document.querySelector('[data-colorize-status]')?.textContent?.trim() ?? '';
+        return modelText.includes('Baseline CNN') && statusText.startsWith('Ready');
+      },
+      null,
+      { timeout: 60000 },
+    );
+
+    await page.locator('[data-compare-mode="pred-gt"]').click();
+    await runAxeCheck(page, baseUrl, 'interactive/colorization-lab-active', failures);
 
     const cspViolations = await collectCspViolations(page);
     for (const csp of cspViolations) {

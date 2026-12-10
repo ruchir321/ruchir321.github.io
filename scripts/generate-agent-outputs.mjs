@@ -138,6 +138,12 @@ function cleanMdxChunk(text) {
     return title ? [`> **${title}**`, ...bodyLines].join('\n') : bodyLines.join('\n');
   });
 
+  // Convert ColorizationLab interactive sandbox into a concise plain-Markdown note
+  out = out.replace(
+    /<ColorizationLab\b[^>]*\/>/g,
+    '> **Interactive browser lab:** Client-side TensorFlow.js sandbox comparing clean-room CIE LAB Pix2Pix + MobileNetV2 and Baseline Custom CNN models across six held-out CC0 nature test samples at 256x256 (WebGL2/CPU, zero backend, view-only).',
+  );
+
   // Convert Divider JSX tags into Markdown rules
   out = out.replace(/<Divider\b[^>]*\/>/g, '---');
 

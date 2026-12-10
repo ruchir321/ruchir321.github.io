@@ -28,6 +28,10 @@
     "@fontsource-variable/newsreader": "5.3.0",
     "@fontsource-variable/plus-jakarta-sans": "5.3.0",
     "@tailwindcss/vite": "4.3.5",
+    "@tensorflow/tfjs-backend-cpu": "4.22.0",
+    "@tensorflow/tfjs-backend-webgl": "4.22.0",
+    "@tensorflow/tfjs-converter": "4.22.0",
+    "@tensorflow/tfjs-core": "4.22.0",
     "astro": "7.4.13",
     "tailwindcss": "4.3.5"
   },
