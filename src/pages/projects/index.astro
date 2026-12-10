@@ -3,7 +3,8 @@ import { getCollection } from 'astro:content';
 import ProjectPreviewDialog, {
   type ProjectPreviewItem,
 } from '../../components/interactive/ProjectPreviewDialog.astro';
-import { PROJECTS_PAGE } from '../../data/home';
+import ProjectSpecimen from '../../components/primitives/ProjectSpecimen.astro';
+import { INTERACTIVE_LAB_IDS, PROJECTS_PAGE } from '../../data/home';
 import { SITE } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { compareProjectPeriodsDesc, formatProjectPeriod } from '../../utils/period';
@@ -16,6 +17,9 @@ function getCategoryKeys(entry: (typeof allProjects)[number]): string[] {
   const keys = new Set<string>(['all']);
   if (entry.data.tier === 'flagship') {
     keys.add('featured');
+  }
+  if (INTERACTIVE_LAB_IDS.has(entry.id)) {
+    keys.add('interactive');
   }
   const blob = `${entry.data.domains.join(' ')} ${entry.data.stack.join(' ')}`.toLowerCase();
   if (/(agent|llm|mcp|rag|nlp|text)/.test(blob)) {
@@ -38,10 +42,21 @@ const enrichedProjects = allProjects.map((project) => ({
   project,
   period: formatProjectPeriod(project.data.periodStart, project.data.periodEnd),
   categories: getCategoryKeys(project),
+  hasInteractiveLab: INTERACTIVE_LAB_IDS.has(project.id),
+  hasLiveDemo: Boolean(
+    !INTERACTIVE_LAB_IDS.has(project.id) &&
+    project.data.demoUrl &&
+    !project.data.demoUrl.toLowerCase().endsWith('.pdf'),
+  ),
 }));
 
 const filters = [
   { id: 'all', label: 'All', count: enrichedProjects.length },
+  {
+    id: 'interactive',
+    label: 'Interactive Labs',
+    count: enrichedProjects.filter((p) => p.categories.includes('interactive')).length,
+  },
   {
     id: 'featured',
     label: 'Featured builds',
@@ -139,73 +154,85 @@ const projectsJsonLd = {
       data-project-grid=""
       class="grid grid-cols-1 border-t-2 border-rule-strong border-b-2 border-b-rule-strong md:grid-cols-2"
     >
-      {enrichedProjects.map(({ project, period, categories }) => {
-        const primaryMetric = project.data.metrics[0];
-        return (
-          <article
-            data-project-card=""
-            data-categories={categories.join(' ')}
-            class="flex flex-col justify-between gap-4 border-b border-rule-hairline py-5 md:odd:border-r md:odd:pr-6 md:even:pl-6"
-          >
-            <div class="space-y-2">
-              <div class="flex items-baseline justify-between gap-3">
-                <p class="font-mono text-xs tracking-[0.04em] text-ink-muted tabular-nums">
-                  {period}
+      {enrichedProjects.map(
+        ({ project, period, categories, hasInteractiveLab, hasLiveDemo }, idx) => {
+          const primaryMetric = project.data.metrics[0];
+          const isLeftCol = idx % 2 === 0;
+          return (
+            <article
+              data-project-card=""
+              data-categories={categories.join(' ')}
+              class:list={[
+                'flex flex-col justify-between gap-4 border-b border-rule-hairline py-5',
+                isLeftCol ? 'md:border-r md:pr-6' : 'md:pl-6',
+              ]}
+            >
+              <div class="space-y-2.5">
+                <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  <p class="font-mono text-xs tracking-[0.04em] text-ink-muted tabular-nums">
+                    {period}
+                  </p>
+                  <div class="flex items-baseline gap-2 font-mono text-[0.7rem] font-medium uppercase tracking-[0.09em]">
+                    {hasInteractiveLab && <span class="text-accent-primary">Live Lab</span>}
+                    {hasLiveDemo && <span class="text-viz-series-2">Live Demo</span>}
+                    {project.data.tier === 'flagship' && (
+                      <span class="text-ink-muted">
+                        {hasInteractiveLab || hasLiveDemo ? '· ' : ''}Featured
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <h2 class="font-display text-xl leading-snug font-medium tracking-[-0.012em] text-ink-primary">
+                  <a
+                    href={`/projects/${project.id}/`}
+                    class="transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+                  >
+                    {project.data.title}
+                  </a>
+                </h2>
+
+                <ProjectSpecimen projectId={project.id} />
+
+                <p class="line-clamp-3 text-sm leading-relaxed text-ink-secondary">
+                  {project.data.summary}
                 </p>
-                {project.data.tier === 'flagship' && (
-                  <span class="font-mono text-xs uppercase tracking-[0.1em] text-accent-primary">
-                    Featured
-                  </span>
-                )}
+
+                <p class="font-mono text-xs leading-relaxed text-ink-muted">
+                  {project.data.stack.slice(0, 5).join(', ')}
+                  {project.data.stack.length > 5 ? ` +${project.data.stack.length - 5}` : ''}
+                </p>
               </div>
 
-              <h2 class="font-display text-xl leading-snug font-medium tracking-[-0.012em] text-ink-primary">
+              <div class="flex flex-wrap items-center justify-between gap-3 border-t border-rule-hairline/70 pt-2.5 text-sm">
+                <div class="flex items-center gap-4">
+                  <button
+                    type="button"
+                    data-project-preview={project.id}
+                    class="inline-flex min-h-9 cursor-pointer items-center font-mono text-xs font-medium text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+                  >
+                    Quick peek
+                  </button>
+                  {primaryMetric && (
+                    <span class="font-mono text-xs text-ink-muted tabular-nums">
+                      {primaryMetric.label}:{' '}
+                      <strong class="font-medium text-ink-primary">{primaryMetric.value}</strong>
+                    </span>
+                  )}
+                </div>
+
                 <a
                   href={`/projects/${project.id}/`}
-                  class="transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+                  class="inline-flex min-h-9 items-center gap-1 font-medium text-accent-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover"
                 >
-                  {project.data.title}
+                  <span>Case study</span>
+                  <span aria-hidden="true">&rarr;</span>
                 </a>
-              </h2>
-
-              <p class="line-clamp-3 text-sm leading-relaxed text-ink-secondary">
-                {project.data.summary}
-              </p>
-
-              <p class="font-mono text-xs leading-relaxed text-ink-muted">
-                {project.data.stack.slice(0, 5).join(', ')}
-                {project.data.stack.length > 5 ? ` +${project.data.stack.length - 5}` : ''}
-              </p>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-rule-hairline/70 pt-2.5 text-sm">
-              <div class="flex items-center gap-4">
-                <button
-                  type="button"
-                  data-project-preview={project.id}
-                  class="inline-flex min-h-9 cursor-pointer items-center font-mono text-xs font-medium text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-                >
-                  Quick peek
-                </button>
-                {primaryMetric && (
-                  <span class="font-mono text-xs text-ink-muted tabular-nums">
-                    {primaryMetric.label}:{' '}
-                    <strong class="font-medium text-ink-primary">{primaryMetric.value}</strong>
-                  </span>
-                )}
               </div>
-
-              <a
-                href={`/projects/${project.id}/`}
-                class="inline-flex min-h-9 items-center gap-1 font-medium text-accent-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover"
-              >
-                <span>Case study</span>
-                <span aria-hidden="true">&rarr;</span>
-              </a>
-            </div>
-          </article>
-        );
-      })}
+            </article>
+          );
+        },
+      )}
     </div>
   </section>
 
@@ -243,20 +270,30 @@ const projectsJsonLd = {
 
   if (nav && cards.length > 0) {
     const buttons = Array.from(nav.querySelectorAll<HTMLButtonElement>('[data-filter-btn]'));
+    const validIds = new Set(buttons.map((b) => b.dataset.filterBtn ?? ''));
 
-    const applyFilter = (category: string) => {
-      let visibleCount = 0;
+    const applyFilter = (category: string, syncUrl = true) => {
+      const target = validIds.has(category) ? category : 'all';
+      let visibleIdx = 0;
+
       for (const card of cards) {
         const cats = (card.dataset.categories ?? '').split(/\s+/);
-        const matches = category === 'all' || cats.includes(category);
+        const matches = target === 'all' || cats.includes(target);
         card.classList.toggle('hidden', !matches);
+
         if (matches) {
-          visibleCount += 1;
+          const isLeft = visibleIdx % 2 === 0;
+          card.classList.toggle('md:border-r', isLeft);
+          card.classList.toggle('md:pr-6', isLeft);
+          card.classList.toggle('md:pl-6', !isLeft);
+          visibleIdx += 1;
+        } else {
+          card.classList.remove('md:border-r', 'md:pr-6', 'md:pl-6');
         }
       }
 
       for (const btn of buttons) {
-        const active = btn.dataset.filterBtn === category;
+        const active = btn.dataset.filterBtn === target;
         btn.setAttribute('aria-pressed', String(active));
         btn.classList.toggle('border-accent-primary', active);
         btn.classList.toggle('font-medium', active);
@@ -266,9 +303,26 @@ const projectsJsonLd = {
       }
 
       if (statusEl) {
-        statusEl.textContent = `Showing ${visibleCount} project${visibleCount === 1 ? '' : 's'}.`;
+        statusEl.textContent = `Showing ${visibleIdx} project${visibleIdx === 1 ? '' : 's'}.`;
+      }
+
+      if (syncUrl) {
+        const url = new URL(window.location.href);
+        if (target === 'all') {
+          url.searchParams.delete('category');
+        } else {
+          url.searchParams.set('category', target);
+        }
+        window.history.replaceState(null, '', url.pathname + url.search + url.hash);
       }
     };
+
+    const initialParam = new URLSearchParams(window.location.search).get('category');
+    if (initialParam && validIds.has(initialParam)) {
+      applyFilter(initialParam, false);
+    } else {
+      applyFilter('all', false);
+    }
 
     nav.addEventListener('click', (event) => {
       const target = event.target;
@@ -276,7 +330,7 @@ const projectsJsonLd = {
       const btn = target.closest<HTMLButtonElement>('[data-filter-btn]');
       const filterId = btn?.dataset.filterBtn;
       if (filterId) {
-        applyFilter(filterId);
+        applyFilter(filterId, true);
       }
     });
   }

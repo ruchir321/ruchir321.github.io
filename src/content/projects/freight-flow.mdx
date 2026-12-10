@@ -1,6 +1,8 @@
 ---
 title: 'Canadian Marine Freight Flow Analytics'
 summary: 'Tracks 93 months of Canadian port container volume and cross-border marine trade across four major ports from Statistics Canada Table 23-10-0269-01 (3,441 raw rows condensed to 465 monthly records). Separates recurring seasonal shipping cycles from 2020 to 2024 disruptions in both a local explorer and five interactive web charts.'
+impact: 'Supply chain analysts and trade planners tracking Canadian maritime capacity need recurring shipping cycles separated from sudden port disruptions. This analytics pipeline processes 93 monthly observations (2017-01 to 2024-09; 51,237.9k cumulative TEUs across Halifax, Montreal, Prince Rupert, and Vancouver) from Statistics Canada Table 23-10-0269-01. It isolates seasonal swings (+35.1k TEUs in October vs -68.1k in February) from shocks including the October 2020 peak (681.8k TEUs) and the July 2023 BC port strike trough (419.4k TEUs), pairs a 6-month Holt-Winters forecast (4.82% MAPE) with 4x12 marine corridor seasonality, and contrasts Rest of World marine dominance (49.3%) against US road share (57.4%).'
+byline: 'Dashboard & Static Publisher Co-author · Live interactive web dashboard and local Streamlit explorer'
 tier: 'flagship'
 featured: false
 order: 4
@@ -36,6 +38,7 @@ draft: false
 
 import FreightFlowDiagram from '../../components/diagrams/FreightFlowDiagram.astro';
 import DiagramZoom from '../../components/interactive/DiagramZoom.astro';
+import FreightFlowLab from '../../components/interactive/FreightFlowLab.astro';
 
 ## Scope and dataset
 
@@ -44,6 +47,8 @@ Maritime container throughput and marine trade values track Canadian port volume
 - Aggregate international container TEUs across four major Canadian ports
 - `From United States` and `To United States` (marine trade value in Dollars)
 - `From Rest Of World` and `To Rest Of World` (marine trade value in Dollars)
+
+<FreightFlowLab />
 
 <DiagramZoom
   title="Canadian Marine Freight Flow analytics and publishing architecture"

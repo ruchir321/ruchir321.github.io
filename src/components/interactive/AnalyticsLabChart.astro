@@ -1,0 +1,1183 @@
+---
+import {
+  HR_VERIFIED,
+  SEC10K_VERIFIED,
+  SOCIALBUZZ_VERIFIED,
+} from '../../data/labs/analytics-verified';
+
+interface Props {
+  variant: 'hr' | 'sec10k' | 'socialbuzz';
+}
+
+const { variant } = Astro.props;
+
+// HR SVG geometry
+const HR_W = 740;
+const HR_H = 244;
+const HR_L = 52;
+const HR_R = 24;
+const HR_T = 24;
+const HR_B = 204;
+const HR_PLOT_W = HR_W - HR_L - HR_R;
+const HR_PLOT_H = HR_B - HR_T;
+const HR_MIN = 3.5;
+const HR_MAX = 8.0;
+
+const xHr = (idx: number): number =>
+  HR_L + (idx / (HR_VERIFIED.monthlyTurnover.length - 1)) * HR_PLOT_W;
+const yHr = (val: number): number => HR_B - ((val - HR_MIN) / (HR_MAX - HR_MIN)) * HR_PLOT_H;
+
+const hrPoints = HR_VERIFIED.monthlyTurnover
+  .map((pt, i) => `${xHr(i).toFixed(1)},${yHr(pt.meanVoluntaryTurnover).toFixed(1)}`)
+  .join(' ');
+const hrPeak2018Idx = 7; // 2018-08 (7.0711)
+const hrPeak2019Idx = 19; // 2019-08 (7.4706)
+const hrCohortMax = 1838;
+
+// SEC 10-K initial geometry (default seed: marijuana -> 0.956 top)
+const initialSecNeighbors = SEC10K_VERIFIED.word2vec.marijuana;
+
+// SocialBuzz initial geometry (sorted by popularityScore)
+const initialSbCats = SOCIALBUZZ_VERIFIED.top10Categories;
+const sbMaxPop = initialSbCats[0].popularityScore;
+---
+
+{variant === 'hr' && (
+  <section
+    id="hr-analytics-lab"
+    data-analytics-lab="hr"
+    data-pagefind-ignore=""
+    aria-labelledby="hr-lab-heading"
+    class="my-8 border-t-2 border-b-2 border-rule-strong py-6 text-ink-primary"
+  >
+    <div class="flex flex-col gap-3 border-b border-rule-hairline pb-4 sm:flex-row sm:items-end sm:justify-between">
+      <div class="space-y-1">
+        <div class="font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
+          Interactive people analytics specimen · 591 Canadian retail stores
+        </div>
+        <h3
+          id="hr-lab-heading"
+          class="!m-0 font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary"
+        >
+          22-month voluntary turnover cycle &amp; performance cohorts
+        </h3>
+      </div>
+      <div class="font-mono text-xs text-ink-muted tabular-nums">
+        13,002 store-months · 8,798 employee records
+      </div>
+    </div>
+
+    <div
+      role="tablist"
+      aria-label="HR analytics views"
+      data-alab-tablist=""
+      class="flex flex-wrap gap-1 border-b border-rule-strong pt-3"
+    >
+      <button
+        type="button"
+        role="tab"
+        id="hr-tab-trend"
+        aria-selected="true"
+        aria-controls="hr-panel-trend"
+        tabindex="0"
+        data-alab-tab="trend"
+        class="min-h-11 cursor-pointer border-b-2 border-accent-primary px-3.5 py-2 font-mono text-xs font-medium uppercase tracking-[0.06em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      >
+        1. 22-Month Voluntary Turnover Trend
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="hr-tab-cohorts"
+        aria-selected="false"
+        aria-controls="hr-panel-cohorts"
+        tabindex="-1"
+        data-alab-tab="cohorts"
+        class="min-h-11 cursor-pointer border-b-2 border-transparent px-3.5 py-2 font-mono text-xs uppercase tracking-[0.06em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      >
+        2. Performance vs. Turnover Cohorts
+      </button>
+    </div>
+
+    {/* HR Tab 1: 22-Month Voluntary Turnover Trend */}
+    <div
+      id="hr-panel-trend"
+      role="tabpanel"
+      aria-labelledby="hr-tab-trend"
+      data-alab-panel="trend"
+      class="space-y-4 pt-5"
+    >
+      <div class="flex flex-wrap items-baseline justify-between gap-2 font-mono text-xs text-ink-muted">
+        <span>Mean store voluntary turnover rate (%) across 591 stores (Jan 2018 to Oct 2019)</span>
+        <span class="tabular-nums">August spikes: 7.07% (2018) &amp; 7.47% (2019)</span>
+      </div>
+
+      <svg
+        data-hr-svg=""
+        viewBox={`0 0 ${HR_W} ${HR_H}`}
+        role="img"
+        aria-label="22-month voluntary turnover trend showing seasonal peaks in August 2018 at 7.07 percent and August 2019 at 7.47 percent"
+        class="h-auto w-full cursor-crosshair select-none border-t border-b border-rule-hairline bg-bg-canvas"
+      >
+        {[4, 5, 6, 7, 8].map((tick) => {
+          const y = yHr(tick);
+          return (
+            <g>
+              <line
+                x1={HR_L}
+                y1={y.toFixed(1)}
+                x2={HR_W - HR_R}
+                y2={y.toFixed(1)}
+                stroke="var(--viz-grid)"
+                stroke-width="1"
+              />
+              <text
+                x={HR_L - 8}
+                y={(y + 3.5).toFixed(1)}
+                text-anchor="end"
+                fill="var(--ink-muted)"
+                font-family="var(--font-mono)"
+                font-size="10"
+              >
+                {tick.toFixed(0)}%
+              </text>
+            </g>
+          );
+        })}
+
+        <polyline
+          points={hrPoints}
+          fill="none"
+          stroke="var(--viz-focal)"
+          stroke-width="2.2"
+          stroke-linejoin="round"
+        />
+
+        {HR_VERIFIED.monthlyTurnover.map((pt, idx) => {
+          const isPeak = idx === hrPeak2018Idx || idx === hrPeak2019Idx;
+          const cx = xHr(idx);
+          const cy = yHr(pt.meanVoluntaryTurnover);
+          return (
+            <g>
+              <circle
+                cx={cx.toFixed(1)}
+                cy={cy.toFixed(1)}
+                r={isPeak ? '4.5' : '2.8'}
+                fill={isPeak ? 'var(--viz-focal)' : 'var(--viz-series-2)'}
+              />
+              {isPeak && (
+                <text
+                  x={cx.toFixed(1)}
+                  y={(cy - 9).toFixed(1)}
+                  text-anchor="middle"
+                  fill="var(--ink-primary)"
+                  font-family="var(--font-mono)"
+                  font-size="10"
+                  font-weight="600"
+                >
+                  {pt.label}: {pt.meanVoluntaryTurnover.toFixed(2)}%
+                </text>
+              )}
+              {idx % 3 === 0 || idx === HR_VERIFIED.monthlyTurnover.length - 1 ? (
+                <text
+                  x={cx.toFixed(1)}
+                  y={HR_H - 12}
+                  text-anchor="middle"
+                  fill="var(--ink-muted)"
+                  font-family="var(--font-mono)"
+                  font-size="9.5"
+                >
+                  {pt.label}
+                </text>
+              ) : null}
+            </g>
+          );
+        })}
+
+        <line
+          data-hr-cursor-line=""
+          x1={xHr(hrPeak2019Idx).toFixed(1)}
+          y1={HR_T}
+          x2={xHr(hrPeak2019Idx).toFixed(1)}
+          y2={HR_B}
+          stroke="var(--rule-strong)"
+          stroke-dasharray="3 3"
+          stroke-width="1.2"
+        />
+        <circle
+          data-hr-cursor-dot=""
+          cx={xHr(hrPeak2019Idx).toFixed(1)}
+          cy={yHr(HR_VERIFIED.monthlyTurnover[hrPeak2019Idx].meanVoluntaryTurnover).toFixed(1)}
+          r="5.5"
+          fill="var(--bg-canvas)"
+          stroke="var(--viz-focal)"
+          stroke-width="2.5"
+        />
+      </svg>
+
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <label
+            for="hr-month-scrubber"
+            class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted"
+          >
+            Inspect month (2018-01 to 2019-10)
+          </label>
+          <span
+            data-hr-status=""
+            role="status"
+            aria-live="polite"
+            class="font-mono text-xs font-medium text-ink-primary tabular-nums"
+          >
+            2019-08: 7.47% mean voluntary turnover across 591 stores (22-month peak)
+          </span>
+        </div>
+        <input
+          id="hr-month-scrubber"
+          data-hr-scrubber=""
+          type="range"
+          min="0"
+          max={String(HR_VERIFIED.monthlyTurnover.length - 1)}
+          step="1"
+          value={String(hrPeak2019Idx)}
+          class="h-2 w-full cursor-pointer accent-accent-primary"
+        />
+      </div>
+    </div>
+
+    {/* HR Tab 2: Employee Performance vs Turnover Cohorts */}
+    <div
+      id="hr-panel-cohorts"
+      role="tabpanel"
+      aria-labelledby="hr-tab-cohorts"
+      data-alab-panel="cohorts"
+      hidden
+      class="space-y-4 pt-5"
+    >
+      <div class="text-xs text-ink-secondary">
+        Click any cohort row to inspect the classification rule from{' '}
+        <code>personnel_analysis.ipynb</code>. Across all 13,002 store-months, store voluntary
+        turnover shows near-zero linear correlation with store EBITDA.
+      </div>
+
+      <svg
+        viewBox="0 0 740 156"
+        role="group"
+        aria-label="Employee performance versus turnover cohorts across 8,798 personnel records"
+        class="h-auto w-full border-t border-b border-rule-hairline bg-bg-canvas"
+      >
+        {HR_VERIFIED.cohorts.map((cohort, idx) => {
+          const y = 12 + idx * 35;
+          const barMax = 445;
+          const barW = Math.max(8, (cohort.count / hrCohortMax) * barMax);
+          const fillColor =
+            cohort.id === 'worst'
+              ? 'var(--viz-focal)'
+              : cohort.id === 'retained_best'
+                ? 'var(--viz-series-3)'
+                : cohort.id === 'best'
+                  ? 'var(--viz-series-2)'
+                  : 'var(--viz-series-4)';
+          return (
+            <g
+              data-hr-cohort-row={cohort.id}
+              tabindex="0"
+              role="button"
+              class="cursor-pointer focus:outline-none"
+            >
+              <title>{cohort.label} {cohort.count.toLocaleString('en-US')} staff ({cohort.rule})</title>
+              <rect
+                data-hr-cohort-bg={cohort.id}
+                x="2"
+                y={y - 4}
+                width="736"
+                height="30"
+                fill={idx === 1 ? 'var(--accent-soft)' : 'transparent'}
+              />
+              <text
+                x="10"
+                y={y + 15}
+                fill="var(--ink-primary)"
+                font-family="var(--font-mono)"
+                font-size="11.5"
+                font-weight="500"
+              >
+                {cohort.label}
+              </text>
+              <rect x="148" y={y + 4} width={barMax} height="15" fill="var(--bg-surface)" />
+              <rect
+                x="148"
+                y={y + 4}
+                width={barW.toFixed(1)}
+                height="15"
+                fill={fillColor}
+                fill-opacity="0.88"
+              />
+              <text
+                x="730"
+                y={y + 15}
+                text-anchor="end"
+                fill="var(--ink-primary)"
+                font-family="var(--font-mono)"
+                font-size="11.5"
+              >
+                {cohort.count.toLocaleString('en-US')} staff
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+
+      <div
+        role="status"
+        aria-live="polite"
+        class="flex flex-col gap-2 border-l-[3px] border-accent-primary bg-accent-soft px-3.5 py-2.5 text-xs text-ink-primary sm:flex-row sm:items-baseline sm:justify-between"
+      >
+        <span data-hr-cohort-detail="" class="font-medium">
+          Worst (517 staff): {HR_VERIFIED.cohorts[1].detail} Rule: {HR_VERIFIED.cohorts[1].rule}.
+        </span>
+        <span class="shrink-0 font-mono text-ink-secondary tabular-nums">
+          Turnover-EBITDA r = {HR_VERIFIED.turnoverEbitdaPearsonR.toFixed(4)}
+        </span>
+      </div>
+    </div>
+  </section>
+)}
+
+{variant === 'sec10k' && (
+  <section
+    id="sec10k-analytics-lab"
+    data-analytics-lab="sec10k"
+    data-pagefind-ignore=""
+    aria-labelledby="sec10k-lab-heading"
+    class="my-8 border-t-2 border-b-2 border-rule-strong py-6 text-ink-primary"
+  >
+    <div class="flex flex-col gap-3 border-b border-rule-hairline pb-4 sm:flex-row sm:items-end sm:justify-between">
+      <div class="space-y-1">
+        <div class="font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
+          Interactive financial NLP specimen · SIC 59 Miscellaneous Retail
+        </div>
+        <h3
+          id="sec10k-lab-heading"
+          class="!m-0 font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary"
+        >
+          Word2Vec cosine neighbors &amp; 2008 SIC 59 crisis drawdowns
+        </h3>
+      </div>
+      <div class="font-mono text-xs text-ink-muted tabular-nums">
+        68 SIC groups · 387 SIC 59 firms (1994-2020)
+      </div>
+    </div>
+
+    <div
+      role="tablist"
+      aria-label="SEC 10-K analytics views"
+      data-alab-tablist=""
+      class="flex flex-wrap gap-1 border-b border-rule-strong pt-3"
+    >
+      <button
+        type="button"
+        role="tab"
+        id="sec-tab-w2v"
+        aria-selected="true"
+        aria-controls="sec-panel-w2v"
+        tabindex="0"
+        data-alab-tab="w2v"
+        class="min-h-11 cursor-pointer border-b-2 border-accent-primary px-3.5 py-2 font-mono text-xs font-medium uppercase tracking-[0.06em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      >
+        1. Word2Vec Semantic Neighbors
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="sec-tab-crisis"
+        aria-selected="false"
+        aria-controls="sec-panel-crisis"
+        tabindex="-1"
+        data-alab-tab="crisis"
+        class="min-h-11 cursor-pointer border-b-2 border-transparent px-3.5 py-2 font-mono text-xs uppercase tracking-[0.06em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      >
+        2. 2008 SIC 59 Crisis Drawdowns
+      </button>
+    </div>
+
+    {/* SEC Tab 1: Word2Vec Semantic Neighbor Explorer */}
+    <div
+      id="sec-panel-w2v"
+      role="tabpanel"
+      aria-labelledby="sec-tab-w2v"
+      data-alab-panel="w2v"
+      class="space-y-4 pt-5"
+    >
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="space-y-1">
+          <span class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+            Select 2020 Item 1 seed term
+          </span>
+          <div role="group" aria-label="Word2Vec seed terms" class="flex flex-wrap gap-1.5">
+            {(['merchandise', 'marijuana', 'customer'] as const).map((seed) => (
+              <button
+                type="button"
+                data-sec-seed={seed}
+                aria-pressed={seed === 'marijuana' ? 'true' : 'false'}
+                class:list={[
+                  'min-h-10 cursor-pointer border px-3 py-1.5 font-mono text-xs transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
+                  seed === 'marijuana'
+                    ? 'border-accent-primary bg-accent-soft font-medium text-ink-primary'
+                    : 'border-rule-hairline bg-transparent text-ink-secondary hover:border-border-strong hover:text-ink-primary',
+                ]}
+              >
+                {seed}
+              </button>
+            ))}
+          </div>
+        </div>
+        <span
+          data-sec-w2v-status=""
+          role="status"
+          aria-live="polite"
+          class="font-mono text-xs text-ink-secondary tabular-nums"
+        >
+          Seed "marijuana": top neighbor "cannabis" (cosine 0.956)
+        </span>
+      </div>
+
+      <svg
+        data-sec-w2v-svg=""
+        viewBox="0 0 740 232"
+        role="img"
+        aria-label="Top 8 Word2Vec semantic neighbors by cosine similarity on 2020 SEC 10-K Item 1 disclosures"
+        class="h-auto w-full border-t border-b border-rule-hairline bg-bg-canvas"
+      >
+        {[0, 0.25, 0.5, 0.75, 1.0].map((tick) => {
+          const x = 166 + tick * 490;
+          return (
+            <g>
+              <line
+                x1={x.toFixed(1)}
+                y1="12"
+                x2={x.toFixed(1)}
+                y2="206"
+                stroke="var(--viz-grid)"
+                stroke-width="1"
+              />
+              <text
+                x={x.toFixed(1)}
+                y="222"
+                text-anchor="middle"
+                fill="var(--ink-muted)"
+                font-family="var(--font-mono)"
+                font-size="10"
+              >
+                {tick.toFixed(2)}
+              </text>
+            </g>
+          );
+        })}
+
+        <g data-sec-w2v-bars="">
+          {initialSecNeighbors.map((item, idx) => {
+            const y = 16 + idx * 23;
+            const barW = item.cosineSimilarity * 490;
+            return (
+              <g>
+                <text
+                  x="8"
+                  y={y + 13}
+                  fill={idx === 0 ? 'var(--ink-primary)' : 'var(--ink-secondary)'}
+                  font-family="var(--font-mono)"
+                  font-size="11"
+                  font-weight={idx === 0 ? '600' : '400'}
+                >
+                  {idx + 1}. {item.term}
+                </text>
+                <rect x="166" y={y + 3} width="490" height="13" fill="var(--bg-surface)" />
+                <rect
+                  x="166"
+                  y={y + 3}
+                  width={barW.toFixed(1)}
+                  height="13"
+                  fill={idx === 0 ? 'var(--viz-focal)' : 'var(--viz-series-2)'}
+                  fill-opacity={idx === 0 ? '0.92' : '0.78'}
+                />
+                <text
+                  x="732"
+                  y={y + 13}
+                  text-anchor="end"
+                  fill="var(--ink-primary)"
+                  font-family="var(--font-mono)"
+                  font-size="11"
+                >
+                  {item.cosineSimilarity.toFixed(3)}
+                </text>
+              </g>
+            );
+          })}
+        </g>
+      </svg>
+    </div>
+
+    {/* SEC Tab 2: 2008 SIC 59 Crisis Drawdowns */}
+    <div
+      id="sec-panel-crisis"
+      role="tabpanel"
+      aria-labelledby="sec-tab-crisis"
+      data-alab-panel="crisis"
+      hidden
+      class="space-y-4 pt-5"
+    >
+      <div class="text-xs text-ink-secondary">
+        Largest 2007 to 2008 fiscal year-end share price declines among SIC 59 Miscellaneous Retail
+        firms in the 27-year panel (1994 to 2020).
+      </div>
+
+      <svg
+        viewBox="0 0 740 162"
+        role="img"
+        aria-label="Top 5 2008 financial crisis equity drawdowns among SIC 59 Miscellaneous Retail firms"
+        class="h-auto w-full border-t border-b border-rule-hairline bg-bg-canvas"
+      >
+        {SEC10K_VERIFIED.crisis2008Drops.map((item, idx) => {
+          const y = 14 + idx * 29;
+          const barMax = 350;
+          const barW = (Math.abs(item.pctChange) / 100) * barMax;
+          return (
+            <g>
+              <text
+                x="8"
+                y={y + 13}
+                fill="var(--ink-primary)"
+                font-family="var(--font-mono)"
+                font-size="10.5"
+                font-weight={idx === 0 ? '600' : '400'}
+              >
+                {item.firm}
+              </text>
+              <rect x="218" y={y + 3} width={barMax} height="13" fill="var(--bg-surface)" />
+              <rect
+                x="218"
+                y={y + 3}
+                width={barW.toFixed(1)}
+                height="13"
+                fill="var(--viz-focal)"
+                fill-opacity={idx === 0 ? '0.94' : '0.78'}
+              />
+              <text
+                x="732"
+                y={y + 13}
+                text-anchor="end"
+                fill="var(--ink-primary)"
+                font-family="var(--font-mono)"
+                font-size="10.5"
+              >
+                {item.pctChange.toFixed(2)}% (${item.price2007.toFixed(2)} to $
+                {item.price2008.toFixed(2)})
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  </section>
+)}
+
+{variant === 'socialbuzz' && (
+  <section
+    id="socialbuzz-analytics-lab"
+    data-analytics-lab="socialbuzz"
+    data-pagefind-ignore=""
+    aria-labelledby="socialbuzz-lab-heading"
+    class="my-8 border-t-2 border-b-2 border-rule-strong py-6 text-ink-primary"
+  >
+    <div class="flex flex-col gap-3 border-b border-rule-hairline pb-4 sm:flex-row sm:items-end sm:justify-between">
+      <div class="space-y-1">
+        <div class="font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
+          Interactive marketing analytics specimen · 6 joined tables (24,573 cleaned reactions)
+        </div>
+        <h3
+          id="socialbuzz-lab-heading"
+          class="!m-0 font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary"
+        >
+          Category popularity, sentiment balance &amp; RFM-333 creators
+        </h3>
+      </div>
+      <div class="font-mono text-xs text-ink-muted tabular-nums">
+        16 categories · 400 RFM-scored users
+      </div>
+    </div>
+
+    <div
+      role="tablist"
+      aria-label="SocialBuzz analytics views"
+      data-alab-tablist=""
+      class="flex flex-wrap gap-1 border-b border-rule-strong pt-3"
+    >
+      <button
+        type="button"
+        role="tab"
+        id="sb-tab-categories"
+        aria-selected="true"
+        aria-controls="sb-panel-categories"
+        tabindex="0"
+        data-alab-tab="categories"
+        class="min-h-11 cursor-pointer border-b-2 border-accent-primary px-3.5 py-2 font-mono text-xs font-medium uppercase tracking-[0.06em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      >
+        1. Top 10 Categories &amp; Sentiment
+      </button>
+      <button
+        type="button"
+        role="tab"
+        id="sb-tab-rfm"
+        aria-selected="false"
+        aria-controls="sb-panel-rfm"
+        tabindex="-1"
+        data-alab-tab="rfm"
+        class="min-h-11 cursor-pointer border-b-2 border-transparent px-3.5 py-2 font-mono text-xs uppercase tracking-[0.06em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      >
+        2. Top RFM-333 Creators
+      </button>
+    </div>
+
+    {/* SocialBuzz Tab 1: Category Popularity & Sentiment Ratio Explorer */}
+    <div
+      id="sb-panel-categories"
+      role="tabpanel"
+      aria-labelledby="sb-tab-categories"
+      data-alab-panel="categories"
+      class="space-y-4 pt-5"
+    >
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="space-y-1">
+          <span class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+            Sort top 10 categories by metric
+          </span>
+          <div role="group" aria-label="Category sort metric" class="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              data-sb-sort="popularityScore"
+              aria-pressed="true"
+              class="min-h-10 cursor-pointer border border-accent-primary bg-accent-soft px-3 py-1.5 font-mono text-xs font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              Popularity Score
+            </button>
+            <button
+              type="button"
+              data-sb-sort="reactionCount"
+              aria-pressed="false"
+              class="min-h-10 cursor-pointer border border-rule-hairline bg-transparent px-3 py-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              Reaction Count
+            </button>
+            <button
+              type="button"
+              data-sb-sort="negToPosRatio"
+              aria-pressed="false"
+              class="min-h-10 cursor-pointer border border-rule-hairline bg-transparent px-3 py-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              Neg/Pos Sentiment Ratio
+            </button>
+          </div>
+        </div>
+        <span class="font-mono text-xs text-ink-muted tabular-nums">
+          Overall: {SOCIALBUZZ_VERIFIED.overallSentiment.positivePct}% pos ·{' '}
+          {SOCIALBUZZ_VERIFIED.overallSentiment.negativePct}% neg
+        </span>
+      </div>
+
+      <svg
+        data-sb-cat-svg=""
+        viewBox="0 0 740 256"
+        role="img"
+        aria-label="Top 10 SocialBuzz content categories sortable by popularity score, reaction count, or negative-to-positive sentiment ratio"
+        class="h-auto w-full border-t border-b border-rule-hairline bg-bg-canvas"
+      >
+        <g data-sb-cat-rows="">
+          {initialSbCats.map((cat, idx) => {
+            const y = 10 + idx * 24;
+            const barMax = 450;
+            const barW = (cat.popularityScore / sbMaxPop) * barMax;
+            return (
+              <g
+                data-sb-cat-row={cat.category}
+                tabindex="0"
+                role="button"
+                aria-label={`${cat.category}: popularity ${cat.popularityScore}, ${cat.reactionCount} reactions, neg/pos ratio ${cat.negToPosRatio}`}
+                class="cursor-pointer focus:outline-none"
+              >
+                <rect
+                  x="2"
+                  y={y - 2}
+                  width="736"
+                  height="22"
+                  fill={idx === 0 ? 'var(--accent-soft)' : 'transparent'}
+                />
+                <text
+                  x="10"
+                  y={y + 13}
+                  fill="var(--ink-primary)"
+                  font-family="var(--font-mono)"
+                  font-size="11"
+                  font-weight={idx < 5 ? '600' : '400'}
+                >
+                  {idx + 1}. {cat.category}
+                </text>
+                <rect x="164" y={y + 3} width={barMax} height="13" fill="var(--bg-surface)" />
+                <rect
+                  x="164"
+                  y={y + 3}
+                  width={barW.toFixed(1)}
+                  height="13"
+                  fill={idx < 5 ? 'var(--viz-focal)' : 'var(--viz-series-2)'}
+                  fill-opacity={idx < 5 ? '0.9' : '0.72'}
+                />
+                <text
+                  x="730"
+                  y={y + 13}
+                  text-anchor="end"
+                  fill="var(--ink-primary)"
+                  font-family="var(--font-mono)"
+                  font-size="11"
+                >
+                  {cat.popularityScore.toLocaleString('en-US')}
+                </text>
+              </g>
+            );
+          })}
+        </g>
+      </svg>
+
+      <div
+        role="status"
+        aria-live="polite"
+        data-sb-cat-status=""
+        class="border-l-[3px] border-accent-primary bg-accent-soft px-3.5 py-2.5 text-xs text-ink-primary"
+      >
+        #1 animals: 74,965 popularity score · 1,897 reactions (1,050 positive, 618 negative, 229
+        neutral; 0.5886 neg/pos ratio).
+      </div>
+    </div>
+
+    {/* SocialBuzz Tab 2: Top RFM-333 Creators */}
+    <div
+      id="sb-panel-rfm"
+      role="tabpanel"
+      aria-labelledby="sb-tab-rfm"
+      data-alab-panel="rfm"
+      hidden
+      class="space-y-3 pt-5"
+    >
+      <div class="flex flex-wrap items-baseline justify-between gap-2 text-xs text-ink-secondary">
+        <span>
+          Top 8 of {SOCIALBUZZ_VERIFIED.scope.rfm333Count} tier-333 creators out of{' '}
+          {SOCIALBUZZ_VERIFIED.scope.rfmScoredUsers} RFM-scored accounts (
+          {SOCIALBUZZ_VERIFIED.scope.datasetOrigin}; synthetic names).
+        </span>
+        <span class="font-mono text-ink-muted">R=3 · F=3 · M=3</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="!my-0 w-full border-collapse border-t border-b border-rule-strong text-left text-xs tabular-nums">
+          <thead>
+            <tr class="border-b border-rule-strong font-mono uppercase tracking-[0.06em] text-ink-muted">
+              <th class="py-2 pr-3 font-medium">Rank</th>
+              <th class="py-2 pr-3 font-medium">Creator (synthetic)</th>
+              <th class="py-2 pr-3 font-medium">Monetary score</th>
+              <th class="py-2 pr-3 font-medium">Frequency</th>
+              <th class="py-2 pr-3 font-medium">Recency (days)</th>
+              <th class="py-2 font-medium">RFM tier</th>
+            </tr>
+          </thead>
+          <tbody>
+            {SOCIALBUZZ_VERIFIED.top8Rfm333Creators.map((creator, idx) => (
+              <tr class:list={[idx === 0 && 'focal-row']}>
+                <td class="border-b border-rule-hairline py-2 pr-3 font-mono text-ink-muted">
+                  #{creator.rank}
+                </td>
+                <td class="border-b border-rule-hairline py-2 pr-3 font-medium text-ink-primary">
+                  {creator.name}
+                </td>
+                <td class="border-b border-rule-hairline py-2 pr-3 font-mono text-ink-primary">
+                  {creator.monetary.toLocaleString('en-US')}
+                </td>
+                <td class="border-b border-rule-hairline py-2 pr-3 font-mono text-ink-secondary">
+                  {creator.frequency}
+                </td>
+                <td class="border-b border-rule-hairline py-2 pr-3 font-mono text-ink-secondary">
+                  {creator.recencyDays}
+                </td>
+                <td class="border-b border-rule-hairline py-2 font-mono text-accent-primary">
+                  {creator.rfmCode}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+)}
+
+<script>
+  import {
+    HR_VERIFIED,
+    SEC10K_VERIFIED,
+    SOCIALBUZZ_VERIFIED,
+    type Sec10kSeedTerm,
+  } from '../../data/labs/analytics-verified';
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function bindTabs(root: HTMLElement): void {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-alab-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-alab-panel]'));
+
+    const activate = (target: string, focus = false): void => {
+      for (const tab of tabs) {
+        const active = tab.dataset.alabTab === target;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        tab.classList.toggle('border-accent-primary', active);
+        tab.classList.toggle('border-transparent', !active);
+        tab.classList.toggle('text-ink-primary', active);
+        tab.classList.toggle('font-medium', active);
+        tab.classList.toggle('text-ink-muted', !active);
+        if (active && focus) tab.focus();
+      }
+      for (const panel of panels) {
+        panel.hidden = panel.dataset.alabPanel !== target;
+      }
+    };
+
+    for (const tab of tabs) {
+      tab.addEventListener('click', () => {
+        if (tab.dataset.alabTab) activate(tab.dataset.alabTab);
+      });
+      tab.addEventListener('keydown', (event) => {
+        const idx = tabs.indexOf(tab);
+        if (idx === -1) return;
+        let nextIdx = -1;
+        if (event.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') nextIdx = 0;
+        else if (event.key === 'End') nextIdx = tabs.length - 1;
+        if (nextIdx >= 0) {
+          event.preventDefault();
+          const nextTab = tabs[nextIdx];
+          if (nextTab.dataset.alabTab) activate(nextTab.dataset.alabTab, true);
+        }
+      });
+    }
+  }
+
+  function initHrLab(root: HTMLElement): void {
+    const HR_W = 740;
+    const HR_L = 52;
+    const HR_R = 24;
+    const HR_T = 24;
+    const HR_B = 204;
+    const HR_PLOT_W = HR_W - HR_L - HR_R;
+    const HR_PLOT_H = HR_B - HR_T;
+    const HR_MIN = 3.5;
+    const HR_MAX = 8.0;
+
+    const xHr = (idx: number): number =>
+      HR_L + (idx / (HR_VERIFIED.monthlyTurnover.length - 1)) * HR_PLOT_W;
+    const yHr = (val: number): number => HR_B - ((val - HR_MIN) / (HR_MAX - HR_MIN)) * HR_PLOT_H;
+
+    const svg = root.querySelector<SVGSVGElement>('[data-hr-svg]');
+    const scrubber = root.querySelector<HTMLInputElement>('[data-hr-scrubber]');
+    const status = root.querySelector<HTMLElement>('[data-hr-status]');
+    const cursorLine = root.querySelector<SVGLineElement>('[data-hr-cursor-line]');
+    const cursorDot = root.querySelector<SVGCircleElement>('[data-hr-cursor-dot]');
+
+    const renderMonth = (idx: number): void => {
+      const clamped = Math.max(0, Math.min(HR_VERIFIED.monthlyTurnover.length - 1, idx));
+      const pt = HR_VERIFIED.monthlyTurnover[clamped];
+      if (scrubber) scrubber.value = String(clamped);
+
+      const cx = xHr(clamped);
+      const cy = yHr(pt.meanVoluntaryTurnover);
+      if (cursorLine) {
+        cursorLine.setAttribute('x1', cx.toFixed(1));
+        cursorLine.setAttribute('x2', cx.toFixed(1));
+      }
+      if (cursorDot) {
+        cursorDot.setAttribute('cx', cx.toFixed(1));
+        cursorDot.setAttribute('cy', cy.toFixed(1));
+      }
+      if (status) {
+        const tag =
+          pt.label === '2019-08'
+            ? ' (22-month peak)'
+            : pt.label === '2018-08'
+              ? ' (2018 seasonal peak)'
+              : '';
+        status.textContent = `${pt.label}: ${pt.meanVoluntaryTurnover.toFixed(2)}% mean voluntary turnover across ${HR_VERIFIED.counts.uniqueStores} stores${tag}`;
+      }
+    };
+
+    scrubber?.addEventListener('input', () => renderMonth(Number(scrubber.value)));
+    svg?.addEventListener('click', (event) => {
+      const rect = svg.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const svgX = ((event.clientX - rect.left) / rect.width) * HR_W;
+      const frac = Math.max(0, Math.min(1, (svgX - HR_L) / HR_PLOT_W));
+      renderMonth(Math.round(frac * (HR_VERIFIED.monthlyTurnover.length - 1)));
+    });
+
+    const cohortRows = Array.from(root.querySelectorAll<SVGGElement>('[data-hr-cohort-row]'));
+    const cohortDetail = root.querySelector<HTMLElement>('[data-hr-cohort-detail]');
+    const selectCohort = (id: string): void => {
+      const cohort = HR_VERIFIED.cohorts.find((c) => c.id === id);
+      if (!cohort) return;
+      for (const c of HR_VERIFIED.cohorts) {
+        const bg = root.querySelector<SVGRectElement>(`[data-hr-cohort-bg="${c.id}"]`);
+        bg?.setAttribute('fill', c.id === id ? 'var(--accent-soft)' : 'transparent');
+      }
+      if (cohortDetail) {
+        cohortDetail.textContent = `${cohort.label} (${cohort.count.toLocaleString('en-US')} staff): ${cohort.detail} Rule: ${cohort.rule}.`;
+      }
+    };
+    for (const row of cohortRows) {
+      const id = row.dataset.hrCohortRow ?? '';
+      row.addEventListener('click', () => selectCohort(id));
+      row.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          selectCohort(id);
+        }
+      });
+    }
+  }
+
+  function initSecLab(root: HTMLElement): void {
+    const seedBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-sec-seed]'));
+    const barsGroup = root.querySelector<SVGGElement>('[data-sec-w2v-bars]');
+    const status = root.querySelector<HTMLElement>('[data-sec-w2v-status]');
+
+    const renderSeed = (seed: Sec10kSeedTerm): void => {
+      const neighbors = SEC10K_VERIFIED.word2vec[seed];
+      for (const btn of seedBtns) {
+        const active = btn.dataset.secSeed === seed;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.classList.toggle('border-accent-primary', active);
+        btn.classList.toggle('bg-accent-soft', active);
+        btn.classList.toggle('font-medium', active);
+        btn.classList.toggle('text-ink-primary', active);
+        btn.classList.toggle('border-rule-hairline', !active);
+        btn.classList.toggle('bg-transparent', !active);
+        btn.classList.toggle('text-ink-secondary', !active);
+      }
+
+      if (status && neighbors[0]) {
+        status.textContent = `Seed "${seed}": top neighbor "${neighbors[0].term}" (cosine ${neighbors[0].cosineSimilarity.toFixed(3)})`;
+      }
+
+      if (!barsGroup) return;
+      barsGroup.replaceChildren();
+
+      neighbors.forEach((item, idx) => {
+        const y = 16 + idx * 23;
+        const g = document.createElementNS(SVG_NS, 'g');
+
+        const lbl = document.createElementNS(SVG_NS, 'text');
+        lbl.setAttribute('x', '8');
+        lbl.setAttribute('y', String(y + 13));
+        lbl.setAttribute('fill', idx === 0 ? 'var(--ink-primary)' : 'var(--ink-secondary)');
+        lbl.setAttribute('font-family', 'var(--font-mono)');
+        lbl.setAttribute('font-size', '11');
+        lbl.setAttribute('font-weight', idx === 0 ? '600' : '400');
+        lbl.textContent = `${idx + 1}. ${item.term}`;
+        g.appendChild(lbl);
+
+        const track = document.createElementNS(SVG_NS, 'rect');
+        track.setAttribute('x', '166');
+        track.setAttribute('y', String(y + 3));
+        track.setAttribute('width', '490');
+        track.setAttribute('height', '13');
+        track.setAttribute('fill', 'var(--bg-surface)');
+        g.appendChild(track);
+
+        const bar = document.createElementNS(SVG_NS, 'rect');
+        bar.setAttribute('x', '166');
+        bar.setAttribute('y', String(y + 3));
+        bar.setAttribute('width', (item.cosineSimilarity * 490).toFixed(1));
+        bar.setAttribute('height', '13');
+        bar.setAttribute('fill', idx === 0 ? 'var(--viz-focal)' : 'var(--viz-series-2)');
+        bar.setAttribute('fill-opacity', idx === 0 ? '0.92' : '0.78');
+        g.appendChild(bar);
+
+        const val = document.createElementNS(SVG_NS, 'text');
+        val.setAttribute('x', '732');
+        val.setAttribute('y', String(y + 13));
+        val.setAttribute('text-anchor', 'end');
+        val.setAttribute('fill', 'var(--ink-primary)');
+        val.setAttribute('font-family', 'var(--font-mono)');
+        val.setAttribute('font-size', '11');
+        val.textContent = item.cosineSimilarity.toFixed(3);
+        g.appendChild(val);
+
+        barsGroup.appendChild(g);
+      });
+    };
+
+    for (const btn of seedBtns) {
+      btn.addEventListener('click', () => {
+        const seed = btn.dataset.secSeed as Sec10kSeedTerm | undefined;
+        if (seed && seed in SEC10K_VERIFIED.word2vec) {
+          renderSeed(seed);
+        }
+      });
+    }
+  }
+
+  function initSocialBuzzLab(root: HTMLElement): void {
+    type SortKey = 'popularityScore' | 'reactionCount' | 'negToPosRatio';
+    const sortBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-sb-sort]'));
+    const rowsGroup = root.querySelector<SVGGElement>('[data-sb-cat-rows]');
+    const status = root.querySelector<HTMLElement>('[data-sb-cat-status]');
+
+    let currentSort: SortKey = 'popularityScore';
+    let selectedCategory = 'animals';
+
+    const updateStatus = (category: string): void => {
+      const item =
+        SOCIALBUZZ_VERIFIED.top10Categories.find((c) => c.category === category) ??
+        SOCIALBUZZ_VERIFIED.top10Categories[0];
+      selectedCategory = item.category;
+      if (status) {
+        status.textContent = `#${item.rank} ${item.category}: ${item.popularityScore.toLocaleString('en-US')} popularity score · ${item.reactionCount.toLocaleString('en-US')} reactions (${item.positive.toLocaleString('en-US')} positive, ${item.negative.toLocaleString('en-US')} negative, ${item.neutral.toLocaleString('en-US')} neutral; ${item.negToPosRatio.toFixed(4)} neg/pos ratio).`;
+      }
+    };
+
+    const render = (): void => {
+      for (const btn of sortBtns) {
+        const active = btn.dataset.sbSort === currentSort;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.classList.toggle('border-accent-primary', active);
+        btn.classList.toggle('bg-accent-soft', active);
+        btn.classList.toggle('font-medium', active);
+        btn.classList.toggle('text-ink-primary', active);
+        btn.classList.toggle('border-rule-hairline', !active);
+        btn.classList.toggle('bg-transparent', !active);
+        btn.classList.toggle('text-ink-secondary', !active);
+      }
+
+      const sorted = [...SOCIALBUZZ_VERIFIED.top10Categories].sort(
+        (a, b) => b[currentSort] - a[currentSort],
+      );
+      const maxVal = sorted[0]?.[currentSort] || 1;
+
+      if (!rowsGroup) return;
+      rowsGroup.replaceChildren();
+
+      sorted.forEach((cat, idx) => {
+        const y = 10 + idx * 24;
+        const isSel = cat.category === selectedCategory;
+        const barMax = 450;
+        const barW = (cat[currentSort] / maxVal) * barMax;
+
+        const g = document.createElementNS(SVG_NS, 'g');
+        g.setAttribute('tabindex', '0');
+        g.setAttribute('role', 'button');
+        g.setAttribute('class', 'cursor-pointer focus:outline-none');
+        g.setAttribute(
+          'aria-label',
+          `${cat.category}: popularity ${cat.popularityScore}, ${cat.reactionCount} reactions, neg/pos ratio ${cat.negToPosRatio}`,
+        );
+
+        const bg = document.createElementNS(SVG_NS, 'rect');
+        bg.setAttribute('x', '2');
+        bg.setAttribute('y', String(y - 2));
+        bg.setAttribute('width', '736');
+        bg.setAttribute('height', '22');
+        bg.setAttribute('fill', isSel ? 'var(--accent-soft)' : 'transparent');
+        g.appendChild(bg);
+
+        const lbl = document.createElementNS(SVG_NS, 'text');
+        lbl.setAttribute('x', '10');
+        lbl.setAttribute('y', String(y + 13));
+        lbl.setAttribute('fill', 'var(--ink-primary)');
+        lbl.setAttribute('font-family', 'var(--font-mono)');
+        lbl.setAttribute('font-size', '11');
+        lbl.setAttribute('font-weight', idx < 5 ? '600' : '400');
+        lbl.textContent = `${idx + 1}. ${cat.category}`;
+        g.appendChild(lbl);
+
+        const track = document.createElementNS(SVG_NS, 'rect');
+        track.setAttribute('x', '164');
+        track.setAttribute('y', String(y + 3));
+        track.setAttribute('width', String(barMax));
+        track.setAttribute('height', '13');
+        track.setAttribute('fill', 'var(--bg-surface)');
+        g.appendChild(track);
+
+        const bar = document.createElementNS(SVG_NS, 'rect');
+        bar.setAttribute('x', '164');
+        bar.setAttribute('y', String(y + 3));
+        bar.setAttribute('width', barW.toFixed(1));
+        bar.setAttribute('height', '13');
+        bar.setAttribute(
+          'fill',
+          currentSort === 'negToPosRatio'
+            ? idx < 3
+              ? 'var(--viz-focal)'
+              : 'var(--viz-series-3)'
+            : idx < 5
+              ? 'var(--viz-focal)'
+              : 'var(--viz-series-2)',
+        );
+        bar.setAttribute('fill-opacity', isSel || idx < 5 ? '0.9' : '0.72');
+        g.appendChild(bar);
+
+        const val = document.createElementNS(SVG_NS, 'text');
+        val.setAttribute('x', '730');
+        val.setAttribute('y', String(y + 13));
+        val.setAttribute('text-anchor', 'end');
+        val.setAttribute('fill', 'var(--ink-primary)');
+        val.setAttribute('font-family', 'var(--font-mono)');
+        val.setAttribute('font-size', '11');
+        val.textContent =
+          currentSort === 'negToPosRatio'
+            ? cat.negToPosRatio.toFixed(4)
+            : cat[currentSort].toLocaleString('en-US');
+        g.appendChild(val);
+
+        const select = (): void => {
+          updateStatus(cat.category);
+          render();
+        };
+        g.addEventListener('click', select);
+        g.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            select();
+          }
+        });
+
+        rowsGroup.appendChild(g);
+      });
+    };
+
+    for (const btn of sortBtns) {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.sbSort as SortKey | undefined;
+        if (key === 'popularityScore' || key === 'reactionCount' || key === 'negToPosRatio') {
+          currentSort = key;
+          render();
+        }
+      });
+    }
+
+    updateStatus(selectedCategory);
+    render();
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-analytics-lab]')) {
+    bindTabs(root);
+    const kind = root.dataset.analyticsLab;
+    if (kind === 'hr') initHrLab(root);
+    else if (kind === 'sec10k') initSecLab(root);
+    else if (kind === 'socialbuzz') initSocialBuzzLab(root);
+  }
+</script>

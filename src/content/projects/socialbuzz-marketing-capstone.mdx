@@ -16,13 +16,27 @@ stack:
 domains:
   - 'Marketing Analytics'
   - 'Relational Data Modeling'
+metrics:
+  - label: 'Cleaned Reactions'
+    value: '24,573'
+    context: 'Filtered from 25,553 raw events across 6 joined SocialBuzz tables'
+  - label: 'Content Categories'
+    value: '16'
+    context: 'Ranked by aggregate popularity score; animals leads at 74,965'
+  - label: 'RFM-Scored Users'
+    value: '400'
+    context: 'Synthetic creator accounts scored on recency, frequency, and monetary tiers (21 RFM-333)'
 repoUrl: 'https://github.com/ruchir321/bama-517-capstone'
 draft: false
 ---
 
+import AnalyticsLabChart from '../../components/interactive/AnalyticsLabChart.astro';
+
 ## Scope
 
 Built for the UBC BAMA-517 marketing analytics capstone, this project analyzes SocialBuzz social media event exports to identify the top five content categories by aggregate popularity.
+
+<AnalyticsLabChart variant="socialbuzz" />
 
 ## Data modeling and analysis
 

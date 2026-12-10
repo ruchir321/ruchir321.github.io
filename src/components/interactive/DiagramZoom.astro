@@ -60,8 +60,8 @@ const uid = `diagram-${Math.random().toString(36).slice(2, 9)}`;
     aria-describedby={`${uid}-desc`}
     class="editorial-dialog fixed top-1/2 left-1/2 m-0 max-h-[90vh] w-[min(94vw,68rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-sm border border-border-strong bg-bg-canvas p-0 text-ink-primary shadow-lg open:flex"
   >
-    <div class="flex items-start justify-between gap-4 border-b border-rule-hairline px-5 py-4">
-      <div class="space-y-1">
+    <div class="flex flex-wrap items-start justify-between gap-4 border-b border-rule-hairline px-5 py-4">
+      <div class="min-w-0 flex-1 space-y-1">
         <h2 id={`${uid}-title`} class="font-display text-xl font-medium text-ink-primary">
           {title}
         </h2>
@@ -72,14 +72,57 @@ const uid = `diagram-${Math.random().toString(36).slice(2, 9)}`;
           {caption ?? `Expanded view of ${title}`}
         </p>
       </div>
-      <button
-        type="button"
-        data-diagram-close=""
-        aria-label="Close expanded diagram"
-        class="shrink-0 cursor-pointer rounded-sm border border-rule-hairline bg-transparent px-3 py-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-      >
-        Close
-      </button>
+
+      <div class="flex shrink-0 flex-wrap items-center gap-1.5">
+        <div
+          role="group"
+          aria-label="Diagram zoom controls"
+          class="flex items-center gap-1 border-r border-rule-hairline pr-2"
+        >
+          <button
+            type="button"
+            data-diagram-zoom-out=""
+            aria-label="Zoom out diagram"
+            disabled
+            class="inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center rounded-sm border border-rule-hairline bg-transparent px-2 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            &minus;
+          </button>
+          <span
+            data-diagram-zoom-readout=""
+            aria-live="polite"
+            class="min-w-[3.2rem] text-center font-mono text-xs text-ink-primary tabular-nums"
+          >
+            100%
+          </span>
+          <button
+            type="button"
+            data-diagram-zoom-in=""
+            aria-label="Zoom in diagram"
+            class="inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center rounded-sm border border-rule-hairline bg-transparent px-2 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            +
+          </button>
+          <button
+            type="button"
+            data-diagram-zoom-reset=""
+            aria-label="Reset diagram zoom"
+            disabled
+            class="inline-flex min-h-8 cursor-pointer items-center rounded-sm border border-rule-hairline bg-transparent px-2.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            Reset
+          </button>
+        </div>
+
+        <button
+          type="button"
+          data-diagram-close=""
+          aria-label="Close expanded diagram"
+          class="min-h-8 shrink-0 cursor-pointer rounded-sm border border-rule-hairline bg-transparent px-3 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+        >
+          Close
+        </button>
+      </div>
     </div>
 
     <div
@@ -88,24 +131,155 @@ const uid = `diagram-${Math.random().toString(36).slice(2, 9)}`;
       aria-label={`Expanded diagram: ${title}`}
       class="flex-1 overflow-auto bg-bg-canvas p-6 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring-focus"
     >
-      <div data-diagram-stage="" class="mx-auto w-full min-w-[32rem]"></div>
+      <div data-diagram-stage="" class="mx-auto w-full min-w-[32rem] select-none"></div>
     </div>
   </dialog>
 </figure>
 
 <script>
+  interface ViewBoxRect {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+  }
+
+  interface DiagramDialogState {
+    source: HTMLElement;
+    stage: HTMLElement;
+    movedNodes: Node[];
+    svg: SVGSVGElement | null;
+    originalAttr: string | null;
+    baseBox: ViewBoxRect | null;
+    scale: number;
+    panX: number;
+    panY: number;
+    dragging: boolean;
+    pointerId: number | null;
+    lastX: number;
+    lastY: number;
+  }
+
+  const MIN_SCALE = 1;
+  const MAX_SCALE = 3;
+  const STEP_SCALE = 0.25;
+
+  function parseSvgBaseBox(svg: SVGSVGElement): ViewBoxRect {
+    const raw = svg.getAttribute('viewBox');
+    if (raw) {
+      const nums = raw
+        .trim()
+        .split(/[\s,]+/)
+        .map(Number);
+      if (
+        nums.length === 4 &&
+        nums.every((n) => Number.isFinite(n)) &&
+        nums[2] > 0 &&
+        nums[3] > 0
+      ) {
+        return { x: nums[0], y: nums[1], w: nums[2], h: nums[3] };
+      }
+    }
+    const attrW = Number.parseFloat(svg.getAttribute('width') ?? '');
+    const attrH = Number.parseFloat(svg.getAttribute('height') ?? '');
+    if (Number.isFinite(attrW) && attrW > 0 && Number.isFinite(attrH) && attrH > 0) {
+      return { x: 0, y: 0, w: attrW, h: attrH };
+    }
+    const rect = svg.getBoundingClientRect();
+    return { x: 0, y: 0, w: Math.max(rect.width, 760), h: Math.max(rect.height, 240) };
+  }
+
   const w = window as Window & { __portfolioDiagramZoomBound?: boolean };
   if (!w.__portfolioDiagramZoomBound) {
     w.__portfolioDiagramZoomBound = true;
 
-    const activeState = new WeakMap<
-      HTMLDialogElement,
-      { source: HTMLElement; movedNodes: Node[] }
-    >();
+    const activeState = new WeakMap<HTMLDialogElement, DiagramDialogState>();
+
+    const clampPan = (state: DiagramDialogState) => {
+      if (!state.baseBox) return;
+      const vw = state.baseBox.w / state.scale;
+      const vh = state.baseBox.h / state.scale;
+      const maxX = state.baseBox.x + state.baseBox.w - vw;
+      const maxY = state.baseBox.y + state.baseBox.h - vh;
+      state.panX = Math.max(state.baseBox.x, Math.min(maxX, state.panX));
+      state.panY = Math.max(state.baseBox.y, Math.min(maxY, state.panY));
+    };
+
+    const syncControlsAndViewBox = (dialog: HTMLDialogElement, state: DiagramDialogState) => {
+      const zoomInBtn = dialog.querySelector<HTMLButtonElement>('[data-diagram-zoom-in]');
+      const zoomOutBtn = dialog.querySelector<HTMLButtonElement>('[data-diagram-zoom-out]');
+      const resetBtn = dialog.querySelector<HTMLButtonElement>('[data-diagram-zoom-reset]');
+      const readout = dialog.querySelector<HTMLElement>('[data-diagram-zoom-readout]');
+
+      const hasSvg = Boolean(state.svg && state.baseBox);
+      if (state.svg && state.baseBox) {
+        clampPan(state);
+        const vw = state.baseBox.w / state.scale;
+        const vh = state.baseBox.h / state.scale;
+        state.svg.setAttribute(
+          'viewBox',
+          `${state.panX.toFixed(2)} ${state.panY.toFixed(2)} ${vw.toFixed(2)} ${vh.toFixed(2)}`,
+        );
+      }
+
+      if (readout) {
+        readout.textContent = `${Math.round(state.scale * 100)}%`;
+      }
+      if (zoomInBtn) zoomInBtn.disabled = !hasSvg || state.scale >= MAX_SCALE;
+      if (zoomOutBtn) zoomOutBtn.disabled = !hasSvg || state.scale <= MIN_SCALE;
+      if (resetBtn) resetBtn.disabled = !hasSvg || state.scale <= MIN_SCALE;
+
+      const canPan = hasSvg && state.scale > MIN_SCALE;
+      state.stage.classList.toggle('cursor-grab', canPan && !state.dragging);
+      state.stage.classList.toggle('cursor-grabbing', canPan && state.dragging);
+      state.stage.classList.toggle('touch-none', canPan);
+    };
+
+    const applyScale = (dialog: HTMLDialogElement, nextScaleRaw: number) => {
+      const state = activeState.get(dialog);
+      if (!state || !state.baseBox) return;
+      const nextScale = Math.max(
+        MIN_SCALE,
+        Math.min(MAX_SCALE, Math.round(nextScaleRaw * 100) / 100),
+      );
+      if (nextScale === state.scale) return;
+
+      // Zoom around the current viewBox center
+      const curW = state.baseBox.w / state.scale;
+      const curH = state.baseBox.h / state.scale;
+      const centerX = state.panX + curW * 0.5;
+      const centerY = state.panY + curH * 0.5;
+
+      state.scale = nextScale;
+      const newW = state.baseBox.w / state.scale;
+      const newH = state.baseBox.h / state.scale;
+      state.panX = centerX - newW * 0.5;
+      state.panY = centerY - newH * 0.5;
+
+      syncControlsAndViewBox(dialog, state);
+    };
+
+    const resetZoom = (dialog: HTMLDialogElement) => {
+      const state = activeState.get(dialog);
+      if (!state || !state.baseBox) return;
+      state.scale = MIN_SCALE;
+      state.panX = state.baseBox.x;
+      state.panY = state.baseBox.y;
+      state.dragging = false;
+      syncControlsAndViewBox(dialog, state);
+    };
 
     const restoreDiagram = (dialog: HTMLDialogElement) => {
       const state = activeState.get(dialog);
       if (state) {
+        if (state.svg) {
+          if (state.originalAttr !== null) {
+            state.svg.setAttribute('viewBox', state.originalAttr);
+          } else {
+            state.svg.removeAttribute('viewBox');
+          }
+        }
+        state.stage.classList.remove('cursor-grab', 'cursor-grabbing', 'touch-none');
         for (const node of state.movedNodes) {
           state.source.appendChild(node);
         }
@@ -121,6 +295,68 @@ const uid = `diagram-${Math.random().toString(36).slice(2, 9)}`;
           dialog.close();
         }
       });
+
+      dialog.addEventListener('keydown', (event) => {
+        if (!dialog.open) return;
+        const state = activeState.get(dialog);
+        if (!state || !state.svg) return;
+        if (event.key === '+' || event.key === '=') {
+          event.preventDefault();
+          applyScale(dialog, state.scale + STEP_SCALE);
+        } else if (event.key === '-' || event.key === '_') {
+          event.preventDefault();
+          applyScale(dialog, state.scale - STEP_SCALE);
+        } else if (event.key === '0') {
+          event.preventDefault();
+          resetZoom(dialog);
+        }
+      });
+
+      const stage = dialog.querySelector<HTMLElement>('[data-diagram-stage]');
+      if (stage) {
+        stage.addEventListener('pointerdown', (event) => {
+          const state = activeState.get(dialog);
+          if (!state || !state.svg || !state.baseBox || state.scale <= MIN_SCALE) return;
+          if (event.button !== 0 && event.pointerType === 'mouse') return;
+          state.dragging = true;
+          state.pointerId = event.pointerId;
+          state.lastX = event.clientX;
+          state.lastY = event.clientY;
+          stage.setPointerCapture(event.pointerId);
+          syncControlsAndViewBox(dialog, state);
+        });
+
+        stage.addEventListener('pointermove', (event) => {
+          const state = activeState.get(dialog);
+          if (!state || !state.dragging || !state.svg || !state.baseBox) return;
+          const rect = state.svg.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+          const dx = event.clientX - state.lastX;
+          const dy = event.clientY - state.lastY;
+          state.lastX = event.clientX;
+          state.lastY = event.clientY;
+
+          const vw = state.baseBox.w / state.scale;
+          const vh = state.baseBox.h / state.scale;
+          state.panX -= dx * (vw / rect.width);
+          state.panY -= dy * (vh / rect.height);
+          syncControlsAndViewBox(dialog, state);
+        });
+
+        const endDrag = () => {
+          const state = activeState.get(dialog);
+          if (!state || !state.dragging) return;
+          state.dragging = false;
+          if (state.pointerId !== null && stage.hasPointerCapture(state.pointerId)) {
+            stage.releasePointerCapture(state.pointerId);
+          }
+          state.pointerId = null;
+          syncControlsAndViewBox(dialog, state);
+        };
+
+        stage.addEventListener('pointerup', endDrag);
+        stage.addEventListener('pointercancel', endDrag);
+      }
     });
 
     document.addEventListener('click', (event) => {
@@ -129,8 +365,30 @@ const uid = `diagram-${Math.random().toString(36).slice(2, 9)}`;
 
       const closeBtn = target.closest<HTMLButtonElement>('[data-diagram-close]');
       if (closeBtn) {
-        const dialog = closeBtn.closest<HTMLDialogElement>('[data-diagram-dialog]');
-        dialog?.close();
+        closeBtn.closest<HTMLDialogElement>('[data-diagram-dialog]')?.close();
+        return;
+      }
+
+      const zoomInBtn = target.closest<HTMLButtonElement>('[data-diagram-zoom-in]');
+      if (zoomInBtn) {
+        const dialog = zoomInBtn.closest<HTMLDialogElement>('[data-diagram-dialog]');
+        const state = dialog ? activeState.get(dialog) : undefined;
+        if (dialog && state) applyScale(dialog, state.scale + STEP_SCALE);
+        return;
+      }
+
+      const zoomOutBtn = target.closest<HTMLButtonElement>('[data-diagram-zoom-out]');
+      if (zoomOutBtn) {
+        const dialog = zoomOutBtn.closest<HTMLDialogElement>('[data-diagram-dialog]');
+        const state = dialog ? activeState.get(dialog) : undefined;
+        if (dialog && state) applyScale(dialog, state.scale - STEP_SCALE);
+        return;
+      }
+
+      const resetBtn = target.closest<HTMLButtonElement>('[data-diagram-zoom-reset]');
+      if (resetBtn) {
+        const dialog = resetBtn.closest<HTMLDialogElement>('[data-diagram-dialog]');
+        if (dialog) resetZoom(dialog);
         return;
       }
 
@@ -148,9 +406,30 @@ const uid = `diagram-${Math.random().toString(36).slice(2, 9)}`;
       for (const node of movedNodes) {
         stage.appendChild(node);
       }
-      activeState.set(dialog, { source, movedNodes });
+
+      const svg = stage.querySelector<SVGSVGElement>('svg');
+      const originalAttr = svg ? svg.getAttribute('viewBox') : null;
+      const baseBox = svg ? parseSvgBaseBox(svg) : null;
+
+      const state: DiagramDialogState = {
+        source,
+        stage,
+        movedNodes,
+        svg,
+        originalAttr,
+        baseBox,
+        scale: MIN_SCALE,
+        panX: baseBox?.x ?? 0,
+        panY: baseBox?.y ?? 0,
+        dragging: false,
+        pointerId: null,
+        lastX: 0,
+        lastY: 0,
+      };
+      activeState.set(dialog, state);
       dialog.showModal();
       document.documentElement.classList.add('overflow-hidden');
+      syncControlsAndViewBox(dialog, state);
     });
   }
 </script>

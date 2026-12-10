@@ -119,13 +119,20 @@ const projectJsonLd = [
       <nav
         aria-label="On this page"
         data-print-hide=""
-        class="flex flex-wrap items-baseline gap-x-4 gap-y-1.5 border-t border-b border-rule-hairline py-2.5 text-sm"
+        data-toc-nav=""
+        class="flex flex-wrap items-baseline gap-x-4 gap-y-1.5 border-t border-b border-rule-hairline bg-bg-canvas/95 py-2.5 text-sm backdrop-blur-xs md:sticky md:top-16 md:z-10"
       >
         <span class="font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">Jump to</span>
-        {tocHeadings.map((heading) => (
+        {tocHeadings.map((heading, idx) => (
           <a
             href={`#${heading.slug}`}
-            class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+            data-toc-link={heading.slug}
+            class:list={[
+              'border-b-2 pb-0.5 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary',
+              idx === 0
+                ? 'border-accent-primary font-medium text-ink-primary'
+                : 'border-transparent text-ink-secondary',
+            ]}
           >
             {heading.text}
           </a>
@@ -197,3 +204,65 @@ const projectJsonLd = [
     )}
   </article>
 </BaseLayout>
+
+<script>
+  const tocNav = document.querySelector<HTMLElement>('[data-toc-nav]');
+  if (tocNav) {
+    const links = Array.from(tocNav.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+    const headings = links
+      .map((link) => {
+        const slug = link.dataset.tocLink ?? '';
+        return slug ? document.getElementById(slug) : null;
+      })
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (headings.length > 0 && 'IntersectionObserver' in window) {
+      const setActive = (slug: string) => {
+        for (const link of links) {
+          const active = link.dataset.tocLink === slug;
+          link.classList.toggle('border-accent-primary', active);
+          link.classList.toggle('font-medium', active);
+          link.classList.toggle('text-ink-primary', active);
+          link.classList.toggle('border-transparent', !active);
+          link.classList.toggle('text-ink-secondary', !active);
+          if (active) {
+            link.setAttribute('aria-current', 'location');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        }
+      };
+
+      const visible = new Set<string>();
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const id = entry.target.id;
+            if (entry.isIntersecting) {
+              visible.add(id);
+            } else {
+              visible.delete(id);
+            }
+          }
+          if (visible.size > 0) {
+            const topVisible = headings.find((h) => visible.has(h.id));
+            if (topVisible) setActive(topVisible.id);
+          } else {
+            let latest = headings[0];
+            for (const h of headings) {
+              if (h.getBoundingClientRect().top <= 140) {
+                latest = h;
+              }
+            }
+            setActive(latest.id);
+          }
+        },
+        { rootMargin: '-96px 0px -65% 0px', threshold: 0 },
+      );
+
+      for (const heading of headings) {
+        observer.observe(heading);
+      }
+    }
+  }
+</script>

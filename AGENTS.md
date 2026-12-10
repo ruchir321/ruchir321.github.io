@@ -34,7 +34,7 @@ Run all commands from the repository root with Node 24+:
 - Define colors only in `src/styles/tokens.css`. Use semantic token utilities (`bg-bg-canvas`, `text-ink-primary`, `border-rule-strong`, `var(--...)`) in `.astro` and `.tsx` components; keep zero raw hex colors in components.
 - Use open `booktabs` rule primitives (`EditorialList`, `EditorialRow`, `MetricStrip`, `Callout` sliver, `SectionHeader`, `Divider`) and omit nested card frames, status dots, and decorative pill chips.
 - Use self-hosted `@fontsource-variable` fonts (Newsreader roman + `wght-italic.css`, Plus Jakarta Sans, JetBrains Mono) and the CSP-safe inline SVG `.paper-grain` overlay with zero inline `style` attributes.
-- Use native CSS transitions (`160ms`/`220ms`, never `transition: all`) and `@view-transition { navigation: auto; }` with `@media (prefers-reduced-motion: reduce)` support. Do not add JS animation libraries or Astro `<ClientRouter />` (incompatible with Astro 7 CSP).
+- Use native CSS transitions (`160ms`/`220ms`, never `transition: all`) and `@view-transition { navigation: auto; }` with `@media (prefers-reduced-motion: reduce)` support for UI chrome. Interactive data and 3D specimen canvases may run zero-dependency `requestAnimationFrame` loops with Pause/Play controls and reduced-motion static fallbacks. Do not add JS animation libraries or Astro `<ClientRouter />` (incompatible with Astro 7 CSP).
 - Verify visual changes on `/design-system/` (excluded from sitemap and search indexing).
 
 ## Security and dependencies

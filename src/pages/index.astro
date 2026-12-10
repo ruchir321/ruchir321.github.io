@@ -2,14 +2,23 @@
 import { Picture } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import portraitImage from '../assets/images/portrait.jpeg';
+import HeroManifoldCanvas from '../components/interactive/HeroManifoldCanvas.astro';
 import ProjectPreviewDialog, {
   type ProjectPreviewItem,
 } from '../components/interactive/ProjectPreviewDialog.astro';
 import Button from '../components/primitives/Button.astro';
 import EditorialList from '../components/primitives/EditorialList.astro';
 import EditorialRow from '../components/primitives/EditorialRow.astro';
+import ProjectSpecimen from '../components/primitives/ProjectSpecimen.astro';
 import SectionHeader from '../components/primitives/SectionHeader.astro';
-import { HOME_BACKGROUND, HOME_CTA, HOME_HERO, HOME_SELECTED_WORK } from '../data/home';
+import {
+  HOME_BACKGROUND,
+  HOME_CTA,
+  HOME_HERO,
+  HOME_INTERACTIVE_LABS,
+  HOME_SELECTED_WORK,
+  INTERACTIVE_LAB_IDS,
+} from '../data/home';
 import { RESUME } from '../data/resume';
 import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -86,17 +95,17 @@ const homeJsonLd = [
 ---
 
 <BaseLayout title={SITE.title} description={SITE.description} jsonLd={homeJsonLd}>
-  {/* Editorial Hero */}
-  <section class="grid items-start gap-6 md:grid-cols-[1fr_auto] md:gap-10">
+  {/* Editorial Hero with 3D Archival Specimen */}
+  <section class="grid items-start gap-8 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.92fr)] lg:gap-10">
     <div class="space-y-4">
       <p class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.1em] text-ink-muted">
         {HOME_HERO.eyebrow}
       </p>
-      <h1 class="font-display text-4xl leading-[1.08] font-medium tracking-[-0.025em] text-ink-primary sm:text-[2.85rem]">
+      <h1 class="font-display text-4xl leading-[1.08] font-medium tracking-[-0.025em] text-ink-primary sm:text-[2.75rem]">
         {HOME_HERO.headlinePrefix}{' '}
         <em class="italic text-accent-primary">{HOME_HERO.headlineEmphasis}</em>
       </h1>
-      <p class="max-w-2xl text-base leading-relaxed text-ink-secondary">{HOME_HERO.pitch}</p>
+      <p class="max-w-xl text-base leading-relaxed text-ink-secondary">{HOME_HERO.pitch}</p>
       <div class="flex flex-wrap items-center gap-x-4 gap-y-2.5 pt-1">
         {HOME_HERO.actions.map((action, index) =>
           action.variant === 'primary' ? (
@@ -119,28 +128,220 @@ const homeJsonLd = [
           ),
         )}
       </div>
+
+      {/* Compact portrait + direct availability line */}
+      <div class="flex items-center gap-3.5 border-t border-rule-hairline pt-4">
+        <Picture
+          src={portraitImage}
+          formats={['avif', 'webp']}
+          densities={[1, 2]}
+          width={64}
+          height={64}
+          alt="Portrait of Ruchir Attri"
+          loading="eager"
+          fetchpriority="high"
+          class="h-14 w-14 shrink-0 border border-rule-hairline object-cover"
+        />
+        <div class="min-w-0 space-y-1 text-sm">
+          <p class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+            {SITE.location} &middot; Open to AI &amp; ML roles across Canada
+          </p>
+          <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-sm">
+            <a
+              href={`mailto:${SITE.email}`}
+              class="font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover"
+            >
+              Email
+            </a>
+            {linkedInProfile && (
+              <a
+                href={linkedInProfile.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+              >
+                LinkedIn
+              </a>
+            )}
+            {githubUrl && (
+              <a
+                href={githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+              >
+                GitHub
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
     </div>
 
-    <figure class="w-fit md:mt-1">
-      <Picture
-        src={portraitImage}
-        formats={['avif', 'webp']}
-        densities={[1, 2]}
-        width={144}
-        height={144}
-        alt="Portrait of Ruchir Attri"
-        loading="eager"
-        fetchpriority="high"
-        class="h-24 w-24 border border-rule-hairline object-cover sm:h-32 sm:w-32"
-      />
-    </figure>
+    <HeroManifoldCanvas class="w-full" />
   </section>
 
-  {/* Promoted Next Role / Contact CTA Band */}
+  {/* Selected Work: 3-column open-rule editorial grid */}
+  <section
+    id="selected-work"
+    class="mt-10 scroll-mt-24 space-y-5"
+    aria-labelledby="selected-work-heading"
+  >
+    <SectionHeader
+      id="selected-work-heading"
+      eyebrow={HOME_SELECTED_WORK.eyebrow}
+      title={HOME_SELECTED_WORK.title}
+      description={HOME_SELECTED_WORK.intro}
+      actionLabel={`All ${allProjects.length} projects`}
+      actionHref="/projects/"
+    />
+
+    <div class="grid grid-cols-1 divide-y divide-rule-hairline border-t-2 border-rule-strong border-b-2 border-b-rule-strong md:grid-cols-3 md:divide-x md:divide-y-0">
+      {featuredProjects.map((project, index) => {
+        const primaryMetric = project.data.metrics[0];
+        const hasInteractiveLab = INTERACTIVE_LAB_IDS.has(project.id);
+        const hasLiveDemo =
+          !hasInteractiveLab &&
+          Boolean(project.data.demoUrl && !project.data.demoUrl.toLowerCase().endsWith('.pdf'));
+
+        return (
+          <article
+            class:list={[
+              'flex flex-col justify-between gap-4 py-5 md:py-5',
+              index === 0 ? 'md:pr-6' : index === 1 ? 'md:px-6' : 'md:pl-6',
+            ]}
+          >
+            <div class="space-y-2.5">
+              <div class="flex items-baseline justify-between gap-2">
+                <p class="font-mono text-xs tracking-[0.06em] text-ink-muted tabular-nums">
+                  {formatProjectPeriod(project.data.periodStart, project.data.periodEnd)}
+                </p>
+                {hasInteractiveLab && (
+                  <span class="font-mono text-[0.7rem] font-medium uppercase tracking-[0.08em] text-accent-primary">
+                    Interactive Lab
+                  </span>
+                )}
+                {hasLiveDemo && (
+                  <span class="font-mono text-[0.7rem] font-medium uppercase tracking-[0.08em] text-viz-series-2">
+                    Live Demo
+                  </span>
+                )}
+              </div>
+
+              <h3 class="font-display text-xl leading-snug font-medium tracking-[-0.012em] text-ink-primary">
+                <a
+                  href={`/projects/${project.id}/`}
+                  class="transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+                >
+                  {project.data.title}
+                </a>
+              </h3>
+
+              <ProjectSpecimen projectId={project.id} />
+
+              <p class="line-clamp-3 text-sm leading-relaxed text-ink-secondary">
+                {project.data.summary}
+              </p>
+            </div>
+
+            <div class="space-y-3 pt-1">
+              {primaryMetric && (
+                <div class="border-t border-rule-hairline pt-2.5">
+                  <p class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+                    {primaryMetric.label}
+                  </p>
+                  <p class="font-display text-lg font-medium text-accent-primary tabular-nums">
+                    {primaryMetric.value}
+                  </p>
+                </div>
+              )}
+
+              <div class="flex flex-wrap items-center justify-between gap-3 border-t border-rule-hairline pt-2.5 text-sm">
+                <button
+                  type="button"
+                  data-project-preview={project.id}
+                  class="inline-flex min-h-9 cursor-pointer items-center font-mono text-xs font-medium text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+                >
+                  Quick peek
+                </button>
+                <a
+                  href={`/projects/${project.id}/`}
+                  class="inline-flex min-h-9 items-center gap-1 font-medium text-accent-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover"
+                >
+                  <span>Case study</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+
+  {/* Interactive Browser Labs Quick-Launch Strip */}
+  <section
+    id="interactive-labs"
+    class="mt-10 scroll-mt-24 space-y-5"
+    aria-labelledby="interactive-labs-heading"
+  >
+    <SectionHeader
+      id="interactive-labs-heading"
+      eyebrow={HOME_INTERACTIVE_LABS.eyebrow}
+      title={HOME_INTERACTIVE_LABS.title}
+      description={HOME_INTERACTIVE_LABS.intro}
+      actionLabel="Filter interactive labs"
+      actionHref="/projects/?category=interactive"
+    />
+
+    <ul class="m-0 grid list-none grid-cols-1 border-t-2 border-rule-strong border-b-2 border-b-rule-strong p-0 sm:grid-cols-2 lg:grid-cols-3">
+      {HOME_INTERACTIVE_LABS.items.map((lab, idx) => (
+        <li
+          class:list={[
+            'border-b border-rule-hairline last:border-b-0',
+            idx % 2 === 0 ? 'sm:border-r sm:pr-5' : 'sm:pl-5',
+            idx % 3 === 0
+              ? 'lg:border-r lg:pr-5 lg:pl-0'
+              : idx % 3 === 1
+                ? 'lg:border-r lg:px-5'
+                : 'lg:border-r-0 lg:pr-0 lg:pl-5',
+            idx >= 4 ? 'sm:border-b-0' : '',
+            idx >= 3 ? 'lg:border-b-0' : 'lg:border-b',
+          ]}
+        >
+          <a
+            href={lab.href}
+            class="group flex h-full flex-col justify-between gap-2.5 py-4 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring-focus"
+          >
+            <div class="space-y-1">
+              <p class="font-mono text-[0.7rem] font-medium uppercase tracking-[0.09em] text-viz-series-2">
+                {lab.tag}
+              </p>
+              <h3 class="font-display text-lg leading-snug font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial group-hover:text-accent-primary">
+                {lab.title}
+              </h3>
+              <p class="text-xs leading-relaxed text-ink-secondary">{lab.summary}</p>
+            </div>
+            <span class="inline-flex items-center gap-1 font-mono text-xs font-medium text-accent-primary">
+              <span>Open lab</span>
+              <span
+                aria-hidden="true"
+                class="inline-block transition-transform duration-[var(--duration-fast)] ease-editorial group-hover:translate-x-0.5"
+              >
+                &rarr;
+              </span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {/* Full-width Next Role / Contact CTA Band (positioned after proof of work) */}
   <section
     id="contact"
     aria-labelledby="contact-cta-heading"
-    class="mt-8 border-l-[3px] border-l-accent-primary bg-accent-soft px-5 py-4 sm:px-6"
+    class="mt-10 border-l-[3px] border-l-accent-primary bg-accent-soft px-5 py-4 sm:px-6"
   >
     <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
       <div class="space-y-1">
@@ -182,114 +383,6 @@ const homeJsonLd = [
         )}
       </div>
     </div>
-  </section>
-
-  {/* Selected Work: 3-column open-rule editorial grid */}
-  <section
-    id="selected-work"
-    class="mt-10 scroll-mt-24 space-y-5"
-    aria-labelledby="selected-work-heading"
-  >
-    <SectionHeader
-      id="selected-work-heading"
-      eyebrow={HOME_SELECTED_WORK.eyebrow}
-      title={HOME_SELECTED_WORK.title}
-      description={HOME_SELECTED_WORK.intro}
-      actionLabel={`All ${allProjects.length} projects`}
-      actionHref="/projects/"
-    />
-
-    <div class="grid grid-cols-1 divide-y divide-rule-hairline border-t-2 border-rule-strong border-b-2 border-b-rule-strong md:grid-cols-3 md:divide-x md:divide-y-0">
-      {featuredProjects.map((project, index) => {
-        const primaryMetric = project.data.metrics[0];
-        return (
-          <article
-            class:list={[
-              'flex flex-col justify-between gap-4 py-5 md:py-5',
-              index === 0 ? 'md:pr-6' : index === 1 ? 'md:px-6' : 'md:pl-6',
-            ]}
-          >
-            <div class="space-y-2">
-              <p class="font-mono text-xs tracking-[0.06em] text-ink-muted tabular-nums">
-                {formatProjectPeriod(project.data.periodStart, project.data.periodEnd)}
-              </p>
-              <h3 class="font-display text-xl leading-snug font-medium tracking-[-0.012em] text-ink-primary">
-                <a
-                  href={`/projects/${project.id}/`}
-                  class="transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-                >
-                  {project.data.title}
-                </a>
-              </h3>
-              <p class="line-clamp-3 text-sm leading-relaxed text-ink-secondary">
-                {project.data.summary}
-              </p>
-            </div>
-
-            <div class="space-y-3 pt-1">
-              {primaryMetric && (
-                <div class="border-t border-rule-hairline pt-2.5">
-                  <p class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
-                    {primaryMetric.label}
-                  </p>
-                  <p class="font-display text-lg font-medium text-accent-primary tabular-nums">
-                    {primaryMetric.value}
-                  </p>
-                </div>
-              )}
-
-              <div class="flex flex-wrap items-center justify-between gap-3 border-t border-rule-hairline pt-2.5 text-sm">
-                <button
-                  type="button"
-                  data-project-preview={project.id}
-                  class="inline-flex min-h-9 cursor-pointer items-center font-mono text-xs font-medium text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-                >
-                  Quick peek
-                </button>
-                <a
-                  href={`/projects/${project.id}/`}
-                  class="inline-flex min-h-9 items-center gap-1 font-medium text-accent-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover"
-                >
-                  <span>Case study</span>
-                  <span aria-hidden="true">&rarr;</span>
-                </a>
-              </div>
-            </div>
-          </article>
-        );
-      })}
-    </div>
-
-    <p class="text-sm leading-relaxed text-ink-muted">
-      Looking for more? Explore all{' '}
-      <a
-        href="/projects/"
-        class="text-ink-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
-      >
-        {allProjects.length} projects
-      </a>
-      , browse{' '}
-      {githubUrl ? (
-        <a
-          href={githubUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="text-ink-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
-        >
-          GitHub
-        </a>
-      ) : (
-        'GitHub'
-      )}
-      , or{' '}
-      <a
-        href={`mailto:${SITE.email}`}
-        class="text-ink-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
-      >
-        shoot me an email
-      </a>
-      .
-    </p>
   </section>
 
   {/* Compact Background Snapshot */}

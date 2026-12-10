@@ -135,7 +135,7 @@ const { mode = 'full', class: className = '' } = Astro.props;
 
   interface PaletteItem {
     id: string;
-    group: 'Search results' | 'Navigation' | 'Actions';
+    group: 'Search results' | 'Interactive labs' | 'Navigation' | 'Actions';
     label: string;
     hint?: string;
     excerpt?: string;
@@ -207,6 +207,54 @@ const { mode = 'full', class: className = '' } = Astro.props;
       };
 
       const staticItems: PaletteItem[] = [
+        {
+          id: 'lab-colorization',
+          group: 'Interactive labs',
+          label: 'CIE LAB Colorization Sandbox',
+          hint: 'TF.js GAN',
+          keywords: 'colorization gan pix2pix cnn lab interactive',
+          run: () => navigate('/projects/image-colorization-gan/'),
+        },
+        {
+          id: 'lab-kpd',
+          group: 'Interactive labs',
+          label: 'KPD 3D Matching & Cycle Lab',
+          hint: '3D ILP',
+          keywords: 'kidney paired donation optimization cycle 3d lab',
+          run: () => navigate('/projects/kidney-paired-donation/'),
+        },
+        {
+          id: 'lab-ckan',
+          group: 'Interactive labs',
+          label: 'CKAN MCP & BM25 Simulator',
+          hint: 'MCP / BM25',
+          keywords: 'ckan mcp server toronto open data bm25 lab',
+          run: () => navigate('/projects/ckan-mcp-server/'),
+        },
+        {
+          id: 'lab-bab',
+          group: 'Interactive labs',
+          label: 'Betting Against Beta SML Explorer',
+          hint: 'Factor SML',
+          keywords: 'betting against beta finance sml alpha quant lab',
+          run: () => navigate('/projects/betting-against-beta/'),
+        },
+        {
+          id: 'lab-freight',
+          group: 'Interactive labs',
+          label: 'Marine Freight Shock Scrubber',
+          hint: '93m STL',
+          keywords: 'freight flow maritime port teu shock stl lab',
+          run: () => navigate('/projects/freight-flow/'),
+        },
+        {
+          id: 'lab-cycling',
+          group: 'Interactive labs',
+          label: 'Toronto Cycling Risk Lab',
+          hint: 'Forecast',
+          keywords: 'world bicycle day toronto cycling ksi forecast lab',
+          run: () => navigate('/projects/world-bicycle-day/'),
+        },
         {
           id: 'nav-home',
           group: 'Navigation',
@@ -338,7 +386,12 @@ const { mode = 'full', class: className = '' } = Astro.props;
           resultsContainer.appendChild(unavailableP);
         }
 
-        const groups: Array<PaletteItem['group']> = ['Search results', 'Navigation', 'Actions'];
+        const groups: Array<PaletteItem['group']> = [
+          'Search results',
+          'Interactive labs',
+          'Navigation',
+          'Actions',
+        ];
         for (const group of groups) {
           const groupItems = renderedItems.filter((item) => item.group === group);
           if (groupItems.length === 0) continue;
@@ -534,6 +587,26 @@ const { mode = 'full', class: className = '' } = Astro.props;
           if (dialog.open) {
             closePalette();
           } else {
+            openPalette();
+          }
+          return;
+        }
+
+        if (
+          event.key === '/' &&
+          !event.metaKey &&
+          !event.ctrlKey &&
+          !event.altKey &&
+          !dialog.open
+        ) {
+          const active = document.activeElement;
+          const isTypingTarget =
+            active instanceof HTMLInputElement ||
+            active instanceof HTMLTextAreaElement ||
+            active instanceof HTMLSelectElement ||
+            (active instanceof HTMLElement && active.isContentEditable);
+          if (!isTypingTarget) {
+            event.preventDefault();
             openPalette();
           }
         }

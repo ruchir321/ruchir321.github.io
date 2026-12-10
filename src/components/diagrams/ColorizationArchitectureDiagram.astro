@@ -1,0 +1,732 @@
+---
+interface StageSpec {
+  id: 'encoder' | 'decoder' | 'patchgan' | 'reconstruct';
+  step: string;
+  label: string;
+  summary: string;
+}
+
+const STAGES: readonly StageSpec[] = [
+  {
+    id: 'encoder',
+    step: '01',
+    label: 'MobileNetV2 Encoder',
+    summary:
+      'Grayscale lightness L* (256x256x1) is tiled across three channels and passed through the ImageNet-pretrained MobileNetV2 backbone. Five multi-scale skip tensors (128x128x96 down to 8x8x320) preserve fine spatial boundaries alongside semantic context.',
+  },
+  {
+    id: 'decoder',
+    step: '02',
+    label: '5-Stage U-Net Decoder',
+    summary:
+      'Starting from the 8x8x320 bottleneck, five Conv2DTranspose plus BatchNormalization stages upsample features while concatenating matching encoder skips at 16, 32, 64, and 128 px. A final 3x3 convolution with tanh activation predicts normalized chrominance channels a* and b* at 256x256x2.',
+  },
+  {
+    id: 'patchgan',
+    step: '03',
+    label: '30x30 PatchGAN & Loss',
+    summary:
+      'During training, the conditional PatchGAN discriminator concatenates input L* with either ground-truth or predicted (a*, b*) and downsamples to a 30x30x1 patch realism grid. The generator optimizes combined adversarial binary cross-entropy plus L1 pixel loss (L_cGAN + 100 * L_L1) to discourage desaturated gray averages.',
+  },
+  {
+    id: 'reconstruct',
+    step: '04',
+    label: 'CIE LAB -> sRGB',
+    summary:
+      'Input L* bypasses the neural network untouched and recombines directly with predicted (a*, b*) scaled back into CIE LAB space before D65 XYZ to sRGB conversion. Keeping original luminance preserves crisp edges even when chrominance predictions soften.',
+  },
+];
+---
+
+<section
+  data-colorization-arch-diagram=""
+  aria-labelledby="colorization-arch-heading"
+  class="my-8 border-t-2 border-b-2 border-rule-strong py-5 text-ink-primary"
+>
+  <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <div class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+        Interactive tensor flow · Pix2Pix + MobileNetV2 (LAB)
+      </div>
+      <h3
+        id="colorization-arch-heading"
+        class="!m-0 mt-1 font-display text-xl font-medium tracking-[-0.015em] text-ink-primary"
+      >
+        Generator, PatchGAN, and LAB bypass pipeline
+      </h3>
+    </div>
+    <span class="font-mono text-xs text-ink-muted">Select a stage to inspect tensor shapes</span>
+  </div>
+
+  <div
+    role="tablist"
+    aria-label="Pix2Pix architecture stages"
+    class="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4"
+  >
+    {STAGES.map((stage, idx) => (
+      <button
+        type="button"
+        role="tab"
+        id={`colorize-arch-tab-${stage.id}`}
+        aria-controls="colorize-arch-panel"
+        aria-selected={idx === 0 ? 'true' : 'false'}
+        tabindex={idx === 0 ? 0 : -1}
+        data-arch-stage={stage.id}
+        data-arch-summary={stage.summary}
+        class:list={[
+          'flex min-h-11 cursor-pointer flex-col items-start justify-center rounded-sm border px-3 py-2 text-left transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
+          idx === 0
+            ? 'border-accent-primary bg-accent-soft text-ink-primary'
+            : 'border-rule-hairline bg-transparent text-ink-secondary hover:border-border-strong hover:text-ink-primary',
+        ]}
+      >
+        <span class="font-mono text-[0.68rem] uppercase tracking-[0.08em] text-ink-secondary">
+          Stage {stage.step}
+        </span>
+        <span class="text-xs font-medium text-ink-primary">{stage.label}</span>
+      </button>
+    ))}
+  </div>
+
+  <div
+    tabindex="0"
+    role="region"
+    aria-label="Scrollable Pix2Pix MobileNetV2 CIE LAB architecture diagram"
+    class="overflow-x-auto rounded-sm border border-rule-hairline bg-bg-surface p-3"
+  >
+    <svg
+      viewBox="0 0 860 320"
+      role="img"
+      aria-label="Interactive architecture diagram of Pix2Pix MobileNetV2 CIE LAB colorization tracing L* input through five MobileNetV2 encoder skips, a 5-stage U-Net decoder, a 30x30 conditional PatchGAN discriminator with L_cGAN plus 100 L_L1 loss, and direct L* bypass into CIE LAB to sRGB reconstruction"
+      class="h-auto w-full min-w-[640px]"
+      data-arch-svg=""
+    >
+      <title>Pix2Pix MobileNetV2 CIE LAB colorization architecture</title>
+      <defs>
+        <marker
+          id="col-arch-arrow-accent"
+          viewBox="0 0 10 10"
+          refX="8.5"
+          refY="5"
+          markerWidth="6.5"
+          markerHeight="6.5"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--accent-primary)"></path>
+        </marker>
+        <marker
+          id="col-arch-arrow-muted"
+          viewBox="0 0 10 10"
+          refX="8.5"
+          refY="5"
+          markerWidth="6.5"
+          markerHeight="6.5"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--border-strong)"></path>
+        </marker>
+        <marker
+          id="col-arch-arrow-series2"
+          viewBox="0 0 10 10"
+          refX="8.5"
+          refY="5"
+          markerWidth="6.5"
+          markerHeight="6.5"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--viz-series-2)"></path>
+        </marker>
+      </defs>
+
+      {/* Stage 4 L* Direct Bypass Rail (top rail from L* Input to CIE LAB -> sRGB) */}
+      <g data-arch-group="reconstruct" opacity="0.45">
+        <path
+          d="M 74 74 L 74 26 L 762 26 L 762 74"
+          fill="none"
+          stroke="var(--viz-series-2)"
+          stroke-width="1.75"
+          stroke-dasharray="5 4"
+          marker-end="url(#col-arch-arrow-series2)"
+          data-arch-accent-stroke=""
+        ></path>
+        <rect
+          x="306"
+          y="14"
+          width="248"
+          height="22"
+          rx="4"
+          fill="var(--bg-canvas)"
+          stroke="var(--viz-series-2)"
+          stroke-width="1.2"
+          data-arch-box=""
+        ></rect>
+        <text
+          x="430"
+          y="29"
+          text-anchor="middle"
+          fill="var(--ink-primary)"
+          font-size="9.5"
+          font-family="var(--font-mono)"
+        >
+          Input L* bypasses generator untouched
+        </text>
+      </g>
+
+      {/* Stage 1: L* Input + MobileNetV2 Encoder */}
+      <g data-arch-group="encoder" opacity="1">
+        <rect
+          x="16"
+          y="78"
+          width="116"
+          height="112"
+          rx="6"
+          fill="var(--accent-soft)"
+          stroke="var(--accent-primary)"
+          stroke-width="1.75"
+          data-arch-box=""
+        ></rect>
+        <text
+          x="74"
+          y="102"
+          text-anchor="middle"
+          fill="var(--ink-primary)"
+          font-size="11.5"
+          font-family="var(--font-sans)"
+          font-weight="600"
+        >
+          L* Input
+        </text>
+        <text
+          x="74"
+          y="124"
+          text-anchor="middle"
+          fill="var(--accent-primary)"
+          font-size="10"
+          font-family="var(--font-mono)"
+        >
+          256x256x1
+        </text>
+        <text
+          x="74"
+          y="146"
+          text-anchor="middle"
+          fill="var(--ink-secondary)"
+          font-size="9"
+          font-family="var(--font-mono)"
+        >
+          norm [-1, 1]
+        </text>
+        <text
+          x="74"
+          y="166"
+          text-anchor="middle"
+          fill="var(--ink-muted)"
+          font-size="8.5"
+          font-family="var(--font-mono)"
+        >
+          tile -&gt; 3 ch
+        </text>
+
+        <line
+          x1="132"
+          y1="134"
+          x2="156"
+          y2="134"
+          stroke="var(--accent-primary)"
+          stroke-width="1.75"
+          marker-end="url(#col-arch-arrow-accent)"
+          data-arch-accent-stroke=""
+        ></line>
+
+        <rect
+          x="162"
+          y="58"
+          width="196"
+          height="152"
+          rx="6"
+          fill="var(--accent-soft)"
+          stroke="var(--accent-primary)"
+          stroke-width="1.75"
+          data-arch-box=""
+        ></rect>
+        <text
+          x="260"
+          y="80"
+          text-anchor="middle"
+          fill="var(--ink-primary)"
+          font-size="11.5"
+          font-family="var(--font-sans)"
+          font-weight="600"
+        >
+          MobileNetV2 Encoder
+        </text>
+        <text
+          x="260"
+          y="100"
+          text-anchor="middle"
+          fill="var(--ink-secondary)"
+          font-size="9"
+          font-family="var(--font-mono)"
+        >
+          skip_128: 128x128x96
+        </text>
+        <text
+          x="260"
+          y="119"
+          text-anchor="middle"
+          fill="var(--ink-secondary)"
+          font-size="9"
+          font-family="var(--font-mono)"
+        >
+          skip_64: 64x64x144
+        </text>
+        <text
+          x="260"
+          y="138"
+          text-anchor="middle"
+          fill="var(--ink-secondary)"
+          font-size="9"
+          font-family="var(--font-mono)"
+        >
+          skip_32: 32x32x192
+        </text>
+        <text
+          x="260"
+          y="157"
+          text-anchor="middle"
+          fill="var(--ink-secondary)"
+          font-size="9"
+          font-family="var(--font-mono)"
+        >
+          skip_16: 16x16x576
+        </text>
+        <text
+          x="260"
+          y="178"
+          text-anchor="middle"
+          fill="var(--accent-primary)"
+          font-size="9.5"
+          font-family="var(--font-mono)"
+          font-weight="600"
+        >
+          bottleneck: 8x8x320
+        </text>
+        <text
+          x="260"
+          y="198"
+          text-anchor="middle"
+          fill="var(--ink-muted)"
+          font-size="8.25"
+          font-family="var(--font-mono)"
+        >
+          ImageNet pretrained
+        </text>
+      </g>
+
+      {/* Stage 2: Skip Connectors + 5-Stage U-Net Decoder */}
+      <g data-arch-group="decoder" opacity="0.45">
+        <line
+          x1="358"
+          y1="96"
+          x2="404"
+          y2="96"
+          stroke="var(--border-strong)"
+          stroke-width="1.35"
+          stroke-dasharray="3 2"
+          marker-end="url(#col-arch-arrow-muted)"
+          data-arch-accent-stroke=""
+        ></line>
+        <line
+          x1="358"
+          y1="115"
+          x2="404"
+          y2="115"
+          stroke="var(--border-strong)"
+          stroke-width="1.35"
+          stroke-dasharray="3 2"
+          marker-end="url(#col-arch-arrow-muted)"
+          data-arch-accent-stroke=""
+        ></line>
+        <line
+          x1="358"
+          y1="134"
+          x2="404"
+          y2="134"
+          stroke="var(--border-strong)"
+          stroke-width="1.35"
+          stroke-dasharray="3 2"
+          marker-end="url(#col-arch-arrow-muted)"
+          data-arch-accent-stroke=""
+        ></line>
+        <line
+          x1="358"
+          y1="153"
+          x2="404"
+          y2="153"
+          stroke="var(--border-strong)"
+          stroke-width="1.35"
+          stroke-dasharray="3 2"
+          marker-end="url(#col-arch-arrow-muted)"
+          data-arch-accent-stroke=""
+        ></line>
+        <line
+          x1="358"
+          y1="175"
+          x2="404"
+          y2="175"
+          stroke="var(--border-strong)"
+          stroke-width="1.75"
+          marker-end="url(#col-arch-arrow-muted)"
+          data-arch-accent-stroke=""
+        ></line>
+
+        <rect
+          x="410"
+          y="58"
+          width="216"
+          height="152"
+          rx="6"
+          fill="var(--bg-elevated)"
+          stroke="var(--border-strong)"
+          stroke-width="1.5"
+          data-arch-box=""
+        ></rect>
+        <text
+          x="518"
+          y="80"
+          text-anchor="middle"
+          fill="var(--ink-primary)"
+          font-size="11.5"
+          font-family="var(--font-sans)"
+          font-weight="600"
+        >
+          5-Stage U-Net Decoder
+        </text>
+        <text
+          x="518"
+          y="102"
+          text-anchor="middle"
+          fill="var(--ink-secondary)"
+          font-size="9"
+          font-family="var(--font-mono)"
+        >
+          Conv2DTranspose 4x4 s2 + BN
+        </text>
+        <text
+          x="518"
+          y="122"
+          text-anchor="middle"
+          fill="var(--ink-secondary)"
+          font-size="9"
+          font-family="var(--font-mono)"
+        >
+          Skip Concat: 16 -&gt; 32 -&gt; 64 -&gt; 128
+        </text>
+        <text
+          x="518"
+          y="142"
+          text-anchor="middle"
+          fill="var(--ink-muted)"
+          font-size="8.75"
+          font-family="var(--font-mono)"
+        >
+          Dropout 0.3 on deep blocks
+        </text>
+        <text
+          x="518"
+          y="168"
+          text-anchor="middle"
+          fill="var(--accent-primary)"
+          font-size="9.5"
+          font-family="var(--font-mono)"
+          font-weight="600"
+        >
+          Conv2D(2, 3x3, tanh)
+        </text>
+        <text
+          x="518"
+          y="192"
+          text-anchor="middle"
+          fill="var(--ink-primary)"
+          font-size="9.5"
+          font-family="var(--font-mono)"
+        >
+          Pred (a*, b*): 256x256x2
+        </text>
+      </g>
+
+      {/* Stage 4: LAB -> sRGB Reconstruction Box */}
+      <g data-arch-group="reconstruct" opacity="0.45">
+        <line
+          x1="626"
+          y1="134"
+          x2="668"
+          y2="134"
+          stroke="var(--border-strong)"
+          stroke-width="1.75"
+          marker-end="url(#col-arch-arrow-muted)"
+          data-arch-accent-stroke=""
+        ></line>
+
+        <rect
+          x="674"
+          y="78"
+          width="170"
+          height="112"
+          rx="6"
+          fill="var(--bg-elevated)"
+          stroke="var(--border-strong)"
+          stroke-width="1.5"
+          data-arch-box=""
+        ></rect>
+        <text
+          x="759"
+          y="102"
+          text-anchor="middle"
+          fill="var(--ink-primary)"
+          font-size="11.5"
+          font-family="var(--font-sans)"
+          font-weight="600"
+        >
+          CIE LAB -&gt; sRGB
+        </text>
+        <text
+          x="759"
+          y="124"
+          text-anchor="middle"
+          fill="var(--viz-series-2)"
+          font-size="9.25"
+          font-family="var(--font-mono)"
+        >
+          Concat [L*, a*128, b*128]
+        </text>
+        <text
+          x="759"
+          y="146"
+          text-anchor="middle"
+          fill="var(--ink-secondary)"
+          font-size="9"
+          font-family="var(--font-mono)"
+        >
+          D65 XYZ -&gt; sRGB
+        </text>
+        <text
+          x="759"
+          y="168"
+          text-anchor="middle"
+          fill="var(--ink-primary)"
+          font-size="9.5"
+          font-family="var(--font-mono)"
+          font-weight="600"
+        >
+          Output: 256x256x3
+        </text>
+      </g>
+
+      {/* Stage 3: PatchGAN Conditional Discriminator & Combined Loss (lower branch, training only) */}
+      <g data-arch-group="patchgan" opacity="0.45">
+        <path
+          d="M 74 190 L 74 266 L 236 266"
+          fill="none"
+          stroke="var(--border-strong)"
+          stroke-width="1.4"
+          marker-end="url(#col-arch-arrow-muted)"
+          data-arch-accent-stroke=""
+        ></path>
+        <path
+          d="M 518 210 L 518 232 L 380 232 L 380 242"
+          fill="none"
+          stroke="var(--border-strong)"
+          stroke-width="1.4"
+          marker-end="url(#col-arch-arrow-muted)"
+          data-arch-accent-stroke=""
+        ></path>
+
+        <rect
+          x="242"
+          y="246"
+          width="320"
+          height="58"
+          rx="6"
+          fill="var(--bg-elevated)"
+          stroke="var(--border-strong)"
+          stroke-width="1.5"
+          data-arch-box=""
+        ></rect>
+        <text
+          x="402"
+          y="266"
+          text-anchor="middle"
+          fill="var(--ink-primary)"
+          font-size="11"
+          font-family="var(--font-sans)"
+          font-weight="600"
+        >
+          Conditional PatchGAN Discriminator (train only)
+        </text>
+        <text
+          x="402"
+          y="286"
+          text-anchor="middle"
+          fill="var(--ink-secondary)"
+          font-size="9"
+          font-family="var(--font-mono)"
+        >
+          Concat([L, ab]) 256x256x3 -&gt; 128 -&gt; 64 -&gt; 32 -&gt; 30x30x1 grid
+        </text>
+
+        <line
+          x1="562"
+          y1="275"
+          x2="594"
+          y2="275"
+          stroke="var(--border-strong)"
+          stroke-width="1.5"
+          marker-end="url(#col-arch-arrow-muted)"
+          data-arch-accent-stroke=""
+        ></line>
+
+        <rect
+          x="600"
+          y="246"
+          width="244"
+          height="58"
+          rx="6"
+          fill="var(--bg-elevated)"
+          stroke="var(--border-strong)"
+          stroke-width="1.5"
+          data-arch-box=""
+        ></rect>
+        <text
+          x="722"
+          y="266"
+          text-anchor="middle"
+          fill="var(--ink-primary)"
+          font-size="11"
+          font-family="var(--font-sans)"
+          font-weight="600"
+        >
+          Combined Generator Objective
+        </text>
+        <text
+          x="722"
+          y="287"
+          text-anchor="middle"
+          fill="var(--accent-primary)"
+          font-size="9.5"
+          font-family="var(--font-mono)"
+          font-weight="600"
+        >
+          L_G = L_cGAN + 100 * L_L1
+        </text>
+      </g>
+    </svg>
+  </div>
+
+  <div
+    id="colorize-arch-panel"
+    role="tabpanel"
+    aria-labelledby="colorize-arch-tab-encoder"
+    data-arch-explanation=""
+    class="mt-3 border-l-[3px] border-accent-primary bg-accent-soft px-3.5 py-2.5 text-sm leading-relaxed text-ink-primary"
+  >
+    {STAGES[0].summary}
+  </div>
+</section>
+
+<script>
+  const w = window as Window & { __portfolioColorizeArchBound?: boolean };
+  if (!w.__portfolioColorizeArchBound) {
+    w.__portfolioColorizeArchBound = true;
+
+    const root = document.querySelector<HTMLElement>('[data-colorization-arch-diagram]');
+    if (root) {
+      const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-arch-stage]')];
+      const groups = [...root.querySelectorAll<SVGGElement>('[data-arch-group]')];
+      const panel = root.querySelector<HTMLElement>('[data-arch-explanation]');
+
+      const selectStage = (stageId: string, moveFocus = false) => {
+        for (const tab of tabs) {
+          const isSelected = tab.dataset.archStage === stageId;
+          tab.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+          tab.tabIndex = isSelected ? 0 : -1;
+          tab.classList.toggle('border-accent-primary', isSelected);
+          tab.classList.toggle('bg-accent-soft', isSelected);
+          tab.classList.toggle('text-ink-primary', isSelected);
+          tab.classList.toggle('border-rule-hairline', !isSelected);
+          tab.classList.toggle('bg-transparent', !isSelected);
+          tab.classList.toggle('text-ink-secondary', !isSelected);
+
+          if (isSelected) {
+            if (panel) {
+              panel.textContent = tab.dataset.archSummary ?? '';
+              panel.setAttribute('aria-labelledby', tab.id);
+            }
+            if (moveFocus) {
+              tab.focus();
+            }
+          }
+        }
+
+        for (const group of groups) {
+          const isMatch = group.dataset.archGroup === stageId;
+          group.setAttribute('opacity', isMatch ? '1' : '0.38');
+
+          const boxes = group.querySelectorAll<SVGElement>('[data-arch-box]');
+          for (const box of boxes) {
+            box.setAttribute('fill', isMatch ? 'var(--accent-soft)' : 'var(--bg-elevated)');
+            box.setAttribute('stroke', isMatch ? 'var(--accent-primary)' : 'var(--border-strong)');
+            box.setAttribute('stroke-width', isMatch ? '1.85' : '1.35');
+          }
+
+          const strokes = group.querySelectorAll<SVGElement>('[data-arch-accent-stroke]');
+          for (const line of strokes) {
+            const strokeColor =
+              stageId === 'reconstruct' && isMatch
+                ? 'var(--viz-series-2)'
+                : isMatch
+                  ? 'var(--accent-primary)'
+                  : 'var(--border-strong)';
+            line.setAttribute('stroke', strokeColor);
+            if (line.hasAttribute('marker-end')) {
+              const marker =
+                stageId === 'reconstruct' && isMatch
+                  ? 'url(#col-arch-arrow-series2)'
+                  : isMatch
+                    ? 'url(#col-arch-arrow-accent)'
+                    : 'url(#col-arch-arrow-muted)';
+              line.setAttribute('marker-end', marker);
+            }
+          }
+        }
+      };
+
+      for (let i = 0; i < tabs.length; i += 1) {
+        const tab = tabs[i];
+        tab.addEventListener('click', () => {
+          const stageId = tab.dataset.archStage;
+          if (stageId) selectStage(stageId);
+        });
+        tab.addEventListener('keydown', (event) => {
+          let nextIdx = -1;
+          if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+            nextIdx = (i + 1) % tabs.length;
+          } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+            nextIdx = (i - 1 + tabs.length) % tabs.length;
+          } else if (event.key === 'Home') {
+            nextIdx = 0;
+          } else if (event.key === 'End') {
+            nextIdx = tabs.length - 1;
+          }
+          if (nextIdx >= 0) {
+            event.preventDefault();
+            const nextStage = tabs[nextIdx].dataset.archStage;
+            if (nextStage) selectStage(nextStage, true);
+          }
+        });
+      }
+
+      selectStage('encoder');
+    }
+  }
+</script>

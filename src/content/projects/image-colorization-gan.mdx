@@ -36,6 +36,7 @@ draft: false
 ---
 
 import ColorizationLab from '../../components/interactive/ColorizationLab.astro';
+import ColorizationArchitectureDiagram from '../../components/diagrams/ColorizationArchitectureDiagram.astro';
 
 ## Interactive browser lab
 
@@ -56,6 +57,8 @@ We curated **7,200 RGB nature and landscape images** (beaches, forests, fields, 
 1. **Baseline Custom CNN (~231k params, LAB)**: Encoder-decoder CNN trained with MSE loss for 150 epochs (Adam `lr = 1e-3`, decayed to `1e-4` after epoch 100, batch size 32).
 2. **Inception-ResNet-v2 CNN (~6.5M params, LAB)**: Fuses ImageNet `1001x1x1` embeddings with encoder features prior to upsampling.
 3. **Pix2Pix Conditional GAN with MobileNetV2 / DenseNet121 (LAB and RGB)**: Modified U-Net generator reduced from 8 to 5 downsampling/upsampling stages with pretrained ImageNet encoders and PatchGAN discriminator, trained for 100 epochs (batch size 16, Adam `lr = 2e-4`, `beta1 = 0.5`) optimizing adversarial loss plus `L1` loss (`lambda = 100`).
+
+<ColorizationArchitectureDiagram />
 
 ## Quantitative results
 

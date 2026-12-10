@@ -28,16 +28,25 @@ const initialSample = CURATED_SAMPLES[0];
       </div>
     </div>
 
-    <button
-      type="button"
-      data-colorize-run=""
-      class="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-sm bg-accent-primary px-4 py-2 text-sm font-medium text-ink-on-accent transition-colors duration-[var(--duration-fast)] ease-editorial hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-60"
-    >
-      <span data-colorize-run-label="">Load model &amp; colorize</span>
-    </button>
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        data-colorize-run=""
+        class="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-sm bg-accent-primary px-4 py-2 text-sm font-medium text-ink-on-accent transition-colors duration-[var(--duration-fast)] ease-editorial hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        <span data-colorize-run-label="">Load model &amp; colorize</span>
+      </button>
+      <button
+        type="button"
+        data-colorize-compare-both=""
+        class="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-sm border border-border-strong bg-transparent px-3.5 py-2 text-sm font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        <span data-colorize-compare-label="">Compare both models</span>
+      </button>
+    </div>
   </div>
 
-  {/* Model selector (open booktabs bar) */}
+  {/* Model selector (open booktabs bar with WAI-ARIA roving tabindex) */}
   <div class="border-b border-rule-hairline py-4">
     <div class="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
       <span class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
@@ -49,13 +58,14 @@ const initialSample = CURATED_SAMPLES[0];
         aria-live="polite"
         class="font-mono text-xs text-ink-muted tabular-nums"
       >
-        Idle · Click "Load model &amp; colorize" to fetch weights on demand
+        Idle · Grayscale L* preview loaded (weights fetched on demand)
       </span>
     </div>
 
     <div
       role="radiogroup"
       aria-label="Colorization model architecture"
+      data-colorize-model-group=""
       class="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
     >
       {modelList.map((model, idx) => (
@@ -63,6 +73,7 @@ const initialSample = CURATED_SAMPLES[0];
           type="button"
           role="radio"
           aria-checked={idx === 0 ? 'true' : 'false'}
+          tabindex={idx === 0 ? 0 : -1}
           data-colorize-model={model.id}
           class:list={[
             'flex min-h-11 cursor-pointer flex-col items-start gap-1 rounded-sm border px-3.5 py-2.5 text-left transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
@@ -73,7 +84,7 @@ const initialSample = CURATED_SAMPLES[0];
         >
           <span class="flex w-full items-baseline justify-between gap-2">
             <span class="text-sm font-medium text-ink-primary">{model.label}</span>
-            <span class="font-mono text-xs text-ink-muted tabular-nums">
+            <span class="font-mono text-xs text-ink-secondary tabular-nums">
               {model.approxSizeLabel}
             </span>
           </span>
@@ -92,12 +103,13 @@ const initialSample = CURATED_SAMPLES[0];
         <span class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
           Curated test bench (6 held-out scenes)
         </span>
-        <span class="font-mono text-xs text-ink-muted">Input: L channel</span>
+        <span class="font-mono text-xs text-ink-muted">Input: L* channel</span>
       </div>
 
       <div
         role="radiogroup"
         aria-label="Curated held-out grayscale landscape samples"
+        data-colorize-sample-group=""
         class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2"
       >
         {CURATED_SAMPLES.map((sample, idx) => (
@@ -105,6 +117,7 @@ const initialSample = CURATED_SAMPLES[0];
             type="button"
             role="radio"
             aria-checked={idx === 0 ? 'true' : 'false'}
+            tabindex={idx === 0 ? 0 : -1}
             data-colorize-sample={sample.id}
             data-sample-src={sample.src}
             data-sample-label={sample.label}
@@ -126,37 +139,38 @@ const initialSample = CURATED_SAMPLES[0];
             />
             <span class="flex flex-col px-2.5 py-1.5">
               <span class="text-xs font-medium text-ink-primary">{sample.label}</span>
-              <span class="font-mono text-[0.7rem] text-ink-muted">{sample.scene}</span>
+              <span class="font-mono text-[0.7rem] text-ink-secondary">{sample.scene}</span>
             </span>
           </button>
         ))}
       </div>
 
-      <div class="border-l-[3px] border-accent-primary bg-accent-soft px-3 py-2 text-xs leading-relaxed text-ink-secondary">
+      <div class="border-l-[3px] border-accent-primary bg-accent-soft px-3 py-2 text-xs leading-relaxed text-ink-primary">
         <strong class="font-medium text-ink-primary">Guardrails:</strong> Restricted to six held-out
         CC0 nature test samples at 256&times;256 with view-only output, single-flight execution, and
         automatic GPU tensor cleanup.
       </div>
     </div>
 
-    {/* Canvas stage */}
+    {/* Canvas stage + split slider + live pixel CIE LAB inspector */}
     <div class="flex flex-col gap-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span
           data-colorize-stage-caption=""
           class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted"
         >
-          {initialSample.label} · Grayscale L / Predicted LAB
+          {initialSample.label} · Grayscale L* / Predicted LAB
         </span>
 
         <div
           role="group"
           aria-label="Comparison view mode"
-          class="inline-flex items-center border border-rule-hairline rounded-sm"
+          class="inline-flex flex-wrap items-center rounded-sm border border-rule-hairline"
         >
           <button
             type="button"
             data-compare-mode="input-pred"
+            data-colorize-mode="input-pred"
             aria-pressed="true"
             class="min-h-9 cursor-pointer bg-accent-soft px-2.5 py-1 font-mono text-xs text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
           >
@@ -165,10 +179,20 @@ const initialSample = CURATED_SAMPLES[0];
           <button
             type="button"
             data-compare-mode="pred-gt"
+            data-colorize-mode="pred-gt"
             aria-pressed="false"
             class="min-h-9 cursor-pointer border-l border-rule-hairline bg-transparent px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
           >
             Pred / Truth
+          </button>
+          <button
+            type="button"
+            data-compare-mode="pix2pix-cnn"
+            data-colorize-mode="pix2pix-cnn"
+            aria-pressed="false"
+            class="min-h-9 cursor-pointer border-l border-rule-hairline bg-transparent px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            Pix2Pix / CNN
           </button>
         </div>
       </div>
@@ -178,7 +202,7 @@ const initialSample = CURATED_SAMPLES[0];
           data-colorize-canvas=""
           width="512"
           height="512"
-          aria-label="Before and after colorization comparison canvas"
+          aria-label="Before and after colorization comparison canvas. Drag horizontally to adjust split or move pointer to inspect pixel CIE LAB values."
           class="block aspect-square w-full cursor-ew-resize select-none touch-none"
         ></canvas>
       </div>
@@ -208,6 +232,43 @@ const initialSample = CURATED_SAMPLES[0];
         </span>
       </div>
 
+      {/* Live hover pixel CIE LAB inspector */}
+      <div
+        data-colorize-inspector=""
+        class="border-t border-rule-hairline pt-2.5 font-mono text-xs text-ink-secondary tabular-nums"
+      >
+        <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <span class="uppercase tracking-[0.06em] text-ink-muted">Pixel LAB inspector</span>
+          <span data-inspector-xy="">Hover canvas to read (x, y)</span>
+        </div>
+        <div class="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1 sm:grid-cols-4">
+          <span>
+            <span class="text-ink-muted">L*:</span>{' '}
+            <span data-inspector-l="" class="text-ink-primary">
+              --
+            </span>
+          </span>
+          <span>
+            <span class="text-ink-muted">Pred ab:</span>{' '}
+            <span data-inspector-pred-ab="" class="text-ink-primary">
+              --
+            </span>
+          </span>
+          <span>
+            <span class="text-ink-muted">Truth ab:</span>{' '}
+            <span data-inspector-gt-ab="" class="text-ink-primary">
+              --
+            </span>
+          </span>
+          <span>
+            <span class="text-ink-muted">&Delta;E76:</span>{' '}
+            <span data-inspector-de="" class="text-accent-primary">
+              --
+            </span>
+          </span>
+        </div>
+      </div>
+
       <div
         data-colorize-error=""
         role="alert"
@@ -217,7 +278,7 @@ const initialSample = CURATED_SAMPLES[0];
   </div>
 
   {/* Live quantitative telemetry strip */}
-  <dl class="!m-0 grid grid-cols-2 gap-4 pt-4 sm:grid-cols-4">
+  <dl class="!m-0 grid grid-cols-2 gap-4 border-b border-rule-hairline py-4 sm:grid-cols-4">
     <div class="space-y-0.5">
       <dt class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">Active model</dt>
       <dd data-metric-model="" class="!m-0 font-display text-lg font-medium text-ink-primary">
@@ -230,9 +291,10 @@ const initialSample = CURATED_SAMPLES[0];
       </dt>
       <dd
         data-metric-latency=""
+        data-metric-backend=""
         class="!m-0 font-mono text-base font-medium text-ink-primary tabular-nums"
       >
-        &mdash;
+        --
       </dd>
     </div>
     <div class="space-y-0.5">
@@ -241,7 +303,7 @@ const initialSample = CURATED_SAMPLES[0];
         data-metric-mse=""
         class="!m-0 font-mono text-base font-medium text-ink-primary tabular-nums"
       >
-        &mdash;
+        --
       </dd>
     </div>
     <div class="space-y-0.5">
@@ -250,12 +312,174 @@ const initialSample = CURATED_SAMPLES[0];
         data-metric-psnr=""
         class="!m-0 font-mono text-base font-medium text-ink-primary tabular-nums"
       >
-        &mdash;
+        --
       </dd>
     </div>
   </dl>
 
-  <div class="mt-4 border-t border-rule-hairline pt-3 font-mono text-xs leading-relaxed text-ink-muted">
+  {/* 3D CIE L*a*b* Chrominance Gamut Cloud + Dual-Model Comparison Ledger */}
+  <div class="grid grid-cols-1 gap-6 border-b border-rule-hairline py-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+    <div class="space-y-2.5">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <div class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+            3D CIE L*a*b* chrominance gamut cloud (1,600 strided pixels)
+          </div>
+          <div class="text-xs text-ink-secondary">
+            Compare Baseline CNN collapse toward neutral (0, 0) against Pix2Pix chrominance spread.
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            data-gamut-pause=""
+            aria-pressed="false"
+            class="min-h-8 cursor-pointer rounded-sm border border-rule-hairline px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            Pause
+          </button>
+          <button
+            type="button"
+            data-gamut-reset=""
+            class="min-h-8 cursor-pointer rounded-sm border border-rule-hairline px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-hidden rounded-sm border border-rule-hairline bg-bg-surface">
+        <canvas
+          data-colorize-gamut-canvas=""
+          width="640"
+          height="360"
+          tabindex="0"
+          aria-label="Interactive 3D rotating CIE L*a*b* chrominance gamut scatter cloud. Drag or use Arrow keys to orbit, plus or minus to zoom, Space to pause, R to reset."
+          class="block aspect-[16/9] w-full cursor-grab select-none touch-none active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+        ></canvas>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div role="group" aria-label="3D gamut series visibility" class="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            data-gamut-series="gt"
+            aria-pressed="true"
+            class="min-h-8 cursor-pointer rounded-sm border border-viz-series-2 bg-bg-surface px-2.5 py-1 font-mono text-xs text-viz-series-2 transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            Ground Truth
+          </button>
+          <button
+            type="button"
+            data-gamut-series="pix2pix"
+            aria-pressed="true"
+            class="min-h-8 cursor-pointer rounded-sm border border-viz-focal bg-bg-surface px-2.5 py-1 font-mono text-xs text-viz-focal transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            Pix2Pix MobileNetV2
+          </button>
+          <button
+            type="button"
+            data-gamut-series="cnn"
+            aria-pressed="true"
+            class="min-h-8 cursor-pointer rounded-sm border border-viz-series-3 bg-bg-surface px-2.5 py-1 font-mono text-xs text-viz-series-3 transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            Baseline CNN
+          </button>
+        </div>
+        <span class="font-mono text-[0.7rem] text-ink-muted">
+          Drag / Arrows: orbit · Space: pause
+        </span>
+      </div>
+    </div>
+
+    {/* Head-to-head open-booktabs comparison ledger */}
+    <div class="flex flex-col justify-between gap-3">
+      <div class="space-y-2">
+        <div class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+          Head-to-head ledger (active scene)
+        </div>
+        <div class="text-xs leading-relaxed text-ink-secondary">
+          Run both architectures on the active scene to compare latency, held-out error, and average
+          chromatic spread in real time.
+        </div>
+
+        <div
+          tabindex="0"
+          role="region"
+          aria-label="Head-to-head colorization metrics ledger"
+          class="overflow-x-auto"
+        >
+          <table class="!my-2 w-full border-collapse border-t border-b border-rule-strong font-mono text-xs tabular-nums">
+            <thead>
+              <tr class="border-b border-rule-strong text-left text-[0.68rem] uppercase tracking-[0.06em] text-ink-muted">
+                <th class="py-2 pr-2 font-medium">Model</th>
+                <th class="py-2 px-1.5 text-right font-medium">ms</th>
+                <th class="py-2 px-1.5 text-right font-medium">MSE</th>
+                <th class="py-2 px-1.5 text-right font-medium">PSNR</th>
+                <th class="py-2 pl-1.5 text-right font-medium">Chroma</th>
+              </tr>
+            </thead>
+            <tbody class="text-ink-secondary">
+              <tr class="border-b border-rule-hairline">
+                <td class="py-2 pr-2 font-medium text-viz-focal">Pix2Pix MobileNetV2</td>
+                <td data-ledger-pix2pix-ms="" class="py-2 px-1.5 text-right">
+                  --
+                </td>
+                <td data-ledger-pix2pix-mse="" class="py-2 px-1.5 text-right">
+                  --
+                </td>
+                <td data-ledger-pix2pix-psnr="" class="py-2 px-1.5 text-right">
+                  --
+                </td>
+                <td data-ledger-pix2pix-chroma="" class="py-2 pl-1.5 text-right">
+                  --
+                </td>
+              </tr>
+              <tr class="border-b border-rule-hairline">
+                <td class="py-2 pr-2 font-medium text-viz-series-3">Baseline CNN</td>
+                <td data-ledger-cnn-ms="" class="py-2 px-1.5 text-right">
+                  --
+                </td>
+                <td data-ledger-cnn-mse="" class="py-2 px-1.5 text-right">
+                  --
+                </td>
+                <td data-ledger-cnn-psnr="" class="py-2 px-1.5 text-right">
+                  --
+                </td>
+                <td data-ledger-cnn-chroma="" class="py-2 pl-1.5 text-right">
+                  --
+                </td>
+              </tr>
+              <tr class="text-ink-primary">
+                <td class="py-2 pr-2 font-medium">Delta (Pix2Pix - CNN)</td>
+                <td data-ledger-delta-ms="" class="py-2 px-1.5 text-right">
+                  --
+                </td>
+                <td data-ledger-delta-mse="" class="py-2 px-1.5 text-right">
+                  --
+                </td>
+                <td data-ledger-delta-psnr="" class="py-2 px-1.5 text-right">
+                  --
+                </td>
+                <td data-ledger-delta-chroma="" class="py-2 pl-1.5 text-right">
+                  --
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div
+        data-gamut-spread-summary=""
+        class="border-t border-rule-hairline pt-2.5 font-mono text-xs leading-relaxed text-ink-secondary tabular-nums"
+      >
+        Mean ab radius: Truth -- · Pix2Pix -- · CNN --
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-4 font-mono text-xs leading-relaxed text-ink-muted">
     Clean-room TensorFlow models trained in CIE LAB space on CC0 1.0 nature photographs
     (KoalaAI/StockImages-CC0, 90/10 split; showcase photos strictly held out from training).
     Published paper metrics below reflect the original 7,200-image IRJET study.
@@ -270,10 +494,36 @@ const initialSample = CURATED_SAMPLES[0];
     loadCuratedSampleRgba,
     type ColorizationModelId,
   } from '../../utils/colorization/guardrails';
-  import { extractLabLightness } from '../../utils/colorization/lab';
+  import { extractLabChannels, type LabChannelsResult } from '../../utils/colorization/lab';
   import type { InferenceResult } from '../../utils/colorization/engine';
+  import {
+    observeReducedMotion,
+    observeThemeChanges,
+    readEditorialPalette,
+    type EditorialPalette,
+  } from '../../utils/canvas/theme-tokens';
+  import {
+    createOrbitController,
+    projectPoint3D,
+    type OrbitState,
+  } from '../../utils/canvas/orbit-3d';
 
-  type CompareMode = 'input-pred' | 'pred-gt';
+  type CompareMode = 'input-pred' | 'pred-gt' | 'pix2pix-cnn';
+  type GamutSeriesId = 'gt' | 'pix2pix' | 'cnn';
+
+  interface SampleDecodedData {
+    gtRgba: Uint8ClampedArray<ArrayBuffer>;
+    channels: LabChannelsResult;
+  }
+
+  interface GamutPoint {
+    x: number;
+    y: number;
+    z: number;
+    series: GamutSeriesId;
+  }
+
+  const STRIDE_GRID = 40; // 40 x 40 = 1,600 strided pixels
 
   const w = window as Window & { __portfolioColorizationLabBound?: boolean };
   if (!w.__portfolioColorizationLabBound) {
@@ -282,12 +532,15 @@ const initialSample = CURATED_SAMPLES[0];
     const root = document.querySelector<HTMLElement>('[data-colorization-lab]');
     if (root) {
       const canvas = root.querySelector<HTMLCanvasElement>('[data-colorize-canvas]');
+      const gamutCanvas = root.querySelector<HTMLCanvasElement>('[data-colorize-gamut-canvas]');
       const slider = root.querySelector<HTMLInputElement>('[data-colorize-slider]');
       const splitValueEl = root.querySelector<HTMLElement>('[data-colorize-split-value]');
       const statusEl = root.querySelector<HTMLElement>('[data-colorize-status]');
       const errorEl = root.querySelector<HTMLElement>('[data-colorize-error]');
       const runBtn = root.querySelector<HTMLButtonElement>('[data-colorize-run]');
       const runBtnLabel = root.querySelector<HTMLElement>('[data-colorize-run-label]');
+      const compareBothBtn = root.querySelector<HTMLButtonElement>('[data-colorize-compare-both]');
+      const compareBothLabel = root.querySelector<HTMLElement>('[data-colorize-compare-label]');
       const stageCaptionEl = root.querySelector<HTMLElement>('[data-colorize-stage-caption]');
       const metricModelEl = root.querySelector<HTMLElement>('[data-metric-model]');
       const metricLatencyEl = root.querySelector<HTMLElement>('[data-metric-latency]');
@@ -296,6 +549,33 @@ const initialSample = CURATED_SAMPLES[0];
       const modelButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-colorize-model]')];
       const sampleButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-colorize-sample]')];
       const modeButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-compare-mode]')];
+      const gamutSeriesButtons = [
+        ...root.querySelectorAll<HTMLButtonElement>('[data-gamut-series]'),
+      ];
+      const gamutPauseBtn = root.querySelector<HTMLButtonElement>('[data-gamut-pause]');
+      const gamutResetBtn = root.querySelector<HTMLButtonElement>('[data-gamut-reset]');
+      const gamutSpreadEl = root.querySelector<HTMLElement>('[data-gamut-spread-summary]');
+
+      // Pixel inspector elements
+      const inspectorXyEl = root.querySelector<HTMLElement>('[data-inspector-xy]');
+      const inspectorLEl = root.querySelector<HTMLElement>('[data-inspector-l]');
+      const inspectorPredAbEl = root.querySelector<HTMLElement>('[data-inspector-pred-ab]');
+      const inspectorGtAbEl = root.querySelector<HTMLElement>('[data-inspector-gt-ab]');
+      const inspectorDeEl = root.querySelector<HTMLElement>('[data-inspector-de]');
+
+      // Comparison ledger elements
+      const ledgerPixMs = root.querySelector<HTMLElement>('[data-ledger-pix2pix-ms]');
+      const ledgerPixMse = root.querySelector<HTMLElement>('[data-ledger-pix2pix-mse]');
+      const ledgerPixPsnr = root.querySelector<HTMLElement>('[data-ledger-pix2pix-psnr]');
+      const ledgerPixChroma = root.querySelector<HTMLElement>('[data-ledger-pix2pix-chroma]');
+      const ledgerCnnMs = root.querySelector<HTMLElement>('[data-ledger-cnn-ms]');
+      const ledgerCnnMse = root.querySelector<HTMLElement>('[data-ledger-cnn-mse]');
+      const ledgerCnnPsnr = root.querySelector<HTMLElement>('[data-ledger-cnn-psnr]');
+      const ledgerCnnChroma = root.querySelector<HTMLElement>('[data-ledger-cnn-chroma]');
+      const ledgerDeltaMs = root.querySelector<HTMLElement>('[data-ledger-delta-ms]');
+      const ledgerDeltaMse = root.querySelector<HTMLElement>('[data-ledger-delta-mse]');
+      const ledgerDeltaPsnr = root.querySelector<HTMLElement>('[data-ledger-delta-psnr]');
+      const ledgerDeltaChroma = root.querySelector<HTMLElement>('[data-ledger-delta-chroma]');
 
       let activeModelId: ColorizationModelId = 'pix2pix-mobilenetv2';
       let activeSampleId = CURATED_SAMPLES[0].id;
@@ -303,12 +583,16 @@ const initialSample = CURATED_SAMPLES[0];
       let splitPercent = 50;
       let hasRunOnce = false;
       let isBusy = false;
+      let hoverPixel: { x: number; y: number } | null = null;
+      let palette: EditorialPalette = readEditorialPalette();
 
-      let currentGrayscale: Uint8ClampedArray<ArrayBuffer> | null = null;
-      let currentPredicted: Uint8ClampedArray<ArrayBuffer> | null = null;
-      let currentGroundTruth: Uint8ClampedArray<ArrayBuffer> | null = null;
+      const seriesEnabled: Record<GamutSeriesId, boolean> = {
+        gt: true,
+        pix2pix: true,
+        cnn: true,
+      };
 
-      const sampleRgbaCache = new Map<string, Uint8ClampedArray<ArrayBuffer>>();
+      const decodedSampleCache = new Map<string, SampleDecodedData>();
       const resultCache = new Map<string, InferenceResult>();
 
       const offscreenLeft = document.createElement('canvas');
@@ -317,6 +601,8 @@ const initialSample = CURATED_SAMPLES[0];
       const offscreenRight = document.createElement('canvas');
       offscreenRight.width = MODEL_INPUT_SIZE;
       offscreenRight.height = MODEL_INPUT_SIZE;
+
+      let gamutPointsCache: GamutPoint[] = [];
 
       const setError = (message: string | null) => {
         if (!errorEl) return;
@@ -338,13 +624,178 @@ const initialSample = CURATED_SAMPLES[0];
       const getActiveSample = () =>
         CURATED_SAMPLES.find((sample) => sample.id === activeSampleId) ?? CURATED_SAMPLES[0];
 
+      const getResult = (modelId: ColorizationModelId, sampleId = activeSampleId) =>
+        resultCache.get(`${modelId}:${sampleId}`) ?? null;
+
+      const setButtonsBusy = (busy: boolean) => {
+        isBusy = busy;
+        if (runBtn) runBtn.disabled = busy;
+        if (compareBothBtn) compareBothBtn.disabled = busy;
+      };
+
+      const computeMeanAbRadius = (abNorm: Float32Array): number => {
+        const count = abNorm.length >>> 1;
+        if (count === 0) return 0;
+        let sum = 0;
+        for (let i = 0; i < count; i += 1) {
+          const a = abNorm[i << 1] * 128;
+          const b = abNorm[(i << 1) + 1] * 128;
+          sum += Math.hypot(a, b);
+        }
+        return sum / count;
+      };
+
+      const rebuildGamutPoints = () => {
+        const decoded = decodedSampleCache.get(activeSampleId);
+        const pixRes = getResult('pix2pix-mobilenetv2');
+        const cnnRes = getResult('baseline-cnn');
+
+        const pts: GamutPoint[] = [];
+        const lRaw = decoded?.channels.lRaw ?? pixRes?.lRaw ?? cnnRes?.lRaw ?? null;
+        const gtAb = decoded?.channels.abNorm ?? pixRes?.gtAbNorm ?? cnnRes?.gtAbNorm ?? null;
+
+        if (lRaw) {
+          const clampCoord = (v: number) => Math.max(-1.18, Math.min(1.18, v));
+          for (let gy = 0; gy < STRIDE_GRID; gy += 1) {
+            const py = Math.floor(((gy + 0.5) * MODEL_INPUT_SIZE) / STRIDE_GRID);
+            for (let gx = 0; gx < STRIDE_GRID; gx += 1) {
+              const px = Math.floor(((gx + 0.5) * MODEL_INPUT_SIZE) / STRIDE_GRID);
+              const idx = py * MODEL_INPUT_SIZE + px;
+              const abIdx = idx << 1;
+              const yNorm = (lRaw[idx] - 50) / 50;
+
+              if (gtAb) {
+                pts.push({
+                  x: clampCoord((gtAb[abIdx] * 128) / 92),
+                  y: yNorm,
+                  z: clampCoord((gtAb[abIdx + 1] * 128) / 92),
+                  series: 'gt',
+                });
+              }
+              if (pixRes) {
+                pts.push({
+                  x: clampCoord((pixRes.predAbNorm[abIdx] * 128) / 92),
+                  y: yNorm,
+                  z: clampCoord((pixRes.predAbNorm[abIdx + 1] * 128) / 92),
+                  series: 'pix2pix',
+                });
+              }
+              if (cnnRes) {
+                pts.push({
+                  x: clampCoord((cnnRes.predAbNorm[abIdx] * 128) / 92),
+                  y: yNorm,
+                  z: clampCoord((cnnRes.predAbNorm[abIdx + 1] * 128) / 92),
+                  series: 'cnn',
+                });
+              }
+            }
+          }
+        }
+
+        gamutPointsCache = pts;
+
+        if (gamutSpreadEl) {
+          const gtRad = gtAb ? computeMeanAbRadius(gtAb).toFixed(1) : '--';
+          const pixRad = pixRes ? computeMeanAbRadius(pixRes.predAbNorm).toFixed(1) : '--';
+          const cnnRad = cnnRes ? computeMeanAbRadius(cnnRes.predAbNorm).toFixed(1) : '--';
+          gamutSpreadEl.textContent = `Mean ab radius: Truth ${gtRad} · Pix2Pix ${pixRad} · CNN ${cnnRad}`;
+        }
+      };
+
+      const updateLedger = () => {
+        const pix = getResult('pix2pix-mobilenetv2');
+        const cnn = getResult('baseline-cnn');
+
+        if (ledgerPixMs) ledgerPixMs.textContent = pix ? `${Math.round(pix.inferenceMs)}` : '--';
+        if (ledgerPixMse) ledgerPixMse.textContent = pix ? pix.metrics.mse.toFixed(4) : '--';
+        if (ledgerPixPsnr)
+          ledgerPixPsnr.textContent = pix ? `${pix.metrics.psnrDb.toFixed(2)}` : '--';
+        if (ledgerPixChroma)
+          ledgerPixChroma.textContent = pix ? pix.metrics.meanChroma.toFixed(1) : '--';
+
+        if (ledgerCnnMs) ledgerCnnMs.textContent = cnn ? `${Math.round(cnn.inferenceMs)}` : '--';
+        if (ledgerCnnMse) ledgerCnnMse.textContent = cnn ? cnn.metrics.mse.toFixed(4) : '--';
+        if (ledgerCnnPsnr)
+          ledgerCnnPsnr.textContent = cnn ? `${cnn.metrics.psnrDb.toFixed(2)}` : '--';
+        if (ledgerCnnChroma)
+          ledgerCnnChroma.textContent = cnn ? cnn.metrics.meanChroma.toFixed(1) : '--';
+
+        const fmtDelta = (val: number, digits: number, suffix = '') => {
+          const sign = val > 0 ? '+' : '';
+          return `${sign}${val.toFixed(digits)}${suffix}`;
+        };
+
+        if (pix && cnn) {
+          if (ledgerDeltaMs)
+            ledgerDeltaMs.textContent = fmtDelta(Math.round(pix.inferenceMs - cnn.inferenceMs), 0);
+          if (ledgerDeltaMse)
+            ledgerDeltaMse.textContent = fmtDelta(pix.metrics.mse - cnn.metrics.mse, 4);
+          if (ledgerDeltaPsnr)
+            ledgerDeltaPsnr.textContent = fmtDelta(pix.metrics.psnrDb - cnn.metrics.psnrDb, 2);
+          if (ledgerDeltaChroma)
+            ledgerDeltaChroma.textContent = fmtDelta(
+              pix.metrics.meanChroma - cnn.metrics.meanChroma,
+              1,
+            );
+        } else {
+          if (ledgerDeltaMs) ledgerDeltaMs.textContent = '--';
+          if (ledgerDeltaMse) ledgerDeltaMse.textContent = '--';
+          if (ledgerDeltaPsnr) ledgerDeltaPsnr.textContent = '--';
+          if (ledgerDeltaChroma) ledgerDeltaChroma.textContent = '--';
+        }
+      };
+
+      const updateInspector = () => {
+        if (!hoverPixel) {
+          if (inspectorXyEl) inspectorXyEl.textContent = 'Hover canvas to read (x, y)';
+          if (inspectorLEl) inspectorLEl.textContent = '--';
+          if (inspectorPredAbEl) inspectorPredAbEl.textContent = '--';
+          if (inspectorGtAbEl) inspectorGtAbEl.textContent = '--';
+          if (inspectorDeEl) inspectorDeEl.textContent = '--';
+          return;
+        }
+
+        const decoded = decodedSampleCache.get(activeSampleId);
+        const activeResult = getResult(activeModelId);
+        const lRaw = activeResult?.lRaw ?? decoded?.channels.lRaw ?? null;
+        const gtAbNorm = activeResult?.gtAbNorm ?? decoded?.channels.abNorm ?? null;
+
+        if (!lRaw || !gtAbNorm) return;
+
+        const { x, y } = hoverPixel;
+        const idx = y * MODEL_INPUT_SIZE + x;
+        const abIdx = idx << 1;
+
+        const lVal = lRaw[idx];
+        const gtA = gtAbNorm[abIdx] * 128;
+        const gtB = gtAbNorm[abIdx + 1] * 128;
+
+        if (inspectorXyEl) inspectorXyEl.textContent = `(${x}, ${y})`;
+        if (inspectorLEl) inspectorLEl.textContent = lVal.toFixed(1);
+        if (inspectorGtAbEl) inspectorGtAbEl.textContent = `(${gtA.toFixed(1)}, ${gtB.toFixed(1)})`;
+
+        if (activeResult) {
+          const predA = activeResult.predAbNorm[abIdx] * 128;
+          const predB = activeResult.predAbNorm[abIdx + 1] * 128;
+          const deltaE = Math.hypot(predA - gtA, predB - gtB);
+          if (inspectorPredAbEl)
+            inspectorPredAbEl.textContent = `(${predA.toFixed(1)}, ${predB.toFixed(1)})`;
+          if (inspectorDeEl) inspectorDeEl.textContent = deltaE.toFixed(1);
+        } else {
+          if (inspectorPredAbEl) inspectorPredAbEl.textContent = '--';
+          if (inspectorDeEl) inspectorDeEl.textContent = '--';
+        }
+      };
+
       const updateStageCaption = () => {
         if (!stageCaptionEl) return;
         const sample = getActiveSample();
         const modeLabel =
           compareMode === 'input-pred'
-            ? 'Grayscale L / Predicted LAB'
-            : 'Predicted LAB / Ground Truth';
+            ? 'Grayscale L* / Predicted LAB'
+            : compareMode === 'pred-gt'
+              ? 'Predicted LAB / Ground Truth'
+              : 'Pix2Pix MobileNetV2 / Baseline CNN';
         stageCaptionEl.textContent = `${sample.label} · ${modeLabel}`;
       };
 
@@ -355,30 +806,53 @@ const initialSample = CURATED_SAMPLES[0];
 
         const wPx = canvas.width;
         const hPx = canvas.height;
-        const styles = getComputedStyle(document.documentElement);
-        const bgSurface = styles.getPropertyValue('--bg-surface').trim();
-        const inkPrimary = styles.getPropertyValue('--ink-primary').trim();
-        const bgCanvas = styles.getPropertyValue('--bg-canvas').trim();
-        const accentPrimary = styles.getPropertyValue('--accent-primary').trim();
+        const decoded = decodedSampleCache.get(activeSampleId);
+        const activeResult = getResult(activeModelId);
+        const pixResult = getResult('pix2pix-mobilenetv2');
+        const cnnResult = getResult('baseline-cnn');
 
-        ctx.fillStyle = bgSurface;
+        const grayscale = activeResult?.grayscaleRgba ?? decoded?.channels.grayscaleRgba ?? null;
+        const gtRgba = activeResult?.groundTruthRgba ?? decoded?.gtRgba ?? null;
+
+        ctx.fillStyle = palette.bgSurface;
         ctx.fillRect(0, 0, wPx, hPx);
 
-        if (!currentGrayscale) {
-          ctx.fillStyle = inkPrimary;
-          ctx.font = '500 15px "JetBrains Mono Variable", monospace';
+        if (!grayscale) {
+          ctx.fillStyle = palette.inkPrimary;
+          ctx.font = '500 14px "JetBrains Mono Variable", monospace';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText('Click "Load model & colorize" to run inference', wPx / 2, hPx / 2);
+          ctx.fillText('Decoding grayscale L* preview...', wPx / 2, hPx / 2);
           return;
         }
 
-        const leftData =
-          compareMode === 'input-pred' ? currentGrayscale : (currentPredicted ?? currentGrayscale);
-        const rightData =
-          compareMode === 'input-pred'
-            ? (currentPredicted ?? currentGrayscale)
-            : (currentGroundTruth ?? currentGrayscale);
+        let leftData: Uint8ClampedArray<ArrayBuffer>;
+        let rightData: Uint8ClampedArray<ArrayBuffer>;
+        let leftLabel: string;
+        let rightLabel: string;
+        let showPreInferenceBanner: boolean;
+
+        if (compareMode === 'input-pred') {
+          leftData = grayscale;
+          rightData = activeResult?.predictedRgba ?? grayscale;
+          leftLabel = 'INPUT (L*)';
+          rightLabel = activeResult
+            ? COLORIZATION_MODELS[activeModelId].shortLabel.toUpperCase()
+            : 'PREVIEW ONLY';
+          showPreInferenceBanner = !activeResult;
+        } else if (compareMode === 'pred-gt') {
+          leftData = activeResult?.predictedRgba ?? grayscale;
+          rightData = gtRgba ?? grayscale;
+          leftLabel = activeResult ? 'PREDICTED' : 'INPUT (L*)';
+          rightLabel = 'GROUND TRUTH';
+          showPreInferenceBanner = !activeResult;
+        } else {
+          leftData = pixResult?.predictedRgba ?? grayscale;
+          rightData = cnnResult?.predictedRgba ?? grayscale;
+          leftLabel = pixResult ? 'PIX2PIX GAN' : 'PIX2PIX (PENDING)';
+          rightLabel = cnnResult ? 'BASELINE CNN' : 'CNN (PENDING)';
+          showPreInferenceBanner = !pixResult || !cnnResult;
+        }
 
         const lCtx = offscreenLeft.getContext('2d');
         const rCtx = offscreenRight.getContext('2d');
@@ -390,7 +864,6 @@ const initialSample = CURATED_SAMPLES[0];
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
 
-        // Draw full right image, then clip left portion at splitX
         ctx.drawImage(offscreenRight, 0, 0, wPx, hPx);
 
         const splitX = Math.round((splitPercent / 100) * wPx);
@@ -402,44 +875,208 @@ const initialSample = CURATED_SAMPLES[0];
         ctx.restore();
 
         // Crisp split hairline divider
-        ctx.fillStyle = bgCanvas;
+        ctx.fillStyle = palette.bgCanvas;
         ctx.fillRect(Math.max(0, splitX - 2), 0, 4, hPx);
-        ctx.fillStyle = accentPrimary;
+        ctx.fillStyle = palette.accentPrimary;
         ctx.fillRect(Math.max(0, splitX - 1), 0, 2, hPx);
 
-        // Minimal corner badges drawn directly on canvas
-        const leftLabel = compareMode === 'input-pred' ? 'INPUT (L)' : 'PREDICTED';
-        const rightLabel =
-          compareMode === 'input-pred' ? (currentPredicted ? 'PREDICTED' : 'IDLE') : 'GROUND TRUTH';
+        // Hover pixel reticle
+        if (hoverPixel) {
+          const cx = ((hoverPixel.x + 0.5) / MODEL_INPUT_SIZE) * wPx;
+          const cy = ((hoverPixel.y + 0.5) / MODEL_INPUT_SIZE) * hPx;
+          ctx.save();
+          ctx.strokeStyle = palette.bgCanvas;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = palette.accentPrimary;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
 
-        ctx.font = '600 12px "JetBrains Mono Variable", monospace';
+        // Minimal corner badges
+        ctx.font = '600 11px "JetBrains Mono Variable", monospace';
         ctx.textBaseline = 'top';
 
         const drawBadge = (text: string, align: 'left' | 'right') => {
-          const padX = 10;
+          const padX = 9;
           const padY = 6;
           const textW = ctx.measureText(text).width;
           const boxW = textW + padX * 2;
           const boxH = 24;
           const bx = align === 'left' ? 12 : wPx - boxW - 12;
           const by = 12;
-          ctx.fillStyle = bgCanvas;
-          ctx.globalAlpha = 0.88;
+          ctx.fillStyle = palette.bgCanvas;
+          ctx.globalAlpha = 0.9;
           ctx.fillRect(bx, by, boxW, boxH);
           ctx.globalAlpha = 1;
-          ctx.fillStyle = inkPrimary;
+          ctx.fillStyle = palette.inkPrimary;
           ctx.textAlign = 'left';
           ctx.fillText(text, bx + padX, by + padY);
         };
 
         drawBadge(leftLabel, 'left');
         drawBadge(rightLabel, 'right');
+
+        if (showPreInferenceBanner) {
+          const bannerText =
+            compareMode === 'pix2pix-cnn'
+              ? 'CLICK "COMPARE BOTH MODELS" TO RUN SIDE-BY-SIDE'
+              : 'GRAYSCALE L* PREVIEW · CLICK "LOAD MODEL & COLORIZE"';
+          ctx.font = '500 11px "JetBrains Mono Variable", monospace';
+          const barH = 30;
+          ctx.fillStyle = palette.bgCanvas;
+          ctx.globalAlpha = 0.88;
+          ctx.fillRect(0, hPx - barH, wPx, barH);
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = palette.inkPrimary;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(bannerText, wPx / 2, hPx - barH / 2);
+        }
+      };
+
+      const renderGamutCloud = (orbit: OrbitState) => {
+        if (!gamutCanvas) return;
+        const ctx = gamutCanvas.getContext('2d');
+        if (!ctx) return;
+
+        const wPx = gamutCanvas.width;
+        const hPx = gamutCanvas.height;
+        const scale = Math.min(wPx, hPx) * 0.44 * orbit.zoom;
+
+        ctx.fillStyle = palette.bgSurface;
+        ctx.fillRect(0, 0, wPx, hPx);
+
+        const proj = (x: number, y: number, z: number) =>
+          projectPoint3D(x, y, z, orbit.yaw, orbit.pitch, wPx, hPx, scale, 3.6);
+
+        // Neutral L*=50 horizontal reference grid
+        ctx.strokeStyle = palette.vizGrid;
+        ctx.lineWidth = 1;
+        for (const t of [-1, -0.5, 0, 0.5, 1]) {
+          const a1 = proj(t, 0, -1);
+          const a2 = proj(t, 0, 1);
+          ctx.beginPath();
+          ctx.moveTo(a1.x, a1.y);
+          ctx.lineTo(a2.x, a2.y);
+          ctx.stroke();
+
+          const b1 = proj(-1, 0, t);
+          const b2 = proj(1, 0, t);
+          ctx.beginPath();
+          ctx.moveTo(b1.x, b1.y);
+          ctx.lineTo(b2.x, b2.y);
+          ctx.stroke();
+        }
+
+        // Primary a*, b*, L* wireframe axes
+        ctx.strokeStyle = palette.inkMuted;
+        ctx.lineWidth = 1.25;
+
+        const aNeg = proj(-1.12, 0, 0);
+        const aPos = proj(1.12, 0, 0);
+        ctx.beginPath();
+        ctx.moveTo(aNeg.x, aNeg.y);
+        ctx.lineTo(aPos.x, aPos.y);
+        ctx.stroke();
+
+        const bNeg = proj(0, 0, -1.12);
+        const bPos = proj(0, 0, 1.12);
+        ctx.beginPath();
+        ctx.moveTo(bNeg.x, bNeg.y);
+        ctx.lineTo(bPos.x, bPos.y);
+        ctx.stroke();
+
+        const lLow = proj(0, -1.05, 0);
+        const lHigh = proj(0, 1.05, 0);
+        ctx.beginPath();
+        ctx.moveTo(lLow.x, lLow.y);
+        ctx.lineTo(lHigh.x, lHigh.y);
+        ctx.stroke();
+
+        // Axis labels
+        ctx.font = '600 11px "JetBrains Mono Variable", monospace';
+        ctx.fillStyle = palette.inkMuted;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('+a* (red)', aPos.x, aPos.y - 10);
+        ctx.fillText('-a* (green)', aNeg.x, aNeg.y - 10);
+        ctx.fillText('+b* (yellow)', bPos.x, bPos.y + 12);
+        ctx.fillText('-b* (blue)', bNeg.x, bNeg.y + 12);
+        ctx.fillText('L*=100', lHigh.x, lHigh.y - 10);
+        ctx.fillText('L*=0', lLow.x, lLow.y + 11);
+
+        // Project and painter-sort active points
+        const projected: Array<{
+          x: number;
+          y: number;
+          depth: number;
+          r: number;
+          color: string;
+          alpha: number;
+        }> = [];
+
+        for (let i = 0; i < gamutPointsCache.length; i += 1) {
+          const pt = gamutPointsCache[i];
+          if (!seriesEnabled[pt.series]) continue;
+          const p = proj(pt.x, pt.y, pt.z);
+          const color =
+            pt.series === 'gt'
+              ? palette.vizSeries2
+              : pt.series === 'pix2pix'
+                ? palette.vizFocal
+                : palette.vizSeries3;
+          const alpha = pt.series === 'gt' ? 0.42 : 0.72;
+          projected.push({
+            x: p.x,
+            y: p.y,
+            depth: p.depth,
+            r: Math.max(1.2, Math.min(3.0, 2.0 * p.scale)),
+            color,
+            alpha,
+          });
+        }
+
+        projected.sort((a, b) => b.depth - a.depth);
+
+        for (let i = 0; i < projected.length; i += 1) {
+          const p = projected[i];
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x - p.r * 0.5, p.y - p.r * 0.5, p.r, p.r);
+        }
+        ctx.globalAlpha = 1;
+      };
+
+      const orbitController = gamutCanvas
+        ? createOrbitController(gamutCanvas, {
+            initialYaw: -0.62,
+            initialPitch: 0.46,
+            initialZoom: 1.0,
+            autoRotateSpeed: 0.0032,
+            onUpdate: (state) => {
+              renderGamutCloud(state);
+            },
+          })
+        : null;
+
+      const syncPauseButton = () => {
+        if (!gamutPauseBtn || !orbitController) return;
+        const paused = orbitController.state.paused;
+        gamutPauseBtn.textContent = paused ? 'Play' : 'Pause';
+        gamutPauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
       };
 
       const syncButtonStates = () => {
         for (const btn of modelButtons) {
           const isSelected = btn.dataset.colorizeModel === activeModelId;
           btn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+          btn.tabIndex = isSelected ? 0 : -1;
           btn.classList.toggle('border-accent-primary', isSelected);
           btn.classList.toggle('bg-accent-soft', isSelected);
           btn.classList.toggle('text-ink-primary', isSelected);
@@ -451,6 +1088,7 @@ const initialSample = CURATED_SAMPLES[0];
         for (const btn of sampleButtons) {
           const isSelected = btn.dataset.colorizeSample === activeSampleId;
           btn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+          btn.tabIndex = isSelected ? 0 : -1;
           btn.classList.toggle('border-accent-primary', isSelected);
           btn.classList.toggle('bg-accent-soft', isSelected);
           btn.classList.toggle('border-rule-hairline', !isSelected);
@@ -465,13 +1103,44 @@ const initialSample = CURATED_SAMPLES[0];
           btn.classList.toggle('bg-transparent', !isSelected);
           btn.classList.toggle('text-ink-secondary', !isSelected);
         }
+
+        for (const btn of gamutSeriesButtons) {
+          const id = btn.dataset.gamutSeries as GamutSeriesId | undefined;
+          if (!id) continue;
+          const active = seriesEnabled[id];
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          btn.classList.toggle('opacity-45', !active);
+        }
+      };
+
+      const ensureSampleDecoded = async (sampleId: string): Promise<SampleDecodedData> => {
+        const cached = decodedSampleCache.get(sampleId);
+        if (cached) return cached;
+
+        const sample = CURATED_SAMPLES.find((item) => item.id === sampleId) ?? CURATED_SAMPLES[0];
+        const gtRgba = await loadCuratedSampleRgba(sample.src);
+        const channels = extractLabChannels(gtRgba);
+        const decoded: SampleDecodedData = { gtRgba, channels };
+        decodedSampleCache.set(sampleId, decoded);
+        return decoded;
+      };
+
+      const loadSamplePreview = async (sampleId: string) => {
+        try {
+          await ensureSampleDecoded(sampleId);
+          if (sampleId !== activeSampleId) return;
+          rebuildGamutPoints();
+          updateLedger();
+          updateInspector();
+          renderCanvas();
+          if (orbitController) renderGamutCloud(orbitController.state);
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : 'Could not decode sample preview.';
+          setError(msg);
+        }
       };
 
       const applyResult = (result: InferenceResult) => {
-        currentGrayscale = result.grayscaleRgba;
-        currentPredicted = result.predictedRgba;
-        currentGroundTruth = result.groundTruthRgba;
-
         const spec = COLORIZATION_MODELS[result.modelId];
         if (metricModelEl) metricModelEl.textContent = spec.shortLabel;
         if (metricLatencyEl) {
@@ -484,8 +1153,40 @@ const initialSample = CURATED_SAMPLES[0];
         root.dataset.labReady = 'true';
         root.dataset.labMeanChroma = result.metrics.meanChroma.toFixed(2);
 
+        rebuildGamutPoints();
+        updateLedger();
+        updateInspector();
         updateStageCaption();
         renderCanvas();
+        if (orbitController) renderGamutCloud(orbitController.state);
+      };
+
+      const executeSingleModel = async (
+        modelId: ColorizationModelId,
+        sampleId: string,
+      ): Promise<InferenceResult> => {
+        const cacheKey = `${modelId}:${sampleId}`;
+        const cachedResult = resultCache.get(cacheKey);
+        if (cachedResult) return cachedResult;
+
+        const decoded = await ensureSampleDecoded(sampleId);
+        const sample = CURATED_SAMPLES.find((s) => s.id === sampleId) ?? CURATED_SAMPLES[0];
+        setStatus(
+          `Loading ${COLORIZATION_MODELS[modelId].shortLabel} weights for ${sample.label}...`,
+        );
+
+        const { colorizeSample } = await import('../../utils/colorization/engine');
+        const result = await colorizeSample(modelId, decoded.gtRgba, {
+          bypassCooldown: !hasRunOnce,
+          onProgress: (fraction: number) => {
+            const pct = Math.min(100, Math.round(fraction * 100));
+            setStatus(`Loading ${COLORIZATION_MODELS[modelId].shortLabel} weights (${pct}%)...`);
+          },
+        });
+
+        hasRunOnce = true;
+        resultCache.set(cacheKey, result);
+        return result;
       };
 
       const runInference = async () => {
@@ -496,42 +1197,19 @@ const initialSample = CURATED_SAMPLES[0];
         if (cachedResult) {
           setError(null);
           applyResult(cachedResult);
-          setStatus(`Cached result · ${COLORIZATION_MODELS[activeModelId].shortLabel}`);
+          const backendLabel = cachedResult.backend === 'webgl' ? 'WebGL2' : 'CPU';
+          setStatus(
+            `Ready (cached, ${backendLabel}) · ${Math.round(cachedResult.inferenceMs)} ms · PSNR ${cachedResult.metrics.psnrDb.toFixed(2)} dB`,
+          );
           return;
         }
 
-        isBusy = true;
+        setButtonsBusy(true);
         setError(null);
-        if (runBtn) runBtn.disabled = true;
         if (runBtnLabel) runBtnLabel.textContent = 'Running...';
 
         try {
-          let gtRgba = sampleRgbaCache.get(sample.id);
-          if (!gtRgba) {
-            setStatus(`Decoding ${sample.label} at 256x256...`);
-            gtRgba = await loadCuratedSampleRgba(sample.src);
-            sampleRgbaCache.set(sample.id, gtRgba);
-            const { grayscaleRgba } = extractLabLightness(gtRgba);
-            currentGrayscale = grayscaleRgba;
-            currentGroundTruth = gtRgba;
-            currentPredicted = null;
-            renderCanvas();
-          }
-
-          setStatus(`Loading ${COLORIZATION_MODELS[activeModelId].shortLabel} weights...`);
-          const { colorizeSample } = await import('../../utils/colorization/engine');
-          const result = await colorizeSample(activeModelId, gtRgba, {
-            bypassCooldown: !hasRunOnce,
-            onProgress: (fraction: number) => {
-              const pct = Math.min(100, Math.round(fraction * 100));
-              setStatus(
-                `Loading ${COLORIZATION_MODELS[activeModelId].shortLabel} weights (${pct}%)...`,
-              );
-            },
-          });
-
-          hasRunOnce = true;
-          resultCache.set(cacheKey, result);
+          const result = await executeSingleModel(activeModelId, sample.id);
           applyResult(result);
           const backendLabel = result.backend === 'webgl' ? 'WebGL2' : 'CPU';
           setStatus(
@@ -546,8 +1224,34 @@ const initialSample = CURATED_SAMPLES[0];
             runBtnLabel.textContent = hasRunOnce ? 'Re-run colorization' : 'Load model & colorize';
           }
         } finally {
-          isBusy = false;
-          if (runBtn) runBtn.disabled = false;
+          setButtonsBusy(false);
+        }
+      };
+
+      const runCompareBoth = async () => {
+        if (isBusy) return;
+        const sample = getActiveSample();
+        setButtonsBusy(true);
+        setError(null);
+        if (compareBothLabel) compareBothLabel.textContent = 'Comparing...';
+
+        try {
+          const pixResult = await executeSingleModel('pix2pix-mobilenetv2', sample.id);
+          const cnnResult = await executeSingleModel('baseline-cnn', sample.id);
+          compareMode = 'pix2pix-cnn';
+          syncButtonStates();
+          applyResult(activeModelId === 'baseline-cnn' ? cnnResult : pixResult);
+          setStatus(
+            `Ready (Pix2Pix ${pixResult.metrics.psnrDb.toFixed(2)} dB vs CNN ${cnnResult.metrics.psnrDb.toFixed(2)} dB)`,
+          );
+          if (runBtnLabel) runBtnLabel.textContent = 'Re-run colorization';
+        } catch (err) {
+          const message = err instanceof Error ? err.message : 'Dual-model comparison failed.';
+          setError(message);
+          setStatus('Comparison error');
+        } finally {
+          if (compareBothLabel) compareBothLabel.textContent = 'Compare both models';
+          setButtonsBusy(false);
         }
       };
 
@@ -558,43 +1262,97 @@ const initialSample = CURATED_SAMPLES[0];
         renderCanvas();
       };
 
+      const selectModel = (nextModel: ColorizationModelId, moveFocus = false) => {
+        if (nextModel === activeModelId) return;
+        activeModelId = nextModel;
+        if (metricModelEl) {
+          metricModelEl.textContent = COLORIZATION_MODELS[activeModelId].shortLabel;
+        }
+        syncButtonStates();
+        if (moveFocus) {
+          modelButtons.find((b) => b.dataset.colorizeModel === activeModelId)?.focus();
+        }
+        if (hasRunOnce) {
+          void runInference();
+        } else {
+          setStatus(
+            `Selected ${COLORIZATION_MODELS[activeModelId].shortLabel} · Click "Load model & colorize"`,
+          );
+          updateInspector();
+          renderCanvas();
+        }
+      };
+
+      const selectSample = (nextSample: string, moveFocus = false) => {
+        if (nextSample === activeSampleId) return;
+        activeSampleId = nextSample;
+        syncButtonStates();
+        updateStageCaption();
+        if (moveFocus) {
+          sampleButtons.find((b) => b.dataset.colorizeSample === activeSampleId)?.focus();
+        }
+        if (hasRunOnce) {
+          void runInference();
+        } else {
+          const sample = getActiveSample();
+          setStatus(`Previewing ${sample.label} (L*) · Click "Load model & colorize"`);
+          void loadSamplePreview(activeSampleId);
+        }
+      };
+
+      const bindRadiogroupKeyboard = (
+        buttons: HTMLButtonElement[],
+        onSelect: (btn: HTMLButtonElement) => void,
+      ) => {
+        for (let i = 0; i < buttons.length; i += 1) {
+          buttons[i].addEventListener('keydown', (event) => {
+            let nextIdx = -1;
+            if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+              nextIdx = (i + 1) % buttons.length;
+            } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+              nextIdx = (i - 1 + buttons.length) % buttons.length;
+            } else if (event.key === 'Home') {
+              nextIdx = 0;
+            } else if (event.key === 'End') {
+              nextIdx = buttons.length - 1;
+            }
+            if (nextIdx >= 0) {
+              event.preventDefault();
+              onSelect(buttons[nextIdx]);
+            }
+          });
+        }
+      };
+
       runBtn?.addEventListener('click', () => {
         void runInference();
+      });
+
+      compareBothBtn?.addEventListener('click', () => {
+        void runCompareBoth();
       });
 
       for (const btn of modelButtons) {
         btn.addEventListener('click', () => {
           const nextModel = btn.dataset.colorizeModel as ColorizationModelId | undefined;
-          if (!nextModel || nextModel === activeModelId) return;
-          activeModelId = nextModel;
-          if (metricModelEl)
-            metricModelEl.textContent = COLORIZATION_MODELS[activeModelId].shortLabel;
-          syncButtonStates();
-          if (hasRunOnce) {
-            void runInference();
-          } else {
-            setStatus(
-              `Selected ${COLORIZATION_MODELS[activeModelId].shortLabel} · Click "Load model & colorize"`,
-            );
-          }
+          if (nextModel) selectModel(nextModel);
         });
       }
+      bindRadiogroupKeyboard(modelButtons, (btn) => {
+        const nextModel = btn.dataset.colorizeModel as ColorizationModelId | undefined;
+        if (nextModel) selectModel(nextModel, true);
+      });
 
       for (const btn of sampleButtons) {
         btn.addEventListener('click', () => {
           const nextSample = btn.dataset.colorizeSample;
-          if (!nextSample || nextSample === activeSampleId) return;
-          activeSampleId = nextSample;
-          syncButtonStates();
-          updateStageCaption();
-          if (hasRunOnce) {
-            void runInference();
-          } else {
-            const sample = getActiveSample();
-            setStatus(`Selected ${sample.label} · Click "Load model & colorize"`);
-          }
+          if (nextSample) selectSample(nextSample);
         });
       }
+      bindRadiogroupKeyboard(sampleButtons, (btn) => {
+        const nextSample = btn.dataset.colorizeSample;
+        if (nextSample) selectSample(nextSample, true);
+      });
 
       for (const btn of modeButtons) {
         btn.addEventListener('click', () => {
@@ -607,12 +1365,38 @@ const initialSample = CURATED_SAMPLES[0];
         });
       }
 
+      for (const btn of gamutSeriesButtons) {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.gamutSeries as GamutSeriesId | undefined;
+          if (!id) return;
+          seriesEnabled[id] = !seriesEnabled[id];
+          syncButtonStates();
+          if (orbitController) renderGamutCloud(orbitController.state);
+        });
+      }
+
+      gamutPauseBtn?.addEventListener('click', () => {
+        if (!orbitController) return;
+        orbitController.setPaused(!orbitController.state.paused);
+        syncPauseButton();
+      });
+
+      gamutResetBtn?.addEventListener('click', () => {
+        orbitController?.reset();
+      });
+
+      gamutCanvas?.addEventListener('keydown', (event) => {
+        if (event.key === ' ') {
+          window.setTimeout(syncPauseButton, 0);
+        }
+      });
+
       slider?.addEventListener('input', () => {
         setSplitPercent(Number(slider.value));
       });
 
       let dragging = false;
-      const updateFromPointer = (clientX: number) => {
+      const updateSplitFromPointer = (clientX: number) => {
         if (!canvas) return;
         const rect = canvas.getBoundingClientRect();
         if (rect.width <= 0) return;
@@ -620,15 +1404,33 @@ const initialSample = CURATED_SAMPLES[0];
         setSplitPercent(ratio);
       };
 
+      const updateHoverPixelFromPointer = (clientX: number, clientY: number) => {
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const nx = Math.max(0, Math.min(0.9999, (clientX - rect.left) / rect.width));
+        const ny = Math.max(0, Math.min(0.9999, (clientY - rect.top) / rect.height));
+        hoverPixel = {
+          x: Math.floor(nx * MODEL_INPUT_SIZE),
+          y: Math.floor(ny * MODEL_INPUT_SIZE),
+        };
+        updateInspector();
+        renderCanvas();
+      };
+
       canvas?.addEventListener('pointerdown', (event) => {
         dragging = true;
+        hoverPixel = null;
         canvas.setPointerCapture(event.pointerId);
-        updateFromPointer(event.clientX);
+        updateSplitFromPointer(event.clientX);
       });
 
       canvas?.addEventListener('pointermove', (event) => {
-        if (!dragging) return;
-        updateFromPointer(event.clientX);
+        if (dragging) {
+          updateSplitFromPointer(event.clientX);
+        } else {
+          updateHoverPixelFromPointer(event.clientX, event.clientY);
+        }
       });
 
       canvas?.addEventListener('pointerup', (event) => {
@@ -643,16 +1445,28 @@ const initialSample = CURATED_SAMPLES[0];
         dragging = false;
       });
 
-      // Re-render canvas chrome when theme changes
-      const themeObserver = new MutationObserver(() => {
-        renderCanvas();
+      canvas?.addEventListener('pointerleave', () => {
+        if (hoverPixel) {
+          hoverPixel = null;
+          updateInspector();
+          renderCanvas();
+        }
       });
-      themeObserver.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ['data-theme'],
+
+      const stopThemeObserver = observeThemeChanges((nextPalette) => {
+        palette = nextPalette;
+        renderCanvas();
+        if (orbitController) renderGamutCloud(orbitController.state);
+      });
+
+      const stopMotionObserver = observeReducedMotion(() => {
+        syncPauseButton();
       });
 
       window.addEventListener('pagehide', () => {
+        stopThemeObserver();
+        stopMotionObserver();
+        orbitController?.destroy();
         if (hasRunOnce) {
           void import('../../utils/colorization/engine').then((mod) =>
             mod.disposeColorizationModels(),
@@ -661,8 +1475,11 @@ const initialSample = CURATED_SAMPLES[0];
       });
 
       syncButtonStates();
+      syncPauseButton();
       updateStageCaption();
       renderCanvas();
+      // Immediately decode initial sample grayscale L* preview (zero /models/colorization/ fetch)
+      void loadSamplePreview(activeSampleId);
     }
   }
 </script>

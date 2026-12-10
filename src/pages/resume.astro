@@ -5,7 +5,7 @@ import Divider from '../components/primitives/Divider.astro';
 import EditorialList from '../components/primitives/EditorialList.astro';
 import EditorialRow from '../components/primitives/EditorialRow.astro';
 import SectionHeader from '../components/primitives/SectionHeader.astro';
-import { RESUME } from '../data/resume';
+import { RESUME, type ResumeProject } from '../data/resume';
 import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { formatProjectPeriod } from '../utils/period';
@@ -20,6 +20,25 @@ function externalLinkLabel(url: string): string {
   } catch {
     return 'Link';
   }
+}
+
+const CASE_STUDY_MATCHERS: Array<{ pattern: RegExp; href: string }> = [
+  { pattern: /ckan\s+mcp/i, href: '/projects/ckan-mcp-server/' },
+  {
+    pattern: /toronto\s+on\s+two\s+wheels|world\s+bicycle\s+day/i,
+    href: '/projects/world-bicycle-day/',
+  },
+  { pattern: /agentic\s+job-search/i, href: '/projects/agentic-job-search-platform/' },
+  { pattern: /colorization/i, href: '/projects/image-colorization-gan/' },
+  { pattern: /betting\s+against\s+beta/i, href: '/projects/betting-against-beta/' },
+  { pattern: /kidney\s+paired\s+donation/i, href: '/projects/kidney-paired-donation/' },
+  { pattern: /freight\s+flow/i, href: '/projects/freight-flow/' },
+];
+
+function resolveCaseStudyHref(project: ResumeProject): string | null {
+  const haystack = `${project.name} ${project.summary}`;
+  const match = CASE_STUDY_MATCHERS.find(({ pattern }) => pattern.test(haystack));
+  return match ? match.href : null;
 }
 
 const leadProjects = RESUME.projects.slice(0, 3);
@@ -126,6 +145,24 @@ const resumeJsonLd = {
     </a>
   </nav>
 
+  {/* Active skill highlight banner (shown when a skill keyword is selected) */}
+  <div
+    data-skill-banner=""
+    role="status"
+    aria-live="polite"
+    data-print-hide=""
+    class="mt-5 hidden flex-wrap items-center justify-between gap-3 border-l-[3px] border-l-accent-primary bg-accent-soft px-4 py-2.5 font-mono text-xs text-ink-primary"
+  >
+    <span data-skill-banner-text=""></span>
+    <button
+      type="button"
+      data-skill-clear=""
+      class="cursor-pointer font-medium text-accent-deep underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+    >
+      Clear highlight
+    </button>
+  </div>
+
   {/* 01 Selected Technical Projects (promoted before Experience) */}
   <section class="mt-9 scroll-mt-24 space-y-5" aria-labelledby="projects-heading">
     <SectionHeader
@@ -137,37 +174,53 @@ const resumeJsonLd = {
     />
 
     <EditorialList ariaLabel="Lead technical projects">
-      {leadProjects.map((project) => (
-        <EditorialRow
-          meta={formatProjectPeriod(project.startDate, project.endDate)}
-          title={project.name}
-          titleAs="h3"
-          description={project.summary}
-        >
-          {project.url && (
-            <Fragment slot="trailing">
-              <a
-                href={project.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover"
-              >
-                {externalLinkLabel(project.url)} &rarr;
-              </a>
-            </Fragment>
-          )}
+      {leadProjects.map((project) => {
+        const caseStudyHref = resolveCaseStudyHref(project);
+        return (
+          <EditorialRow
+            meta={formatProjectPeriod(project.startDate, project.endDate)}
+            title={project.name}
+            titleAs="h3"
+            description={project.summary}
+            class="resume-entry transition-colors duration-[var(--duration-fast)] ease-editorial"
+          >
+            {(caseStudyHref || project.url) && (
+              <Fragment slot="trailing">
+                <span class="inline-flex flex-wrap items-baseline justify-end gap-x-3 gap-y-1">
+                  {caseStudyHref && (
+                    <a
+                      href={caseStudyHref}
+                      class="text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover"
+                    >
+                      Case study &rarr;
+                    </a>
+                  )}
+                  {project.url && (
+                    <a
+                      href={project.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+                    >
+                      {externalLinkLabel(project.url)} &rarr;
+                    </a>
+                  )}
+                </span>
+              </Fragment>
+            )}
 
-          <ul class="mt-2 list-disc space-y-1 pl-4 text-sm leading-relaxed text-ink-secondary marker:text-ink-muted">
-            {project.highlights.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
-        </EditorialRow>
-      ))}
+            <ul class="mt-2 list-disc space-y-1 pl-4 text-sm leading-relaxed text-ink-secondary marker:text-ink-muted">
+              {project.highlights.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </EditorialRow>
+        );
+      })}
     </EditorialList>
 
     {earlierProjects.length > 0 && (
-      <details class="group border-b border-rule-hairline pb-3">
+      <details data-additional-projects="" class="group border-b border-rule-hairline pb-3">
         <summary class="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 font-mono text-[0.8125rem] font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover">
           <span class="group-open:hidden">
             Show {earlierProjects.length} additional technical projects
@@ -179,34 +232,50 @@ const resumeJsonLd = {
 
         <div class="mt-4">
           <EditorialList ariaLabel="Additional technical projects">
-            {earlierProjects.map((project) => (
-              <EditorialRow
-                dense={true}
-                meta={formatProjectPeriod(project.startDate, project.endDate)}
-                title={project.name}
-                titleAs="h3"
-                description={project.summary}
-              >
-                {project.url && (
-                  <Fragment slot="trailing">
-                    <a
-                      href={project.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover"
-                    >
-                      {externalLinkLabel(project.url)} &rarr;
-                    </a>
-                  </Fragment>
-                )}
+            {earlierProjects.map((project) => {
+              const caseStudyHref = resolveCaseStudyHref(project);
+              return (
+                <EditorialRow
+                  dense={true}
+                  meta={formatProjectPeriod(project.startDate, project.endDate)}
+                  title={project.name}
+                  titleAs="h3"
+                  description={project.summary}
+                  class="resume-entry transition-colors duration-[var(--duration-fast)] ease-editorial"
+                >
+                  {(caseStudyHref || project.url) && (
+                    <Fragment slot="trailing">
+                      <span class="inline-flex flex-wrap items-baseline justify-end gap-x-3 gap-y-1">
+                        {caseStudyHref && (
+                          <a
+                            href={caseStudyHref}
+                            class="text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover"
+                          >
+                            Case study &rarr;
+                          </a>
+                        )}
+                        {project.url && (
+                          <a
+                            href={project.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+                          >
+                            {externalLinkLabel(project.url)} &rarr;
+                          </a>
+                        )}
+                      </span>
+                    </Fragment>
+                  )}
 
-                <ul class="mt-2 list-disc space-y-1 pl-4 text-sm leading-relaxed text-ink-secondary marker:text-ink-muted">
-                  {project.highlights.map((item) => (
-                    <li>{item}</li>
-                  ))}
-                </ul>
-              </EditorialRow>
-            ))}
+                  <ul class="mt-2 list-disc space-y-1 pl-4 text-sm leading-relaxed text-ink-secondary marker:text-ink-muted">
+                    {project.highlights.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </EditorialRow>
+              );
+            })}
           </EditorialList>
         </div>
       </details>
@@ -221,7 +290,11 @@ const resumeJsonLd = {
 
     <EditorialList ariaLabel="Work experience">
       {RESUME.work.map((role) => (
-        <EditorialRow title={role.position} titleAs="h3">
+        <EditorialRow
+          title={role.position}
+          titleAs="h3"
+          class="resume-entry transition-colors duration-[var(--duration-fast)] ease-editorial"
+        >
           <Fragment slot="meta">
             <span class="block">{formatProjectPeriod(role.startDate, role.endDate)}</span>
             <span class="mt-0.5 block text-ink-muted">{role.location}</span>
@@ -303,16 +376,189 @@ const resumeJsonLd = {
 
   <Divider class="my-10" />
 
-  {/* 04 Technical Skills */}
-  <section class="scroll-mt-24 space-y-5" aria-labelledby="skills-heading">
-    <SectionHeader id="skills-heading" eyebrow="04 · Capabilities" title="Technical skills" />
+  {/* 04 Technical Skills (interactive ledger highlighter) */}
+  <section
+    class="scroll-mt-24 space-y-5"
+    aria-labelledby="skills-heading"
+    data-skill-filter-root=""
+  >
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <SectionHeader
+        id="skills-heading"
+        eyebrow="04 · Capabilities"
+        title="Technical skills"
+        description="Select a skill keyword to highlight matching roles and projects in the ledger above."
+      />
+      <button
+        type="button"
+        data-skill-clear=""
+        data-print-hide=""
+        class="hidden cursor-pointer font-mono text-xs font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      >
+        Clear highlight
+      </button>
+    </div>
 
     <EditorialList ariaLabel="Technical skills">
       {RESUME.skills.map((group) => (
         <EditorialRow meta={group.name} dense={true}>
-          <p class="text-sm leading-relaxed text-ink-secondary">{group.keywords.join(', ')}</p>
+          <div class="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-sm leading-relaxed text-ink-secondary">
+            {group.keywords.map((keyword, idx) => (
+              <span>
+                <button
+                  type="button"
+                  data-skill-keyword={keyword}
+                  aria-pressed="false"
+                  class="cursor-pointer border-b border-transparent px-1 py-0.5 text-left text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+                >
+                  {keyword}
+                </button>
+                {idx < group.keywords.length - 1 && (
+                  <span aria-hidden="true" class="text-ink-muted">
+                    ,
+                  </span>
+                )}
+              </span>
+            ))}
+          </div>
         </EditorialRow>
       ))}
     </EditorialList>
   </section>
 </BaseLayout>
+
+<script>
+  const skillRoot = document.querySelector<HTMLElement>('[data-skill-filter-root]');
+  const entries = Array.from(document.querySelectorAll<HTMLElement>('li.resume-entry'));
+  const banner = document.querySelector<HTMLElement>('[data-skill-banner]');
+  const bannerText = document.querySelector<HTMLElement>('[data-skill-banner-text]');
+  const additionalDetails = document.querySelector<HTMLDetailsElement>(
+    '[data-additional-projects]',
+  );
+  const clearButtons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-skill-clear]'),
+  );
+
+  if (skillRoot && entries.length > 0) {
+    const skillButtons = Array.from(
+      skillRoot.querySelectorAll<HTMLButtonElement>('[data-skill-keyword]'),
+    );
+    let activeSkill: string | null = null;
+
+    const extractTerms = (keyword: string): string[] => {
+      const normalized = keyword.toLowerCase();
+      const rawTokens = normalized
+        .replace(/[()/]/g, ',')
+        .split(',')
+        .map((part) => part.trim())
+        .filter((part) => part.length >= 2);
+
+      const terms = new Set<string>(rawTokens);
+      if (normalized.includes('nlp')) {
+        terms.add('spacy');
+        terms.add('bert');
+      }
+      if (normalized.includes('agentic')) {
+        terms.add('agent');
+        terms.add('multi-agent');
+      }
+      if (normalized.includes('eval')) {
+        terms.add('evaluation');
+        terms.add('langfuse');
+      }
+      if (normalized.includes('llm')) {
+        terms.add('transformer');
+        terms.add('gemma');
+      }
+      if (normalized.includes('warehouse') || normalized.includes('warehousing')) {
+        terms.add('ciw');
+        terms.add('snowflake');
+        terms.add('redshift');
+      }
+      if (normalized.includes('scrum')) {
+        terms.add('agile');
+        terms.add('jira');
+      }
+      if (normalized.includes('statistical')) {
+        terms.add('arima');
+        terms.add('sarimax');
+        terms.add('statsmodels');
+      }
+      return Array.from(terms);
+    };
+
+    const escapeRe = (str: string) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+    const entryMatches = (text: string, terms: string[]): boolean =>
+      terms.some((term) => new RegExp(`\\b${escapeRe(term)}`, 'i').test(text));
+
+    const applyHighlight = (keyword: string | null) => {
+      activeSkill = keyword;
+      const terms = keyword ? extractTerms(keyword) : [];
+      let matchCount = 0;
+      let hiddenMatchCount = 0;
+
+      for (const entry of entries) {
+        const text = entry.textContent ?? '';
+        const matched = Boolean(keyword && entryMatches(text, terms));
+        entry.classList.toggle('bg-accent-soft', matched);
+        entry.classList.toggle('border-rule-accent', matched);
+        entry.classList.toggle('px-[var(--inset-focal)]', matched);
+        if (matched) {
+          matchCount += 1;
+          if (additionalDetails && additionalDetails.contains(entry)) {
+            hiddenMatchCount += 1;
+          }
+        }
+      }
+
+      if (additionalDetails && hiddenMatchCount > 0) {
+        additionalDetails.open = true;
+      }
+
+      for (const btn of skillButtons) {
+        const active = btn.dataset.skillKeyword === keyword;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.classList.toggle('bg-accent-soft', active);
+        btn.classList.toggle('border-accent-primary', active);
+        btn.classList.toggle('font-medium', active);
+        btn.classList.toggle('text-accent-deep', active);
+        btn.classList.toggle('border-transparent', !active);
+        btn.classList.toggle('text-ink-secondary', !active);
+      }
+
+      for (const clearBtn of clearButtons) {
+        clearBtn.classList.toggle('hidden', !keyword);
+      }
+
+      if (banner && bannerText) {
+        if (keyword) {
+          banner.classList.remove('hidden');
+          banner.classList.add('flex');
+          bannerText.textContent =
+            matchCount > 0
+              ? `Highlighted ${matchCount} matching ledger ${matchCount === 1 ? 'entry' : 'entries'} for "${keyword}".`
+              : `No direct keyword matches in listed entries for "${keyword}".`;
+        } else {
+          banner.classList.add('hidden');
+          banner.classList.remove('flex');
+          bannerText.textContent = '';
+        }
+      }
+    };
+
+    skillRoot.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const btn = target.closest<HTMLButtonElement>('[data-skill-keyword]');
+      const kw = btn?.dataset.skillKeyword;
+      if (kw) {
+        applyHighlight(activeSkill === kw ? null : kw);
+      }
+    });
+
+    for (const clearBtn of clearButtons) {
+      clearBtn.addEventListener('click', () => applyHighlight(null));
+    }
+  }
+</script>

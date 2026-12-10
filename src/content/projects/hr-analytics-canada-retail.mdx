@@ -16,13 +16,27 @@ stack:
 domains:
   - 'People Analytics'
   - 'Retail Operations'
+metrics:
+  - label: 'Retail Stores'
+    value: '591'
+    context: '13,002 store-month observations across 22 months (2018-01 to 2019-10)'
+  - label: 'Employee Records'
+    value: '8,798'
+    context: 'Cleaned personnel dataset with turnover and overall performance cohorts'
+  - label: 'Turnover-EBITDA r'
+    value: 'r = 0.016'
+    context: 'Near-zero Pearson correlation (0.0158) between store voluntary turnover and EBITDA'
 repoUrl: 'https://github.com/ruchir321/HR-Analytics-Canada-Retail'
 draft: false
 ---
 
+import AnalyticsLabChart from '../../components/interactive/AnalyticsLabChart.astro';
+
 ## Scope
 
 Built during UBC Sauder Business Analytics Immersion Week, this team study investigates high sales-associate turnover and employer branding tradeoffs for a Canadian retail chain. Financial comparisons benchmark store performance against publicly available FY2019 Canadian Tire filings.
+
+<AnalyticsLabChart variant="hr" />
 
 ## Notebooks and methods
 

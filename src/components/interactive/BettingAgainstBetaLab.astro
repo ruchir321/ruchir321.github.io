@@ -1,0 +1,1901 @@
+---
+import {
+  BAB_FACTOR_MOMENTS,
+  BAB_PORTFOLIOS,
+  BAB_REGIMES,
+  BAB_SAMPLE_META,
+  BAB_TWO_BUCKET_CALIBRATION,
+} from '../../data/labs/bab-verified';
+
+const initialPortfolio = BAB_PORTFOLIOS[5]; // BAB focal default
+const mktMeanPct = (BAB_FACTOR_MOMENTS.mktRf.mean * 100).toFixed(4);
+const neutralWeight = (
+  BAB_TWO_BUCKET_CALIBRATION.betaHighHalf / BAB_TWO_BUCKET_CALIBRATION.betaLowHalf
+).toFixed(2);
+---
+
+<section
+  id="bab-lab"
+  data-bab-lab=""
+  data-pagefind-ignore=""
+  aria-labelledby="bab-lab-heading"
+  class="my-8 border-t-2 border-b-2 border-rule-strong py-6 text-ink-primary"
+>
+  <div class="flex flex-col gap-3 border-b border-rule-hairline pb-5 sm:flex-row sm:items-end sm:justify-between">
+    <div class="space-y-1.5">
+      <div class="font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
+        Interactive empirical asset-pricing lab ·{' '}
+        {BAB_SAMPLE_META.portfolioMonths.toLocaleString('en-US')} monthly observations (
+        {BAB_SAMPLE_META.startMonth} to {BAB_SAMPLE_META.endMonth})
+      </div>
+      <h3
+        id="bab-lab-heading"
+        class="!m-0 font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary"
+      >
+        Security Market Line, FF3 factor attribution &amp; leverage-constraint workbench
+      </h3>
+      <div class="text-sm leading-relaxed text-ink-secondary">
+        Inspect verified CRSP quintile and BAB regressions (
+        {BAB_SAMPLE_META.crspStockMonths.toLocaleString('en-US')} stock-months), decompose returns
+        across the 1930-2023 Kenneth French series, and simulate Frazzini-Pedersen SML flattening.
+      </div>
+    </div>
+    <div class="font-mono text-xs text-ink-muted tabular-nums">Mkt-RF mean: {mktMeanPct}%/mo</div>
+  </div>
+
+  {/* Top-level WAI-ARIA tab bar */}
+  <div
+    role="tablist"
+    aria-label="Betting Against Beta interactive lab sections"
+    data-bab-tablist=""
+    class="flex flex-wrap gap-1 border-b border-rule-strong pt-3"
+  >
+    <button
+      type="button"
+      role="tab"
+      id="bab-tab-sml"
+      aria-selected="true"
+      aria-controls="bab-panel-sml"
+      tabindex="0"
+      data-bab-tab="sml"
+      class="min-h-11 cursor-pointer border-b-2 border-accent-primary px-3.5 py-2 font-mono text-xs font-medium uppercase tracking-[0.06em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+    >
+      1. Empirical SML &amp; Quintiles
+    </button>
+    <button
+      type="button"
+      role="tab"
+      id="bab-tab-regimes"
+      aria-selected="false"
+      aria-controls="bab-panel-regimes"
+      tabindex="-1"
+      data-bab-tab="regimes"
+      class="min-h-11 cursor-pointer border-b-2 border-transparent px-3.5 py-2 font-mono text-xs uppercase tracking-[0.06em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+    >
+      2. FF3 Attribution &amp; 1930-2023 Regimes
+    </button>
+    <button
+      type="button"
+      role="tab"
+      id="bab-tab-sim"
+      aria-selected="false"
+      aria-controls="bab-panel-sim"
+      tabindex="-1"
+      data-bab-tab="sim"
+      class="min-h-11 cursor-pointer border-b-2 border-transparent px-3.5 py-2 font-mono text-xs uppercase tracking-[0.06em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+    >
+      3. Leverage Constraint &amp; Weighting
+    </button>
+  </div>
+
+  {/* TAB 1: Empirical SML & Quintile Explorer */}
+  <div
+    id="bab-panel-sml"
+    role="tabpanel"
+    aria-labelledby="bab-tab-sml"
+    data-bab-panel="sml"
+    class="space-y-5 pt-5"
+  >
+    <div class="flex flex-col gap-3 border-b border-rule-hairline pb-4 sm:flex-row sm:items-center sm:justify-between">
+      <div class="space-y-1">
+        <span class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+          Factor model view
+        </span>
+        <div
+          role="group"
+          aria-label="Asset pricing model view"
+          class="inline-flex border border-rule-hairline"
+        >
+          <button
+            type="button"
+            data-bab-model="capm"
+            aria-pressed="true"
+            class="min-h-10 cursor-pointer bg-accent-soft px-3 py-1.5 font-mono text-xs font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            CAPM SML (Excess Return vs. Beta)
+          </button>
+          <button
+            type="button"
+            data-bab-model="ff3"
+            aria-pressed="false"
+            class="min-h-10 cursor-pointer bg-transparent px-3 py-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            Fama-French 3-Factor Alpha Decay
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <span class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+          Inspect portfolio
+        </span>
+        <div role="group" aria-label="Select portfolio to inspect" class="flex flex-wrap gap-1">
+          {BAB_PORTFOLIOS.map((p) => (
+            <button
+              type="button"
+              data-bab-select={p.id}
+              aria-pressed={p.id === initialPortfolio.id ? 'true' : 'false'}
+              class:list={[
+                'min-h-10 cursor-pointer border px-2.5 py-1 font-mono text-xs transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
+                p.id === initialPortfolio.id
+                  ? 'border-accent-primary bg-accent-soft font-medium text-ink-primary'
+                  : 'border-rule-hairline bg-transparent text-ink-secondary hover:border-border-strong hover:text-ink-primary',
+              ]}
+            >
+              {p.shortLabel}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    {/* Interactive SVG Scatter */}
+    <div class="space-y-2 border-b border-rule-hairline pb-5">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <span
+          data-bab-sml-title=""
+          class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted"
+        >
+          CAPM Beta vs. Mean Monthly Excess Return (%) · Click or focus any marker
+        </span>
+        <span class="font-mono text-xs text-ink-muted">
+          Dashed: theoretical CAPM SML · Solid: empirical P1-P5 fit
+        </span>
+      </div>
+
+      <svg
+        data-bab-sml-svg=""
+        viewBox="0 0 640 310"
+        role="group"
+        aria-label="Interactive scatter chart of CAPM beta against mean monthly excess return for beta quintiles P1 through P5 and Betting Against Beta"
+        class="h-auto w-full border-t border-b border-rule-hairline bg-bg-canvas"
+      ></svg>
+    </div>
+
+    {/* Booktabs Inspection Ledger */}
+    <div class="space-y-2.5">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <div
+          data-bab-ledger-title=""
+          role="status"
+          aria-live="polite"
+          class="font-display text-lg font-medium text-ink-primary"
+        >
+          {initialPortfolio.label}
+        </div>
+        <span
+          data-bab-ledger-model-note=""
+          class="font-mono text-xs text-accent-primary tabular-nums"
+        >
+          CAPM Alpha: +{(initialPortfolio.capm.alpha * 100).toFixed(2)}%/mo (t ={' '}
+          {initialPortfolio.capm.alphaT.toFixed(2)}) · Beta: {initialPortfolio.capm.beta.toFixed(3)}
+        </span>
+      </div>
+
+      <dl
+        data-bab-ledger=""
+        class="!m-0 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-b border-rule-strong py-3.5 sm:grid-cols-3 lg:grid-cols-5"
+      >
+        <div>
+          <dt class="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-ink-muted">
+            Mean Excess
+          </dt>
+          <dd
+            data-bab-stat="mean"
+            class="!m-0 font-mono text-sm font-medium text-ink-primary tabular-nums"
+          >
+            {(initialPortfolio.excess.meanReported * 100).toFixed(2)}%
+          </dd>
+        </div>
+        <div>
+          <dt class="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-ink-muted">
+            Mean t-stat
+          </dt>
+          <dd
+            data-bab-stat="tstat"
+            class="!m-0 font-mono text-sm font-medium text-ink-primary tabular-nums"
+          >
+            {initialPortfolio.excess.tStat.toFixed(3)}
+          </dd>
+        </div>
+        <div>
+          <dt class="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-ink-muted">
+            Monthly Sharpe
+          </dt>
+          <dd
+            data-bab-stat="sharpe"
+            class="!m-0 font-mono text-sm font-medium text-ink-primary tabular-nums"
+          >
+            {initialPortfolio.excess.sharpeMonthly.toFixed(3)}
+          </dd>
+        </div>
+        <div>
+          <dt class="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-ink-muted">
+            Monthly SD
+          </dt>
+          <dd
+            data-bab-stat="sd"
+            class="!m-0 font-mono text-sm font-medium text-ink-primary tabular-nums"
+          >
+            {(initialPortfolio.excess.sd * 100).toFixed(2)}%
+          </dd>
+        </div>
+        <div>
+          <dt class="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-ink-muted">
+            Skew / Ex. Kurt
+          </dt>
+          <dd
+            data-bab-stat="skewkurt"
+            class="!m-0 font-mono text-sm font-medium text-ink-primary tabular-nums"
+          >
+            {initialPortfolio.excess.skewness.toFixed(2)} /{' '}
+            {initialPortfolio.excess.kurtosis.toFixed(2)}
+          </dd>
+        </div>
+        <div>
+          <dt class="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-ink-muted">
+            Model Alpha
+          </dt>
+          <dd
+            data-bab-stat="alpha"
+            class="!m-0 font-mono text-sm font-medium text-accent-primary tabular-nums"
+          >
+            +{(initialPortfolio.capm.alpha * 100).toFixed(2)}% (t=
+            {initialPortfolio.capm.alphaT.toFixed(2)})
+          </dd>
+        </div>
+        <div>
+          <dt class="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-ink-muted">
+            Market Beta
+          </dt>
+          <dd
+            data-bab-stat="beta"
+            class="!m-0 font-mono text-sm font-medium text-ink-primary tabular-nums"
+          >
+            {initialPortfolio.capm.beta.toFixed(3)} (t={initialPortfolio.capm.betaT.toFixed(2)})
+          </dd>
+        </div>
+        <div>
+          <dt class="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-ink-muted">
+            R-squared
+          </dt>
+          <dd
+            data-bab-stat="r2"
+            class="!m-0 font-mono text-sm font-medium text-ink-primary tabular-nums"
+          >
+            {initialPortfolio.capm.r2Pct.toFixed(2)}%
+          </dd>
+        </div>
+        <div>
+          <dt class="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-ink-muted">RMSE</dt>
+          <dd
+            data-bab-stat="rmse"
+            class="!m-0 font-mono text-sm font-medium text-ink-primary tabular-nums"
+          >
+            {(initialPortfolio.capm.rmse * 100).toFixed(2)}%
+          </dd>
+        </div>
+        <div>
+          <dt class="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-ink-muted">
+            Min / Max Month
+          </dt>
+          <dd
+            data-bab-stat="minmax"
+            class="!m-0 font-mono text-sm font-medium text-ink-primary tabular-nums"
+          >
+            {(initialPortfolio.moments.min * 100).toFixed(1)}% / +
+            {(initialPortfolio.moments.max * 100).toFixed(1)}%
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+
+  {/* TAB 2: FF3 Attribution & Historical Factor-Regime Explorer (1930-2023) */}
+  <div
+    id="bab-panel-regimes"
+    role="tabpanel"
+    aria-labelledby="bab-tab-regimes"
+    data-bab-panel="regimes"
+    hidden
+    class="space-y-6 pt-5"
+  >
+    {/* Stacked FF3 Expected Excess Return Attribution */}
+    <div class="space-y-2.5 border-b border-rule-hairline pb-5">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <div class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+            Fama-French 3-Factor expected monthly excess return decomposition (%/mo)
+          </div>
+          <div class="text-xs text-ink-secondary">
+            Exact additive sum: <code>alpha + b_Mkt*E[Mkt-RF] + b_SMB*E[SMB] + b_HML*E[HML]</code>{' '}
+            across 1930-2023.
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-ink-secondary">
+          <span class="border-l-4 border-viz-focal pl-1.5">Alpha</span>
+          <span class="border-l-4 border-ink-primary pl-1.5">Mkt-RF</span>
+          <span class="border-l-4 border-viz-series-2 pl-1.5">SMB</span>
+          <span class="border-l-4 border-viz-series-3 pl-1.5">HML</span>
+        </div>
+      </div>
+
+      <svg
+        data-bab-attrib-svg=""
+        viewBox="0 0 640 236"
+        role="img"
+        aria-label="Stacked horizontal bar chart decomposing expected monthly excess return into Alpha, Mkt-RF, SMB, and HML for P1 through P5 and BAB"
+        class="h-auto w-full border-t border-b border-rule-hairline bg-bg-canvas"
+      ></svg>
+    </div>
+
+    {/* Historical Factor-Regime Explorer (1930-2023) */}
+    <div class="space-y-3">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div class="space-y-1">
+          <div class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+            Historical factor-regime explorer (real Kenneth French monthly series)
+          </div>
+          <div data-bab-regime-desc="" class="text-xs text-ink-secondary">
+            {BAB_REGIMES[0].description}
+          </div>
+        </div>
+
+        <div role="group" aria-label="Historical market regime window" class="flex flex-wrap gap-1">
+          {BAB_REGIMES.map((regime, idx) => (
+            <button
+              type="button"
+              data-bab-regime={regime.id}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+              class:list={[
+                'min-h-9 cursor-pointer border px-2.5 py-1 font-mono text-xs transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
+                idx === 0
+                  ? 'border-accent-primary bg-accent-soft font-medium text-ink-primary'
+                  : 'border-rule-hairline bg-transparent text-ink-secondary hover:border-border-strong hover:text-ink-primary',
+              ]}
+            >
+              {regime.shortLabel}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="border-l-[3px] border-accent-primary bg-accent-soft px-3.5 py-2 text-xs leading-relaxed text-ink-primary">
+        <strong class="font-medium">Methodological disclosure:</strong> <code>Mkt-RF</code> and{' '}
+        <code>RF</code> plot the actual Kenneth French monthly factor series from{' '}
+        <code>F-F_Research_Data_Factors.csv</code>. Because CRSP firm-level idiosyncratic residuals
+        are not stored in this repository, <code>P1</code>, <code>P5</code>, and <code>BAB</code>{' '}
+        curves show <strong>FF3 model-implied systematic return</strong> (
+        <code>alpha + b_Mkt*MktRF + b_SMB*SMB + b_HML*HML</code>) compounded on a log-scale $1.00
+        index.
+      </div>
+
+      <div class="border-t border-b border-rule-hairline bg-bg-surface">
+        <canvas
+          data-bab-regime-canvas=""
+          width="680"
+          height="280"
+          aria-label="Interactive log-scale cumulative wealth chart comparing actual Mkt-RF and RF against FF3 model-implied systematic returns for P1, P5, and BAB"
+          class="block aspect-[17/7] w-full cursor-crosshair select-none touch-none"
+        ></canvas>
+      </div>
+
+      {/* Interactive Date Scrubber + Live Readout */}
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label
+            for="bab-regime-scrubber"
+            class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted"
+          >
+            Inspect month (scrub or hover chart)
+          </label>
+          <span
+            data-bab-scrub-date=""
+            role="status"
+            aria-live="polite"
+            class="font-mono text-xs font-medium text-ink-primary tabular-nums"
+          >
+            2023-12
+          </span>
+        </div>
+        <input
+          id="bab-regime-scrubber"
+          type="range"
+          min="0"
+          max="1122"
+          value="1122"
+          data-bab-scrubber=""
+          class="w-full cursor-pointer accent-accent-primary"
+        />
+        <div
+          data-bab-scrub-readout=""
+          aria-live="polite"
+          class="grid grid-cols-2 gap-2 border-t border-rule-hairline pt-2.5 font-mono text-xs tabular-nums sm:grid-cols-5"
+        ></div>
+      </div>
+    </div>
+  </div>
+
+  {/* TAB 3: Leverage-Constraint (psi) & BAB Weighting Simulator */}
+  <div
+    id="bab-panel-sim"
+    role="tabpanel"
+    aria-labelledby="bab-tab-sim"
+    data-bab-panel="sim"
+    hidden
+    class="space-y-6 pt-5"
+  >
+    <div class="border-l-[3px] border-accent-primary bg-accent-soft px-3.5 py-2 text-xs leading-relaxed text-ink-primary">
+      <strong class="font-medium">Analytical model:</strong> Explores Frazzini and Pedersen (2014)
+      funding-constraint mechanics (<code>alpha_i = psi * (1 - beta_i)</code>) and two-bucket
+      long-leg scaling against the verified CRSP quintile and BAB regression points.
+    </div>
+
+    {/* Part A: Funding-constraint tightness psi */}
+    <div class="space-y-3 border-b border-rule-hairline pb-5">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div class="space-y-1">
+          <label
+            for="bab-psi-slider"
+            class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted"
+          >
+            Funding-constraint tightness psi (0.00% to 0.60%/mo)
+          </label>
+          <div class="text-xs text-ink-secondary">
+            Raising <code>psi</code> flattens the Security Market Line slope from <code>mu_M</code>{' '}
+            to <code>mu_M - psi</code>, tilting alpha positive for low-beta stocks.
+          </div>
+        </div>
+        <span
+          data-bab-psi-value=""
+          aria-live="polite"
+          class="font-mono text-base font-medium text-accent-primary tabular-nums"
+        >
+          psi = 0.36%/mo
+        </span>
+      </div>
+
+      <input
+        id="bab-psi-slider"
+        type="range"
+        min="0"
+        max="0.60"
+        step="0.01"
+        value="0.36"
+        data-bab-psi-slider=""
+        class="w-full cursor-pointer accent-accent-primary"
+      />
+
+      <svg
+        data-bab-sim-svg=""
+        viewBox="0 0 640 270"
+        role="img"
+        aria-label="Analytical Security Market Line flattening chart comparing unconstrained CAPM SML, leverage-constrained SML, and verified P1 through P5 empirical quintiles"
+        class="h-auto w-full border-t border-b border-rule-hairline bg-bg-canvas"
+      ></svg>
+
+      <dl class="!m-0 grid grid-cols-2 gap-4 pt-1 font-mono text-xs tabular-nums sm:grid-cols-4">
+        <div>
+          <dt class="uppercase text-ink-muted">Implied SML Slope</dt>
+          <dd data-bab-sim-slope="" class="!m-0 text-sm font-medium text-ink-primary">
+            0.29%/mo
+          </dd>
+        </div>
+        <div>
+          <dt class="uppercase text-ink-muted">Model Alpha (P1)</dt>
+          <dd data-bab-sim-a1="" class="!m-0 text-sm font-medium text-viz-series-3">
+            +0.19%/mo
+          </dd>
+        </div>
+        <div>
+          <dt class="uppercase text-ink-muted">Model Alpha (P5)</dt>
+          <dd data-bab-sim-a5="" class="!m-0 text-sm font-medium text-accent-primary">
+            -0.39%/mo
+          </dd>
+        </div>
+        <div>
+          <dt class="uppercase text-ink-muted">Fit RMSE vs. P1-P5</dt>
+          <dd data-bab-sim-rmse="" class="!m-0 text-sm font-medium text-ink-primary">
+            0.20%/mo
+          </dd>
+        </div>
+      </dl>
+    </div>
+
+    {/* Part B: BAB Long-Leg Weighting w_L */}
+    <div class="space-y-3">
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div class="space-y-1">
+          <label
+            for="bab-wl-slider"
+            class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted"
+          >
+            BAB long-leg weight w_L (1.00x to 2.50x · Notebook default 2.00x = 2*P1_2 - P2_2)
+          </label>
+          <div class="text-xs text-ink-secondary">
+            Calibrated to the Table 2 CAPM beta (<code>-0.167</code> at <code>w_L = 2.00x</code>
+            using stylized half-sample betas{' '}
+            <code>beta_L = {BAB_TWO_BUCKET_CALIBRATION.betaLowHalf}</code>,{' '}
+            <code>beta_H = {BAB_TWO_BUCKET_CALIBRATION.betaHighHalf}</code>; beta-neutral at{' '}
+            <code>w_L = {neutralWeight}x</code>).
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span
+            data-bab-wl-value=""
+            aria-live="polite"
+            class="font-mono text-base font-medium text-accent-primary tabular-nums"
+          >
+            w_L = 2.00x
+          </span>
+          <button
+            type="button"
+            data-bab-wl-neutral=""
+            class="min-h-9 cursor-pointer border border-rule-hairline px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:bg-accent-soft hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            Snap to beta = 0
+          </button>
+        </div>
+      </div>
+
+      <input
+        id="bab-wl-slider"
+        type="range"
+        min="1.00"
+        max="2.50"
+        step="0.01"
+        value="2.00"
+        data-bab-wl-slider=""
+        class="w-full cursor-pointer accent-accent-primary"
+      />
+
+      <svg
+        data-bab-beta-gauge=""
+        viewBox="0 0 640 62"
+        role="img"
+        aria-label="Implied BAB portfolio beta gauge from -1.0 to +0.5 showing notebook weight and exact beta-neutral point"
+        class="h-auto w-full"
+      ></svg>
+
+      <dl class="!m-0 grid grid-cols-1 gap-3 border-t border-rule-hairline pt-3 font-mono text-xs tabular-nums sm:grid-cols-3">
+        <div>
+          <dt class="uppercase text-ink-muted">Implied Portfolio Beta</dt>
+          <dd data-bab-wl-beta="" class="!m-0 text-sm font-medium text-ink-primary">
+            -0.167
+          </dd>
+        </div>
+        <div>
+          <dt class="uppercase text-ink-muted">Distance to Beta-Neutral</dt>
+          <dd data-bab-wl-dist="" class="!m-0 text-sm font-medium text-ink-secondary">
+            -0.167 (under-levered long leg by 0.22x)
+          </dd>
+        </div>
+        <div>
+          <dt class="uppercase text-ink-muted">Implied FP Alpha at current psi</dt>
+          <dd data-bab-wl-alpha="" class="!m-0 text-sm font-medium text-accent-primary">
+            +0.42%/mo
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<script>
+  import {
+    BAB_FACTOR_MOMENTS,
+    BAB_PORTFOLIOS,
+    BAB_REGIMES,
+    BAB_TWO_BUCKET_CALIBRATION,
+    FF3_MONTHLY_FACTORS,
+    type BabPortfolioId,
+    type BabRegimeId,
+  } from '../../data/labs/bab-verified';
+  import { observeThemeChanges, readEditorialPalette } from '../../utils/canvas/theme-tokens';
+
+  type TabId = 'sml' | 'regimes' | 'sim';
+  type ModelView = 'capm' | 'ff3';
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function svgEl<K extends keyof SVGElementTagNameMap>(
+    tag: K,
+    attrs: Record<string, string | number>,
+    text?: string,
+  ): SVGElementTagNameMap[K] {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, String(v));
+    }
+    if (text !== undefined) {
+      el.textContent = text;
+    }
+    return el;
+  }
+
+  function formatYm(ym: number): string {
+    const year = Math.floor(ym / 100);
+    const month = ym % 100;
+    return `${year}-${String(month).padStart(2, '0')}`;
+  }
+
+  function formatPct(val: number, decimals = 2, signed = false): string {
+    const pct = val * 100;
+    const prefix = signed && pct > 0 ? '+' : '';
+    return `${prefix}${pct.toFixed(decimals)}%`;
+  }
+
+  function formatWealth(val: number): string {
+    if (val >= 1000) return `$${val.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+    if (val >= 100) return `$${val.toFixed(0)}`;
+    if (val >= 10) return `$${val.toFixed(1)}`;
+    return `$${val.toFixed(2)}`;
+  }
+
+  // Empirical OLS fit across P1..P5 (CAPM beta vs exact monthly excess return)
+  const QUINTILES = BAB_PORTFOLIOS.filter((p) => !p.isBab);
+  const empiricalFit = (() => {
+    const xs = QUINTILES.map((p) => p.capm.beta);
+    const ys = QUINTILES.map((p) => p.excess.meanExact);
+    const mx = xs.reduce((a, b) => a + b, 0) / xs.length;
+    const my = ys.reduce((a, b) => a + b, 0) / ys.length;
+    let num = 0;
+    let den = 0;
+    for (let i = 0; i < xs.length; i += 1) {
+      num += (xs[i] - mx) * (ys[i] - my);
+      den += (xs[i] - mx) ** 2;
+    }
+    const slope = num / den;
+    const intercept = my - slope * mx;
+    return { slope, intercept };
+  })();
+
+  interface RegimeSeriesPoint {
+    ym: number;
+    mktRf: number;
+    smb: number;
+    hml: number;
+    rf: number;
+    wMkt: number;
+    wRf: number;
+    wP1: number;
+    wP5: number;
+    wBab: number;
+  }
+
+  function computeRegimeSeries(regimeId: BabRegimeId): RegimeSeriesPoint[] {
+    const regime = BAB_REGIMES.find((r) => r.id === regimeId) ?? BAB_REGIMES[0];
+    const p1 = BAB_PORTFOLIOS[0].ff3;
+    const p5 = BAB_PORTFOLIOS[4].ff3;
+    const bab = BAB_PORTFOLIOS[5].ff3;
+
+    const filtered = FF3_MONTHLY_FACTORS.filter(
+      (row) => row[0] >= regime.startYm && row[0] <= regime.endYm,
+    );
+
+    let wMkt = 1;
+    let wRf = 1;
+    let wP1 = 1;
+    let wP5 = 1;
+    let wBab = 1;
+
+    const out: RegimeSeriesPoint[] = [];
+    for (const [ym, mktRf, smb, hml, rf] of filtered) {
+      const rP1 = p1.alpha + p1.betaMkt * mktRf + p1.betaSmb * smb + p1.betaHml * hml;
+      const rP5 = p5.alpha + p5.betaMkt * mktRf + p5.betaSmb * smb + p5.betaHml * hml;
+      const rBab = bab.alpha + bab.betaMkt * mktRf + bab.betaSmb * smb + bab.betaHml * hml;
+
+      wMkt *= Math.max(0.05, 1 + mktRf);
+      wRf *= Math.max(0.05, 1 + rf);
+      wP1 *= Math.max(0.05, 1 + rP1);
+      wP5 *= Math.max(0.05, 1 + rP5);
+      wBab *= Math.max(0.05, 1 + rBab);
+
+      out.push({ ym, mktRf, smb, hml, rf, wMkt, wRf, wP1, wP5, wBab });
+    }
+    return out;
+  }
+
+  function initBabLab(root: HTMLElement): void {
+    let activeTab: TabId = 'sml';
+    let modelView: ModelView = 'capm';
+    let selectedId: BabPortfolioId = 'BAB';
+    let regimeId: BabRegimeId = 'full';
+    let regimeSeries: RegimeSeriesPoint[] = computeRegimeSeries(regimeId);
+    let scrubIndex = regimeSeries.length - 1;
+    let psiPct = 0.36;
+    let longWeight: number = BAB_TWO_BUCKET_CALIBRATION.defaultLongWeight;
+
+    const tabBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-bab-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-bab-panel]'));
+    const modelBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-bab-model]'));
+    const selectBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-bab-select]'));
+    const regimeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-bab-regime]'));
+
+    // Tab 1 elements
+    const smlTitleEl = root.querySelector<HTMLElement>('[data-bab-sml-title]');
+    const smlSvg = root.querySelector<SVGSVGElement>('[data-bab-sml-svg]');
+    const ledgerTitleEl = root.querySelector<HTMLElement>('[data-bab-ledger-title]');
+    const ledgerModelNoteEl = root.querySelector<HTMLElement>('[data-bab-ledger-model-note]');
+    const statEls = {
+      mean: root.querySelector<HTMLElement>('[data-bab-stat="mean"]'),
+      tstat: root.querySelector<HTMLElement>('[data-bab-stat="tstat"]'),
+      sharpe: root.querySelector<HTMLElement>('[data-bab-stat="sharpe"]'),
+      sd: root.querySelector<HTMLElement>('[data-bab-stat="sd"]'),
+      skewkurt: root.querySelector<HTMLElement>('[data-bab-stat="skewkurt"]'),
+      alpha: root.querySelector<HTMLElement>('[data-bab-stat="alpha"]'),
+      beta: root.querySelector<HTMLElement>('[data-bab-stat="beta"]'),
+      r2: root.querySelector<HTMLElement>('[data-bab-stat="r2"]'),
+      rmse: root.querySelector<HTMLElement>('[data-bab-stat="rmse"]'),
+      minmax: root.querySelector<HTMLElement>('[data-bab-stat="minmax"]'),
+    };
+
+    // Tab 2 elements
+    const attribSvg = root.querySelector<SVGSVGElement>('[data-bab-attrib-svg]');
+    const regimeDescEl = root.querySelector<HTMLElement>('[data-bab-regime-desc]');
+    const regimeCanvas = root.querySelector<HTMLCanvasElement>('[data-bab-regime-canvas]');
+    const scrubber = root.querySelector<HTMLInputElement>('[data-bab-scrubber]');
+    const scrubDateEl = root.querySelector<HTMLElement>('[data-bab-scrub-date]');
+    const scrubReadoutEl = root.querySelector<HTMLElement>('[data-bab-scrub-readout]');
+
+    // Tab 3 elements
+    const psiSlider = root.querySelector<HTMLInputElement>('[data-bab-psi-slider]');
+    const psiValueEl = root.querySelector<HTMLElement>('[data-bab-psi-value]');
+    const simSvg = root.querySelector<SVGSVGElement>('[data-bab-sim-svg]');
+    const simSlopeEl = root.querySelector<HTMLElement>('[data-bab-sim-slope]');
+    const simA1El = root.querySelector<HTMLElement>('[data-bab-sim-a1]');
+    const simA5El = root.querySelector<HTMLElement>('[data-bab-sim-a5]');
+    const simRmseEl = root.querySelector<HTMLElement>('[data-bab-sim-rmse]');
+
+    const wlSlider = root.querySelector<HTMLInputElement>('[data-bab-wl-slider]');
+    const wlValueEl = root.querySelector<HTMLElement>('[data-bab-wl-value]');
+    const wlNeutralBtn = root.querySelector<HTMLButtonElement>('[data-bab-wl-neutral]');
+    const betaGaugeSvg = root.querySelector<SVGSVGElement>('[data-bab-beta-gauge]');
+    const wlBetaEl = root.querySelector<HTMLElement>('[data-bab-wl-beta]');
+    const wlDistEl = root.querySelector<HTMLElement>('[data-bab-wl-dist]');
+    const wlAlphaEl = root.querySelector<HTMLElement>('[data-bab-wl-alpha]');
+
+    function setTab(next: TabId, moveFocus = false): void {
+      activeTab = next;
+      for (const btn of tabBtns) {
+        const isSelected = btn.dataset.babTab === next;
+        btn.setAttribute('aria-selected', String(isSelected));
+        btn.tabIndex = isSelected ? 0 : -1;
+        btn.classList.toggle('border-accent-primary', isSelected);
+        btn.classList.toggle('font-medium', isSelected);
+        btn.classList.toggle('text-ink-primary', isSelected);
+        btn.classList.toggle('border-transparent', !isSelected);
+        btn.classList.toggle('text-ink-muted', !isSelected);
+        if (isSelected && moveFocus) btn.focus();
+      }
+      for (const panel of panels) {
+        panel.hidden = panel.dataset.babPanel !== next;
+      }
+      if (next === 'regimes') {
+        drawRegimeCanvas();
+      }
+    }
+
+    function renderLedger(): void {
+      const p = BAB_PORTFOLIOS.find((item) => item.id === selectedId) ?? BAB_PORTFOLIOS[5];
+      for (const btn of selectBtns) {
+        const active = btn.dataset.babSelect === selectedId;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.classList.toggle('border-accent-primary', active);
+        btn.classList.toggle('bg-accent-soft', active);
+        btn.classList.toggle('font-medium', active);
+        btn.classList.toggle('text-ink-primary', active);
+        btn.classList.toggle('border-rule-hairline', !active);
+        btn.classList.toggle('bg-transparent', !active);
+        btn.classList.toggle('text-ink-secondary', !active);
+      }
+
+      if (ledgerTitleEl) ledgerTitleEl.textContent = p.label;
+
+      const isCapm = modelView === 'capm';
+      const alphaVal = isCapm ? p.capm.alpha : p.ff3.alpha;
+      const alphaT = isCapm ? p.capm.alphaT : p.ff3.alphaT;
+      const betaVal = isCapm ? p.capm.beta : p.ff3.betaMkt;
+      const betaT = isCapm ? p.capm.betaT : p.ff3.betaMktT;
+      const r2Val = isCapm ? p.capm.r2Pct : p.ff3.r2Pct;
+      const rmseVal = isCapm ? p.capm.rmse : p.ff3.rmse;
+
+      if (ledgerModelNoteEl) {
+        ledgerModelNoteEl.textContent = isCapm
+          ? `CAPM Alpha: ${formatPct(alphaVal, 2, true)}/mo (t = ${alphaT.toFixed(2)}) · CAPM Beta: ${betaVal.toFixed(3)}`
+          : `FF3 Alpha: ${formatPct(alphaVal, 2, true)}/mo (t = ${alphaT.toFixed(2)}) · b_Mkt: ${betaVal.toFixed(3)}, b_SMB: ${p.ff3.betaSmb.toFixed(3)}, b_HML: ${p.ff3.betaHml.toFixed(3)}`;
+      }
+
+      if (statEls.mean) statEls.mean.textContent = formatPct(p.excess.meanReported, 2);
+      if (statEls.tstat) statEls.tstat.textContent = p.excess.tStat.toFixed(3);
+      if (statEls.sharpe) statEls.sharpe.textContent = p.excess.sharpeMonthly.toFixed(3);
+      if (statEls.sd) statEls.sd.textContent = formatPct(p.excess.sd, 2);
+      if (statEls.skewkurt) {
+        statEls.skewkurt.textContent = `${p.excess.skewness.toFixed(2)} / ${p.excess.kurtosis.toFixed(2)}`;
+      }
+      if (statEls.alpha) {
+        statEls.alpha.textContent = `${formatPct(alphaVal, 2, true)} (t=${alphaT.toFixed(2)})`;
+      }
+      if (statEls.beta) {
+        statEls.beta.textContent = `${betaVal.toFixed(3)} (t=${betaT.toFixed(2)})`;
+      }
+      if (statEls.r2) statEls.r2.textContent = `${r2Val.toFixed(2)}%`;
+      if (statEls.rmse) statEls.rmse.textContent = formatPct(rmseVal, 2);
+      if (statEls.minmax) {
+        statEls.minmax.textContent = `${formatPct(p.moments.min, 1)} / ${formatPct(p.moments.max, 1, true)}`;
+      }
+    }
+
+    function renderSmlSvg(): void {
+      if (!smlSvg) return;
+      smlSvg.replaceChildren();
+
+      for (const btn of modelBtns) {
+        const active = btn.dataset.babModel === modelView;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.classList.toggle('bg-accent-soft', active);
+        btn.classList.toggle('font-medium', active);
+        btn.classList.toggle('text-ink-primary', active);
+        btn.classList.toggle('bg-transparent', !active);
+        btn.classList.toggle('text-ink-secondary', !active);
+      }
+
+      const pad = { left: 58, right: 24, top: 22, bottom: 42 };
+      const W = 640;
+      const H = 310;
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const isCapm = modelView === 'capm';
+      if (smlTitleEl) {
+        smlTitleEl.textContent = isCapm
+          ? 'CAPM Beta vs. Mean Monthly Excess Return (%) · Click or focus any marker'
+          : 'FF3 Market Beta vs. Fama-French 3-Factor Monthly Alpha (%) · Monotonic P1 to P5 decay';
+      }
+
+      const xMin = -0.35;
+      const xMax = 2.3;
+      const yMin = isCapm ? -0.002 : -0.0035;
+      const yMax = isCapm ? 0.0165 : 0.0075;
+
+      const xScale = (b: number) => pad.left + ((b - xMin) / (xMax - xMin)) * plotW;
+      const yScale = (v: number) => pad.top + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+
+      // Horizontal gridlines
+      const yTicks = isCapm ? [0, 0.004, 0.008, 0.012, 0.016] : [-0.002, 0, 0.002, 0.004, 0.006];
+      for (const yt of yTicks) {
+        const y = yScale(yt);
+        smlSvg.appendChild(
+          svgEl('line', {
+            x1: pad.left,
+            x2: W - pad.right,
+            y1: y,
+            y2: y,
+            stroke: yt === 0 ? 'var(--border-strong)' : 'var(--viz-grid)',
+            'stroke-width': yt === 0 ? 1.2 : 1,
+          }),
+        );
+        smlSvg.appendChild(
+          svgEl(
+            'text',
+            {
+              x: pad.left - 8,
+              y: y + 4,
+              'text-anchor': 'end',
+              fill: 'var(--ink-muted)',
+              'font-family': 'var(--font-mono)',
+              'font-size': 10,
+            },
+            formatPct(yt, 1, !isCapm && yt !== 0),
+          ),
+        );
+      }
+
+      // Vertical gridlines
+      for (const xt of [0, 0.5, 1.0, 1.5, 2.0]) {
+        const x = xScale(xt);
+        smlSvg.appendChild(
+          svgEl('line', {
+            x1: x,
+            x2: x,
+            y1: pad.top,
+            y2: H - pad.bottom,
+            stroke: xt === 0 ? 'var(--border-strong)' : 'var(--viz-grid)',
+            'stroke-width': 1,
+          }),
+        );
+        smlSvg.appendChild(
+          svgEl(
+            'text',
+            {
+              x,
+              y: H - pad.bottom + 16,
+              'text-anchor': 'middle',
+              fill: 'var(--ink-muted)',
+              'font-family': 'var(--font-mono)',
+              'font-size': 10,
+            },
+            xt.toFixed(1),
+          ),
+        );
+      }
+
+      // Axis labels
+      smlSvg.appendChild(
+        svgEl(
+          'text',
+          {
+            x: pad.left + plotW / 2,
+            y: H - 8,
+            'text-anchor': 'middle',
+            fill: 'var(--ink-secondary)',
+            'font-family': 'var(--font-mono)',
+            'font-size': 11,
+          },
+          isCapm ? 'Realized CAPM Market Beta' : 'Fama-French 3-Factor Market Beta',
+        ),
+      );
+
+      if (isCapm) {
+        // Theoretical CAPM SML: E[r - rf] = beta * 0.006527
+        const muM = BAB_FACTOR_MOMENTS.mktRf.mean;
+        smlSvg.appendChild(
+          svgEl('line', {
+            x1: xScale(-0.2),
+            y1: yScale(-0.2 * muM),
+            x2: xScale(2.2),
+            y2: yScale(2.2 * muM),
+            stroke: 'var(--ink-muted)',
+            'stroke-width': 1.5,
+            'stroke-dasharray': '5 4',
+          }),
+        );
+        smlSvg.appendChild(
+          svgEl(
+            'text',
+            {
+              x: xScale(2.15),
+              y: yScale(2.15 * muM) + 16,
+              'text-anchor': 'end',
+              fill: 'var(--ink-muted)',
+              'font-family': 'var(--font-mono)',
+              'font-size': 10,
+            },
+            'Theoretical CAPM SML',
+          ),
+        );
+
+        // Empirical OLS line across P1..P5
+        smlSvg.appendChild(
+          svgEl('line', {
+            x1: xScale(0.3),
+            y1: yScale(empiricalFit.intercept + empiricalFit.slope * 0.3),
+            x2: xScale(2.2),
+            y2: yScale(empiricalFit.intercept + empiricalFit.slope * 2.2),
+            stroke: 'var(--viz-series-2)',
+            'stroke-width': 1.75,
+          }),
+        );
+        smlSvg.appendChild(
+          svgEl(
+            'text',
+            {
+              x: xScale(0.32),
+              y: yScale(empiricalFit.intercept + empiricalFit.slope * 0.3) + 16,
+              fill: 'var(--viz-series-2)',
+              'font-family': 'var(--font-mono)',
+              'font-size': 10,
+            },
+            'Empirical P1-P5 slope',
+          ),
+        );
+      } else {
+        // Connect P1..P5 FF3 alpha decay monotonically
+        const polyPoints = QUINTILES.map(
+          (q) => `${xScale(q.ff3.betaMkt).toFixed(1)},${yScale(q.ff3.alpha).toFixed(1)}`,
+        ).join(' ');
+        smlSvg.appendChild(
+          svgEl('polyline', {
+            points: polyPoints,
+            fill: 'none',
+            stroke: 'var(--viz-series-2)',
+            'stroke-width': 1.75,
+          }),
+        );
+      }
+
+      // Draw interactive portfolio markers
+      for (const p of BAB_PORTFOLIOS) {
+        const bx = isCapm ? p.capm.beta : p.ff3.betaMkt;
+        const by = isCapm ? p.excess.meanExact : p.ff3.alpha;
+        const cx = xScale(bx);
+        const cy = yScale(by);
+        const isSelected = p.id === selectedId;
+
+        // Alpha residual stem in CAPM mode or zero-line stem in FF3 mode
+        const refY = isCapm ? yScale(bx * BAB_FACTOR_MOMENTS.mktRf.mean) : yScale(0);
+        smlSvg.appendChild(
+          svgEl('line', {
+            x1: cx,
+            x2: cx,
+            y1: refY,
+            y2: cy,
+            stroke: p.isBab ? 'var(--viz-focal)' : 'var(--border-strong)',
+            'stroke-width': isSelected ? 2 : 1,
+            'stroke-dasharray': p.isBab ? 'none' : '2 2',
+          }),
+        );
+
+        const group = svgEl('g', {
+          role: 'button',
+          tabindex: 0,
+          'aria-label': `${p.label}: beta ${bx.toFixed(2)}, ${isCapm ? 'mean excess' : 'FF3 alpha'} ${formatPct(by, 2, true)}`,
+          class: 'cursor-pointer focus:outline-none',
+        });
+
+        if (isSelected) {
+          group.appendChild(
+            svgEl('circle', {
+              cx,
+              cy,
+              r: 11,
+              fill: 'var(--accent-soft)',
+              stroke: 'var(--accent-primary)',
+              'stroke-width': 1.5,
+            }),
+          );
+        }
+
+        group.appendChild(
+          svgEl('circle', {
+            cx,
+            cy,
+            r: p.isBab ? 6.5 : 5.5,
+            fill: p.isBab ? 'var(--viz-focal)' : 'var(--viz-series-2)',
+            stroke: 'var(--bg-canvas)',
+            'stroke-width': 1.5,
+          }),
+        );
+
+        const labelYOffset = p.id === 'P5' && !isCapm ? 18 : -11;
+        group.appendChild(
+          svgEl(
+            'text',
+            {
+              x: cx,
+              y: cy + labelYOffset,
+              'text-anchor': 'middle',
+              fill: isSelected || p.isBab ? 'var(--ink-primary)' : 'var(--ink-secondary)',
+              'font-family': 'var(--font-mono)',
+              'font-size': 11,
+              'font-weight': isSelected || p.isBab ? 600 : 400,
+            },
+            isCapm
+              ? `${p.shortLabel} (${formatPct(by, 2)})`
+              : `${p.shortLabel} (${formatPct(by, 2, true)})`,
+          ),
+        );
+
+        const selectPortfolio = () => {
+          selectedId = p.id;
+          renderSmlSvg();
+          renderLedger();
+        };
+        group.addEventListener('click', selectPortfolio);
+        group.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectPortfolio();
+          }
+        });
+        smlSvg.appendChild(group);
+      }
+    }
+
+    function renderAttributionSvg(): void {
+      if (!attribSvg) return;
+      attribSvg.replaceChildren();
+
+      const W = 640;
+      const H = 236;
+      const pad = { left: 56, right: 76, top: 18, bottom: 32 };
+      const plotW = W - pad.left - pad.right;
+      const minV = -0.004;
+      const maxV = 0.017;
+      const xScale = (v: number) => pad.left + ((v - minV) / (maxV - minV)) * plotW;
+      const zeroX = xScale(0);
+
+      // Vertical gridlines
+      for (const xt of [-0.002, 0, 0.004, 0.008, 0.012, 0.016]) {
+        const x = xScale(xt);
+        attribSvg.appendChild(
+          svgEl('line', {
+            x1: x,
+            x2: x,
+            y1: pad.top - 4,
+            y2: H - pad.bottom,
+            stroke: xt === 0 ? 'var(--rule-strong)' : 'var(--viz-grid)',
+            'stroke-width': xt === 0 ? 1.5 : 1,
+          }),
+        );
+        attribSvg.appendChild(
+          svgEl(
+            'text',
+            {
+              x,
+              y: H - 10,
+              'text-anchor': 'middle',
+              fill: 'var(--ink-muted)',
+              'font-family': 'var(--font-mono)',
+              'font-size': 10,
+            },
+            formatPct(xt, 1, xt < 0),
+          ),
+        );
+      }
+
+      const rowH = 30;
+      const barH = 16;
+
+      BAB_PORTFOLIOS.forEach((p, idx) => {
+        const y = pad.top + idx * rowH;
+        const comps = [
+          { val: p.ff3.alpha, fill: 'var(--viz-focal)' },
+          { val: p.ff3.betaMkt * BAB_FACTOR_MOMENTS.mktRf.mean, fill: 'var(--ink-primary)' },
+          { val: p.ff3.betaSmb * BAB_FACTOR_MOMENTS.smb.mean, fill: 'var(--viz-series-2)' },
+          { val: p.ff3.betaHml * BAB_FACTOR_MOMENTS.hml.mean, fill: 'var(--viz-series-3)' },
+        ];
+
+        attribSvg.appendChild(
+          svgEl(
+            'text',
+            {
+              x: pad.left - 8,
+              y: y + barH / 2 + 4,
+              'text-anchor': 'end',
+              fill: p.isBab ? 'var(--accent-primary)' : 'var(--ink-primary)',
+              'font-family': 'var(--font-mono)',
+              'font-size': 11,
+              'font-weight': p.isBab ? 600 : 500,
+            },
+            p.shortLabel,
+          ),
+        );
+
+        let posCursor = 0;
+        let negCursor = 0;
+
+        for (const c of comps) {
+          if (Math.abs(c.val) < 1e-6) continue;
+          if (c.val >= 0) {
+            const x1 = xScale(posCursor);
+            const x2 = xScale(posCursor + c.val);
+            attribSvg.appendChild(
+              svgEl('rect', {
+                x: x1,
+                y,
+                width: Math.max(1, x2 - x1),
+                height: barH,
+                fill: c.fill,
+              }),
+            );
+            posCursor += c.val;
+          } else {
+            const x1 = xScale(negCursor + c.val);
+            const x2 = xScale(negCursor);
+            attribSvg.appendChild(
+              svgEl('rect', {
+                x: x1,
+                y,
+                width: Math.max(1, x2 - x1),
+                height: barH,
+                fill: c.fill,
+              }),
+            );
+            negCursor += c.val;
+          }
+        }
+
+        // Net total marker tick on zero-referenced sum
+        const netX = xScale(p.excess.meanExact);
+        attribSvg.appendChild(
+          svgEl('circle', {
+            cx: netX,
+            cy: y + barH / 2,
+            r: 3,
+            fill: 'var(--bg-canvas)',
+            stroke: 'var(--ink-primary)',
+            'stroke-width': 1.4,
+          }),
+        );
+
+        attribSvg.appendChild(
+          svgEl(
+            'text',
+            {
+              x: W - pad.right + 10,
+              y: y + barH / 2 + 4,
+              fill: 'var(--ink-secondary)',
+              'font-family': 'var(--font-mono)',
+              'font-size': 10.5,
+            },
+            `${formatPct(p.excess.meanExact, 2)}`,
+          ),
+        );
+
+        // Reinforce zero line over bars
+        attribSvg.appendChild(
+          svgEl('line', {
+            x1: zeroX,
+            x2: zeroX,
+            y1: y - 1,
+            y2: y + barH + 1,
+            stroke: 'var(--rule-strong)',
+            'stroke-width': 1.2,
+          }),
+        );
+      });
+    }
+
+    function updateScrubReadout(): void {
+      const pt = regimeSeries[scrubIndex];
+      if (!pt) return;
+      if (scrubDateEl) {
+        scrubDateEl.textContent = `${formatYm(pt.ym)} · Mkt-RF ${formatPct(pt.mktRf, 2, true)}, SMB ${formatPct(pt.smb, 2, true)}, HML ${formatPct(pt.hml, 2, true)}, RF ${formatPct(pt.rf, 2)}`;
+      }
+      if (scrubReadoutEl) {
+        scrubReadoutEl.replaceChildren();
+        const items = [
+          { label: 'BAB (FF3 implied)', val: formatWealth(pt.wBab), cls: 'text-accent-primary' },
+          { label: 'P1 Low-Beta (FF3)', val: formatWealth(pt.wP1), cls: 'text-viz-series-2' },
+          { label: 'P5 High-Beta (FF3)', val: formatWealth(pt.wP5), cls: 'text-viz-series-3' },
+          { label: 'Mkt-RF (actual)', val: formatWealth(pt.wMkt), cls: 'text-ink-primary' },
+          { label: 'RF T-bill (actual)', val: formatWealth(pt.wRf), cls: 'text-ink-muted' },
+        ];
+        for (const it of items) {
+          const box = document.createElement('div');
+          const lbl = document.createElement('div');
+          lbl.className = 'text-[0.68rem] uppercase text-ink-muted';
+          lbl.textContent = it.label;
+          const val = document.createElement('div');
+          val.className = `text-sm font-medium ${it.cls}`;
+          val.textContent = it.val;
+          box.append(lbl, val);
+          scrubReadoutEl.appendChild(box);
+        }
+      }
+    }
+
+    function drawRegimeCanvas(): void {
+      if (!regimeCanvas) return;
+      const ctx = regimeCanvas.getContext('2d');
+      if (!ctx) return;
+
+      const palette = readEditorialPalette();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssW = regimeCanvas.clientWidth || 680;
+      const cssH = Math.round((cssW * 7) / 17);
+      if (
+        regimeCanvas.width !== Math.round(cssW * dpr) ||
+        regimeCanvas.height !== Math.round(cssH * dpr)
+      ) {
+        regimeCanvas.width = Math.round(cssW * dpr);
+        regimeCanvas.height = Math.round(cssH * dpr);
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, cssW, cssH);
+      ctx.fillStyle = palette.bgSurface;
+      ctx.fillRect(0, 0, cssW, cssH);
+
+      const pad = { left: 54, right: 20, top: 24, bottom: 28 };
+      const plotW = cssW - pad.left - pad.right;
+      const plotH = cssH - pad.top - pad.bottom;
+
+      let minLog = Infinity;
+      let maxLog = -Infinity;
+      for (const pt of regimeSeries) {
+        const vals = [pt.wMkt, pt.wRf, pt.wP1, pt.wP5, pt.wBab];
+        for (const v of vals) {
+          const lv = Math.log10(Math.max(0.05, v));
+          if (lv < minLog) minLog = lv;
+          if (lv > maxLog) maxLog = lv;
+        }
+      }
+      const span = Math.max(0.25, maxLog - minLog);
+      minLog -= span * 0.06;
+      maxLog += span * 0.08;
+
+      const xForIdx = (i: number) =>
+        pad.left + (regimeSeries.length > 1 ? (i / (regimeSeries.length - 1)) * plotW : 0);
+      const yForWealth = (w: number) => {
+        const lv = Math.log10(Math.max(0.05, w));
+        return pad.top + plotH - ((lv - minLog) / (maxLog - minLog)) * plotH;
+      };
+
+      // Gridlines on log scale
+      const ySteps = 4;
+      ctx.font = '10px "JetBrains Mono Variable", ui-monospace, monospace';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let s = 0; s <= ySteps; s += 1) {
+        const lv = minLog + ((maxLog - minLog) * s) / ySteps;
+        const y = pad.top + plotH - (plotH * s) / ySteps;
+        ctx.strokeStyle = palette.vizGrid;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(cssW - pad.right, y);
+        ctx.stroke();
+
+        ctx.fillStyle = palette.inkMuted;
+        ctx.fillText(formatWealth(10 ** lv), pad.left - 8, y);
+      }
+
+      // X-axis date ticks
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      const xTickCount = 4;
+      for (let k = 0; k <= xTickCount; k += 1) {
+        const idx = Math.round(((regimeSeries.length - 1) * k) / xTickCount);
+        const pt = regimeSeries[idx];
+        if (!pt) continue;
+        const x = xForIdx(idx);
+        ctx.fillStyle = palette.inkMuted;
+        ctx.fillText(formatYm(pt.ym), x, cssH - pad.bottom + 8);
+      }
+
+      // Series lines
+      const seriesDefs: Array<{
+        key: keyof Pick<RegimeSeriesPoint, 'wRf' | 'wMkt' | 'wP5' | 'wP1' | 'wBab'>;
+        color: string;
+        width: number;
+        dash: number[];
+      }> = [
+        { key: 'wRf', color: palette.inkMuted, width: 1.25, dash: [4, 4] },
+        { key: 'wMkt', color: palette.inkPrimary, width: 1.5, dash: [] },
+        { key: 'wP5', color: palette.vizSeries3, width: 1.5, dash: [] },
+        { key: 'wP1', color: palette.vizSeries2, width: 1.75, dash: [] },
+        { key: 'wBab', color: palette.vizFocal, width: 2.4, dash: [] },
+      ];
+
+      for (const s of seriesDefs) {
+        ctx.save();
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = s.width;
+        ctx.setLineDash(s.dash);
+        ctx.beginPath();
+        regimeSeries.forEach((pt, idx) => {
+          const x = xForIdx(idx);
+          const y = yForWealth(pt[s.key]);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Active scrubber crosshair
+      const activePt = regimeSeries[scrubIndex];
+      if (activePt) {
+        const sx = xForIdx(scrubIndex);
+        ctx.strokeStyle = palette.accentPrimary;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(sx, pad.top);
+        ctx.lineTo(sx, cssH - pad.bottom);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        for (const s of seriesDefs) {
+          const sy = yForWealth(activePt[s.key]);
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(sx, sy, s.key === 'wBab' ? 4 : 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Compact inline legend along top
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      const legendItems = [
+        { label: 'BAB (FF3)', color: palette.vizFocal },
+        { label: 'P1 (FF3)', color: palette.vizSeries2 },
+        { label: 'P5 (FF3)', color: palette.vizSeries3 },
+        { label: 'Mkt-RF', color: palette.inkPrimary },
+        { label: 'RF', color: palette.inkMuted },
+      ];
+      let lx = pad.left;
+      for (const item of legendItems) {
+        ctx.fillStyle = item.color;
+        ctx.fillRect(lx, 7, 10, 3);
+        ctx.fillStyle = palette.inkSecondary;
+        ctx.fillText(item.label, lx + 14, 4);
+        lx += ctx.measureText(item.label).width + 28;
+      }
+
+      ctx.restore();
+    }
+
+    function renderSimulator(): void {
+      const psi = psiPct / 100;
+      const muM = BAB_FACTOR_MOMENTS.mktRf.mean;
+
+      if (psiValueEl) psiValueEl.textContent = `psi = ${psiPct.toFixed(2)}%/mo`;
+      if (simSlopeEl) simSlopeEl.textContent = `${((muM - psi) * 100).toFixed(2)}%/mo`;
+
+      const aP1 = psi * (1 - QUINTILES[0].capm.beta);
+      const aP5 = psi * (1 - QUINTILES[4].capm.beta);
+      if (simA1El) simA1El.textContent = `${formatPct(aP1, 2, true)}/mo`;
+      if (simA5El) simA5El.textContent = `${formatPct(aP5, 2, true)}/mo`;
+
+      // RMSE of constrained SML vs verified P1..P5 excess returns
+      const sqErr =
+        QUINTILES.reduce((acc, q) => {
+          const pred = psi + q.capm.beta * (muM - psi);
+          return acc + (pred - q.excess.meanExact) ** 2;
+        }, 0) / QUINTILES.length;
+      if (simRmseEl) simRmseEl.textContent = `${(Math.sqrt(sqErr) * 100).toFixed(2)}%/mo`;
+
+      // Draw Analytical SML SVG
+      if (simSvg) {
+        simSvg.replaceChildren();
+        const W = 640;
+        const H = 270;
+        const pad = { left: 56, right: 24, top: 20, bottom: 38 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const xMin = 0;
+        const xMax = 2.25;
+        const yMin = 0;
+        const yMax = 0.0165;
+        const xScale = (b: number) => pad.left + ((b - xMin) / (xMax - xMin)) * plotW;
+        const yScale = (v: number) => pad.top + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+
+        for (const yt of [0, 0.004, 0.008, 0.012, 0.016]) {
+          const y = yScale(yt);
+          simSvg.appendChild(
+            svgEl('line', {
+              x1: pad.left,
+              x2: W - pad.right,
+              y1: y,
+              y2: y,
+              stroke: 'var(--viz-grid)',
+              'stroke-width': 1,
+            }),
+          );
+          simSvg.appendChild(
+            svgEl(
+              'text',
+              {
+                x: pad.left - 8,
+                y: y + 4,
+                'text-anchor': 'end',
+                fill: 'var(--ink-muted)',
+                'font-family': 'var(--font-mono)',
+                'font-size': 10,
+              },
+              formatPct(yt, 1),
+            ),
+          );
+        }
+
+        for (const xt of [0, 0.5, 1.0, 1.5, 2.0]) {
+          const x = xScale(xt);
+          simSvg.appendChild(
+            svgEl('line', {
+              x1: x,
+              x2: x,
+              y1: pad.top,
+              y2: H - pad.bottom,
+              stroke: xt === 1 ? 'var(--border-strong)' : 'var(--viz-grid)',
+              'stroke-width': 1,
+            }),
+          );
+          simSvg.appendChild(
+            svgEl(
+              'text',
+              {
+                x,
+                y: H - pad.bottom + 15,
+                'text-anchor': 'middle',
+                fill: 'var(--ink-muted)',
+                'font-family': 'var(--font-mono)',
+                'font-size': 10,
+              },
+              xt.toFixed(1),
+            ),
+          );
+        }
+
+        // Standard CAPM SML (dashed)
+        simSvg.appendChild(
+          svgEl('line', {
+            x1: xScale(0),
+            y1: yScale(0),
+            x2: xScale(2.2),
+            y2: yScale(2.2 * muM),
+            stroke: 'var(--ink-muted)',
+            'stroke-width': 1.5,
+            'stroke-dasharray': '5 4',
+          }),
+        );
+
+        // Constrained SML: E[r - rf] = psi + beta * (muM - psi)
+        simSvg.appendChild(
+          svgEl('line', {
+            x1: xScale(0),
+            y1: yScale(psi),
+            x2: xScale(2.2),
+            y2: yScale(psi + 2.2 * (muM - psi)),
+            stroke: 'var(--viz-focal)',
+            'stroke-width': 2.25,
+          }),
+        );
+
+        // Pivot point at beta = 1
+        simSvg.appendChild(
+          svgEl('circle', {
+            cx: xScale(1),
+            cy: yScale(muM),
+            r: 4,
+            fill: 'var(--bg-canvas)',
+            stroke: 'var(--ink-primary)',
+            'stroke-width': 1.5,
+          }),
+        );
+
+        // Verified empirical quintile points
+        for (const q of QUINTILES) {
+          const cx = xScale(q.capm.beta);
+          const cy = yScale(q.excess.meanExact);
+          const modelY = yScale(psi + q.capm.beta * (muM - psi));
+          simSvg.appendChild(
+            svgEl('line', {
+              x1: cx,
+              x2: cx,
+              y1: modelY,
+              y2: cy,
+              stroke: 'var(--border-strong)',
+              'stroke-width': 1,
+              'stroke-dasharray': '2 2',
+            }),
+          );
+          simSvg.appendChild(
+            svgEl('circle', {
+              cx,
+              cy,
+              r: 5,
+              fill: 'var(--viz-series-2)',
+              stroke: 'var(--bg-canvas)',
+              'stroke-width': 1.5,
+            }),
+          );
+          simSvg.appendChild(
+            svgEl(
+              'text',
+              {
+                x: cx,
+                y: cy - 9,
+                'text-anchor': 'middle',
+                fill: 'var(--ink-secondary)',
+                'font-family': 'var(--font-mono)',
+                'font-size': 10,
+              },
+              q.shortLabel,
+            ),
+          );
+        }
+
+        simSvg.appendChild(
+          svgEl(
+            'text',
+            {
+              x: pad.left + 8,
+              y: yScale(psi) - 7,
+              fill: 'var(--viz-focal)',
+              'font-family': 'var(--font-mono)',
+              'font-size': 10,
+            },
+            `Intercept = psi (${psiPct.toFixed(2)}%)`,
+          ),
+        );
+      }
+
+      // Part B: BAB weighting beta gauge
+      const betaL = BAB_TWO_BUCKET_CALIBRATION.betaLowHalf;
+      const betaH = BAB_TWO_BUCKET_CALIBRATION.betaHighHalf;
+      const impliedBeta = longWeight * betaL - betaH;
+      const neutralW = betaH / betaL;
+      const fpBabAlpha = longWeight * psi * (1 - betaL) - psi * (1 - betaH);
+
+      if (wlValueEl) wlValueEl.textContent = `w_L = ${longWeight.toFixed(2)}x`;
+      if (wlBetaEl) {
+        wlBetaEl.textContent = `${impliedBeta >= 0 ? '+' : ''}${impliedBeta.toFixed(3)}`;
+      }
+      if (wlDistEl) {
+        const diffW = neutralW - longWeight;
+        wlDistEl.textContent =
+          Math.abs(impliedBeta) < 0.005
+            ? 'Exact beta-neutral (beta = 0.000)'
+            : `${impliedBeta > 0 ? '+' : ''}${impliedBeta.toFixed(3)} (${diffW > 0 ? `raise w_L by ${diffW.toFixed(2)}x` : `lower w_L by ${Math.abs(diffW).toFixed(2)}x`} for beta = 0)`;
+      }
+      if (wlAlphaEl) wlAlphaEl.textContent = `${formatPct(fpBabAlpha, 2, true)}/mo`;
+
+      if (betaGaugeSvg) {
+        betaGaugeSvg.replaceChildren();
+        const W = 640;
+        const padL = 24;
+        const padR = 24;
+        const bMin = -1.0;
+        const bMax = 0.4;
+        const xB = (b: number) => padL + ((b - bMin) / (bMax - bMin)) * (W - padL - padR);
+
+        // Track
+        betaGaugeSvg.appendChild(
+          svgEl('rect', {
+            x: padL,
+            y: 22,
+            width: W - padL - padR,
+            height: 8,
+            fill: 'var(--bg-surface)',
+          }),
+        );
+
+        // Highlight span between 0 and impliedBeta
+        const x0 = xB(0);
+        const xCur = xB(Math.max(bMin, Math.min(bMax, impliedBeta)));
+        betaGaugeSvg.appendChild(
+          svgEl('rect', {
+            x: Math.min(x0, xCur),
+            y: 22,
+            width: Math.max(2, Math.abs(xCur - x0)),
+            height: 8,
+            fill: Math.abs(impliedBeta) < 0.01 ? 'var(--viz-series-3)' : 'var(--viz-focal)',
+          }),
+        );
+
+        // Zero beta tick
+        betaGaugeSvg.appendChild(
+          svgEl('line', {
+            x1: x0,
+            x2: x0,
+            y1: 14,
+            y2: 38,
+            stroke: 'var(--rule-strong)',
+            'stroke-width': 1.5,
+          }),
+        );
+        betaGaugeSvg.appendChild(
+          svgEl(
+            'text',
+            {
+              x: x0,
+              y: 52,
+              'text-anchor': 'middle',
+              fill: 'var(--ink-primary)',
+              'font-family': 'var(--font-mono)',
+              'font-size': 10,
+            },
+            'beta = 0.000 (neutral)',
+          ),
+        );
+
+        // Notebook default (-0.167) reference tick
+        const xNb = xB(-0.167);
+        betaGaugeSvg.appendChild(
+          svgEl('line', {
+            x1: xNb,
+            x2: xNb,
+            y1: 16,
+            y2: 36,
+            stroke: 'var(--viz-series-2)',
+            'stroke-width': 1.5,
+            'stroke-dasharray': '2 2',
+          }),
+        );
+        betaGaugeSvg.appendChild(
+          svgEl(
+            'text',
+            {
+              x: xNb - 6,
+              y: 52,
+              'text-anchor': 'end',
+              fill: 'var(--viz-series-2)',
+              'font-family': 'var(--font-mono)',
+              'font-size': 10,
+            },
+            'Notebook -0.167 (2.0x)',
+          ),
+        );
+
+        // Current indicator handle
+        betaGaugeSvg.appendChild(
+          svgEl('circle', {
+            cx: xCur,
+            cy: 26,
+            r: 6,
+            fill: 'var(--viz-focal)',
+            stroke: 'var(--bg-canvas)',
+            'stroke-width': 2,
+          }),
+        );
+        betaGaugeSvg.appendChild(
+          svgEl(
+            'text',
+            {
+              x: xCur,
+              y: 12,
+              'text-anchor': 'middle',
+              fill: 'var(--ink-primary)',
+              'font-family': 'var(--font-mono)',
+              'font-size': 10.5,
+              'font-weight': 600,
+            },
+            `beta = ${impliedBeta.toFixed(3)}`,
+          ),
+        );
+      }
+    }
+
+    // Bind Tab navigation
+    tabBtns.forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.babTab as TabId | undefined;
+        if (next && next !== activeTab) setTab(next);
+      });
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const dir = e.key === 'ArrowRight' ? 1 : -1;
+          const nextBtn = tabBtns[(idx + dir + tabBtns.length) % tabBtns.length];
+          const nextTab = nextBtn.dataset.babTab as TabId | undefined;
+          if (nextTab) setTab(nextTab, true);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          setTab('sml', true);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          setTab('sim', true);
+        }
+      });
+    });
+
+    // Tab 1 controls
+    for (const btn of modelBtns) {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.babModel as ModelView | undefined;
+        if (next && next !== modelView) {
+          modelView = next;
+          renderSmlSvg();
+          renderLedger();
+        }
+      });
+    }
+    for (const btn of selectBtns) {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.babSelect as BabPortfolioId | undefined;
+        if (next && next !== selectedId) {
+          selectedId = next;
+          renderSmlSvg();
+          renderLedger();
+        }
+      });
+    }
+
+    // Tab 2 controls
+    for (const btn of regimeBtns) {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.babRegime as BabRegimeId | undefined;
+        if (!next || next === regimeId) return;
+        regimeId = next;
+        for (const candidate of regimeBtns) {
+          const active = candidate === btn;
+          candidate.setAttribute('aria-pressed', String(active));
+          candidate.classList.toggle('border-accent-primary', active);
+          candidate.classList.toggle('bg-accent-soft', active);
+          candidate.classList.toggle('font-medium', active);
+          candidate.classList.toggle('text-ink-primary', active);
+          candidate.classList.toggle('border-rule-hairline', !active);
+          candidate.classList.toggle('bg-transparent', !active);
+          candidate.classList.toggle('text-ink-secondary', !active);
+        }
+        const regimeObj = BAB_REGIMES.find((r) => r.id === regimeId);
+        if (regimeDescEl && regimeObj) regimeDescEl.textContent = regimeObj.description;
+
+        regimeSeries = computeRegimeSeries(regimeId);
+        scrubIndex = regimeSeries.length - 1;
+        if (scrubber) {
+          scrubber.max = String(Math.max(0, regimeSeries.length - 1));
+          scrubber.value = String(scrubIndex);
+        }
+        updateScrubReadout();
+        drawRegimeCanvas();
+      });
+    }
+
+    scrubber?.addEventListener('input', () => {
+      scrubIndex = Number(scrubber.value);
+      updateScrubReadout();
+      drawRegimeCanvas();
+    });
+
+    regimeCanvas?.addEventListener('pointermove', (event) => {
+      const rect = regimeCanvas.getBoundingClientRect();
+      const padLeft = 54;
+      const padRight = 20;
+      const relX = event.clientX - rect.left - padLeft;
+      const plotW = Math.max(1, rect.width - padLeft - padRight);
+      const frac = Math.max(0, Math.min(1, relX / plotW));
+      const idx = Math.round(frac * (regimeSeries.length - 1));
+      if (idx !== scrubIndex) {
+        scrubIndex = idx;
+        if (scrubber) scrubber.value = String(idx);
+        updateScrubReadout();
+        drawRegimeCanvas();
+      }
+    });
+
+    // Tab 3 controls
+    psiSlider?.addEventListener('input', () => {
+      psiPct = Number(psiSlider.value);
+      renderSimulator();
+    });
+    wlSlider?.addEventListener('input', () => {
+      longWeight = Number(wlSlider.value);
+      renderSimulator();
+    });
+    wlNeutralBtn?.addEventListener('click', () => {
+      longWeight = Number(
+        (BAB_TWO_BUCKET_CALIBRATION.betaHighHalf / BAB_TWO_BUCKET_CALIBRATION.betaLowHalf).toFixed(
+          2,
+        ),
+      );
+      if (wlSlider) wlSlider.value = String(longWeight);
+      renderSimulator();
+    });
+
+    // Theme & resize reactivity for canvas
+    observeThemeChanges(() => {
+      if (activeTab === 'regimes') drawRegimeCanvas();
+    });
+    window.addEventListener('resize', () => {
+      if (activeTab === 'regimes') drawRegimeCanvas();
+    });
+
+    // Initial render
+    renderSmlSvg();
+    renderLedger();
+    renderAttributionSvg();
+    updateScrubReadout();
+    renderSimulator();
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-bab-lab]')) {
+    initBabLab(root);
+  }
+</script>

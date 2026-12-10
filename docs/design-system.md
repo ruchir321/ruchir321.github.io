@@ -33,6 +33,11 @@ All color tokens live in `src/styles/tokens.css` and map into Tailwind CSS v4 `@
 | `--accent-soft`      | `#F5EAE0`            | 16.19:1 primary ink (AAA) | `#2E2116`             | 14.33:1 primary ink (AAA) | Callout slivers, focal rows, text selection  |
 | `--ink-on-accent`    | `#FDFCFA`            | 5.97:1 on accent (AA)     | `#0F0F0E`             | 7.56:1 on accent (AAA)    | Text rendered inside solid accent controls   |
 | `--ring-focus`       | `#8F5323`            | 5.97:1 vs canvas (AA UI)  | `#D9935B`             | 7.56:1 vs canvas (AA UI)  | 2px keyboard focus-visible outline           |
+| `--viz-focal`        | `#8F5323`            | 5.97:1 vs canvas (AA)     | `#D9935B`             | 7.56:1 vs canvas (AAA)    | Focal series in interactive data canvases    |
+| `--viz-series-2`     | `#2B5B6C`            | 7.21:1 vs canvas (AAA)    | `#7AB3C4`             | 8.64:1 vs canvas (AAA)    | Secondary archival slate-teal data series    |
+| `--viz-series-3`     | `#46613D`            | 6.89:1 vs canvas (AA)     | `#97B889`             | 9.35:1 vs canvas (AAA)    | Tertiary archival moss-olive data series     |
+| `--viz-series-4`     | `#66635C`            | 5.84:1 vs canvas (AA)     | `#979288`             | 6.19:1 vs canvas (AA)     | Baseline or neutral comparative series       |
+| `--viz-grid`         | `#E2DCD0`            | 1px chart grid            | `#2B2925`             | 1px chart grid            | Hairline chart axes and 3D wireframe guides  |
 
 ## Typography scale and paper surface
 
@@ -46,8 +51,8 @@ Fonts are self-hosted via `@fontsource-variable` packages so `font-src 'self'` s
 ## Invariants, motion, and CSP compliance
 
 - Spacing invariants: `--inset-focal: 14px` (guaranteed horizontal inset padding on any tinted `.focal-row` or `EditorialRow focal={true}` so text never touches the wash edge) and `--sliver-width: 3px` for callout slivers.
-- Motion: `--ease-editorial: cubic-bezier(0.22, 1, 0.36, 1)`, `--duration-fast: 160ms`, `--duration-base: 220ms`. Avoid `transition: all`. Under `@media (prefers-reduced-motion: reduce)`, durations collapse to `0ms`.
-- View transitions and CSP: Astro 7 `security.csp` does not support `<ClientRouter />`. This site uses native CSS cross-document view transitions (`@view-transition { navigation: auto; }`) and strict CSP script hashes in `astro.config.mjs` with zero `'unsafe-inline'` exceptions.
+- Motion: `--ease-editorial: cubic-bezier(0.22, 1, 0.36, 1)`, `--duration-fast: 160ms`, `--duration-base: 220ms` for UI chrome and pure-CSS `@starting-style` native `<dialog>` transitions. Avoid `transition: all`. Interactive data and 3D specimen canvases (`src/utils/canvas/orbit-3d.ts`) may run user-controlled `requestAnimationFrame` loops with Pause/Play controls and automatic static-frame rendering under `@media (prefers-reduced-motion: reduce)`.
+- View transitions and CSP: Astro 7 `security.csp` does not support `<ClientRouter />`. This site uses native CSS cross-document view transitions (`@view-transition { navigation: auto; }`) and strict CSP script hashes in `astro.config.mjs` with zero `'unsafe-inline'` exceptions. Interactive canvases read live CSS custom properties via `getComputedStyle` (`src/utils/canvas/theme-tokens.ts`) with zero inline `style` attributes.
 
 ## Primitive usage rules
 

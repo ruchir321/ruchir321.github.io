@@ -34,12 +34,15 @@ draft: false
 
 import KpdOptimizationDiagram from '../../components/diagrams/KpdOptimizationDiagram.astro';
 import DiagramZoom from '../../components/interactive/DiagramZoom.astro';
+import KpdOptimizationLab from '../../components/interactive/KpdOptimizationLab.astro';
 
 ## Problem formulation
 
 Living kidney donors are frequently medically incompatible with their intended recipients due to ABO/Rh blood-type or tissue-type mismatches. Canadian Blood Services operates the Kidney Paired Donation (KPD) program to match incompatible donor-patient pairs across a shared registry.
 
 This operations research study models transplant assignment as a Binary Integer Linear Program (BILP) to quantify how registry size and donor-to-patient pool balance affect total feasible matches.
+
+<KpdOptimizationLab />
 
 <DiagramZoom
   title="Kidney Paired Donation MILP and Monte Carlo sweep pipeline"

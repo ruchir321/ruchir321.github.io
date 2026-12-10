@@ -159,6 +159,54 @@ const tokenSwatches: TokenSwatch[] = [
   },
 ];
 
+const vizTokenSwatches: TokenSwatch[] = [
+  {
+    token: '--viz-focal',
+    swatchClass: 'bg-viz-focal',
+    lightHex: '#8F5323',
+    darkHex: '#D9935B',
+    lightContrast: '5.97:1 (AA)',
+    darkContrast: '7.56:1 (AAA)',
+    role: 'Focal ridge, active curve, optimal peak',
+  },
+  {
+    token: '--viz-series-2',
+    swatchClass: 'bg-viz-series-2',
+    lightHex: '#2B5B6C',
+    darkHex: '#7AB3C4',
+    lightContrast: '7.31:1 (AAA)',
+    darkContrast: '8.76:1 (AAA)',
+    role: 'Secondary series, baseline comparison',
+  },
+  {
+    token: '--viz-series-3',
+    swatchClass: 'bg-viz-series-3',
+    lightHex: '#46613D',
+    darkHex: '#97B889',
+    lightContrast: '6.68:1 (AA)',
+    darkContrast: '9.18:1 (AAA)',
+    role: 'Tertiary series, chroma / recovery',
+  },
+  {
+    token: '--viz-series-4',
+    swatchClass: 'bg-viz-series-4',
+    lightHex: '#66635C',
+    darkHex: '#979288',
+    lightContrast: '5.84:1 (AA)',
+    darkContrast: '6.19:1 (AA)',
+    role: 'Neutral reference and muted annotations',
+  },
+  {
+    token: '--viz-grid',
+    swatchClass: 'bg-viz-grid',
+    lightHex: '#E2DCD0',
+    darkHex: '#2B2925',
+    lightContrast: 'Mesh & grid',
+    darkContrast: 'Mesh & grid',
+    role: '3D wireframe mesh, chart gridlines',
+  },
+];
+
 const sampleMetricsThree = [
   {
     label: 'Primary Ink (Bone Ochre)',
@@ -305,6 +353,60 @@ const sampleMetricsTwo = [
             </li>
           ))}
         </ul>
+      </div>
+    </div>
+
+    {/* Compact archival data visualization (--viz-*) swatch row */}
+    <div class="space-y-3 pt-2">
+      <h3 class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.12em] text-ink-muted">
+        Archival Data Visualization Tokens (--viz-*)
+      </h3>
+      <div class="grid gap-6 lg:grid-cols-2">
+        <div
+          data-theme="light"
+          class="border-t-2 border-rule-strong border-b-2 border-b-rule-strong bg-bg-canvas px-4 py-4 text-ink-primary sm:px-5"
+        >
+          <p class="mb-3 font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
+            Bone Ochre · Light Viz Palette
+          </p>
+          <ul class="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-5">
+            {vizTokenSwatches.map((item) => (
+              <li class="space-y-1.5">
+                <span
+                  class:list={['block h-7 w-full border border-border-strong', item.swatchClass]}
+                  aria-hidden="true"
+                />
+                <p class="font-mono text-[0.7rem] font-medium text-ink-primary">{item.token}</p>
+                <p class="font-mono text-[0.68rem] text-ink-muted tabular-nums">
+                  <code>{item.lightHex}</code>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div
+          data-theme="dark"
+          class="border-t-2 border-rule-strong border-b-2 border-b-rule-strong bg-bg-canvas px-4 py-4 text-ink-primary sm:px-5"
+        >
+          <p class="mb-3 font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
+            Charcoal Amber · Dark Viz Palette
+          </p>
+          <ul class="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-5">
+            {vizTokenSwatches.map((item) => (
+              <li class="space-y-1.5">
+                <span
+                  class:list={['block h-7 w-full border border-border-strong', item.swatchClass]}
+                  aria-hidden="true"
+                />
+                <p class="font-mono text-[0.7rem] font-medium text-ink-primary">{item.token}</p>
+                <p class="font-mono text-[0.68rem] text-ink-muted tabular-nums">
+                  <code>{item.darkHex}</code>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </div>
   </section>

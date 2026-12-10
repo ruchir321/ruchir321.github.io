@@ -1,0 +1,1468 @@
+---
+import {
+  ALL_CKAN_DOC_CHUNKS,
+  BM25_QUERY_PRESETS,
+  CKAN_SCENARIOS,
+  CKAN_SNAPSHOT_META,
+} from '../../data/labs/ckan-snapshots';
+import {
+  BM25_DEFAULTS,
+  evaluateSsrfPipeline,
+  rankDocChunksBm25,
+  SSRF_PRESETS,
+} from '../../utils/labs/bm25-ssrf';
+
+const initialScenario = CKAN_SCENARIOS.rentsafe;
+const initialBm25 = rankDocChunksBm25(ALL_CKAN_DOC_CHUNKS, BM25_QUERY_PRESETS[0].query);
+const initialSsrfPreset = SSRF_PRESETS[0];
+const initialSsrf = evaluateSsrfPipeline(initialSsrfPreset.url, {
+  redirectTarget: initialSsrfPreset.redirectTarget,
+  simulatedMime: initialSsrfPreset.simulatedMime,
+  simulatedChars: initialSsrfPreset.simulatedChars,
+});
+
+const initialSavingsPct = Math.round(
+  (1 - initialScenario.compactPayloadChars / initialScenario.rawPayloadChars) * 100,
+);
+const initialCompactBarWidth = Math.max(
+  16,
+  Math.round((initialScenario.compactPayloadChars / initialScenario.rawPayloadChars) * 320),
+);
+const maxInitialBm25Score = initialBm25.ranked[0]?.score || 1;
+---
+
+<section
+  id="ckan-lab"
+  data-ckan-lab=""
+  data-pagefind-ignore=""
+  aria-labelledby="ckan-lab-heading"
+  class="my-8 border-t-2 border-b-2 border-rule-strong py-6 text-ink-primary"
+>
+  <div class="flex flex-col gap-3 border-b border-rule-hairline pb-5 sm:flex-row sm:items-end sm:justify-between">
+    <div class="space-y-1.5">
+      <div class="font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
+        Interactive civic protocol lab · Live-captured Toronto Open Data snapshots (
+        {CKAN_SNAPSHOT_META.capturedAt})
+      </div>
+      <h3
+        id="ckan-lab-heading"
+        class="!m-0 font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary"
+      >
+        CKAN MCP protocol, BM25 grounding &amp; SSRF guard workbench
+      </h3>
+      <div class="text-sm leading-relaxed text-ink-secondary">
+        Trace the four-stage MCP workflow, test client-side Okapi BM25 over verified
+        <code>toronto.ca</code> bylaw passages, and step URLs through the five-gate SSRF defense.
+      </div>
+    </div>
+    <div class="font-mono text-xs text-ink-muted tabular-nums">
+      8 default read-only tools · Zero live portal calls
+    </div>
+  </div>
+
+  {/* Top-level WAI-ARIA tab bar */}
+  <div
+    role="tablist"
+    aria-label="CKAN MCP interactive lab sections"
+    data-ckan-tablist=""
+    class="flex flex-wrap gap-1 border-b border-rule-strong pt-3"
+  >
+    <button
+      type="button"
+      role="tab"
+      id="ckan-tab-trace"
+      aria-selected="true"
+      aria-controls="ckan-panel-trace"
+      tabindex="0"
+      data-ckan-tab="trace"
+      class="min-h-11 cursor-pointer border-b-2 border-accent-primary px-3.5 py-2 font-mono text-xs font-medium uppercase tracking-[0.06em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+    >
+      1. Protocol Trace
+    </button>
+    <button
+      type="button"
+      role="tab"
+      id="ckan-tab-bm25"
+      aria-selected="false"
+      aria-controls="ckan-panel-bm25"
+      tabindex="-1"
+      data-ckan-tab="bm25"
+      class="min-h-11 cursor-pointer border-b-2 border-transparent px-3.5 py-2 font-mono text-xs uppercase tracking-[0.06em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+    >
+      2. Live BM25 Grounding
+    </button>
+    <button
+      type="button"
+      role="tab"
+      id="ckan-tab-ssrf"
+      aria-selected="false"
+      aria-controls="ckan-panel-ssrf"
+      tabindex="-1"
+      data-ckan-tab="ssrf"
+      class="min-h-11 cursor-pointer border-b-2 border-transparent px-3.5 py-2 font-mono text-xs uppercase tracking-[0.06em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+    >
+      3. SSRF &amp; Redirect Guard
+    </button>
+  </div>
+
+  {/* TAB 1: 4-Stage MCP Protocol Trace */}
+  <div
+    id="ckan-panel-trace"
+    role="tabpanel"
+    aria-labelledby="ckan-tab-trace"
+    data-ckan-panel="trace"
+    class="space-y-5 pt-5"
+  >
+    {/* Scenario selector + Stage pipeline */}
+    <div class="flex flex-col gap-4 border-b border-rule-hairline pb-4 lg:flex-row lg:items-center lg:justify-between">
+      <div class="space-y-1.5">
+        <span class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+          Dataset scenario
+        </span>
+        <div role="group" aria-label="Civic dataset scenario" class="inline-flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            data-ckan-scenario="rentsafe"
+            aria-pressed="true"
+            class="min-h-10 cursor-pointer border border-accent-primary bg-accent-soft px-3 py-1.5 font-mono text-xs font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            RentSafeTO (7,159 rows)
+          </button>
+          <button
+            type="button"
+            data-ckan-scenario="str"
+            aria-pressed="false"
+            class="min-h-10 cursor-pointer border border-rule-hairline bg-transparent px-3 py-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            Short-Term Rentals (8,561 rows)
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <span class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+          Four-stage skill sequence (discover &rarr; inspect &rarr; query &rarr; ground)
+        </span>
+        <div role="group" aria-label="MCP workflow stages" class="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            data-ckan-stage="discover"
+            aria-pressed="true"
+            class="min-h-10 cursor-pointer border border-accent-primary bg-accent-soft px-3 py-1.5 font-mono text-xs font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            1. Discover
+          </button>
+          <button
+            type="button"
+            data-ckan-stage="inspect"
+            aria-pressed="false"
+            class="min-h-10 cursor-pointer border border-rule-hairline bg-transparent px-3 py-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            2. Inspect
+          </button>
+          <button
+            type="button"
+            data-ckan-stage="query"
+            aria-pressed="false"
+            class="min-h-10 cursor-pointer border border-rule-hairline bg-transparent px-3 py-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            3. Query
+          </button>
+          <button
+            type="button"
+            data-ckan-stage="ground"
+            aria-pressed="false"
+            class="min-h-10 cursor-pointer border border-rule-hairline bg-transparent px-3 py-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            4. Ground
+          </button>
+        </div>
+      </div>
+    </div>
+
+    {/* Active stage readout */}
+    <div
+      data-ckan-stage-status=""
+      role="status"
+      aria-live="polite"
+      class="flex flex-wrap items-baseline justify-between gap-2 border-l-[3px] border-accent-primary bg-accent-soft px-3.5 py-2.5 text-xs text-ink-primary"
+    >
+      <span data-ckan-stage-caption="" class="font-medium">
+        Stage 1 (Discover): ckan_package_search locates Toronto Open Data packages with trimmed
+        300-char notes.
+      </span>
+      <span class="font-mono text-ink-secondary">readOnlyHint: true · idempotentHint: true</span>
+    </div>
+
+    {/* JSON-RPC Request & Response Preview */}
+    <div class="grid grid-cols-1 gap-5 border-b border-rule-hairline pb-5 lg:grid-cols-2">
+      <div class="min-w-0 space-y-2">
+        <div class="flex items-baseline justify-between gap-2">
+          <span class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+            JSON-RPC 2.0 Request (tools/call)
+          </span>
+          <span data-ckan-tool-name="" class="font-mono text-xs text-accent-primary">
+            ckan_package_search
+          </span>
+        </div>
+        <pre
+          data-ckan-request-pre=""
+          tabindex="0"
+          role="region"
+          aria-label="JSON-RPC 2.0 request payload"
+          class="!my-0 max-h-64 overflow-auto border-t border-b border-rule-hairline bg-bg-surface p-3 font-mono text-xs leading-relaxed text-ink-primary"
+        ></pre>
+      </div>
+
+      <div class="min-w-0 space-y-2">
+        <div class="flex items-baseline justify-between gap-2">
+          <span class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+            Response Preview (PII-free municipal fields)
+          </span>
+          <span data-ckan-response-meta="" class="font-mono text-xs text-ink-muted tabular-nums">
+            {initialScenario.searchHitCount} hits
+          </span>
+        </div>
+        <pre
+          data-ckan-response-pre=""
+          tabindex="0"
+          role="region"
+          aria-label="CKAN MCP tool response preview"
+          class="!my-0 max-h-64 overflow-auto border-t border-b border-rule-hairline bg-bg-surface p-3 font-mono text-xs leading-relaxed text-ink-primary"
+        ></pre>
+      </div>
+    </div>
+
+    {/* PII-free Sample Rows Preview Table */}
+    <div class="space-y-2 border-b border-rule-hairline pb-5">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <span class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+          Sanitized DataStore Sample Rows (5 municipal records; street addresses &amp; postal codes
+          omitted)
+        </span>
+        <span data-ckan-total-rows="" class="font-mono text-xs text-ink-secondary tabular-nums">
+          Total rows: {initialScenario.totalRecords.toLocaleString('en-US')}
+        </span>
+      </div>
+      <div
+        tabindex="0"
+        role="region"
+        aria-label="Sanitized DataStore sample rows table"
+        class="overflow-x-auto"
+      >
+        <table class="!my-0 w-full border-collapse border-t border-b border-rule-strong text-left text-xs tabular-nums">
+          <thead>
+            <tr
+              data-ckan-sample-head=""
+              class="border-b border-rule-strong font-mono uppercase tracking-[0.05em] text-ink-muted"
+            >
+              {initialScenario.sampleColumns.map((col) => (
+                <th class="py-2 pr-3 font-medium">{col.label}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody data-ckan-sample-body="" class="divide-y divide-rule-hairline text-ink-secondary">
+            {initialScenario.sampleRows.map((row) => (
+              <tr>
+                {initialScenario.sampleColumns.map((col) => (
+                  <td class:list={['py-2 pr-3', col.numeric ? 'font-mono text-ink-primary' : '']}>
+                    {String(row[col.key] ?? '')}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {/* Two focused comparisons: full=false vs full=true AND filters vs q */}
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      {/* Compact vs Raw Payload */}
+      <div class="space-y-3 border-b border-rule-hairline pb-4 lg:border-b-0 lg:border-r lg:pr-6 lg:pb-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+              Context budget: ckan_package_show
+            </div>
+            <div class="text-xs text-ink-secondary">
+              Toggle trimmed summary (<code>full=false</code>) against raw CKAN object (
+              <code>full=true</code>).
+            </div>
+          </div>
+          <div
+            role="group"
+            aria-label="Package payload detail mode"
+            class="inline-flex border border-rule-hairline"
+          >
+            <button
+              type="button"
+              data-ckan-full="false"
+              aria-pressed="true"
+              class="min-h-9 cursor-pointer bg-accent-soft px-2.5 py-1 font-mono text-xs font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              full=false
+            </button>
+            <button
+              type="button"
+              data-ckan-full="true"
+              aria-pressed="false"
+              class="min-h-9 cursor-pointer bg-transparent px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              full=true
+            </button>
+          </div>
+        </div>
+
+        <svg
+          data-ckan-payload-svg=""
+          viewBox="0 0 420 74"
+          role="img"
+          aria-label="Payload character count comparison between full=false compact summary and full=true raw CKAN response"
+          class="h-auto w-full"
+        >
+          <text
+            x="0"
+            y="13"
+            fill="var(--ink-secondary)"
+            font-family="var(--font-mono)"
+            font-size="11"
+          >
+            full=false (compact)
+          </text>
+          <rect
+            data-ckan-bar-compact=""
+            x="0"
+            y="19"
+            width={initialCompactBarWidth}
+            height="12"
+            fill="var(--viz-focal)"
+          ></rect>
+          <text
+            data-ckan-bar-compact-label=""
+            x={initialCompactBarWidth + 8}
+            y="29"
+            fill="var(--ink-primary)"
+            font-family="var(--font-mono)"
+            font-size="11"
+          >
+            {initialScenario.compactPayloadChars.toLocaleString('en-US')} chars (-
+            {initialSavingsPct}%)
+          </text>
+
+          <text x="0" y="51" fill="var(--ink-muted)" font-family="var(--font-mono)" font-size="11">
+            full=true (raw CKAN)
+          </text>
+          <rect x="0" y="57" width="320" height="12" fill="var(--border-strong)"></rect>
+          <text
+            data-ckan-bar-raw-label=""
+            x="328"
+            y="67"
+            fill="var(--ink-secondary)"
+            font-family="var(--font-mono)"
+            font-size="11"
+          >
+            {initialScenario.rawPayloadChars.toLocaleString('en-US')} chars
+          </text>
+        </svg>
+
+        <div
+          data-ckan-payload-note=""
+          aria-live="polite"
+          class="font-mono text-xs text-ink-secondary"
+        >
+          Strips 18 top-level keys plus per-resource CKAN metadata blobs, cutting payload size by{' '}
+          {initialSavingsPct}%.
+        </div>
+      </div>
+
+      {/* filters vs q DataStore Explorer */}
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+              DataStore precision: filters vs. q
+            </div>
+            <div class="text-xs text-ink-secondary">
+              Compare exact column <code>filters</code> against full-text <code>q</code> on verified
+              rows.
+            </div>
+          </div>
+          <div
+            role="group"
+            aria-label="DataStore query mode"
+            class="inline-flex border border-rule-hairline"
+          >
+            <button
+              type="button"
+              data-ckan-query-mode="filters"
+              aria-pressed="true"
+              class="min-h-9 cursor-pointer bg-accent-soft px-2.5 py-1 font-mono text-xs font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              filters (exact)
+            </button>
+            <button
+              type="button"
+              data-ckan-query-mode="q"
+              aria-pressed="false"
+              class="min-h-9 cursor-pointer bg-transparent px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              q (full-text)
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-baseline justify-between border-t border-b border-rule-hairline py-2.5">
+          <span data-ckan-fq-call="" class="font-mono text-xs text-ink-primary">
+            {'filters={"PROPERTY TYPE":"PRIVATE","WARDNAME":"Spadina-Fort York"}'}
+          </span>
+          <span
+            data-ckan-fq-count=""
+            aria-live="polite"
+            class="shrink-0 pl-3 font-mono text-sm font-semibold text-accent-primary tabular-nums"
+          >
+            total: 52
+          </span>
+        </div>
+
+        <div data-ckan-fq-explanation="" class="text-xs leading-relaxed text-ink-secondary">
+          {initialScenario.filterVsQ.explanation}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {/* TAB 2: Live Okapi BM25 Grounding Playground */}
+  <div
+    id="ckan-panel-bm25"
+    role="tabpanel"
+    aria-labelledby="ckan-tab-bm25"
+    data-ckan-panel="bm25"
+    hidden
+    class="space-y-5 pt-5"
+  >
+    <div class="space-y-3 border-b border-rule-hairline pb-4">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <div class="flex-1 space-y-1.5">
+          <label
+            for="ckan-bm25-input"
+            class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted"
+          >
+            Civic documentation query (k1={BM25_DEFAULTS.k1}, b={BM25_DEFAULTS.b}, epsilon=
+            {BM25_DEFAULTS.epsilon})
+          </label>
+          <input
+            id="ckan-bm25-input"
+            type="search"
+            value={BM25_QUERY_PRESETS[0].query}
+            data-ckan-bm25-input=""
+            placeholder="Type bylaw or dataset terms (e.g. 30 days audit notice)"
+            class="min-h-11 w-full border border-border-strong bg-bg-canvas px-3 py-2 font-mono text-sm text-ink-primary placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          />
+        </div>
+
+        <div class="space-y-1.5">
+          <span class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+            Corpus scope
+          </span>
+          <div
+            role="group"
+            aria-label="BM25 corpus scope"
+            class="inline-flex border border-rule-hairline"
+          >
+            <button
+              type="button"
+              data-ckan-bm25-scope="all"
+              aria-pressed="true"
+              class="min-h-11 cursor-pointer bg-accent-soft px-3 py-1.5 font-mono text-xs font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              All 8 docs
+            </button>
+            <button
+              type="button"
+              data-ckan-bm25-scope="single"
+              aria-pressed="false"
+              class="min-h-11 cursor-pointer bg-transparent px-3 py-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              1-doc tiny corpus
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="pr-1 font-mono text-xs text-ink-muted">Presets:</span>
+        {BM25_QUERY_PRESETS.map((preset) => (
+          <button
+            type="button"
+            data-ckan-bm25-preset={preset.query}
+            class="min-h-9 cursor-pointer border border-rule-hairline bg-transparent px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:bg-accent-soft hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            {preset.label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    {/* BM25 Summary & Per-term IDF ledger */}
+    <div class="space-y-3 border-b border-rule-hairline pb-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <span
+          data-ckan-bm25-status=""
+          role="status"
+          aria-live="polite"
+          class="font-mono text-xs text-ink-secondary tabular-nums"
+        >
+          {initialBm25.ranked.length} matching sections across {initialBm25.corpusSize} docs · avgdl{' '}
+          {initialBm25.avgDocLength.toFixed(1)} tokens · IDF floor {initialBm25.idfFloor.toFixed(3)}
+        </span>
+        <span
+          data-ckan-bm25-fallback=""
+          hidden={!initialBm25.usedOverlapFallback}
+          class="border border-accent-primary bg-accent-soft px-2 py-0.5 font-mono text-xs font-medium uppercase tracking-[0.06em] text-accent-primary"
+        >
+          OVERLAP FALLBACK ACTIVE (IDF &le; 0)
+        </span>
+      </div>
+
+      <div
+        tabindex="0"
+        role="region"
+        aria-label="BM25 per-term IDF breakdown table"
+        class="overflow-x-auto"
+      >
+        <table class="!my-0 w-full border-collapse border-t border-b border-rule-hairline text-left font-mono text-xs tabular-nums">
+          <thead>
+            <tr class="border-b border-rule-hairline text-ink-muted">
+              <th class="py-1.5 pr-4 font-medium uppercase">Query Token</th>
+              <th class="py-1.5 pr-4 font-medium uppercase">Doc Freq (df / N)</th>
+              <th class="py-1.5 pr-4 font-medium uppercase">Raw IDF</th>
+              <th class="py-1.5 pr-4 font-medium uppercase">Effective IDF</th>
+              <th class="py-1.5 font-medium uppercase">State</th>
+            </tr>
+          </thead>
+          <tbody
+            data-ckan-bm25-idf-body=""
+            class="divide-y divide-rule-hairline text-ink-secondary"
+          >
+            {initialBm25.termIdfTable.map((row) => (
+              <tr>
+                <td class="py-1.5 pr-4 text-ink-primary">{row.term}</td>
+                <td class="py-1.5 pr-4">
+                  {row.df} / {initialBm25.corpusSize}
+                </td>
+                <td class="py-1.5 pr-4">{row.df > 0 ? row.rawIdf.toFixed(3) : '0.000'}</td>
+                <td class="py-1.5 pr-4 text-ink-primary">
+                  {row.df > 0 ? row.effectiveIdf.toFixed(3) : '0.000'}
+                </td>
+                <td class="py-1.5">
+                  {row.df === 0 ? 'OOV' : row.clamped ? 'Clamped to floor' : 'Positive IDF'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {/* Ranked Passages */}
+    <div data-ckan-bm25-results="" class="divide-y divide-rule-hairline">
+      {initialBm25.ranked.map((item, idx) => {
+        const barW = Math.max(8, Math.round((item.score / maxInitialBm25Score) * 160));
+        return (
+          <article class="space-y-2 py-4 first:pt-0">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <div class="flex flex-wrap items-baseline gap-2">
+                <span class="font-mono text-xs text-accent-primary tabular-nums">#{idx + 1}</span>
+                <h4 class="!m-0 font-display text-base font-medium text-ink-primary">
+                  {item.chunk.heading}
+                </h4>
+                <span class="font-mono text-xs text-ink-muted">({item.chunk.datasetLabel})</span>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <svg
+                  viewBox="0 0 160 10"
+                  width="120"
+                  height="10"
+                  aria-hidden="true"
+                  class="shrink-0"
+                >
+                  <rect x="0" y="1" width="160" height="8" fill="var(--bg-surface)" />
+                  <rect x="0" y="1" width={barW} height="8" fill="var(--viz-focal)" />
+                </svg>
+                <span class="font-mono text-xs font-medium text-ink-primary tabular-nums">
+                  {item.score.toFixed(3)}
+                </span>
+              </div>
+            </div>
+            <p class="!my-0 text-sm leading-relaxed text-ink-secondary">{item.chunk.text}</p>
+            <div class="flex flex-wrap items-baseline justify-between gap-2 font-mono text-xs text-ink-muted">
+              <span>
+                Matched: {item.matchedTerms.join(', ')} ({item.docLength} tokens)
+              </span>
+              <a
+                href={item.chunk.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="truncate text-accent-primary underline decoration-border-strong underline-offset-2 hover:text-accent-hover"
+              >
+                Source: toronto.ca
+              </a>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+
+  {/* TAB 3: SSRF & Redirect Guard Tester */}
+  <div
+    id="ckan-panel-ssrf"
+    role="tabpanel"
+    aria-labelledby="ckan-tab-ssrf"
+    data-ckan-panel="ssrf"
+    hidden
+    class="space-y-5 pt-5"
+  >
+    <div class="space-y-3 border-b border-rule-hairline pb-4">
+      <div class="space-y-1.5">
+        <span class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+          Six verified SSRF &amp; redirect test vectors
+        </span>
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {SSRF_PRESETS.map((preset, idx) => (
+            <button
+              type="button"
+              data-ckan-ssrf-preset={preset.id}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+              class:list={[
+                'flex min-h-11 cursor-pointer flex-col items-start justify-center border px-3 py-2 text-left transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
+                idx === 0
+                  ? 'border-accent-primary bg-accent-soft text-ink-primary'
+                  : 'border-rule-hairline bg-transparent text-ink-secondary hover:border-border-strong hover:text-ink-primary',
+              ]}
+            >
+              <span class="flex w-full items-baseline justify-between gap-2 font-mono text-xs">
+                <span class="font-medium text-ink-primary">{preset.shortLabel}</span>
+                <span
+                  class:list={[
+                    'uppercase',
+                    preset.expectedVerdict === 'PASS' ? 'text-viz-series-3' : 'text-accent-primary',
+                  ]}
+                >
+                  {preset.expectedVerdict}
+                </span>
+              </span>
+              <span class="font-mono text-[0.7rem] text-ink-muted">{preset.tag}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <form data-ckan-ssrf-form="" class="flex flex-col gap-2 sm:flex-row">
+        <label for="ckan-ssrf-input" class="sr-only">
+          Test custom URL against SSRF pipeline
+        </label>
+        <input
+          id="ckan-ssrf-input"
+          type="text"
+          value={initialSsrfPreset.url}
+          data-ckan-ssrf-input=""
+          placeholder="https://example.org/doc.pdf or https://a.ca/r -> 302 -> http://10.0.0.5/"
+          class="min-h-11 flex-1 border border-border-strong bg-bg-canvas px-3 py-2 font-mono text-xs text-ink-primary placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+        />
+        <button
+          type="submit"
+          class="min-h-11 shrink-0 cursor-pointer bg-accent-primary px-4 py-2 font-mono text-xs font-medium uppercase tracking-[0.06em] text-ink-on-accent transition-colors duration-[var(--duration-fast)] ease-editorial hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+        >
+          Evaluate 5 gates
+        </button>
+      </form>
+    </div>
+
+    {/* Verdict Banner */}
+    <div
+      data-ckan-ssrf-verdict-box=""
+      role="status"
+      aria-live="polite"
+      class="flex flex-col gap-1 border-l-[3px] border-viz-series-3 bg-bg-surface px-4 py-3 sm:flex-row sm:items-baseline sm:justify-between"
+    >
+      <div class="space-y-0.5">
+        <div
+          data-ckan-ssrf-verdict-label=""
+          class="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-viz-series-3"
+        >
+          VERDICT: {initialSsrf.verdict}
+        </div>
+        <div data-ckan-ssrf-summary="" class="text-xs leading-relaxed text-ink-primary">
+          {initialSsrf.summary}
+        </div>
+      </div>
+      <div data-ckan-ssrf-target="" class="truncate font-mono text-xs text-ink-muted">
+        {initialSsrf.inputDisplay}
+      </div>
+    </div>
+
+    {/* 5-Gate Security Pipeline Strip */}
+    <ol data-ckan-ssrf-gates="" class="!m-0 grid list-none grid-cols-1 gap-3 !p-0 md:grid-cols-5">
+      {initialSsrf.gates.map((gate) => (
+        <li
+          data-gate-id={gate.id}
+          class="flex flex-col gap-1.5 border-t-2 border-viz-series-3 pt-2.5"
+        >
+          <div class="flex items-baseline justify-between gap-1 font-mono text-xs">
+            <span class="font-medium text-ink-primary">{gate.label}</span>
+            <span class="uppercase text-viz-series-3">{gate.status}</span>
+          </div>
+          <div class="font-mono text-[0.7rem] text-ink-muted">{gate.guardName}</div>
+          <div class="text-xs leading-snug text-ink-secondary">{gate.detail}</div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import {
+    ALL_CKAN_DOC_CHUNKS,
+    CKAN_SCENARIOS,
+    CKAN_SNAPSHOT_META,
+    type CkanScenarioId,
+  } from '../../data/labs/ckan-snapshots';
+  import {
+    evaluateSsrfPipeline,
+    rankDocChunksBm25,
+    SSRF_PRESETS,
+    type SsrfEvaluation,
+  } from '../../utils/labs/bm25-ssrf';
+
+  type TabId = 'trace' | 'bm25' | 'ssrf';
+  type StageId = 'discover' | 'inspect' | 'query' | 'ground';
+  type QueryMode = 'filters' | 'q';
+  type Bm25Scope = 'all' | 'single';
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function createHighlightedParagraph(text: string, matchedTerms: string[]): HTMLParagraphElement {
+    const p = document.createElement('p');
+    p.className = '!my-0 text-sm leading-relaxed text-ink-secondary';
+    if (matchedTerms.length === 0) {
+      p.textContent = text;
+      return p;
+    }
+
+    const termSet = new Set(matchedTerms.map((t) => t.toLowerCase()));
+    const tokenRe = /[\p{L}\p{N}_]+/gu;
+    let lastIndex = 0;
+    let match: RegExpExecArray | null = tokenRe.exec(text);
+
+    while (match !== null) {
+      if (match.index > lastIndex) {
+        p.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+      }
+      const word = match[0];
+      if (termSet.has(word.toLowerCase())) {
+        const mark = document.createElement('mark');
+        mark.className = 'bg-accent-soft px-0.5 font-medium text-ink-primary';
+        mark.textContent = word;
+        p.appendChild(mark);
+      } else {
+        p.appendChild(document.createTextNode(word));
+      }
+      lastIndex = match.index + word.length;
+      match = tokenRe.exec(text);
+    }
+
+    if (lastIndex < text.length) {
+      p.appendChild(document.createTextNode(text.slice(lastIndex)));
+    }
+    return p;
+  }
+
+  function initCkanLab(root: HTMLElement): void {
+    let activeTab: TabId = 'trace';
+    let scenarioId: CkanScenarioId = 'rentsafe';
+    let stageId: StageId = 'discover';
+    let fullPayload = false;
+    let queryMode: QueryMode = 'filters';
+    let bm25Scope: Bm25Scope = 'all';
+
+    const tabBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ckan-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-ckan-panel]'));
+    const scenarioBtns = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-ckan-scenario]'),
+    );
+    const stageBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ckan-stage]'));
+    const fullBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ckan-full]'));
+    const queryModeBtns = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-ckan-query-mode]'),
+    );
+
+    const stageCaptionEl = root.querySelector<HTMLElement>('[data-ckan-stage-caption]');
+    const toolNameEl = root.querySelector<HTMLElement>('[data-ckan-tool-name]');
+    const requestPreEl = root.querySelector<HTMLElement>('[data-ckan-request-pre]');
+    const responsePreEl = root.querySelector<HTMLElement>('[data-ckan-response-pre]');
+    const responseMetaEl = root.querySelector<HTMLElement>('[data-ckan-response-meta]');
+    const totalRowsEl = root.querySelector<HTMLElement>('[data-ckan-total-rows]');
+    const sampleHeadEl = root.querySelector<HTMLElement>('[data-ckan-sample-head]');
+    const sampleBodyEl = root.querySelector<HTMLElement>('[data-ckan-sample-body]');
+
+    const barCompactEl = root.querySelector<SVGRectElement>('[data-ckan-bar-compact]');
+    const barCompactLabelEl = root.querySelector<SVGTextElement>('[data-ckan-bar-compact-label]');
+    const barRawLabelEl = root.querySelector<SVGTextElement>('[data-ckan-bar-raw-label]');
+    const payloadNoteEl = root.querySelector<HTMLElement>('[data-ckan-payload-note]');
+
+    const fqCallEl = root.querySelector<HTMLElement>('[data-ckan-fq-call]');
+    const fqCountEl = root.querySelector<HTMLElement>('[data-ckan-fq-count]');
+    const fqExplEl = root.querySelector<HTMLElement>('[data-ckan-fq-explanation]');
+
+    // Tab 2 elements
+    const bm25Input = root.querySelector<HTMLInputElement>('[data-ckan-bm25-input]');
+    const bm25ScopeBtns = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-ckan-bm25-scope]'),
+    );
+    const bm25PresetBtns = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-ckan-bm25-preset]'),
+    );
+    const bm25StatusEl = root.querySelector<HTMLElement>('[data-ckan-bm25-status]');
+    const bm25FallbackEl = root.querySelector<HTMLElement>('[data-ckan-bm25-fallback]');
+    const bm25IdfBodyEl = root.querySelector<HTMLElement>('[data-ckan-bm25-idf-body]');
+    const bm25ResultsEl = root.querySelector<HTMLElement>('[data-ckan-bm25-results]');
+
+    // Tab 3 elements
+    const ssrfPresetBtns = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-ckan-ssrf-preset]'),
+    );
+    const ssrfForm = root.querySelector<HTMLFormElement>('[data-ckan-ssrf-form]');
+    const ssrfInput = root.querySelector<HTMLInputElement>('[data-ckan-ssrf-input]');
+    const ssrfVerdictBox = root.querySelector<HTMLElement>('[data-ckan-ssrf-verdict-box]');
+    const ssrfVerdictLabel = root.querySelector<HTMLElement>('[data-ckan-ssrf-verdict-label]');
+    const ssrfSummaryEl = root.querySelector<HTMLElement>('[data-ckan-ssrf-summary]');
+    const ssrfTargetEl = root.querySelector<HTMLElement>('[data-ckan-ssrf-target]');
+    const ssrfGatesEl = root.querySelector<HTMLElement>('[data-ckan-ssrf-gates]');
+
+    function setTab(next: TabId, moveFocus = false): void {
+      activeTab = next;
+      for (const btn of tabBtns) {
+        const isSelected = btn.dataset.ckanTab === next;
+        btn.setAttribute('aria-selected', String(isSelected));
+        btn.tabIndex = isSelected ? 0 : -1;
+        btn.classList.toggle('border-accent-primary', isSelected);
+        btn.classList.toggle('font-medium', isSelected);
+        btn.classList.toggle('text-ink-primary', isSelected);
+        btn.classList.toggle('border-transparent', !isSelected);
+        btn.classList.toggle('text-ink-muted', !isSelected);
+        if (isSelected && moveFocus) {
+          btn.focus();
+        }
+      }
+      for (const panel of panels) {
+        panel.hidden = panel.dataset.ckanPanel !== next;
+      }
+    }
+
+    function updateButtonGroup(
+      buttons: HTMLButtonElement[],
+      matchAttr: string,
+      activeVal: string,
+    ): void {
+      for (const btn of buttons) {
+        const active = btn.getAttribute(matchAttr) === activeVal;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.classList.toggle('border-accent-primary', active);
+        btn.classList.toggle('bg-accent-soft', active);
+        btn.classList.toggle('font-medium', active);
+        btn.classList.toggle('text-ink-primary', active);
+        btn.classList.toggle('border-rule-hairline', !active);
+        btn.classList.toggle('bg-transparent', !active);
+        btn.classList.toggle('text-ink-secondary', !active);
+      }
+    }
+
+    function renderTrace(): void {
+      const sc = CKAN_SCENARIOS[scenarioId];
+      updateButtonGroup(scenarioBtns, 'data-ckan-scenario', scenarioId);
+      updateButtonGroup(stageBtns, 'data-ckan-stage', stageId);
+
+      for (const btn of fullBtns) {
+        const active = (btn.dataset.ckanFull === 'true') === fullPayload;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.classList.toggle('bg-accent-soft', active);
+        btn.classList.toggle('font-medium', active);
+        btn.classList.toggle('text-ink-primary', active);
+        btn.classList.toggle('bg-transparent', !active);
+        btn.classList.toggle('text-ink-secondary', !active);
+      }
+
+      for (const btn of queryModeBtns) {
+        const active = btn.dataset.ckanQueryMode === queryMode;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.classList.toggle('bg-accent-soft', active);
+        btn.classList.toggle('font-medium', active);
+        btn.classList.toggle('text-ink-primary', active);
+        btn.classList.toggle('bg-transparent', !active);
+        btn.classList.toggle('text-ink-secondary', !active);
+      }
+
+      let toolName: string;
+      let caption: string;
+      let reqObj: Record<string, unknown>;
+      let resObj: Record<string, unknown>;
+      let resMeta: string;
+
+      if (stageId === 'discover') {
+        toolName = fullPayload ? 'ckan_package_show' : 'ckan_package_search';
+        caption = fullPayload
+          ? `Stage 1 (Discover · full=true): ckan_package_show returns the untrimmed CKAN object (${sc.rawPayloadChars.toLocaleString('en-US')} chars).`
+          : `Stage 1 (Discover · full=false): ckan_package_search locates "${sc.title}" with compact summaries (${sc.compactPayloadChars.toLocaleString('en-US')} chars on show).`;
+        reqObj = {
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'tools/call',
+          params: {
+            name: toolName,
+            arguments: fullPayload
+              ? { id: sc.datasetName, full: true }
+              : { q: sc.searchQuery, rows: 2, full: false },
+          },
+          annotations: CKAN_SNAPSHOT_META.readOnlyAnnotations,
+        };
+        resObj = fullPayload
+          ? (JSON.parse(sc.rawPreviewJson) as Record<string, unknown>)
+          : {
+              count: sc.searchHitCount,
+              results: sc.searchTopResults,
+            };
+        resMeta = fullPayload
+          ? `${sc.rawPayloadChars.toLocaleString('en-US')} chars (raw)`
+          : `${sc.searchHitCount} hits · compact`;
+      } else if (stageId === 'inspect') {
+        toolName = 'ckan_dataset_schema';
+        caption = `Stage 2 (Inspect): ckan_dataset_schema runs datastore_search(limit=0) to inspect ${sc.schemaFieldCount} column names and types before querying.`;
+        reqObj = {
+          jsonrpc: '2.0',
+          id: 2,
+          method: 'tools/call',
+          params: {
+            name: 'ckan_dataset_schema',
+            arguments: { id: sc.datasetName },
+          },
+          annotations: CKAN_SNAPSHOT_META.readOnlyAnnotations,
+        };
+        resObj = {
+          dataset_title: sc.title,
+          resource_id: sc.datastoreResourceId,
+          resource_name: sc.datastoreResourceName,
+          total_fields: sc.schemaFieldCount,
+          total_records: sc.totalRecords,
+          fields_preview: sc.schemaFields,
+        };
+        resMeta = `${sc.schemaFieldCount} fields · ${sc.totalRecords.toLocaleString('en-US')} rows`;
+      } else if (stageId === 'query') {
+        toolName = 'ckan_datastore_search';
+        const isFilters = queryMode === 'filters';
+        caption = isFilters
+          ? `Stage 3 (Query · filters): Exact column filters match schema names directly and strip pagination bloat.`
+          : `Stage 3 (Query · q): Full-text search depends on CKAN's PostgreSQL tsquery index and can return 0 rows for multi-column phrases.`;
+        reqObj = {
+          jsonrpc: '2.0',
+          id: 3,
+          method: 'tools/call',
+          params: {
+            name: 'ckan_datastore_search',
+            arguments: isFilters
+              ? {
+                  resource_id: sc.filterVsQ.resourceId,
+                  filters: sc.filterVsQ.filters,
+                  fields: sc.sampleColumns.slice(0, 4).map((c) => c.key),
+                  limit: 3,
+                }
+              : {
+                  resource_id: sc.filterVsQ.resourceId,
+                  q: sc.filterVsQ.fullTextQuery,
+                  limit: 3,
+                },
+          },
+          annotations: CKAN_SNAPSHOT_META.readOnlyAnnotations,
+        };
+        resObj = isFilters
+          ? {
+              resource_id: sc.filterVsQ.resourceId,
+              total: sc.filterVsQ.filtersCountVerified
+                ? sc.filterVsQ.filtersTotal
+                : `${sc.totalRecords} total (sample shown)`,
+              records: sc.filterVsQ.filtersSampleRows,
+            }
+          : {
+              resource_id: sc.filterVsQ.resourceId,
+              q: sc.filterVsQ.fullTextQuery,
+              total: sc.filterVsQ.fullTextTotal,
+              records: [],
+              note: 'Zero matches for full-text q does not establish that matching rows are absent.',
+            };
+        resMeta = isFilters
+          ? sc.filterVsQ.filtersCountVerified
+            ? `total: ${sc.filterVsQ.filtersTotal}`
+            : 'exact filter shape'
+          : 'total: 0 (false zero)';
+      } else {
+        toolName = 'ckan_search_dataset_docs';
+        const groundRanked = rankDocChunksBm25(sc.docChunks, sc.groundQueryExample, { topK: 2 });
+        caption = `Stage 4 (Ground): ckan_search_dataset_docs crawls in-scope toronto.ca links behind the SSRF guard and ranks 1,200-char sections with Okapi BM25.`;
+        reqObj = {
+          jsonrpc: '2.0',
+          id: 4,
+          method: 'tools/call',
+          params: {
+            name: 'ckan_search_dataset_docs',
+            arguments: {
+              dataset_id: sc.datasetName,
+              query: sc.groundQueryExample,
+              k: 2,
+            },
+          },
+          annotations: CKAN_SNAPSHOT_META.readOnlyAnnotations,
+        };
+        resObj = {
+          dataset_id: sc.datasetName,
+          query: sc.groundQueryExample,
+          seed_urls: sc.docSeedUrls,
+          results: groundRanked.ranked.map((r) => ({
+            heading: r.chunk.heading,
+            bm25_score: Number(r.score.toFixed(3)),
+            url: r.chunk.url,
+            text: r.chunk.text,
+          })),
+        };
+        resMeta = `${groundRanked.ranked.length} cited passages`;
+      }
+
+      if (stageCaptionEl) stageCaptionEl.textContent = caption;
+      if (toolNameEl) toolNameEl.textContent = toolName;
+      if (requestPreEl) requestPreEl.textContent = JSON.stringify(reqObj, null, 2);
+      if (responsePreEl) responsePreEl.textContent = JSON.stringify(resObj, null, 2);
+      if (responseMetaEl) responseMetaEl.textContent = resMeta;
+      if (totalRowsEl) {
+        totalRowsEl.textContent = `Total rows: ${sc.totalRecords.toLocaleString('en-US')}`;
+      }
+
+      // Update sample rows table
+      if (sampleHeadEl && sampleBodyEl) {
+        sampleHeadEl.replaceChildren();
+        for (const col of sc.sampleColumns) {
+          const th = document.createElement('th');
+          th.className = 'py-2 pr-3 font-medium';
+          th.textContent = col.label;
+          sampleHeadEl.appendChild(th);
+        }
+        sampleBodyEl.replaceChildren();
+        for (const row of sc.sampleRows) {
+          const tr = document.createElement('tr');
+          for (const col of sc.sampleColumns) {
+            const td = document.createElement('td');
+            td.className = col.numeric ? 'py-2 pr-3 font-mono text-ink-primary' : 'py-2 pr-3';
+            td.textContent = String(row[col.key] ?? '');
+            tr.appendChild(td);
+          }
+          sampleBodyEl.appendChild(tr);
+        }
+      }
+
+      // Update payload comparison SVG bar
+      const savingsPct = Math.round((1 - sc.compactPayloadChars / sc.rawPayloadChars) * 100);
+      const compactW = Math.max(
+        16,
+        Math.round((sc.compactPayloadChars / sc.rawPayloadChars) * 320),
+      );
+      if (barCompactEl) barCompactEl.setAttribute('width', String(compactW));
+      if (barCompactLabelEl) {
+        barCompactLabelEl.setAttribute('x', String(compactW + 8));
+        barCompactLabelEl.textContent = `${sc.compactPayloadChars.toLocaleString('en-US')} chars (-${savingsPct}%)`;
+      }
+      if (barRawLabelEl) {
+        barRawLabelEl.textContent = `${sc.rawPayloadChars.toLocaleString('en-US')} chars`;
+      }
+      if (payloadNoteEl) {
+        payloadNoteEl.textContent = fullPayload
+          ? `full=true returns ${sc.rawPayloadChars.toLocaleString('en-US')} chars including ${sc.rawPackageExtraFieldCount} extra top-level keys and verbose per-resource blobs.`
+          : `full=false trims ${sc.rawPayloadChars.toLocaleString('en-US')} chars down to ${sc.compactPayloadChars.toLocaleString('en-US')} chars (-${savingsPct}% context budget).`;
+      }
+
+      // Update filters vs q comparison block
+      if (fqCallEl && fqCountEl && fqExplEl) {
+        if (queryMode === 'filters') {
+          fqCallEl.textContent = `filters=${JSON.stringify(sc.filterVsQ.filters)}`;
+          fqCountEl.textContent = sc.filterVsQ.filtersCountVerified
+            ? `total: ${sc.filterVsQ.filtersTotal}`
+            : `dataset total: ${sc.totalRecords.toLocaleString('en-US')}`;
+          fqCountEl.classList.remove('text-ink-muted');
+          fqCountEl.classList.add('text-accent-primary');
+        } else {
+          fqCallEl.textContent = `q="${sc.filterVsQ.fullTextQuery}"`;
+          fqCountEl.textContent = `total: ${sc.filterVsQ.fullTextTotal}`;
+          fqCountEl.classList.remove('text-accent-primary');
+          fqCountEl.classList.add('text-ink-muted');
+        }
+        fqExplEl.textContent = sc.filterVsQ.explanation;
+      }
+    }
+
+    function renderBm25(): void {
+      const query = bm25Input?.value ?? '';
+      const corpus = bm25Scope === 'single' ? [ALL_CKAN_DOC_CHUNKS[0]] : ALL_CKAN_DOC_CHUNKS;
+      const result = rankDocChunksBm25(corpus, query, { topK: 5 });
+
+      for (const btn of bm25ScopeBtns) {
+        const active = btn.dataset.ckanBm25Scope === bm25Scope;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.classList.toggle('bg-accent-soft', active);
+        btn.classList.toggle('font-medium', active);
+        btn.classList.toggle('text-ink-primary', active);
+        btn.classList.toggle('bg-transparent', !active);
+        btn.classList.toggle('text-ink-secondary', !active);
+      }
+
+      if (bm25StatusEl) {
+        bm25StatusEl.textContent =
+          result.queryTokens.length === 0
+            ? `Enter query terms to score ${corpus.length} captured sections.`
+            : `${result.ranked.length} matching sections across ${result.corpusSize} doc${result.corpusSize === 1 ? '' : 's'} · avgdl ${result.avgDocLength.toFixed(1)} tokens · IDF floor ${result.idfFloor.toFixed(3)}`;
+      }
+      if (bm25FallbackEl) {
+        bm25FallbackEl.hidden = !result.usedOverlapFallback || result.ranked.length === 0;
+      }
+
+      if (bm25IdfBodyEl) {
+        bm25IdfBodyEl.replaceChildren();
+        if (result.termIdfTable.length === 0) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = 5;
+          td.className = 'py-2 text-ink-muted';
+          td.textContent = 'No query tokens yet.';
+          tr.appendChild(td);
+          bm25IdfBodyEl.appendChild(tr);
+        } else {
+          for (const row of result.termIdfTable) {
+            const tr = document.createElement('tr');
+            const cells = [
+              { text: row.term, cls: 'py-1.5 pr-4 text-ink-primary' },
+              { text: `${row.df} / ${result.corpusSize}`, cls: 'py-1.5 pr-4' },
+              { text: row.df > 0 ? row.rawIdf.toFixed(3) : '0.000', cls: 'py-1.5 pr-4' },
+              {
+                text: row.df > 0 ? row.effectiveIdf.toFixed(3) : '0.000',
+                cls: 'py-1.5 pr-4 text-ink-primary',
+              },
+              {
+                text:
+                  row.df === 0
+                    ? 'OOV'
+                    : result.usedOverlapFallback
+                      ? 'IDF collapsed -> overlap'
+                      : row.clamped
+                        ? 'Clamped to floor'
+                        : 'Positive IDF',
+                cls: 'py-1.5',
+              },
+            ];
+            for (const c of cells) {
+              const td = document.createElement('td');
+              td.className = c.cls;
+              td.textContent = c.text;
+              tr.appendChild(td);
+            }
+            bm25IdfBodyEl.appendChild(tr);
+          }
+        }
+      }
+
+      if (bm25ResultsEl) {
+        bm25ResultsEl.replaceChildren();
+        if (result.ranked.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'py-4 font-mono text-xs text-ink-muted';
+          empty.textContent =
+            'Zero sections matched these tokens. In ckan_search_dataset_docs, the assistant reports that the linked municipal docs do not cover the query.';
+          bm25ResultsEl.appendChild(empty);
+          return;
+        }
+
+        const maxScore = result.ranked[0].score || 1;
+        result.ranked.forEach((item, idx) => {
+          const article = document.createElement('article');
+          article.className = 'space-y-2 py-4 first:pt-0';
+
+          const header = document.createElement('div');
+          header.className = 'flex flex-wrap items-baseline justify-between gap-2';
+
+          const left = document.createElement('div');
+          left.className = 'flex flex-wrap items-baseline gap-2';
+          const rankSpan = document.createElement('span');
+          rankSpan.className = 'font-mono text-xs text-accent-primary tabular-nums';
+          rankSpan.textContent = `#${idx + 1}`;
+          const h4 = document.createElement('h4');
+          h4.className = '!m-0 font-display text-base font-medium text-ink-primary';
+          h4.textContent = item.chunk.heading;
+          const dsSpan = document.createElement('span');
+          dsSpan.className = 'font-mono text-xs text-ink-muted';
+          dsSpan.textContent = `(${item.chunk.datasetLabel})`;
+          left.append(rankSpan, h4, dsSpan);
+
+          const right = document.createElement('div');
+          right.className = 'flex items-center gap-2.5';
+
+          const svg = document.createElementNS(SVG_NS, 'svg');
+          svg.setAttribute('viewBox', '0 0 160 10');
+          svg.setAttribute('width', '120');
+          svg.setAttribute('height', '10');
+          svg.setAttribute('aria-hidden', 'true');
+          svg.classList.add('shrink-0');
+
+          const bgRect = document.createElementNS(SVG_NS, 'rect');
+          bgRect.setAttribute('x', '0');
+          bgRect.setAttribute('y', '1');
+          bgRect.setAttribute('width', '160');
+          bgRect.setAttribute('height', '8');
+          bgRect.setAttribute('fill', 'var(--bg-surface)');
+
+          const barW = Math.max(8, Math.round((item.score / maxScore) * 160));
+          const fgRect = document.createElementNS(SVG_NS, 'rect');
+          fgRect.setAttribute('x', '0');
+          fgRect.setAttribute('y', '1');
+          fgRect.setAttribute('width', String(barW));
+          fgRect.setAttribute('height', '8');
+          fgRect.setAttribute('fill', 'var(--viz-focal)');
+
+          svg.append(bgRect, fgRect);
+
+          const scoreSpan = document.createElement('span');
+          scoreSpan.className = 'font-mono text-xs font-medium text-ink-primary tabular-nums';
+          scoreSpan.textContent = result.usedOverlapFallback
+            ? `${item.score} hits`
+            : item.score.toFixed(3);
+
+          right.append(svg, scoreSpan);
+          header.append(left, right);
+
+          const bodyP = createHighlightedParagraph(item.chunk.text, item.matchedTerms);
+
+          const footer = document.createElement('div');
+          footer.className =
+            'flex flex-wrap items-baseline justify-between gap-2 font-mono text-xs text-ink-muted';
+
+          const contribSummary = item.termBreakdowns
+            .filter((tb) => tb.tf > 0)
+            .map((tb) =>
+              result.usedOverlapFallback
+                ? `${tb.term}: tf=${tb.tf}`
+                : `${tb.term}: +${tb.contribution.toFixed(2)}`,
+            )
+            .join(' · ');
+
+          const metaSpan = document.createElement('span');
+          metaSpan.textContent = `${contribSummary} (${item.docLength} tokens)`;
+
+          const link = document.createElement('a');
+          link.href = item.chunk.url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.className =
+            'truncate text-accent-primary underline decoration-border-strong underline-offset-2 hover:text-accent-hover';
+          link.textContent = `Cite: ${item.chunk.url.replace(/^https?:\/\//, '').slice(0, 56)}...`;
+
+          footer.append(metaSpan, link);
+          article.append(header, bodyP, footer);
+          bm25ResultsEl.appendChild(article);
+        });
+      }
+    }
+
+    function renderSsrfEvaluation(ev: SsrfEvaluation, activePresetId: string | null): void {
+      for (const btn of ssrfPresetBtns) {
+        const active = activePresetId !== null && btn.dataset.ckanSsrfPreset === activePresetId;
+        btn.setAttribute('aria-pressed', String(active));
+        btn.classList.toggle('border-accent-primary', active);
+        btn.classList.toggle('bg-accent-soft', active);
+        btn.classList.toggle('text-ink-primary', active);
+        btn.classList.toggle('border-rule-hairline', !active);
+        btn.classList.toggle('bg-transparent', !active);
+        btn.classList.toggle('text-ink-secondary', !active);
+      }
+
+      const passed = ev.verdict === 'PASS';
+      if (ssrfVerdictBox) {
+        ssrfVerdictBox.classList.toggle('border-viz-series-3', passed);
+        ssrfVerdictBox.classList.toggle('border-accent-primary', !passed);
+        ssrfVerdictBox.classList.toggle('bg-bg-surface', passed);
+        ssrfVerdictBox.classList.toggle('bg-accent-soft', !passed);
+      }
+      if (ssrfVerdictLabel) {
+        ssrfVerdictLabel.textContent = `VERDICT: ${ev.verdict}`;
+        ssrfVerdictLabel.classList.toggle('text-viz-series-3', passed);
+        ssrfVerdictLabel.classList.toggle('text-accent-primary', !passed);
+      }
+      if (ssrfSummaryEl) ssrfSummaryEl.textContent = ev.summary;
+      if (ssrfTargetEl) ssrfTargetEl.textContent = ev.inputDisplay;
+
+      if (ssrfGatesEl) {
+        ssrfGatesEl.replaceChildren();
+        for (const gate of ev.gates) {
+          const li = document.createElement('li');
+          const borderCls =
+            gate.status === 'pass'
+              ? 'border-viz-series-3'
+              : gate.status === 'block'
+                ? 'border-accent-primary'
+                : 'border-rule-hairline';
+          li.className = `flex flex-col gap-1.5 border-t-2 ${borderCls} pt-2.5`;
+
+          const top = document.createElement('div');
+          top.className = 'flex items-baseline justify-between gap-1 font-mono text-xs';
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'font-medium text-ink-primary';
+          nameSpan.textContent = gate.label;
+          const statusSpan = document.createElement('span');
+          const statusCls =
+            gate.status === 'pass'
+              ? 'text-viz-series-3'
+              : gate.status === 'block'
+                ? 'font-semibold text-accent-primary'
+                : 'text-ink-muted';
+          statusSpan.className = `uppercase ${statusCls}`;
+          statusSpan.textContent = gate.status;
+          top.append(nameSpan, statusSpan);
+
+          const guardDiv = document.createElement('div');
+          guardDiv.className = 'font-mono text-[0.7rem] text-ink-muted';
+          guardDiv.textContent = gate.guardName;
+
+          const detailDiv = document.createElement('div');
+          detailDiv.className = 'text-xs leading-snug text-ink-secondary';
+          detailDiv.textContent = gate.detail;
+
+          li.append(top, guardDiv, detailDiv);
+          ssrfGatesEl.appendChild(li);
+        }
+      }
+    }
+
+    // Bind Tab events + keyboard navigation
+    tabBtns.forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.ckanTab as TabId | undefined;
+        if (next && next !== activeTab) setTab(next);
+      });
+      btn.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+          event.preventDefault();
+          const dir = event.key === 'ArrowRight' ? 1 : -1;
+          const nextBtn = tabBtns[(idx + dir + tabBtns.length) % tabBtns.length];
+          const nextTab = nextBtn.dataset.ckanTab as TabId | undefined;
+          if (nextTab) setTab(nextTab, true);
+        } else if (event.key === 'Home') {
+          event.preventDefault();
+          setTab('trace', true);
+        } else if (event.key === 'End') {
+          event.preventDefault();
+          setTab('ssrf', true);
+        }
+      });
+    });
+
+    // Bind Tab 1 controls
+    for (const btn of scenarioBtns) {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.ckanScenario as CkanScenarioId | undefined;
+        if (next && next !== scenarioId) {
+          scenarioId = next;
+          renderTrace();
+        }
+      });
+    }
+    for (const btn of stageBtns) {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.ckanStage as StageId | undefined;
+        if (next && next !== stageId) {
+          stageId = next;
+          renderTrace();
+        }
+      });
+    }
+    for (const btn of fullBtns) {
+      btn.addEventListener('click', () => {
+        fullPayload = btn.dataset.ckanFull === 'true';
+        if (stageId !== 'discover') {
+          stageId = 'discover';
+        }
+        renderTrace();
+      });
+    }
+    for (const btn of queryModeBtns) {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.ckanQueryMode as QueryMode | undefined;
+        if (next) {
+          queryMode = next;
+          if (stageId !== 'query') {
+            stageId = 'query';
+          }
+          renderTrace();
+        }
+      });
+    }
+
+    // Bind Tab 2 controls
+    bm25Input?.addEventListener('input', () => {
+      renderBm25();
+    });
+    for (const btn of bm25ScopeBtns) {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.ckanBm25Scope as Bm25Scope | undefined;
+        if (next && next !== bm25Scope) {
+          bm25Scope = next;
+          renderBm25();
+        }
+      });
+    }
+    for (const btn of bm25PresetBtns) {
+      btn.addEventListener('click', () => {
+        const q = btn.dataset.ckanBm25Preset ?? '';
+        if (bm25Input) bm25Input.value = q;
+        renderBm25();
+      });
+    }
+
+    // Bind Tab 3 controls
+    for (const btn of ssrfPresetBtns) {
+      btn.addEventListener('click', () => {
+        const presetId = btn.dataset.ckanSsrfPreset;
+        const preset = SSRF_PRESETS.find((p) => p.id === presetId);
+        if (!preset) return;
+        const displayStr = preset.redirectTarget
+          ? `${preset.url} -> 302 -> ${preset.redirectTarget}`
+          : preset.url;
+        if (ssrfInput) ssrfInput.value = displayStr;
+        const ev = evaluateSsrfPipeline(preset.url, {
+          redirectTarget: preset.redirectTarget,
+          simulatedMime: preset.simulatedMime,
+          simulatedChars: preset.simulatedChars,
+        });
+        renderSsrfEvaluation(ev, preset.id);
+      });
+    }
+    ssrfForm?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const raw = ssrfInput?.value ?? '';
+      if (!raw.trim()) return;
+      const ev = evaluateSsrfPipeline(raw);
+      renderSsrfEvaluation(ev, null);
+    });
+
+    // Initial hydration of Tab 1 JSON-RPC request/response preview & BM25 highlighting
+    renderTrace();
+    renderBm25();
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-ckan-lab]')) {
+    initCkanLab(root);
+  }
+</script>

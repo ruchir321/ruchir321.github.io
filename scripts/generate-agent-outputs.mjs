@@ -138,11 +138,48 @@ function cleanMdxChunk(text) {
     return title ? [`> **${title}**`, ...bodyLines].join('\n') : bodyLines.join('\n');
   });
 
-  // Convert ColorizationLab interactive sandbox into a concise plain-Markdown note
+  // Convert interactive browser labs into concise plain-Markdown notes
   out = out.replace(
     /<ColorizationLab\b[^>]*\/>/g,
-    '> **Interactive browser lab:** Client-side TensorFlow.js sandbox comparing clean-room CIE LAB Pix2Pix + MobileNetV2 and Baseline Custom CNN models across six held-out CC0 nature test samples at 256x256 (WebGL2/CPU, zero backend, view-only).',
+    '> **Interactive browser lab:** Client-side TensorFlow.js sandbox comparing clean-room CIE LAB Pix2Pix + MobileNetV2 and Baseline Custom CNN models across six held-out CC0 nature test samples at 256x256, with hover pixel LAB/Delta E inspection, a 3D rotating L*a*b* chrominance cloud, and dual-model side-by-side comparison (WebGL2/CPU, zero backend, view-only).',
   );
+  out = out.replace(
+    /<ColorizationArchitectureDiagram\b[^>]*\/>/g,
+    '> **Interactive architecture diagram:** Four-stage walkthrough tracing MobileNetV2 U-Net skip tensors (128x128x96 down to 8x8x320), five-stage decoder upsampling to 256x256x2 tanh (a*, b*), the 30x30 conditional PatchGAN discriminator (L_cGAN + 100 * L_L1), and untouched L* luminance reconstruction.',
+  );
+  out = out.replace(
+    /<KpdOptimizationLab\b[^>]*\/>/g,
+    '> **Interactive browser lab:** Two-tab Kidney Paired Donation workbench with a live client-side Hopcroft-Karp bipartite solver and 2-way/3-way paired exchange cycle animator (toggling original vs. clinically corrected ABO/Rh compatibility) plus an interactive 3D rotating surface over all 121 verified 5-trial cell means (peaking at 79.2 mean matches at 100/100 and 87 single-trial matches at 95/100).',
+  );
+  out = out.replace(
+    /<CkanMcpLab\b[^>]*\/>/g,
+    '> **Interactive browser lab:** Three-tab CKAN MCP workbench featuring a 4-stage protocol trace (discover, inspect, query, ground with full=false vs. full=true payload compaction and filters vs. q comparison), a live client-side Okapi BM25 document grounding playground over verified Toronto Open Data snapshots, and a 5-gate SSRF and redirect guard tester.',
+  );
+  out = out.replace(
+    /<BettingAgainstBetaLab\b[^>]*\/>/g,
+    '> **Interactive browser lab:** Three-tab empirical asset pricing workbench plotting the CAPM Security Market Line and Fama-French 3-factor alphas across Q1-Q5 and BAB, a 1930-2023 historical factor-regime explorer powered by real Kenneth French monthly factors, and an analytical leverage-constraint (psi) and BAB weight simulator.',
+  );
+  out = out.replace(
+    /<FreightFlowLab\b[^>]*\/>/g,
+    '> **Interactive browser lab:** Two-tab Canadian marine freight explorer with a 93-month seasonal decomposition and residual shock scrubber (plus 6-month Holt-Winters forecast) and an interactive 4x12 marine corridor seasonality heatmap toggling absolute dollars vs. row-normalized seasonal index alongside US vs. Rest-of-World multimodal shares.',
+  );
+  out = out.replace(
+    /<TorontoCyclingLab\b[^>]*\/>/g,
+    '> **Interactive browser lab:** Three-tab Toronto cycling workbench featuring an explainable Laplace-smoothed Naive Bayes theft risk scorer (17 police divisions, 24-hour scrubber, 7 premises types, 3-bar factor attribution), a 25-ward infrastructure gap explorer, and the 2015-2028 Holt ridership forecast with cleaned top-10 stolen brands.',
+  );
+  out = out.replace(/<AnalyticsLabChart\b([^>]*)\/>/g, (_full, attrs) => {
+    const variant = extractJsxAttr(attrs, 'variant');
+    if (variant === 'hr') {
+      return '> **Interactive browser chart:** 22-month Canadian retail voluntary turnover trend (Jan 2018 to Oct 2019, August peaks at 7.07% and 7.47%) and four performance/turnover employee cohorts alongside the r = 0.0158 turnover-to-EBITDA correlation.';
+    }
+    if (variant === 'sec10k') {
+      return '> **Interactive browser chart:** Word2Vec cosine-similarity neighbor explorer for SIC 59 2020 SEC 10-K disclosures (merchandise, marijuana, customer) and top 2008 financial-crisis stock drawdowns.';
+    }
+    if (variant === 'socialbuzz') {
+      return '> **Interactive browser chart:** SocialBuzz top-10 content categories sortable by popularity score, reaction count, and negative-to-positive sentiment ratio, paired with top RFM-333 creators across 400 scored users.';
+    }
+    return '> **Interactive browser chart:** Verified data exploration chart built from repository outputs.';
+  });
 
   // Convert Divider JSX tags into Markdown rules
   out = out.replace(/<Divider\b[^>]*\/>/g, '---');

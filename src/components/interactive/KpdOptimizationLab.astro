@@ -1,0 +1,1920 @@
+---
+import { KPD_PEAK_MEAN, KPD_PEAK_TRIAL } from '../../data/labs/kpd-surface';
+---
+
+<section
+  id="kpd-lab"
+  data-kpd-lab=""
+  data-pagefind-ignore=""
+  aria-labelledby="kpd-lab-heading"
+  class="my-8 border-t-2 border-b-2 border-rule-strong py-6 text-ink-primary"
+>
+  <div class="flex flex-col gap-3 border-b border-rule-hairline pb-4 sm:flex-row sm:items-end sm:justify-between">
+    <div class="space-y-1.5">
+      <div class="font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
+        Interactive operations research lab · Deterministic client-side solver
+      </div>
+      <h3
+        id="kpd-lab-heading"
+        class="!m-0 font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary"
+      >
+        Kidney paired donation solver &amp; 3D response surface
+      </h3>
+      <div class="text-sm leading-relaxed text-ink-secondary">
+        Step through exact augmenting-path bipartite matching and 2-way/3-way paired exchange
+        cycles, or inspect all 121 verified cell means from the 605-run Monte Carlo MILP sweep.
+      </div>
+    </div>
+  </div>
+
+  {/* Top-level two-tab workbench bar */}
+  <div
+    role="tablist"
+    aria-label="Kidney paired donation lab views"
+    class="grid grid-cols-1 gap-2 border-b border-rule-hairline py-3.5 sm:grid-cols-2"
+  >
+    <button
+      type="button"
+      role="tab"
+      id="kpd-tab-solver"
+      aria-controls="kpd-panel-solver"
+      aria-selected="true"
+      tabindex="0"
+      data-kpd-tab="solver"
+      class="flex min-h-11 cursor-pointer flex-col items-start justify-center rounded-sm border border-accent-primary bg-accent-soft px-3.5 py-2 text-left transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+    >
+      <span class="font-mono text-[0.68rem] uppercase tracking-[0.08em] text-ink-secondary">
+        Tab 01
+      </span>
+      <span class="text-sm font-medium text-ink-primary">
+        Live Registry Solver &amp; Exchange Graph
+      </span>
+    </button>
+
+    <button
+      type="button"
+      role="tab"
+      id="kpd-tab-surface"
+      aria-controls="kpd-panel-surface"
+      aria-selected="false"
+      tabindex="-1"
+      data-kpd-tab="surface"
+      class="flex min-h-11 cursor-pointer flex-col items-start justify-center rounded-sm border border-rule-hairline bg-transparent px-3.5 py-2 text-left transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+    >
+      <span class="font-mono text-[0.68rem] uppercase tracking-[0.08em] text-ink-muted">
+        Tab 02
+      </span>
+      <span class="text-sm font-medium text-ink-primary">
+        3D 11&times;11 Optimization Surface (605 Runs)
+      </span>
+    </button>
+  </div>
+
+  {/* TAB 1: Live Registry Solver & Exchange Graph Animator */}
+  <div
+    id="kpd-panel-solver"
+    role="tabpanel"
+    aria-labelledby="kpd-tab-solver"
+    data-kpd-panel="solver"
+    class="pt-4"
+  >
+    {/* Mode & Compatibility Matrix radiogroups */}
+    <div class="grid grid-cols-1 gap-4 border-b border-rule-hairline pb-4 lg:grid-cols-2">
+      <div class="space-y-2">
+        <span class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+          Matching formulation
+        </span>
+        <div
+          role="radiogroup"
+          aria-label="Kidney matching formulation"
+          class="grid grid-cols-1 gap-2 sm:grid-cols-2"
+        >
+          <button
+            type="button"
+            role="radio"
+            aria-checked="true"
+            tabindex="0"
+            data-kpd-mode="bipartite"
+            class="flex min-h-11 cursor-pointer flex-col items-start justify-center rounded-sm border border-accent-primary bg-accent-soft px-3 py-2 text-left transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            <span class="text-xs font-medium text-ink-primary">Bipartite MILP-Exact</span>
+            <span class="font-mono text-[0.68rem] text-ink-secondary">
+              Augmenting paths (repo model)
+            </span>
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked="false"
+            tabindex="-1"
+            data-kpd-mode="cycles"
+            class="flex min-h-11 cursor-pointer flex-col items-start justify-center rounded-sm border border-rule-hairline bg-transparent px-3 py-2 text-left transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            <span class="text-xs font-medium text-ink-primary">2-Way &amp; 3-Way Cycles</span>
+            <span class="font-mono text-[0.68rem] text-ink-secondary">
+              Incompatible pairs (A&harr;B, A&rarr;B&rarr;C)
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <span class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+          Blood compatibility matrix
+        </span>
+        <div
+          role="radiogroup"
+          aria-label="ABO/Rh blood compatibility matrix"
+          class="grid grid-cols-1 gap-2 sm:grid-cols-2"
+        >
+          <button
+            type="button"
+            role="radio"
+            aria-checked="false"
+            tabindex="-1"
+            data-kpd-matrix="original"
+            class="flex min-h-11 cursor-pointer flex-col items-start justify-center rounded-sm border border-rule-hairline bg-transparent px-3 py-2 text-left transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            <span class="text-xs font-medium text-ink-primary">Original repo M_blood</span>
+            <span class="font-mono text-[0.68rem] text-ink-secondary">
+              Omits A-&rarr;A+ &amp; B-&rarr;B+
+            </span>
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked="true"
+            tabindex="0"
+            data-kpd-matrix="clinical"
+            class="flex min-h-11 cursor-pointer flex-col items-start justify-center rounded-sm border border-accent-primary bg-accent-soft px-3 py-2 text-left transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            <span class="text-xs font-medium text-ink-primary">Clinically corrected ABO/Rh</span>
+            <span class="font-mono text-[0.68rem] text-ink-secondary">
+              Unlocks A-&rarr;A+ &amp; B-&rarr;B+
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    {/* Parameter sliders + Seed + Step Playback */}
+    <div class="grid grid-cols-1 gap-4 border-b border-rule-hairline py-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="space-y-1.5">
+        <div class="flex items-baseline justify-between font-mono text-xs">
+          <label
+            for="kpd-pool-size"
+            data-kpd-pool-label=""
+            class="uppercase tracking-[0.06em] text-ink-muted"
+          >
+            Patients (pool)
+          </label>
+          <span data-kpd-pool-value="" class="text-ink-primary tabular-nums">
+            16
+          </span>
+        </div>
+        <input
+          id="kpd-pool-size"
+          data-kpd-pool-slider=""
+          type="range"
+          min="12"
+          max="24"
+          step="1"
+          value="16"
+          class="h-2 w-full cursor-pointer accent-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+        />
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="flex items-baseline justify-between font-mono text-xs">
+          <label for="kpd-ratio" class="uppercase tracking-[0.06em] text-ink-muted">
+            Donor / Patient ratio
+          </label>
+          <span data-kpd-ratio-value="" class="text-ink-primary tabular-nums">
+            1.00 (16/16)
+          </span>
+        </div>
+        <input
+          id="kpd-ratio"
+          data-kpd-ratio-slider=""
+          type="range"
+          min="0.5"
+          max="1.5"
+          step="0.05"
+          value="1.0"
+          class="h-2 w-full cursor-pointer accent-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-45"
+        />
+      </div>
+
+      <div class="flex flex-col justify-between gap-1.5">
+        <div class="flex items-baseline justify-between font-mono text-xs">
+          <span class="uppercase tracking-[0.06em] text-ink-muted">Registry seed</span>
+          <span data-kpd-seed-value="" class="text-ink-primary tabular-nums">
+            #37
+          </span>
+        </div>
+        <button
+          type="button"
+          data-kpd-reroll=""
+          class="min-h-9 cursor-pointer rounded-sm border border-border-strong bg-transparent px-3 py-1 font-mono text-xs text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+        >
+          Re-roll seed
+        </button>
+      </div>
+
+      <div class="flex flex-col justify-between gap-1.5">
+        <div class="flex items-baseline justify-between font-mono text-xs">
+          <span class="uppercase tracking-[0.06em] text-ink-muted">Solver playback</span>
+          <span data-kpd-step-value="" class="text-ink-primary tabular-nums">
+            Step 0 / 0
+          </span>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            data-kpd-play=""
+            aria-pressed="false"
+            class="min-h-9 flex-1 cursor-pointer rounded-sm bg-accent-primary px-2.5 py-1 font-mono text-xs font-medium text-ink-on-accent transition-colors duration-[var(--duration-fast)] ease-editorial hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            Play
+          </button>
+          <button
+            type="button"
+            data-kpd-step=""
+            class="min-h-9 cursor-pointer rounded-sm border border-rule-hairline px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            Step
+          </button>
+          <button
+            type="button"
+            data-kpd-reset=""
+            class="min-h-9 cursor-pointer rounded-sm border border-rule-hairline px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+    </div>
+
+    {/* SVG Graph Stage */}
+    <div class="border-b border-rule-hairline py-4">
+      <div class="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+        <span
+          data-kpd-graph-caption=""
+          class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted"
+        >
+          Bipartite compatibility graph · Optimal augmenting-path solution
+        </span>
+        <span
+          data-kpd-step-note=""
+          role="status"
+          aria-live="polite"
+          class="font-mono text-xs text-ink-secondary tabular-nums"
+        >
+          Ready
+        </span>
+      </div>
+
+      <div
+        tabindex="0"
+        role="region"
+        aria-label="Scrollable Kidney Paired Donation matching graph"
+        class="overflow-x-auto rounded-sm border border-rule-hairline bg-bg-surface p-2"
+      >
+        <svg
+          data-kpd-graph-svg=""
+          viewBox="0 0 760 450"
+          role="img"
+          aria-label="Interactive Kidney Paired Donation compatibility and optimal matching graph"
+          class="h-auto w-full min-w-[540px]"
+        >
+          <title>Kidney Paired Donation matching graph</title>
+        </svg>
+      </div>
+
+      {/* Editorial rule legend (zero status dots) */}
+      <div
+        data-kpd-legend=""
+        class="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono text-xs text-ink-secondary"
+      >
+        <span class="inline-flex items-center gap-1.5">
+          <svg width="20" height="8" aria-hidden="true">
+            <line x1="0" y1="4" x2="20" y2="4" stroke="var(--viz-focal)" stroke-width="2.5"></line>
+          </svg>
+          <span data-kpd-legend-primary="">Matched transplant / 3-way ring</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <svg width="20" height="8" aria-hidden="true">
+            <line
+              x1="0"
+              y1="4"
+              x2="20"
+              y2="4"
+              stroke="var(--viz-series-2)"
+              stroke-width="2.5"
+            ></line>
+          </svg>
+          <span data-kpd-legend-secondary="">Latest augmenting step / 2-way swap</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <svg width="20" height="8" aria-hidden="true">
+            <line
+              x1="0"
+              y1="4"
+              x2="20"
+              y2="4"
+              stroke="var(--viz-series-3)"
+              stroke-width="2"
+              stroke-dasharray="4 3"
+            ></line>
+          </svg>
+          <span>Clinical Rh unlocked (A-&rarr;A+, B-&rarr;B+)</span>
+        </span>
+      </div>
+    </div>
+
+    {/* Live Telemetry Strip */}
+    <dl class="!m-0 grid grid-cols-2 gap-4 pt-4 sm:grid-cols-4">
+      <div class="space-y-0.5">
+        <dt class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+          Matched transplants
+        </dt>
+        <dd
+          data-kpd-metric-matches=""
+          class="!m-0 font-display text-lg font-medium text-ink-primary tabular-nums"
+        >
+          --
+        </dd>
+      </div>
+      <div class="space-y-0.5">
+        <dt class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+          Donor match rate
+        </dt>
+        <dd
+          data-kpd-metric-donor-rate=""
+          class="!m-0 font-mono text-base font-medium text-ink-primary tabular-nums"
+        >
+          --
+        </dd>
+      </div>
+      <div class="space-y-0.5">
+        <dt class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+          Patient match rate
+        </dt>
+        <dd
+          data-kpd-metric-patient-rate=""
+          class="!m-0 font-mono text-base font-medium text-ink-primary tabular-nums"
+        >
+          --
+        </dd>
+      </div>
+      <div class="space-y-0.5">
+        <dt class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+          Rh-unlocked edges
+        </dt>
+        <dd
+          data-kpd-metric-rh=""
+          class="!m-0 font-mono text-base font-medium text-viz-series-3 tabular-nums"
+        >
+          --
+        </dd>
+      </div>
+    </dl>
+  </div>
+
+  {/* TAB 2: Interactive 3D Rotating 11x11 Optimization Surface */}
+  <div
+    id="kpd-panel-surface"
+    role="tabpanel"
+    aria-labelledby="kpd-tab-surface"
+    data-kpd-panel="surface"
+    class="hidden pt-4"
+  >
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+      {/* Left: 3D Surface Canvas */}
+      <div class="space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+            11&times;11 empirical surface · 5-trial mean matches (50..100)
+          </span>
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              data-surface-pause=""
+              aria-pressed="false"
+              class="min-h-8 cursor-pointer rounded-sm border border-rule-hairline px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              Pause
+            </button>
+            <button
+              type="button"
+              data-surface-reset=""
+              class="min-h-8 cursor-pointer rounded-sm border border-rule-hairline px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-hidden rounded-sm border border-rule-hairline bg-bg-surface">
+          <canvas
+            data-kpd-surface-canvas=""
+            width="680"
+            height="440"
+            tabindex="0"
+            aria-label="Interactive 3D rotating 11 by 11 Kidney Paired Donation optimization surface across 50 to 100 donors and patients. Drag or use Arrow keys to orbit, plus or minus to zoom, Space to pause, R to reset."
+            class="block aspect-[17/11] w-full cursor-grab select-none touch-none active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          ></canvas>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[0.7rem] text-ink-muted">
+          <span>Drag / Arrows: orbit · +/-: zoom · Space: pause · R: reset</span>
+          <span>Z-axis: 34.2 to 79.2 mean matches</span>
+        </div>
+      </div>
+
+      {/* Right: Synchronized (D, P) Crosshair Sliders + 2D Cross-Section SVG */}
+      <div class="flex flex-col justify-between gap-4">
+        <div class="space-y-3">
+          <div class="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              data-surface-preset="mean-peak"
+              class="min-h-8 cursor-pointer rounded-sm border border-accent-primary bg-accent-soft px-2.5 py-1 font-mono text-xs text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              100/100 Mean Peak ({KPD_PEAK_MEAN.meanMatches})
+            </button>
+            <button
+              type="button"
+              data-surface-preset="trial-peak"
+              class="min-h-8 cursor-pointer rounded-sm border border-rule-hairline bg-transparent px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              95/100 Trial Peak ({KPD_PEAK_TRIAL.singleTrialMatches})
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="space-y-1">
+              <div class="flex items-baseline justify-between font-mono text-xs">
+                <label for="kpd-surface-donors" class="uppercase tracking-[0.06em] text-ink-muted">
+                  Donors (D)
+                </label>
+                <span data-surface-donors-val="" class="text-ink-primary tabular-nums">
+                  100
+                </span>
+              </div>
+              <input
+                id="kpd-surface-donors"
+                data-surface-donors=""
+                type="range"
+                min="0"
+                max="10"
+                step="1"
+                value="10"
+                aria-label="Select donor pool size from 50 to 100 in steps of 5"
+                class="h-2 w-full cursor-pointer accent-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+              />
+            </div>
+
+            <div class="space-y-1">
+              <div class="flex items-baseline justify-between font-mono text-xs">
+                <label
+                  for="kpd-surface-patients"
+                  class="uppercase tracking-[0.06em] text-ink-muted"
+                >
+                  Patients (P)
+                </label>
+                <span data-surface-patients-val="" class="text-ink-primary tabular-nums">
+                  100
+                </span>
+              </div>
+              <input
+                id="kpd-surface-patients"
+                data-surface-patients=""
+                type="range"
+                min="0"
+                max="10"
+                step="1"
+                value="10"
+                aria-label="Select patient pool size from 50 to 100 in steps of 5"
+                class="h-2 w-full cursor-pointer accent-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+              />
+            </div>
+          </div>
+
+          {/* Selected cell readout */}
+          <dl class="!m-0 grid grid-cols-3 gap-2 border-t border-b border-rule-hairline py-2.5 font-mono text-xs tabular-nums">
+            <div>
+              <dt class="uppercase tracking-[0.06em] text-ink-muted">Cell (D/P)</dt>
+              <dd data-surface-cell="" class="!m-0 mt-0.5 text-sm font-medium text-ink-primary">
+                100 / 100
+              </dd>
+            </div>
+            <div>
+              <dt class="uppercase tracking-[0.06em] text-ink-muted">D/P Ratio</dt>
+              <dd data-surface-ratio="" class="!m-0 mt-0.5 text-sm font-medium text-ink-primary">
+                1.00
+              </dd>
+            </div>
+            <div>
+              <dt class="uppercase tracking-[0.06em] text-ink-muted">5-Trial Mean</dt>
+              <dd data-surface-mean="" class="!m-0 mt-0.5 text-sm font-medium text-accent-primary">
+                79.2
+              </dd>
+            </div>
+          </dl>
+
+          {/* 2D Cross-section SVG */}
+          <div class="space-y-1.5">
+            <div
+              data-surface-slice-caption=""
+              class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted"
+            >
+              2D slice at P = 100 · Donor/Patient ratio vs. match rate
+            </div>
+            <div class="rounded-sm border border-rule-hairline bg-bg-surface p-2">
+              <svg
+                data-kpd-slice-svg=""
+                viewBox="0 0 380 210"
+                role="img"
+                aria-label="2D cross-section chart plotting donor-to-patient ratio against patient match rate and donor match rate for the selected patient pool size"
+                class="h-auto w-full"
+              >
+                <title>Donor/Patient Ratio vs. Match Rate cross-section</title>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="border-l-[3px] border-accent-primary bg-accent-soft px-3 py-2 text-xs leading-relaxed text-ink-primary">
+          <strong class="font-medium">Verified sweep peaks:</strong> The 5-trial cell mean peaks at{' '}
+          <strong class="font-mono">79.2</strong> matches at{' '}
+          <strong class="font-mono">100/100</strong> (ratio 1.00), while the highest single-trial
+          run reached <strong class="font-mono">87</strong> matches at{' '}
+          <strong class="font-mono">95/100</strong> (ratio 0.95, 5-trial cell mean 78.8) across all
+          605 MILP solves.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import {
+    KPD_GRID_SIZES,
+    KPD_PEAK_MEAN,
+    KPD_PEAK_TRIAL,
+    KPD_SURFACE_MAX,
+    KPD_SURFACE_MEANS,
+    KPD_SURFACE_MIN,
+    type BloodMatrixMode,
+  } from '../../data/labs/kpd-surface';
+  import {
+    generateBipartitePool,
+    generateIncompatiblePairs,
+    solveBipartiteMatching,
+    solvePairedExchange,
+    type BipartitePool,
+    type BipartiteSolution,
+    type IncompatiblePair,
+    type PairedExchangeSolution,
+  } from '../../utils/labs/kpd-solver';
+  import {
+    observeReducedMotion,
+    observeThemeChanges,
+    prefersReducedMotion,
+    readEditorialPalette,
+    type EditorialPalette,
+  } from '../../utils/canvas/theme-tokens';
+  import {
+    createOrbitController,
+    projectPoint3D,
+    type OrbitState,
+  } from '../../utils/canvas/orbit-3d';
+
+  type LabTab = 'solver' | 'surface';
+  type SolverMode = 'bipartite' | 'cycles';
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function svgEl<K extends keyof SVGElementTagNameMap>(
+    tag: K,
+    attrs: Record<string, string | number>,
+    textContent?: string,
+  ): SVGElementTagNameMap[K] {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, String(v));
+    }
+    if (textContent !== undefined) {
+      el.textContent = textContent;
+    }
+    return el;
+  }
+
+  function parseCssColorToRgb(input: string): [number, number, number] {
+    const trimmed = input.trim();
+    if (trimmed.startsWith('#')) {
+      const hex = trimmed.slice(1);
+      if (hex.length === 3) {
+        return [
+          parseInt(hex[0] + hex[0], 16),
+          parseInt(hex[1] + hex[1], 16),
+          parseInt(hex[2] + hex[2], 16),
+        ];
+      }
+      if (hex.length >= 6) {
+        return [
+          parseInt(hex.slice(0, 2), 16),
+          parseInt(hex.slice(2, 4), 16),
+          parseInt(hex.slice(4, 6), 16),
+        ];
+      }
+    }
+    const match = trimmed.match(/\d+/g);
+    if (match && match.length >= 3) {
+      return [Number(match[0]), Number(match[1]), Number(match[2])];
+    }
+    return [140, 120, 100];
+  }
+
+  function lerpRgb(a: [number, number, number], b: [number, number, number], t: number): string {
+    const cl = Math.max(0, Math.min(1, t));
+    const r = Math.round(a[0] + (b[0] - a[0]) * cl);
+    const g = Math.round(a[1] + (b[1] - a[1]) * cl);
+    const bl = Math.round(a[2] + (b[2] - a[2]) * cl);
+    return `rgb(${r}, ${g}, ${bl})`;
+  }
+
+  const w = window as Window & { __portfolioKpdLabBound?: boolean };
+  if (!w.__portfolioKpdLabBound) {
+    w.__portfolioKpdLabBound = true;
+
+    const root = document.querySelector<HTMLElement>('[data-kpd-lab]');
+    if (root) {
+      const tabButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-kpd-tab]')];
+      const panels = [...root.querySelectorAll<HTMLElement>('[data-kpd-panel]')];
+      const modeButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-kpd-mode]')];
+      const matrixButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-kpd-matrix]')];
+
+      const poolSlider = root.querySelector<HTMLInputElement>('[data-kpd-pool-slider]');
+      const poolLabel = root.querySelector<HTMLElement>('[data-kpd-pool-label]');
+      const poolValue = root.querySelector<HTMLElement>('[data-kpd-pool-value]');
+      const ratioSlider = root.querySelector<HTMLInputElement>('[data-kpd-ratio-slider]');
+      const ratioValue = root.querySelector<HTMLElement>('[data-kpd-ratio-value]');
+      const seedValue = root.querySelector<HTMLElement>('[data-kpd-seed-value]');
+      const rerollBtn = root.querySelector<HTMLButtonElement>('[data-kpd-reroll]');
+      const playBtn = root.querySelector<HTMLButtonElement>('[data-kpd-play]');
+      const stepBtn = root.querySelector<HTMLButtonElement>('[data-kpd-step]');
+      const resetBtn = root.querySelector<HTMLButtonElement>('[data-kpd-reset]');
+      const stepValue = root.querySelector<HTMLElement>('[data-kpd-step-value]');
+      const graphCaption = root.querySelector<HTMLElement>('[data-kpd-graph-caption]');
+      const stepNote = root.querySelector<HTMLElement>('[data-kpd-step-note]');
+      const graphSvg = root.querySelector<SVGSVGElement>('[data-kpd-graph-svg]');
+      const legendPrimary = root.querySelector<HTMLElement>('[data-kpd-legend-primary]');
+      const legendSecondary = root.querySelector<HTMLElement>('[data-kpd-legend-secondary]');
+
+      const metricMatches = root.querySelector<HTMLElement>('[data-kpd-metric-matches]');
+      const metricDonorRate = root.querySelector<HTMLElement>('[data-kpd-metric-donor-rate]');
+      const metricPatientRate = root.querySelector<HTMLElement>('[data-kpd-metric-patient-rate]');
+      const metricRh = root.querySelector<HTMLElement>('[data-kpd-metric-rh]');
+
+      // Tab 2: 3D Surface controls
+      const surfaceCanvas = root.querySelector<HTMLCanvasElement>('[data-kpd-surface-canvas]');
+      const surfacePauseBtn = root.querySelector<HTMLButtonElement>('[data-surface-pause]');
+      const surfaceResetBtn = root.querySelector<HTMLButtonElement>('[data-surface-reset]');
+      const surfaceDonorsSlider = root.querySelector<HTMLInputElement>('[data-surface-donors]');
+      const surfacePatientsSlider = root.querySelector<HTMLInputElement>('[data-surface-patients]');
+      const surfaceDonorsVal = root.querySelector<HTMLElement>('[data-surface-donors-val]');
+      const surfacePatientsVal = root.querySelector<HTMLElement>('[data-surface-patients-val]');
+      const surfaceCellEl = root.querySelector<HTMLElement>('[data-surface-cell]');
+      const surfaceRatioEl = root.querySelector<HTMLElement>('[data-surface-ratio]');
+      const surfaceMeanEl = root.querySelector<HTMLElement>('[data-surface-mean]');
+      const surfaceSliceCaption = root.querySelector<HTMLElement>('[data-surface-slice-caption]');
+      const sliceSvg = root.querySelector<SVGSVGElement>('[data-kpd-slice-svg]');
+      const presetButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-surface-preset]')];
+
+      // State
+      let activeTab: LabTab = 'solver';
+      let solverMode: SolverMode = 'bipartite';
+      let matrixMode: BloodMatrixMode = 'clinical';
+      let poolSize = 16;
+      let dpRatio = 1.0;
+      let seed = 37;
+      let currentStep = 0;
+      let playbackTimer: number | null = null;
+
+      let bipartitePool: BipartitePool | null = null;
+      let bipartiteSolution: BipartiteSolution | null = null;
+      let incompatiblePairs: IncompatiblePair[] | null = null;
+      let pairedSolution: PairedExchangeSolution | null = null;
+
+      let selectedDonorIdx = 10; // 100 donors
+      let selectedPatientIdx = 10; // 100 patients
+      let palette: EditorialPalette = readEditorialPalette();
+
+      const stopPlayback = () => {
+        if (playbackTimer !== null) {
+          window.clearInterval(playbackTimer);
+          playbackTimer = null;
+        }
+        if (playBtn) {
+          playBtn.textContent = 'Play';
+          playBtn.setAttribute('aria-pressed', 'false');
+        }
+      };
+
+      const totalSteps = (): number => {
+        if (solverMode === 'bipartite') {
+          return bipartiteSolution?.steps.length ?? 0;
+        }
+        return pairedSolution?.steps.length ?? 0;
+      };
+
+      const recomputeSolver = (jumpToEnd = true) => {
+        stopPlayback();
+        if (solverMode === 'bipartite') {
+          const numPatients = Math.max(12, Math.min(24, poolSize));
+          const numDonors = Math.max(6, Math.min(30, Math.round(numPatients * dpRatio)));
+          bipartitePool = generateBipartitePool(numDonors, numPatients, seed);
+          bipartiteSolution = solveBipartiteMatching(bipartitePool, matrixMode);
+          currentStep = jumpToEnd ? bipartiteSolution.steps.length : 0;
+        } else {
+          const numPairs = Math.max(10, Math.min(20, poolSize));
+          incompatiblePairs = generateIncompatiblePairs(numPairs, seed);
+          pairedSolution = solvePairedExchange(incompatiblePairs, matrixMode);
+          currentStep = jumpToEnd ? pairedSolution.steps.length : 0;
+        }
+        syncSolverControls();
+        renderSolverGraph();
+        updateSolverTelemetry();
+      };
+
+      const syncSolverControls = () => {
+        for (const btn of modeButtons) {
+          const isSelected = btn.dataset.kpdMode === solverMode;
+          btn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+          btn.tabIndex = isSelected ? 0 : -1;
+          btn.classList.toggle('border-accent-primary', isSelected);
+          btn.classList.toggle('bg-accent-soft', isSelected);
+          btn.classList.toggle('border-rule-hairline', !isSelected);
+          btn.classList.toggle('bg-transparent', !isSelected);
+        }
+
+        for (const btn of matrixButtons) {
+          const isSelected = btn.dataset.kpdMatrix === matrixMode;
+          btn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+          btn.tabIndex = isSelected ? 0 : -1;
+          btn.classList.toggle('border-accent-primary', isSelected);
+          btn.classList.toggle('bg-accent-soft', isSelected);
+          btn.classList.toggle('border-rule-hairline', !isSelected);
+          btn.classList.toggle('bg-transparent', !isSelected);
+        }
+
+        if (poolSlider) {
+          if (solverMode === 'bipartite') {
+            poolSlider.min = '12';
+            poolSlider.max = '24';
+            poolSize = Math.max(12, Math.min(24, poolSize));
+            if (poolLabel) poolLabel.textContent = 'Patients (pool)';
+          } else {
+            poolSlider.min = '10';
+            poolSlider.max = '20';
+            poolSize = Math.max(10, Math.min(20, poolSize));
+            if (poolLabel) poolLabel.textContent = 'Incompatible pairs';
+          }
+          poolSlider.value = String(poolSize);
+        }
+
+        if (poolValue) poolValue.textContent = String(poolSize);
+
+        if (ratioSlider) {
+          ratioSlider.disabled = solverMode === 'cycles';
+          ratioSlider.value = dpRatio.toFixed(2);
+        }
+        if (ratioValue) {
+          if (solverMode === 'bipartite' && bipartitePool) {
+            ratioValue.textContent = `${dpRatio.toFixed(2)} (${bipartitePool.donors.length}/${bipartitePool.patients.length})`;
+          } else {
+            ratioValue.textContent = '1.00 (paired)';
+          }
+        }
+
+        if (seedValue) seedValue.textContent = `#${seed}`;
+
+        const maxSteps = totalSteps();
+        if (stepValue) stepValue.textContent = `Step ${currentStep} / ${maxSteps}`;
+
+        if (legendPrimary && legendSecondary) {
+          if (solverMode === 'bipartite') {
+            legendPrimary.textContent = 'Matched transplant';
+            legendSecondary.textContent = 'Current augmenting path';
+          } else {
+            legendPrimary.textContent = '3-way exchange ring (A->B->C->A)';
+            legendSecondary.textContent = '2-way swap (A<->B)';
+          }
+        }
+      };
+
+      const updateSolverTelemetry = () => {
+        const maxSteps = totalSteps();
+        if (stepValue) stepValue.textContent = `Step ${currentStep} / ${maxSteps}`;
+
+        if (solverMode === 'bipartite' && bipartitePool && bipartiteSolution) {
+          const activeMatched =
+            currentStep === 0
+              ? []
+              : (bipartiteSolution.steps[currentStep - 1]?.matchedSnapshot ??
+                bipartiteSolution.matchedEdges);
+          const count = activeMatched.length;
+          const dRate =
+            bipartitePool.donors.length > 0
+              ? ((count / bipartitePool.donors.length) * 100).toFixed(1)
+              : '0.0';
+          const pRate =
+            bipartitePool.patients.length > 0
+              ? ((count / bipartitePool.patients.length) * 100).toFixed(1)
+              : '0.0';
+
+          if (metricMatches) {
+            metricMatches.textContent = `${count} / ${bipartiteSolution.matchCount} opt`;
+          }
+          if (metricDonorRate) metricDonorRate.textContent = `${dRate}%`;
+          if (metricPatientRate) metricPatientRate.textContent = `${pRate}%`;
+          if (metricRh) {
+            if (matrixMode === 'clinical') {
+              const delta = bipartiteSolution.clinicalDelta;
+              const deltaStr = delta > 0 ? ` (+${delta} match)` : ' (+0 match)';
+              metricRh.textContent = `${bipartiteSolution.unlockedFeasibleCount} active${deltaStr}`;
+            } else {
+              metricRh.textContent = `${bipartiteSolution.unlockedFeasibleCount} locked`;
+            }
+          }
+
+          if (graphCaption) {
+            graphCaption.textContent = `Bipartite MILP-Exact · ${bipartitePool.donors.length} donors x ${bipartitePool.patients.length} patients`;
+          }
+          if (stepNote) {
+            if (currentStep === 0) {
+              stepNote.textContent = `${bipartiteSolution.feasibleEdges.length} feasible edges · Press Step or Play`;
+            } else {
+              const st = bipartiteSolution.steps[currentStep - 1];
+              const pathLen = st ? st.addedEdges.length : 1;
+              stepNote.textContent =
+                pathLen > 1
+                  ? `Augmenting path len ${pathLen * 2 - 1} (+1 match, re-routed ${pathLen - 1} edge)`
+                  : `Direct match D${(st?.donorIdx ?? 0) + 1} -> P${(st?.patientIdx ?? 0) + 1}`;
+            }
+          }
+        } else if (solverMode === 'cycles' && incompatiblePairs && pairedSolution) {
+          const activeCycles =
+            currentStep === 0
+              ? []
+              : (pairedSolution.steps[currentStep - 1]?.cyclesSnapshot ??
+                pairedSolution.selectedCycles);
+          const count = activeCycles.reduce((acc, c) => acc + c.size, 0);
+          const rate =
+            incompatiblePairs.length > 0
+              ? ((count / incompatiblePairs.length) * 100).toFixed(1)
+              : '0.0';
+
+          if (metricMatches) {
+            metricMatches.textContent = `${count} (bipartite bound: ${pairedSolution.bipartiteUpperBound})`;
+          }
+          if (metricDonorRate) metricDonorRate.textContent = `${rate}%`;
+          if (metricPatientRate) metricPatientRate.textContent = `${rate}%`;
+          if (metricRh) {
+            if (matrixMode === 'clinical') {
+              const delta = pairedSolution.clinicalDelta;
+              const deltaStr = delta > 0 ? ` (+${delta} match)` : ' (+0 match)';
+              metricRh.textContent = `${pairedSolution.unlockedFeasibleCount} active${deltaStr}`;
+            } else {
+              metricRh.textContent = `${pairedSolution.unlockedFeasibleCount} locked`;
+            }
+          }
+
+          if (graphCaption) {
+            graphCaption.textContent = `Paired Exchange Cycles · ${pairedSolution.twoWayCount} two-way + ${pairedSolution.threeWayCount} three-way (${incompatiblePairs.length} pairs)`;
+          }
+          if (stepNote) {
+            if (currentStep === 0) {
+              stepNote.textContent = `${pairedSolution.candidateCyclesCount} candidate 2/3-cycles · Press Step or Play`;
+            } else {
+              const st = pairedSolution.steps[currentStep - 1];
+              if (st) {
+                const labels = st.addedCycle.nodes.map((id) => `K${id + 1}`);
+                const chain =
+                  st.addedCycle.size === 2
+                    ? `${labels[0]} <-> ${labels[1]}`
+                    : `${labels[0]} -> ${labels[1]} -> ${labels[2]} -> ${labels[0]}`;
+                stepNote.textContent = `Added ${st.addedCycle.size}-way cycle: ${chain}`;
+              }
+            }
+          }
+        }
+      };
+
+      const renderSolverGraph = () => {
+        if (!graphSvg) return;
+        graphSvg.replaceChildren();
+        graphSvg.appendChild(svgEl('title', {}, 'Kidney Paired Donation matching graph'));
+
+        const defs = svgEl('defs', {});
+        const addMarker = (id: string, colorVar: string) => {
+          const marker = svgEl('marker', {
+            id,
+            viewBox: '0 0 10 10',
+            refX: 8.5,
+            refY: 5,
+            markerWidth: 6,
+            markerHeight: 6,
+            orient: 'auto',
+          });
+          marker.appendChild(svgEl('path', { d: 'M 0 1.5 L 9 5 L 0 8.5 z', fill: colorVar }));
+          defs.appendChild(marker);
+        };
+        addMarker('kpd-lab-arr-focal', 'var(--viz-focal)');
+        addMarker('kpd-lab-arr-s2', 'var(--viz-series-2)');
+        addMarker('kpd-lab-arr-s3', 'var(--viz-series-3)');
+        addMarker('kpd-lab-arr-grid', 'var(--border-strong)');
+        graphSvg.appendChild(defs);
+
+        if (solverMode === 'bipartite' && bipartitePool && bipartiteSolution) {
+          const donors = bipartitePool.donors;
+          const patients = bipartitePool.patients;
+          const leftX = 166;
+          const rightX = 594;
+          const topY = 44;
+          const bottomY = 426;
+
+          const donorY = (i: number) =>
+            donors.length <= 1
+              ? (topY + bottomY) / 2
+              : topY + (i / (donors.length - 1)) * (bottomY - topY);
+          const patientY = (j: number) =>
+            patients.length <= 1
+              ? (topY + bottomY) / 2
+              : topY + (j / (patients.length - 1)) * (bottomY - topY);
+
+          // Column headers
+          graphSvg.appendChild(
+            svgEl(
+              'text',
+              {
+                x: leftX,
+                y: 22,
+                'text-anchor': 'middle',
+                fill: 'var(--ink-muted)',
+                'font-size': 11,
+                'font-family': 'var(--font-mono)',
+              },
+              `DONORS (${donors.length})`,
+            ),
+          );
+          graphSvg.appendChild(
+            svgEl(
+              'text',
+              {
+                x: rightX,
+                y: 22,
+                'text-anchor': 'middle',
+                fill: 'var(--ink-muted)',
+                'font-size': 11,
+                'font-family': 'var(--font-mono)',
+              },
+              `PATIENTS (${patients.length})`,
+            ),
+          );
+
+          const activeMatched =
+            currentStep === 0
+              ? []
+              : (bipartiteSolution.steps[currentStep - 1]?.matchedSnapshot ??
+                bipartiteSolution.matchedEdges);
+          const latestAdded =
+            currentStep > 0 ? (bipartiteSolution.steps[currentStep - 1]?.addedEdges ?? []) : [];
+
+          const matchedSet = new Set(activeMatched.map(([d, p]) => `${d}:${p}`));
+          const latestSet = new Set(latestAdded.map(([d, p]) => `${d}:${p}`));
+          const matchedDonors = new Set(activeMatched.map(([d]) => d));
+          const matchedPatients = new Set(activeMatched.map(([, p]) => p));
+
+          // Feasible background edges
+          for (const edge of bipartiteSolution.feasibleEdges) {
+            const key = `${edge.donorIdx}:${edge.patientIdx}`;
+            if (matchedSet.has(key)) continue;
+            const y1 = donorY(edge.donorIdx);
+            const y2 = patientY(edge.patientIdx);
+            graphSvg.appendChild(
+              svgEl('line', {
+                x1: leftX + 8,
+                y1,
+                x2: rightX - 8,
+                y2,
+                stroke: edge.unlockedByClinicalRh ? 'var(--viz-series-3)' : 'var(--border-strong)',
+                'stroke-width': edge.unlockedByClinicalRh ? 1.4 : 0.9,
+                'stroke-dasharray': edge.unlockedByClinicalRh ? '4 3' : '',
+                opacity: edge.unlockedByClinicalRh ? 0.78 : 0.35,
+              }),
+            );
+          }
+
+          // Matched edges on top
+          const unlockedSet = new Set(
+            bipartiteSolution.potentialRhUnlockedEdges.map((e) => `${e.donorIdx}:${e.patientIdx}`),
+          );
+
+          for (const [d, p] of activeMatched) {
+            const key = `${d}:${p}`;
+            const isLatest = latestSet.has(key);
+            const isRh = matrixMode === 'clinical' && unlockedSet.has(key);
+            const stroke = isLatest
+              ? 'var(--viz-series-2)'
+              : isRh
+                ? 'var(--viz-series-3)'
+                : 'var(--viz-focal)';
+            graphSvg.appendChild(
+              svgEl('line', {
+                x1: leftX + 8,
+                y1: donorY(d),
+                x2: rightX - 8,
+                y2: patientY(p),
+                stroke,
+                'stroke-width': isLatest ? 2.8 : 2.1,
+                'stroke-dasharray': isRh ? '6 3' : '',
+                opacity: 0.95,
+              }),
+            );
+          }
+
+          // Donor nodes
+          for (let i = 0; i < donors.length; i += 1) {
+            const d = donors[i];
+            const y = donorY(i);
+            const isMatched = matchedDonors.has(i);
+            graphSvg.appendChild(
+              svgEl('circle', {
+                cx: leftX,
+                cy: y,
+                r: isMatched ? 5.5 : 4.2,
+                fill: isMatched ? 'var(--viz-focal)' : 'var(--bg-canvas)',
+                stroke: isMatched ? 'var(--viz-focal)' : 'var(--border-strong)',
+                'stroke-width': 1.5,
+              }),
+            );
+            graphSvg.appendChild(
+              svgEl(
+                'text',
+                {
+                  x: leftX - 12,
+                  y: y + 3.5,
+                  'text-anchor': 'end',
+                  fill: isMatched ? 'var(--ink-primary)' : 'var(--ink-muted)',
+                  'font-size': donors.length > 20 ? 9 : 10,
+                  'font-family': 'var(--font-mono)',
+                },
+                `${d.label} (${d.bloodType}·${d.tissueType})`,
+              ),
+            );
+          }
+
+          // Patient nodes
+          for (let j = 0; j < patients.length; j += 1) {
+            const p = patients[j];
+            const y = patientY(j);
+            const isMatched = matchedPatients.has(j);
+            graphSvg.appendChild(
+              svgEl('circle', {
+                cx: rightX,
+                cy: y,
+                r: isMatched ? 5.5 : 4.2,
+                fill: isMatched ? 'var(--viz-series-2)' : 'var(--bg-canvas)',
+                stroke: isMatched ? 'var(--viz-series-2)' : 'var(--border-strong)',
+                'stroke-width': 1.5,
+              }),
+            );
+            graphSvg.appendChild(
+              svgEl(
+                'text',
+                {
+                  x: rightX + 12,
+                  y: y + 3.5,
+                  'text-anchor': 'start',
+                  fill: isMatched ? 'var(--ink-primary)' : 'var(--ink-muted)',
+                  'font-size': patients.length > 20 ? 9 : 10,
+                  'font-family': 'var(--font-mono)',
+                },
+                `(${p.bloodType}·${p.tissueType}) ${p.label}`,
+              ),
+            );
+          }
+        } else if (solverMode === 'cycles' && incompatiblePairs && pairedSolution) {
+          const n = incompatiblePairs.length;
+          const cx = 380;
+          const cy = 225;
+          const rx = 258;
+          const ry = 166;
+          const nodeR = 16;
+
+          const pos = incompatiblePairs.map((_, i) => {
+            const angle = -Math.PI / 2 + (i / n) * Math.PI * 2;
+            return {
+              x: cx + Math.cos(angle) * rx,
+              y: cy + Math.sin(angle) * ry,
+              angle,
+            };
+          });
+
+          const activeCycles =
+            currentStep === 0
+              ? []
+              : (pairedSolution.steps[currentStep - 1]?.cyclesSnapshot ??
+                pairedSolution.selectedCycles);
+
+          const activeEdgeColor = new Map<string, { color: string; marker: string }>();
+          const matchedNodeSet = new Set<number>();
+
+          for (const cyc of activeCycles) {
+            const color = cyc.size === 3 ? 'var(--viz-focal)' : 'var(--viz-series-2)';
+            const marker = cyc.size === 3 ? 'url(#kpd-lab-arr-focal)' : 'url(#kpd-lab-arr-s2)';
+            for (let k = 0; k < cyc.nodes.length; k += 1) {
+              const u = cyc.nodes[k];
+              const v = cyc.nodes[(k + 1) % cyc.nodes.length];
+              matchedNodeSet.add(u);
+              activeEdgeColor.set(`${u}:${v}`, { color, marker });
+            }
+          }
+
+          const buildCurvedPath = (u: number, v: number, curveOffset: number) => {
+            const p1 = pos[u];
+            const p2 = pos[v];
+            const dx = p2.x - p1.x;
+            const dy = p2.y - p1.y;
+            const len = Math.hypot(dx, dy) || 1;
+            const ux = dx / len;
+            const uy = dy / len;
+            const sx = p1.x + ux * (nodeR + 2);
+            const sy = p1.y + uy * (nodeR + 2);
+            const ex = p2.x - ux * (nodeR + 6);
+            const ey = p2.y - uy * (nodeR + 6);
+            const mx = (sx + ex) / 2 - uy * curveOffset;
+            const my = (sy + ey) / 2 + ux * curveOffset;
+            return `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+          };
+
+          // Background feasible directed edges
+          for (const edge of pairedSolution.directedEdges) {
+            const key = `${edge.from}:${edge.to}`;
+            if (activeEdgeColor.has(key)) continue;
+            const dAttr = buildCurvedPath(edge.from, edge.to, 18);
+            graphSvg.appendChild(
+              svgEl('path', {
+                d: dAttr,
+                fill: 'none',
+                stroke: edge.unlockedByClinicalRh ? 'var(--viz-series-3)' : 'var(--border-strong)',
+                'stroke-width': edge.unlockedByClinicalRh ? 1.5 : 0.9,
+                'stroke-dasharray': edge.unlockedByClinicalRh ? '4 3' : '',
+                opacity: edge.unlockedByClinicalRh ? 0.8 : 0.28,
+                'marker-end': edge.unlockedByClinicalRh
+                  ? 'url(#kpd-lab-arr-s3)'
+                  : 'url(#kpd-lab-arr-grid)',
+              }),
+            );
+          }
+
+          // Active matched cycles on top
+          const unlockedSet = new Set(
+            pairedSolution.potentialRhUnlockedEdges.map((e) => `${e.from}:${e.to}`),
+          );
+          for (const cyc of activeCycles) {
+            const isThree = cyc.size === 3;
+            const color = isThree ? 'var(--viz-focal)' : 'var(--viz-series-2)';
+            const marker = isThree ? 'url(#kpd-lab-arr-focal)' : 'url(#kpd-lab-arr-s2)';
+            for (let k = 0; k < cyc.nodes.length; k += 1) {
+              const u = cyc.nodes[k];
+              const v = cyc.nodes[(k + 1) % cyc.nodes.length];
+              const isRh = matrixMode === 'clinical' && unlockedSet.has(`${u}:${v}`);
+              const dAttr = buildCurvedPath(u, v, isThree ? 14 : 20);
+              graphSvg.appendChild(
+                svgEl('path', {
+                  d: dAttr,
+                  fill: 'none',
+                  stroke: color,
+                  'stroke-width': 2.5,
+                  'stroke-dasharray': isRh ? '6 3' : '',
+                  'marker-end': marker,
+                }),
+              );
+            }
+          }
+
+          // Center summary annotation
+          graphSvg.appendChild(
+            svgEl(
+              'text',
+              {
+                x: cx,
+                y: cy - 6,
+                'text-anchor': 'middle',
+                fill: 'var(--ink-primary)',
+                'font-size': 12,
+                'font-family': 'var(--font-mono)',
+                'font-weight': 600,
+              },
+              `${pairedSolution.twoWayCount} two-way · ${pairedSolution.threeWayCount} three-way`,
+            ),
+          );
+          graphSvg.appendChild(
+            svgEl(
+              'text',
+              {
+                x: cx,
+                y: cy + 12,
+                'text-anchor': 'middle',
+                fill: 'var(--ink-muted)',
+                'font-size': 10,
+                'font-family': 'var(--font-mono)',
+              },
+              `Paired exact: ${pairedSolution.matchCount} vs Bipartite bound: ${pairedSolution.bipartiteUpperBound}`,
+            ),
+          );
+
+          // Pair nodes around circle
+          for (let i = 0; i < n; i += 1) {
+            const pair = incompatiblePairs[i];
+            const p = pos[i];
+            const isMatched = matchedNodeSet.has(i);
+            graphSvg.appendChild(
+              svgEl('circle', {
+                cx: p.x,
+                cy: p.y,
+                r: nodeR,
+                fill: isMatched ? 'var(--accent-soft)' : 'var(--bg-canvas)',
+                stroke: isMatched ? 'var(--accent-primary)' : 'var(--border-strong)',
+                'stroke-width': isMatched ? 1.8 : 1.2,
+              }),
+            );
+            graphSvg.appendChild(
+              svgEl(
+                'text',
+                {
+                  x: p.x,
+                  y: p.y + 3.5,
+                  'text-anchor': 'middle',
+                  fill: 'var(--ink-primary)',
+                  'font-size': 9.5,
+                  'font-family': 'var(--font-mono)',
+                  'font-weight': 600,
+                },
+                pair.label,
+              ),
+            );
+
+            // Outer radial label for blood/tissue types
+            const labelR = nodeR + 12;
+            const lx = p.x + Math.cos(p.angle) * labelR;
+            const ly = p.y + Math.sin(p.angle) * labelR;
+            const anchor =
+              Math.cos(p.angle) > 0.25 ? 'start' : Math.cos(p.angle) < -0.25 ? 'end' : 'middle';
+            const dyOffset = Math.sin(p.angle) < -0.75 ? -3 : Math.sin(p.angle) > 0.75 ? 9 : 3;
+            graphSvg.appendChild(
+              svgEl(
+                'text',
+                {
+                  x: lx,
+                  y: ly + dyOffset,
+                  'text-anchor': anchor,
+                  fill: isMatched ? 'var(--ink-secondary)' : 'var(--ink-muted)',
+                  'font-size': 8.2,
+                  'font-family': 'var(--font-mono)',
+                },
+                `D:${pair.donorBlood}/P:${pair.patientBlood}`,
+              ),
+            );
+          }
+        }
+      };
+
+      // ---- TAB 2: 3D 11x11 Surface + 2D Cross-Section SVG ----
+
+      const renderSurface3D = (orbit: OrbitState) => {
+        if (!surfaceCanvas) return;
+        const ctx = surfaceCanvas.getContext('2d');
+        if (!ctx) return;
+
+        const wPx = surfaceCanvas.width;
+        const hPx = surfaceCanvas.height;
+        const scale = Math.min(wPx, hPx) * 0.44 * orbit.zoom;
+
+        ctx.fillStyle = palette.bgSurface;
+        ctx.fillRect(0, 0, wPx, hPx);
+
+        const n = KPD_GRID_SIZES.length;
+        const to3D = (dIdx: number, pIdx: number, val: number): [number, number, number] => {
+          const x = (dIdx / (n - 1)) * 2 - 1; // Donors 50..100
+          const z = (pIdx / (n - 1)) * 2 - 1; // Patients 50..100
+          const y = ((val - 30) / (85 - 30)) * 1.45 - 0.65;
+          return [x, y, z];
+        };
+
+        const proj = (x: number, y: number, z: number) =>
+          projectPoint3D(x, y, z, orbit.yaw, orbit.pitch, wPx, hPx, scale, 3.8);
+
+        // Floor cage grid at y = -0.65
+        ctx.strokeStyle = palette.vizGrid;
+        ctx.lineWidth = 1;
+        for (let i = 0; i < n; i += 2) {
+          const t = (i / (n - 1)) * 2 - 1;
+          const a = proj(t, -0.65, -1);
+          const b = proj(t, -0.65, 1);
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+
+          const c = proj(-1, -0.65, t);
+          const d = proj(1, -0.65, t);
+          ctx.beginPath();
+          ctx.moveTo(c.x, c.y);
+          ctx.lineTo(d.x, d.y);
+          ctx.stroke();
+        }
+
+        // Pre-project all 11x11 vertices
+        const gridProj = Array.from({ length: n }, (_, pIdx) =>
+          Array.from({ length: n }, (__, dIdx) => {
+            const val = KPD_SURFACE_MEANS[pIdx][dIdx];
+            const [x, y, z] = to3D(dIdx, pIdx, val);
+            return { ...proj(x, y, z), val };
+          }),
+        );
+
+        const cLow = parseCssColorToRgb(palette.bgElevated);
+        const cMid = parseCssColorToRgb(palette.vizSeries2);
+        const cHigh = parseCssColorToRgb(palette.vizFocal);
+
+        interface Quad {
+          pIdx: number;
+          dIdx: number;
+          pts: Array<{ x: number; y: number }>;
+          depth: number;
+          avgVal: number;
+        }
+
+        const quads: Quad[] = [];
+        for (let pIdx = 0; pIdx < n - 1; pIdx += 1) {
+          for (let dIdx = 0; dIdx < n - 1; dIdx += 1) {
+            const p00 = gridProj[pIdx][dIdx];
+            const p10 = gridProj[pIdx][dIdx + 1];
+            const p11 = gridProj[pIdx + 1][dIdx + 1];
+            const p01 = gridProj[pIdx + 1][dIdx];
+            quads.push({
+              pIdx,
+              dIdx,
+              pts: [p00, p10, p11, p01],
+              depth: (p00.depth + p10.depth + p11.depth + p01.depth) / 4,
+              avgVal: (p00.val + p10.val + p11.val + p01.val) / 4,
+            });
+          }
+        }
+
+        // Painter sort back-to-front
+        quads.sort((a, b) => b.depth - a.depth);
+
+        for (const q of quads) {
+          const norm = (q.avgVal - KPD_SURFACE_MIN) / (KPD_SURFACE_MAX - KPD_SURFACE_MIN);
+          const fillColor =
+            norm < 0.5 ? lerpRgb(cLow, cMid, norm * 2) : lerpRgb(cMid, cHigh, (norm - 0.5) * 2);
+
+          ctx.beginPath();
+          ctx.moveTo(q.pts[0].x, q.pts[0].y);
+          ctx.lineTo(q.pts[1].x, q.pts[1].y);
+          ctx.lineTo(q.pts[2].x, q.pts[2].y);
+          ctx.lineTo(q.pts[3].x, q.pts[3].y);
+          ctx.closePath();
+
+          ctx.globalAlpha = 0.84;
+          ctx.fillStyle = fillColor;
+          ctx.fill();
+          ctx.globalAlpha = 0.55;
+          ctx.strokeStyle = palette.bgCanvas;
+          ctx.lineWidth = 0.9;
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
+        // Crosshair ridges for selected (selectedDonorIdx, selectedPatientIdx)
+        ctx.strokeStyle = palette.inkPrimary;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let dIdx = 0; dIdx < n; dIdx += 1) {
+          const pt = gridProj[selectedPatientIdx][dIdx];
+          if (dIdx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = palette.vizSeries2;
+        ctx.lineWidth = 1.75;
+        ctx.beginPath();
+        for (let pIdx = 0; pIdx < n; pIdx += 1) {
+          const pt = gridProj[pIdx][selectedDonorIdx];
+          if (pIdx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+
+        // Selected point stem + marker
+        const selVal = KPD_SURFACE_MEANS[selectedPatientIdx][selectedDonorIdx];
+        const [sx, , sz] = to3D(selectedDonorIdx, selectedPatientIdx, selVal);
+        const selFloor = proj(sx, -0.65, sz);
+        const selTop = gridProj[selectedPatientIdx][selectedDonorIdx];
+
+        ctx.strokeStyle = palette.inkPrimary;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(selFloor.x, selFloor.y);
+        ctx.lineTo(selTop.x, selTop.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.beginPath();
+        ctx.arc(selTop.x, selTop.y, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = palette.inkPrimary;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = palette.bgCanvas;
+        ctx.stroke();
+
+        // Annotate 100/100 mean peak (79.2) & 95/100 single-trial peak cell (78.8 mean / 87 trial)
+        const peakMeanPt = gridProj[KPD_PEAK_MEAN.patientIdx][KPD_PEAK_MEAN.donorIdx];
+        const peakTrialPt = gridProj[KPD_PEAK_TRIAL.patientIdx][KPD_PEAK_TRIAL.donorIdx];
+
+        ctx.font = '600 10.5px "JetBrains Mono Variable", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillStyle = palette.inkPrimary;
+        ctx.fillText('100/100: 79.2 mean', peakMeanPt.x, peakMeanPt.y - 11);
+
+        ctx.fillStyle = palette.accentPrimary;
+        ctx.fillText('95/100: 87 trial peak', peakTrialPt.x - 16, peakTrialPt.y - 24);
+
+        // Axis labels
+        const donorLbl = proj(0, -0.82, -1.24);
+        const patientLbl = proj(-1.26, -0.82, 0);
+        const zLbl = proj(-1.18, 0.85, -1.18);
+
+        ctx.font = '600 11px "JetBrains Mono Variable", monospace';
+        ctx.fillStyle = palette.inkMuted;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Donors (50..100)', donorLbl.x, donorLbl.y);
+        ctx.fillText('Patients (50..100)', patientLbl.x, patientLbl.y);
+        ctx.fillText('Mean Matches', zLbl.x, zLbl.y);
+      };
+
+      const renderSlice2D = () => {
+        const donors = KPD_GRID_SIZES[selectedDonorIdx];
+        const patients = KPD_GRID_SIZES[selectedPatientIdx];
+        const meanVal = KPD_SURFACE_MEANS[selectedPatientIdx][selectedDonorIdx];
+        const ratio = donors / patients;
+
+        if (surfaceDonorsVal) surfaceDonorsVal.textContent = String(donors);
+        if (surfacePatientsVal) surfacePatientsVal.textContent = String(patients);
+        if (surfaceDonorsSlider) surfaceDonorsSlider.value = String(selectedDonorIdx);
+        if (surfacePatientsSlider) surfacePatientsSlider.value = String(selectedPatientIdx);
+        if (surfaceCellEl) surfaceCellEl.textContent = `${donors} / ${patients}`;
+        if (surfaceRatioEl) surfaceRatioEl.textContent = ratio.toFixed(2);
+        if (surfaceMeanEl) surfaceMeanEl.textContent = meanVal.toFixed(1);
+        if (surfaceSliceCaption) {
+          surfaceSliceCaption.textContent = `2D slice at P = ${patients} · D/P ratio vs. match rate`;
+        }
+
+        if (!sliceSvg) return;
+        sliceSvg.replaceChildren();
+        sliceSvg.appendChild(
+          svgEl('title', {}, 'Donor/Patient Ratio vs. Match Rate cross-section'),
+        );
+
+        const padL = 38;
+        const padR = 14;
+        const padT = 18;
+        const padB = 34;
+        const plotW = 380 - padL - padR;
+        const plotH = 210 - padT - padB;
+
+        const row = KPD_SURFACE_MEANS[selectedPatientIdx];
+        const minR = KPD_GRID_SIZES[0] / patients;
+        const maxR = KPD_GRID_SIZES[KPD_GRID_SIZES.length - 1] / patients;
+        const mapX = (r: number) => padL + ((r - minR) / Math.max(0.01, maxR - minR)) * plotW;
+        const mapY = (pct: number) => padT + (1 - (pct - 30) / 70) * plotH; // 30%..100%
+
+        // Horizontal gridlines (40%, 60%, 80%, 100%)
+        for (const pct of [40, 60, 80, 100]) {
+          const y = mapY(pct);
+          sliceSvg.appendChild(
+            svgEl('line', {
+              x1: padL,
+              y1: y,
+              x2: 380 - padR,
+              y2: y,
+              stroke: 'var(--viz-grid)',
+              'stroke-width': 1,
+            }),
+          );
+          sliceSvg.appendChild(
+            svgEl(
+              'text',
+              {
+                x: padL - 6,
+                y: y + 3,
+                'text-anchor': 'end',
+                fill: 'var(--ink-muted)',
+                'font-size': 9,
+                'font-family': 'var(--font-mono)',
+              },
+              `${pct}%`,
+            ),
+          );
+        }
+
+        // Baseline axis
+        sliceSvg.appendChild(
+          svgEl('line', {
+            x1: padL,
+            y1: padT + plotH,
+            x2: 380 - padR,
+            y2: padT + plotH,
+            stroke: 'var(--border-strong)',
+            'stroke-width': 1.2,
+          }),
+        );
+
+        // Selected ratio crosshair
+        const selX = mapX(ratio);
+        sliceSvg.appendChild(
+          svgEl('line', {
+            x1: selX,
+            y1: padT,
+            x2: selX,
+            y2: padT + plotH,
+            stroke: 'var(--ink-primary)',
+            'stroke-width': 1.2,
+            'stroke-dasharray': '3 3',
+          }),
+        );
+
+        // Build Patient Match Rate (Matches/P) and Donor Match Rate (Matches/D) polylines
+        const pPts: string[] = [];
+        const dPts: string[] = [];
+        for (let i = 0; i < KPD_GRID_SIZES.length; i += 1) {
+          const dSize = KPD_GRID_SIZES[i];
+          const x = mapX(dSize / patients);
+          const pRate = (row[i] / patients) * 100;
+          const dRate = (row[i] / dSize) * 100;
+          pPts.push(`${x.toFixed(1)},${mapY(pRate).toFixed(1)}`);
+          dPts.push(`${x.toFixed(1)},${mapY(dRate).toFixed(1)}`);
+        }
+
+        sliceSvg.appendChild(
+          svgEl('polyline', {
+            points: pPts.join(' '),
+            fill: 'none',
+            stroke: 'var(--viz-focal)',
+            'stroke-width': 2.2,
+          }),
+        );
+        sliceSvg.appendChild(
+          svgEl('polyline', {
+            points: dPts.join(' '),
+            fill: 'none',
+            stroke: 'var(--viz-series-2)',
+            'stroke-width': 2,
+            'stroke-dasharray': '5 3',
+          }),
+        );
+
+        // Highlight selected cell markers on both curves
+        const selPRate = (meanVal / patients) * 100;
+        const selDRate = (meanVal / donors) * 100;
+        sliceSvg.appendChild(
+          svgEl('circle', {
+            cx: selX,
+            cy: mapY(selPRate),
+            r: 4.2,
+            fill: 'var(--viz-focal)',
+            stroke: 'var(--bg-canvas)',
+            'stroke-width': 1.5,
+          }),
+        );
+        sliceSvg.appendChild(
+          svgEl('circle', {
+            cx: selX,
+            cy: mapY(selDRate),
+            r: 4.2,
+            fill: 'var(--viz-series-2)',
+            stroke: 'var(--bg-canvas)',
+            'stroke-width': 1.5,
+          }),
+        );
+
+        // X-axis ratio labels
+        sliceSvg.appendChild(
+          svgEl(
+            'text',
+            {
+              x: padL,
+              y: 202,
+              'text-anchor': 'start',
+              fill: 'var(--ink-muted)',
+              'font-size': 9,
+              'font-family': 'var(--font-mono)',
+            },
+            `D/P ${minR.toFixed(2)}`,
+          ),
+        );
+        sliceSvg.appendChild(
+          svgEl(
+            'text',
+            {
+              x: (padL + 380 - padR) / 2,
+              y: 202,
+              'text-anchor': 'middle',
+              fill: 'var(--ink-primary)',
+              'font-size': 9,
+              'font-family': 'var(--font-mono)',
+            },
+            `Patient ${selPRate.toFixed(1)}% · Donor ${selDRate.toFixed(1)}%`,
+          ),
+        );
+        sliceSvg.appendChild(
+          svgEl(
+            'text',
+            {
+              x: 380 - padR,
+              y: 202,
+              'text-anchor': 'end',
+              fill: 'var(--ink-muted)',
+              'font-size': 9,
+              'font-family': 'var(--font-mono)',
+            },
+            `D/P ${maxR.toFixed(2)}`,
+          ),
+        );
+      };
+
+      const surfaceOrbit = surfaceCanvas
+        ? createOrbitController(surfaceCanvas, {
+            initialYaw: -0.78,
+            initialPitch: 0.56,
+            initialZoom: 1.0,
+            autoRotateSpeed: 0.0024,
+            onUpdate: (state) => {
+              renderSurface3D(state);
+            },
+          })
+        : null;
+
+      // Start paused when Tab 2 is hidden; resume when Tab 2 activates (unless reduced motion)
+      surfaceOrbit?.setPaused(true);
+
+      const syncSurfacePauseBtn = () => {
+        if (!surfacePauseBtn || !surfaceOrbit) return;
+        const paused = surfaceOrbit.state.paused;
+        surfacePauseBtn.textContent = paused ? 'Play' : 'Pause';
+        surfacePauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      };
+
+      const selectTab = (nextTab: LabTab, moveFocus = false) => {
+        activeTab = nextTab;
+        for (const btn of tabButtons) {
+          const isSelected = btn.dataset.kpdTab === activeTab;
+          btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+          btn.tabIndex = isSelected ? 0 : -1;
+          btn.classList.toggle('border-accent-primary', isSelected);
+          btn.classList.toggle('bg-accent-soft', isSelected);
+          btn.classList.toggle('border-rule-hairline', !isSelected);
+          btn.classList.toggle('bg-transparent', !isSelected);
+          if (isSelected && moveFocus) btn.focus();
+        }
+        for (const panel of panels) {
+          panel.classList.toggle('hidden', panel.dataset.kpdPanel !== activeTab);
+        }
+
+        if (activeTab === 'surface') {
+          stopPlayback();
+          renderSlice2D();
+          if (surfaceOrbit) {
+            if (!prefersReducedMotion()) {
+              surfaceOrbit.setPaused(false);
+            } else {
+              renderSurface3D(surfaceOrbit.state);
+            }
+            syncSurfacePauseBtn();
+          }
+        } else {
+          surfaceOrbit?.setPaused(true);
+          syncSurfacePauseBtn();
+        }
+      };
+
+      // Keyboard helpers
+      const bindRovingKeys = (
+        buttons: HTMLButtonElement[],
+        onPick: (btn: HTMLButtonElement) => void,
+      ) => {
+        for (let i = 0; i < buttons.length; i += 1) {
+          buttons[i].addEventListener('keydown', (event) => {
+            let nextIdx = -1;
+            if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+              nextIdx = (i + 1) % buttons.length;
+            } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+              nextIdx = (i - 1 + buttons.length) % buttons.length;
+            } else if (event.key === 'Home') {
+              nextIdx = 0;
+            } else if (event.key === 'End') {
+              nextIdx = buttons.length - 1;
+            }
+            if (nextIdx >= 0) {
+              event.preventDefault();
+              onPick(buttons[nextIdx]);
+            }
+          });
+        }
+      };
+
+      for (const btn of tabButtons) {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.kpdTab as LabTab | undefined;
+          if (id) selectTab(id);
+        });
+      }
+      bindRovingKeys(tabButtons, (btn) => {
+        const id = btn.dataset.kpdTab as LabTab | undefined;
+        if (id) selectTab(id, true);
+      });
+
+      for (const btn of modeButtons) {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.kpdMode as SolverMode | undefined;
+          if (!next || next === solverMode) return;
+          solverMode = next;
+          recomputeSolver(true);
+        });
+      }
+      bindRovingKeys(modeButtons, (btn) => {
+        const next = btn.dataset.kpdMode as SolverMode | undefined;
+        if (!next) return;
+        solverMode = next;
+        recomputeSolver(true);
+        btn.focus();
+      });
+
+      for (const btn of matrixButtons) {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.kpdMatrix as BloodMatrixMode | undefined;
+          if (!next || next === matrixMode) return;
+          matrixMode = next;
+          recomputeSolver(true);
+        });
+      }
+      bindRovingKeys(matrixButtons, (btn) => {
+        const next = btn.dataset.kpdMatrix as BloodMatrixMode | undefined;
+        if (!next) return;
+        matrixMode = next;
+        recomputeSolver(true);
+        btn.focus();
+      });
+
+      poolSlider?.addEventListener('input', () => {
+        poolSize = Number(poolSlider.value);
+        recomputeSolver(true);
+      });
+
+      ratioSlider?.addEventListener('input', () => {
+        dpRatio = Number(ratioSlider.value);
+        recomputeSolver(true);
+      });
+
+      rerollBtn?.addEventListener('click', () => {
+        seed = (((seed * 1664525 + 1013904223) >>> 0) % 997) + 1;
+        recomputeSolver(true);
+      });
+
+      stepBtn?.addEventListener('click', () => {
+        stopPlayback();
+        const maxSteps = totalSteps();
+        if (maxSteps === 0) return;
+        currentStep = currentStep >= maxSteps ? 0 : currentStep + 1;
+        renderSolverGraph();
+        updateSolverTelemetry();
+      });
+
+      resetBtn?.addEventListener('click', () => {
+        stopPlayback();
+        currentStep = 0;
+        renderSolverGraph();
+        updateSolverTelemetry();
+      });
+
+      playBtn?.addEventListener('click', () => {
+        if (playbackTimer !== null) {
+          stopPlayback();
+          return;
+        }
+        const maxSteps = totalSteps();
+        if (maxSteps === 0) return;
+        if (currentStep >= maxSteps) {
+          currentStep = 0;
+          renderSolverGraph();
+          updateSolverTelemetry();
+        }
+        playBtn.textContent = 'Pause';
+        playBtn.setAttribute('aria-pressed', 'true');
+        playbackTimer = window.setInterval(() => {
+          const limit = totalSteps();
+          if (currentStep >= limit) {
+            stopPlayback();
+            return;
+          }
+          currentStep += 1;
+          renderSolverGraph();
+          updateSolverTelemetry();
+        }, 550);
+      });
+
+      // Surface controls
+      surfaceDonorsSlider?.addEventListener('input', () => {
+        selectedDonorIdx = Number(surfaceDonorsSlider.value);
+        renderSlice2D();
+        if (surfaceOrbit) renderSurface3D(surfaceOrbit.state);
+      });
+
+      surfacePatientsSlider?.addEventListener('input', () => {
+        selectedPatientIdx = Number(surfacePatientsSlider.value);
+        renderSlice2D();
+        if (surfaceOrbit) renderSurface3D(surfaceOrbit.state);
+      });
+
+      for (const btn of presetButtons) {
+        btn.addEventListener('click', () => {
+          const preset = btn.dataset.surfacePreset;
+          if (preset === 'mean-peak') {
+            selectedDonorIdx = KPD_PEAK_MEAN.donorIdx;
+            selectedPatientIdx = KPD_PEAK_MEAN.patientIdx;
+          } else if (preset === 'trial-peak') {
+            selectedDonorIdx = KPD_PEAK_TRIAL.donorIdx;
+            selectedPatientIdx = KPD_PEAK_TRIAL.patientIdx;
+          }
+          for (const pBtn of presetButtons) {
+            const isSel = pBtn === btn;
+            pBtn.classList.toggle('border-accent-primary', isSel);
+            pBtn.classList.toggle('bg-accent-soft', isSel);
+            pBtn.classList.toggle('text-ink-primary', isSel);
+            pBtn.classList.toggle('border-rule-hairline', !isSel);
+            pBtn.classList.toggle('bg-transparent', !isSel);
+            pBtn.classList.toggle('text-ink-secondary', !isSel);
+          }
+          renderSlice2D();
+          if (surfaceOrbit) renderSurface3D(surfaceOrbit.state);
+        });
+      }
+
+      surfacePauseBtn?.addEventListener('click', () => {
+        if (!surfaceOrbit) return;
+        surfaceOrbit.setPaused(!surfaceOrbit.state.paused);
+        syncSurfacePauseBtn();
+      });
+
+      surfaceResetBtn?.addEventListener('click', () => {
+        surfaceOrbit?.reset();
+      });
+
+      surfaceCanvas?.addEventListener('keydown', (event) => {
+        if (event.key === ' ') {
+          window.setTimeout(syncSurfacePauseBtn, 0);
+        }
+      });
+
+      const stopThemeObserver = observeThemeChanges((nextPalette) => {
+        palette = nextPalette;
+        if (surfaceOrbit) renderSurface3D(surfaceOrbit.state);
+      });
+
+      const stopMotionObserver = observeReducedMotion(() => {
+        syncSurfacePauseBtn();
+      });
+
+      window.addEventListener('pagehide', () => {
+        stopPlayback();
+        stopThemeObserver();
+        stopMotionObserver();
+        surfaceOrbit?.destroy();
+      });
+
+      recomputeSolver(true);
+      renderSlice2D();
+      syncSurfacePauseBtn();
+    }
+  }
+</script>

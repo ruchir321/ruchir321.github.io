@@ -17,13 +17,27 @@ stack:
 domains:
   - 'NLP'
   - 'Financial Text Analysis'
+metrics:
+  - label: 'Industry Filter'
+    value: '68 SIC groups'
+    context: 'Filtered to Miscellaneous Retail (SIC 59) from 68 two-digit public firm groups'
+  - label: 'SIC 59 Universe'
+    value: '387 firms'
+    context: 'Unique Miscellaneous Retail firms across the 1994 to 2020 financial panel'
+  - label: 'Panel & 10-K Scope'
+    value: '27-yr / 7 firms'
+    context: '27-year financial panel (1994-2020) paired with 7 overlapping 2020 Item 1 filings'
 repoUrl: 'https://github.com/ruchir321/BAIT-508-text-analytics'
 draft: false
 ---
 
+import AnalyticsLabChart from '../../components/interactive/AnalyticsLabChart.astro';
+
 ## Scope
 
 Annual SEC 10-K filings contain qualitative risk and operating disclosures that complement numeric financial statements. This BAIT-508 team notebook (`code/BAIT_508_Group_10.ipynb`) filters 68 two-digit Standard Industrial Classification (SIC) groups down to Miscellaneous Retail (SIC 59) for 2020 Item 1 disclosure analysis alongside firm-level financial ratios.
+
+<AnalyticsLabChart variant="sec10k" />
 
 ## Pipeline
 

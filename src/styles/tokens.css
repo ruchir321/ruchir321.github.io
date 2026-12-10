@@ -29,6 +29,12 @@
   --accent-soft: #f5eae0;
   --ink-on-accent: #fdfcfa;
   --ring-focus: #8f5323;
+
+  --viz-focal: #8f5323;
+  --viz-series-2: #2b5b6c;
+  --viz-series-3: #46613d;
+  --viz-series-4: #66635c;
+  --viz-grid: #e2dcd0;
 }
 
 [data-theme='dark'] {
@@ -56,6 +62,12 @@
   --accent-soft: #2e2116;
   --ink-on-accent: #0f0f0e;
   --ring-focus: #d9935b;
+
+  --viz-focal: #d9935b;
+  --viz-series-2: #7ab3c4;
+  --viz-series-3: #97b889;
+  --viz-series-4: #979288;
+  --viz-grid: #2b2925;
 }
 
 :root,

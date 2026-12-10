@@ -718,6 +718,58 @@ async function runInteractiveChecks(browser, baseUrl) {
     await page.locator('[data-compare-mode="pred-gt"]').click();
     await runAxeCheck(page, baseUrl, 'interactive/colorization-lab-active', failures);
 
+    // 7. HeroManifoldCanvas 3D interactive specimen on /
+    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+    const heroCanvas = page.locator('[data-hero-manifold]');
+    await heroCanvas.waitFor({ state: 'visible', timeout: 5000 });
+    const heroBox = await heroCanvas.boundingBox();
+    if (!heroBox || heroBox.width < 120 || heroBox.height < 120) {
+      failures.push(
+        `interactive/hero-manifold: unexpected canvas dimensions (${JSON.stringify(heroBox)})`,
+      );
+    }
+
+    // 8. /projects/ Interactive Labs filter + URL sync + column border stability
+    await page.goto(`${baseUrl}/projects/`, { waitUntil: 'networkidle' });
+    const interactiveFilterBtn = page.locator('[data-filter-btn="interactive"]');
+    await interactiveFilterBtn.waitFor({ state: 'visible', timeout: 5000 });
+    await interactiveFilterBtn.click();
+    const visibleCardsAfterFilter = await page.locator('[data-project-card]:not(.hidden)').count();
+    if (visibleCardsAfterFilter < 6) {
+      failures.push(
+        `interactive/projects-filter: expected >= 6 interactive lab cards, got ${visibleCardsAfterFilter}`,
+      );
+    }
+    if (!page.url().includes('category=interactive')) {
+      failures.push(
+        `interactive/projects-filter: expected URL sync with category=interactive, got ${page.url()}`,
+      );
+    }
+
+    // 9. Smoke-test newly added embedded interactive labs across project case studies
+    const labChecks = [
+      { route: '/projects/kidney-paired-donation/', selector: '#kpd-lab' },
+      { route: '/projects/ckan-mcp-server/', selector: '#ckan-lab' },
+      { route: '/projects/betting-against-beta/', selector: '#bab-lab' },
+      { route: '/projects/freight-flow/', selector: '#freight-lab' },
+      { route: '/projects/world-bicycle-day/', selector: '#cycling-lab' },
+      { route: '/projects/hr-analytics-canada-retail/', selector: '[data-analytics-lab]' },
+      { route: '/projects/sec-10k-text-analytics/', selector: '[data-analytics-lab]' },
+      { route: '/projects/socialbuzz-marketing-capstone/', selector: '[data-analytics-lab]' },
+    ];
+    for (const check of labChecks) {
+      await page.goto(`${baseUrl}${check.route}`, { waitUntil: 'networkidle' });
+      const labEl = page.locator(check.selector).first();
+      await labEl.scrollIntoViewIfNeeded();
+      await labEl.waitFor({ state: 'visible', timeout: 5000 });
+      const tabButtons = labEl.locator('[role="tab"]');
+      const tabCount = await tabButtons.count();
+      if (tabCount > 1) {
+        await tabButtons.nth(1).click();
+      }
+      await runAxeCheck(page, baseUrl, `interactive${check.route}`, failures);
+    }
+
     const cspViolations = await collectCspViolations(page);
     for (const csp of cspViolations) {
       failures.push(

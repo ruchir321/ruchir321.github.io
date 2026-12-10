@@ -1,0 +1,1204 @@
+---
+import {
+  FREIGHT_DATES,
+  FREIGHT_DECOMPOSITION_RESIDUAL,
+  FREIGHT_DECOMPOSITION_TREND,
+  FREIGHT_FORECAST,
+  FREIGHT_HEATMAP_MONTHS,
+  FREIGHT_MARINE_HEATMAP,
+  FREIGHT_META,
+  FREIGHT_MULTIMODAL,
+  FREIGHT_SEASONAL_PROFILE,
+  FREIGHT_SHOCK_PRESETS,
+  FREIGHT_TEU_EXPORT,
+  FREIGHT_TEU_IMPORT,
+  FREIGHT_TEU_NET,
+  FREIGHT_TEU_TOTAL,
+} from '../../data/labs/freight-verified';
+
+const CHART_W = 760;
+const CHART_H = 364;
+const PAD_L = 54;
+const PAD_R = 18;
+const PLOT_W = CHART_W - PAD_L - PAD_R;
+
+const TOP_Y = 22;
+const TOP_H = 200;
+const TOP_BOT = TOP_Y + TOP_H;
+const TEU_MIN = 340;
+const TEU_MAX = 700;
+
+const RES_Y = 252;
+const RES_H = 82;
+const RES_MID = RES_Y + RES_H / 2;
+const RES_MAX = 82;
+
+const TOTAL_SLOTS = FREIGHT_DATES.length + FREIGHT_FORECAST.length; // 99
+const xAt = (idx: number): number => PAD_L + (idx / (TOTAL_SLOTS - 1)) * PLOT_W;
+const yTeu = (val: number): number => TOP_BOT - ((val - TEU_MIN) / (TEU_MAX - TEU_MIN)) * TOP_H;
+const yRes = (val: number): number => RES_MID - (val / RES_MAX) * (RES_H / 2 - 4);
+
+const observedPoints = FREIGHT_TEU_TOTAL.map(
+  (v, i) => `${xAt(i).toFixed(1)},${yTeu(v).toFixed(1)}`,
+).join(' ');
+
+const trendPoints = FREIGHT_DECOMPOSITION_TREND.map((v, i) =>
+  v === null ? null : `${xAt(i).toFixed(1)},${yTeu(v).toFixed(1)}`,
+)
+  .filter((pt): pt is string => pt !== null)
+  .join(' ');
+
+const lastObsIdx = FREIGHT_DATES.length - 1;
+const lastObsVal = FREIGHT_TEU_TOTAL[lastObsIdx];
+const forecastPoints = [
+  `${xAt(lastObsIdx).toFixed(1)},${yTeu(lastObsVal).toFixed(1)}`,
+  ...FREIGHT_FORECAST.map(
+    (pt, k) => `${xAt(FREIGHT_DATES.length + k).toFixed(1)},${yTeu(pt.point).toFixed(1)}`,
+  ),
+].join(' ');
+
+const forecastBand80 = [
+  `${xAt(lastObsIdx).toFixed(1)},${yTeu(lastObsVal).toFixed(1)}`,
+  ...FREIGHT_FORECAST.map(
+    (pt, k) => `${xAt(FREIGHT_DATES.length + k).toFixed(1)},${yTeu(pt.hi80).toFixed(1)}`,
+  ),
+  ...[...FREIGHT_FORECAST]
+    .reverse()
+    .map(
+      (pt, revIdx) =>
+        `${xAt(FREIGHT_DATES.length + (FREIGHT_FORECAST.length - 1 - revIdx)).toFixed(1)},${yTeu(pt.lo80).toFixed(1)}`,
+    ),
+].join(' ');
+
+const yearTicks = [
+  { label: '2017', idx: 0 },
+  { label: '2018', idx: 12 },
+  { label: '2019', idx: 24 },
+  { label: '2020', idx: 36 },
+  { label: '2021', idx: 48 },
+  { label: '2022', idx: 60 },
+  { label: '2023', idx: 72 },
+  { label: '2024', idx: 84 },
+  { label: '2025', idx: 96 },
+];
+
+const teuTicks = [400, 500, 600, 700];
+
+const initialIdx = 92;
+const initialDate = FREIGHT_DATES[initialIdx];
+const initialTotal = FREIGHT_TEU_TOTAL[initialIdx];
+const initialImport = FREIGHT_TEU_IMPORT[initialIdx];
+const initialExport = FREIGHT_TEU_EXPORT[initialIdx];
+const initialNet = FREIGHT_TEU_NET[initialIdx];
+const initialSeasonal = FREIGHT_SEASONAL_PROFILE[initialIdx % 12];
+const initialCursorX = xAt(initialIdx);
+const initialCursorY = yTeu(initialTotal);
+
+// Heatmap geometry
+const HM_W = 760;
+const HM_H = 216;
+const HM_LABEL_W = 92;
+const HM_PAD_R = 14;
+const HM_TOP = 30;
+const HM_ROW_H = 42;
+const HM_COL_W = (HM_W - HM_LABEL_W - HM_PAD_R) / 12;
+const HM_MAX_DOLLARS = 12679.4;
+
+function dollarOpacity(val: number): string {
+  const ratio = Math.max(0, Math.min(1, val / HM_MAX_DOLLARS));
+  return (0.06 + ratio * 0.34).toFixed(2);
+}
+
+function formatCompactDollars(valM: number): string {
+  if (valM >= 10000) return `${(valM / 1000).toFixed(1)}B`;
+  return `${(valM / 1000).toFixed(2)}B`;
+}
+---
+
+<section
+  id="freight-lab"
+  data-freight-lab=""
+  data-pagefind-ignore=""
+  aria-labelledby="freight-lab-heading"
+  class="my-8 border-t-2 border-b-2 border-rule-strong py-6 text-ink-primary"
+>
+  <div class="flex flex-col gap-3 border-b border-rule-hairline pb-5 sm:flex-row sm:items-end sm:justify-between">
+    <div class="space-y-1.5">
+      <div class="font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
+        Interactive maritime time-series lab · Statistics Canada Table 23-10-0269-01
+      </div>
+      <h3
+        id="freight-lab-heading"
+        class="!m-0 font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary"
+      >
+        Port TEU decomposition, shock scrubber &amp; marine corridor seasonality
+      </h3>
+      <div class="text-sm leading-relaxed text-ink-secondary">
+        Inspect 93 monthly container observations across Halifax, Montreal, Prince Rupert, and
+        Vancouver, toggle additive decomposition layers and the 6-month Holt-Winters forecast, and
+        compare marine corridor seasonality against multimodal trade shares.
+      </div>
+    </div>
+    <div class="font-mono text-xs text-ink-muted tabular-nums">
+      {FREIGHT_META.monthsCount} months ({FREIGHT_META.dateStart} to {FREIGHT_META.dateEnd})
+    </div>
+  </div>
+
+  {/* WAI-ARIA Tablist */}
+  <div
+    role="tablist"
+    aria-label="Canadian marine freight lab sections"
+    data-freight-tablist=""
+    class="flex flex-wrap gap-1 border-b border-rule-strong pt-3"
+  >
+    <button
+      type="button"
+      role="tab"
+      id="freight-tab-decomp"
+      aria-selected="true"
+      aria-controls="freight-panel-decomp"
+      tabindex="0"
+      data-freight-tab="decomp"
+      class="min-h-11 cursor-pointer border-b-2 border-accent-primary px-3.5 py-2 font-mono text-xs font-medium uppercase tracking-[0.06em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+    >
+      1. Seasonal Decomposition &amp; Shock Scrubber
+    </button>
+    <button
+      type="button"
+      role="tab"
+      id="freight-tab-corridors"
+      aria-selected="false"
+      aria-controls="freight-panel-corridors"
+      tabindex="-1"
+      data-freight-tab="corridors"
+      class="min-h-11 cursor-pointer border-b-2 border-transparent px-3.5 py-2 font-mono text-xs uppercase tracking-[0.06em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+    >
+      2. Marine Corridor Matrix &amp; Mode Share
+    </button>
+  </div>
+
+  {/* TAB 1: Seasonal Decomposition & Shock Scrubber */}
+  <div
+    id="freight-panel-decomp"
+    role="tabpanel"
+    aria-labelledby="freight-tab-decomp"
+    data-freight-panel="decomp"
+    class="space-y-5 pt-5"
+  >
+    {/* Controls: Shock presets + Layer toggles */}
+    <div class="flex flex-col gap-4 border-b border-rule-hairline pb-4 lg:flex-row lg:items-start lg:justify-between">
+      <div class="space-y-1.5">
+        <span class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+          Shock &amp; window presets
+        </span>
+        <div role="group" aria-label="Freight shock presets" class="flex flex-wrap gap-1.5">
+          {FREIGHT_SHOCK_PRESETS.map((preset, idx) => (
+            <button
+              type="button"
+              data-freight-preset={preset.id}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+              class:list={[
+                'min-h-10 cursor-pointer border px-3 py-1.5 font-mono text-xs transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
+                idx === 0
+                  ? 'border-accent-primary bg-accent-soft font-medium text-ink-primary'
+                  : 'border-rule-hairline bg-transparent text-ink-secondary hover:border-border-strong hover:text-ink-primary',
+              ]}
+            >
+              {preset.shortLabel}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <span class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+          Series layers
+        </span>
+        <div role="group" aria-label="Chart series layers" class="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            data-freight-layer="observed"
+            aria-pressed="true"
+            class="min-h-10 cursor-pointer border border-accent-primary bg-accent-soft px-3 py-1.5 font-mono text-xs font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            Observed
+          </button>
+          <button
+            type="button"
+            data-freight-layer="trend"
+            aria-pressed="true"
+            class="min-h-10 cursor-pointer border border-accent-primary bg-accent-soft px-3 py-1.5 font-mono text-xs font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            12-Month Trend
+          </button>
+          <button
+            type="button"
+            data-freight-layer="residual"
+            aria-pressed="true"
+            class="min-h-10 cursor-pointer border border-accent-primary bg-accent-soft px-3 py-1.5 font-mono text-xs font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            Residual Shocks
+          </button>
+          <button
+            type="button"
+            data-freight-layer="forecast"
+            aria-pressed="true"
+            class="min-h-10 cursor-pointer border border-accent-primary bg-accent-soft px-3 py-1.5 font-mono text-xs font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            Holt-Winters 6-Mo Forecast
+          </button>
+        </div>
+      </div>
+    </div>
+
+    {/* Interactive SVG Decomposition Chart */}
+    <div class="space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-ink-muted">
+        <span>Aggregate container throughput (thousands of TEUs) &amp; additive residuals</span>
+        <span class="tabular-nums">
+          Forecast MAPE: {FREIGHT_META.forecastMape}% · 80% CI shaded
+        </span>
+      </div>
+
+      <svg
+        data-freight-decomp-svg=""
+        viewBox={`0 0 ${CHART_W} ${CHART_H}`}
+        role="img"
+        aria-label="Canadian port container TEU decomposition and 6-month Holt-Winters forecast chart from 2017 to 2025"
+        class="h-auto w-full cursor-crosshair select-none border-t border-b border-rule-hairline bg-bg-canvas"
+      >
+        {/* Optional preset window highlight */}
+        <rect
+          data-freight-window-rect=""
+          x={PAD_L}
+          y={TOP_Y}
+          width="0"
+          height={TOP_H}
+          fill="var(--accent-soft)"
+          fill-opacity="0.7"
+          class="hidden"
+        />
+
+        {/* Horizontal gridlines for TEU plot */}
+        {teuTicks.map((tick) => {
+          const y = yTeu(tick);
+          return (
+            <g>
+              <line
+                x1={PAD_L}
+                y1={y.toFixed(1)}
+                x2={CHART_W - PAD_R}
+                y2={y.toFixed(1)}
+                stroke="var(--viz-grid)"
+                stroke-width="1"
+              />
+              <text
+                x={PAD_L - 8}
+                y={(y + 3.5).toFixed(1)}
+                text-anchor="end"
+                fill="var(--ink-muted)"
+                font-family="var(--font-mono)"
+                font-size="10"
+              >
+                {tick}k
+              </text>
+            </g>
+          );
+        })}
+
+        {/* Vertical forecast separator */}
+        <line
+          x1={xAt(lastObsIdx).toFixed(1)}
+          y1={TOP_Y}
+          x2={xAt(lastObsIdx).toFixed(1)}
+          y2={TOP_BOT}
+          stroke="var(--rule-hairline)"
+          stroke-dasharray="3 3"
+          stroke-width="1"
+        />
+
+        {/* Layer: Holt-Winters 6-Mo Forecast + 80% CI */}
+        <g data-freight-svg-layer="forecast">
+          <polygon points={forecastBand80} fill="var(--viz-series-3)" fill-opacity="0.18" />
+          <polyline
+            points={forecastPoints}
+            fill="none"
+            stroke="var(--viz-series-3)"
+            stroke-width="2.2"
+            stroke-dasharray="5 3"
+          />
+          {FREIGHT_FORECAST.map((pt, k) => (
+            <circle
+              cx={xAt(FREIGHT_DATES.length + k).toFixed(1)}
+              cy={yTeu(pt.point).toFixed(1)}
+              r="3"
+              fill="var(--viz-series-3)"
+            />
+          ))}
+        </g>
+
+        {/* Layer: Observed TEU */}
+        <g data-freight-svg-layer="observed">
+          <polyline
+            points={observedPoints}
+            fill="none"
+            stroke="var(--viz-focal)"
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
+        </g>
+
+        {/* Layer: 12-Month Trend */}
+        <g data-freight-svg-layer="trend">
+          <polyline
+            points={trendPoints}
+            fill="none"
+            stroke="var(--viz-series-2)"
+            stroke-width="2.2"
+            stroke-dasharray="6 3"
+            stroke-linejoin="round"
+          />
+        </g>
+
+        {/* Key shock reference markers */}
+        <circle
+          cx={xAt(45).toFixed(1)}
+          cy={yTeu(681.8).toFixed(1)}
+          r="3.5"
+          fill="var(--viz-focal)"
+        />
+        <circle
+          cx={xAt(67).toFixed(1)}
+          cy={yTeu(662.3).toFixed(1)}
+          r="3.5"
+          fill="var(--viz-focal)"
+        />
+        <circle
+          cx={xAt(78).toFixed(1)}
+          cy={yTeu(419.4).toFixed(1)}
+          r="3.5"
+          fill="var(--viz-focal)"
+        />
+
+        {/* Residual sub-panel */}
+        <g data-freight-svg-layer="residual">
+          <text
+            x={PAD_L}
+            y={RES_Y - 6}
+            fill="var(--ink-muted)"
+            font-family="var(--font-mono)"
+            font-size="10"
+          >
+            RESIDUAL SHOCKS (k TEUs)
+          </text>
+          <line
+            x1={PAD_L}
+            y1={RES_MID.toFixed(1)}
+            x2={CHART_W - PAD_R}
+            y2={RES_MID.toFixed(1)}
+            stroke="var(--rule-strong)"
+            stroke-opacity="0.45"
+            stroke-width="1"
+          />
+          <text
+            x={PAD_L - 8}
+            y={(yRes(60) + 3).toFixed(1)}
+            text-anchor="end"
+            fill="var(--ink-muted)"
+            font-family="var(--font-mono)"
+            font-size="9.5"
+          >
+            +60
+          </text>
+          <text
+            x={PAD_L - 8}
+            y={(RES_MID + 3).toFixed(1)}
+            text-anchor="end"
+            fill="var(--ink-muted)"
+            font-family="var(--font-mono)"
+            font-size="9.5"
+          >
+            0
+          </text>
+          <text
+            x={PAD_L - 8}
+            y={(yRes(-60) + 3).toFixed(1)}
+            text-anchor="end"
+            fill="var(--ink-muted)"
+            font-family="var(--font-mono)"
+            font-size="9.5"
+          >
+            -60
+          </text>
+          {FREIGHT_DECOMPOSITION_RESIDUAL.map((val, i) => {
+            if (val === null) return null;
+            const yVal = yRes(val);
+            const barY = val >= 0 ? yVal : RES_MID;
+            const barH = Math.max(1.5, Math.abs(yVal - RES_MID));
+            return (
+              <rect
+                data-freight-res-bar={String(i)}
+                x={(xAt(i) - 2.3).toFixed(1)}
+                y={barY.toFixed(1)}
+                width="4.6"
+                height={barH.toFixed(1)}
+                fill={val >= 0 ? 'var(--viz-series-3)' : 'var(--viz-focal)'}
+                fill-opacity="0.72"
+              />
+            );
+          })}
+        </g>
+
+        {/* X-axis year labels */}
+        {yearTicks.map((tick) => (
+          <text
+            x={xAt(tick.idx).toFixed(1)}
+            y={CHART_H - 8}
+            text-anchor="middle"
+            fill="var(--ink-muted)"
+            font-family="var(--font-mono)"
+            font-size="10"
+          >
+            {tick.label}
+          </text>
+        ))}
+
+        {/* Active scrubber cursor */}
+        <line
+          data-freight-cursor-line=""
+          x1={initialCursorX.toFixed(1)}
+          y1={TOP_Y}
+          x2={initialCursorX.toFixed(1)}
+          y2={RES_Y + RES_H}
+          stroke="var(--rule-strong)"
+          stroke-dasharray="3 3"
+          stroke-width="1.2"
+        />
+        <circle
+          data-freight-cursor-dot=""
+          cx={initialCursorX.toFixed(1)}
+          cy={initialCursorY.toFixed(1)}
+          r="5"
+          fill="var(--bg-canvas)"
+          stroke="var(--viz-focal)"
+          stroke-width="2.5"
+        />
+      </svg>
+    </div>
+
+    {/* Keyboard & Pointer Month Scrubber */}
+    <div class="space-y-2">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <label
+          for="freight-month-scrubber"
+          class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted"
+        >
+          Month scrubber (click chart or drag slider)
+        </label>
+        <span
+          data-freight-scrubber-label=""
+          class="font-mono text-xs font-medium text-ink-primary tabular-nums"
+        >
+          {initialDate} (Observed month 93 of 93)
+        </span>
+      </div>
+      <input
+        id="freight-month-scrubber"
+        data-freight-scrubber=""
+        type="range"
+        min="0"
+        max={String(TOTAL_SLOTS - 1)}
+        step="1"
+        value={String(initialIdx)}
+        class="h-2 w-full cursor-pointer accent-accent-primary"
+      />
+    </div>
+
+    {/* Live Readout Strip */}
+    <div
+      role="status"
+      aria-live="polite"
+      class="space-y-3 border-l-[3px] border-accent-primary bg-accent-soft px-4 py-3 text-ink-primary"
+    >
+      <div class="grid grid-cols-2 gap-x-4 gap-y-2.5 sm:grid-cols-3 lg:grid-cols-6">
+        <div>
+          <span class="block font-mono text-[0.6875rem] uppercase tracking-[0.07em] text-ink-secondary">
+            Month
+          </span>
+          <span data-freight-readout="date" class="font-mono text-sm font-semibold tabular-nums">
+            {initialDate}
+          </span>
+        </div>
+        <div>
+          <span class="block font-mono text-[0.6875rem] uppercase tracking-[0.07em] text-ink-secondary">
+            Total TEUs
+          </span>
+          <span data-freight-readout="total" class="font-mono text-sm font-semibold tabular-nums">
+            {initialTotal.toFixed(1)}k
+          </span>
+        </div>
+        <div>
+          <span class="block font-mono text-[0.6875rem] uppercase tracking-[0.07em] text-ink-secondary">
+            Import / Export
+          </span>
+          <span data-freight-readout="balance" class="font-mono text-sm font-semibold tabular-nums">
+            {initialImport.toFixed(1)}k / {initialExport.toFixed(1)}k ({initialNet >= 0 ? '+' : ''}
+            {initialNet.toFixed(1)}k)
+          </span>
+        </div>
+        <div>
+          <span class="block font-mono text-[0.6875rem] uppercase tracking-[0.07em] text-ink-secondary">
+            12-Mo Trend
+          </span>
+          <span data-freight-readout="trend" class="font-mono text-sm font-semibold tabular-nums">
+            Edge window
+          </span>
+        </div>
+        <div>
+          <span class="block font-mono text-[0.6875rem] uppercase tracking-[0.07em] text-ink-secondary">
+            Seasonal Swing
+          </span>
+          <span
+            data-freight-readout="seasonal"
+            class="font-mono text-sm font-semibold tabular-nums"
+          >
+            {initialSeasonal >= 0 ? '+' : ''}
+            {initialSeasonal.toFixed(1)}k
+          </span>
+        </div>
+        <div>
+          <span class="block font-mono text-[0.6875rem] uppercase tracking-[0.07em] text-ink-secondary">
+            Residual Shock
+          </span>
+          <span
+            data-freight-readout="residual"
+            class="font-mono text-sm font-semibold tabular-nums"
+          >
+            Edge window
+          </span>
+        </div>
+      </div>
+      <div
+        data-freight-readout="note"
+        class="border-t border-rule-accent pt-2 text-xs text-ink-secondary"
+      >
+        {FREIGHT_SHOCK_PRESETS[0].detail}
+      </div>
+    </div>
+  </div>
+
+  {/* TAB 2: 4x12 Marine Corridor Seasonality Matrix & Mode Share */}
+  <div
+    id="freight-panel-corridors"
+    role="tabpanel"
+    aria-labelledby="freight-tab-corridors"
+    data-freight-panel="corridors"
+    hidden
+    class="space-y-6 pt-5"
+  >
+    <div class="flex flex-col gap-3 border-b border-rule-hairline pb-4 sm:flex-row sm:items-end sm:justify-between">
+      <div class="space-y-1">
+        <span class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+          4x12 Marine trade seasonality matrix (monthly average, 2017-2024)
+        </span>
+        <div class="text-xs text-ink-secondary">
+          Switch between absolute monthly dollars ($M CAD) and row-normalized seasonal index (% vs
+          each corridor mean). Click or hover any cell to inspect exact values.
+        </div>
+      </div>
+
+      <div role="group" aria-label="Heatmap scale mode" class="inline-flex flex-wrap gap-1.5">
+        <button
+          type="button"
+          data-freight-heat-mode="dollars"
+          aria-pressed="true"
+          class="min-h-10 cursor-pointer border border-accent-primary bg-accent-soft px-3 py-1.5 font-mono text-xs font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+        >
+          Absolute Dollars ($M)
+        </button>
+        <button
+          type="button"
+          data-freight-heat-mode="index"
+          aria-pressed="false"
+          class="min-h-10 cursor-pointer border border-rule-hairline bg-transparent px-3 py-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+        >
+          Seasonal Index (% vs mean)
+        </button>
+      </div>
+    </div>
+
+    {/* 4x12 SVG Heatmap */}
+    <div class="overflow-x-auto">
+      <svg
+        data-freight-heatmap-svg=""
+        viewBox={`0 0 ${HM_W} ${HM_H}`}
+        role="group"
+        aria-label="4 by 12 monthly seasonality heatmap for Canadian marine freight corridors"
+        class="h-auto min-w-[640px] w-full border-t border-b border-rule-hairline bg-bg-canvas"
+      >
+        {/* Column headers */}
+        {FREIGHT_HEATMAP_MONTHS.map((m, colIdx) => (
+          <text
+            x={(HM_LABEL_W + colIdx * HM_COL_W + HM_COL_W / 2).toFixed(1)}
+            y="19"
+            text-anchor="middle"
+            fill="var(--ink-muted)"
+            font-family="var(--font-mono)"
+            font-size="10.5"
+          >
+            {m}
+          </text>
+        ))}
+
+        {/* Rows */}
+        {FREIGHT_MARINE_HEATMAP.map((corridor, rowIdx) => {
+          const rowY = HM_TOP + rowIdx * HM_ROW_H;
+          return (
+            <g>
+              <text
+                x={HM_LABEL_W - 10}
+                y={(rowY + HM_ROW_H / 2 + 4).toFixed(1)}
+                text-anchor="end"
+                fill="var(--ink-primary)"
+                font-family="var(--font-mono)"
+                font-size="11"
+                font-weight="500"
+              >
+                {corridor.shortName}
+              </text>
+              {corridor.byMonthM.map((valM, colIdx) => {
+                const cellX = HM_LABEL_W + colIdx * HM_COL_W;
+                return (
+                  <g
+                    data-freight-cell={`${rowIdx}-${colIdx}`}
+                    tabindex="0"
+                    role="button"
+                    aria-label={`${formatCompactDollars(valM)} (${corridor.name}, ${FREIGHT_HEATMAP_MONTHS[colIdx]}, ${corridor.seasonalIndexPct[colIdx] >= 0 ? '+' : ''}${corridor.seasonalIndexPct[colIdx]}% vs mean)`}
+                    class="cursor-pointer focus:outline-none"
+                  >
+                    <rect
+                      data-freight-cell-rect={`${rowIdx}-${colIdx}`}
+                      x={(cellX + 1.5).toFixed(1)}
+                      y={(rowY + 2).toFixed(1)}
+                      width={(HM_COL_W - 3).toFixed(1)}
+                      height={(HM_ROW_H - 4).toFixed(1)}
+                      fill="var(--viz-focal)"
+                      fill-opacity={dollarOpacity(valM)}
+                      stroke="var(--rule-hairline)"
+                      stroke-width="1"
+                    />
+                    <text
+                      data-freight-cell-text={`${rowIdx}-${colIdx}`}
+                      aria-hidden="true"
+                      x={(cellX + HM_COL_W / 2).toFixed(1)}
+                      y={(rowY + HM_ROW_H / 2 + 3.5).toFixed(1)}
+                      text-anchor="middle"
+                      fill="var(--ink-primary)"
+                      font-family="var(--font-mono)"
+                      font-size="10"
+                    >
+                      {formatCompactDollars(valM)}
+                    </text>
+                  </g>
+                );
+              })}
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+
+    {/* Heatmap Cell Readout */}
+    <div
+      data-freight-cell-status=""
+      role="status"
+      aria-live="polite"
+      class="flex flex-wrap items-baseline justify-between gap-2 border-l-[3px] border-accent-primary bg-accent-soft px-3.5 py-2.5 text-xs text-ink-primary"
+    >
+      <span data-freight-cell-detail="" class="font-medium">
+        From Rest Of World · Aug: $12,679.4M CAD monthly mean (+10.80% vs $11,443.8M corridor mean)
+      </span>
+      <span class="font-mono text-ink-secondary tabular-nums">
+        RoW / US marine ratio: {FREIGHT_META.marineRowUsRatio}x
+      </span>
+    </div>
+
+    {/* US vs RoW Multimodal Mode Share Comparison */}
+    <div class="space-y-3 border-t border-rule-hairline pt-4">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <span class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+          Multimodal freight value share (Jan 2017 to Sep 2024, CAD)
+        </span>
+        <span class="font-mono text-xs text-ink-secondary tabular-nums">
+          Marine leads RoW at 49.3% · Road leads US at 57.4%
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+        {[FREIGHT_MULTIMODAL.row, FREIGHT_MULTIMODAL.us].map((region) => (
+          <div class="space-y-2 border-t border-rule-strong pt-3">
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="font-display text-base font-medium text-ink-primary">
+                {region.label}
+              </span>
+              <span class="font-mono text-xs text-ink-muted tabular-nums">
+                ${(region.totalM / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 })}B
+                total
+              </span>
+            </div>
+            <svg
+              viewBox="0 0 340 132"
+              role="img"
+              aria-label={`${region.label} freight mode share breakdown`}
+              class="h-auto w-full"
+            >
+              {region.byMode.map((item, idx) => {
+                const y = 8 + idx * 25;
+                const barMax = 196;
+                const barW = Math.max(2, (item.sharePct / 65) * barMax);
+                const isLead = idx === 0;
+                return (
+                  <g>
+                    <text
+                      x="0"
+                      y={y + 12}
+                      fill={isLead ? 'var(--ink-primary)' : 'var(--ink-secondary)'}
+                      font-family="var(--font-mono)"
+                      font-size="11"
+                      font-weight={isLead ? '600' : '400'}
+                    >
+                      {item.mode}
+                    </text>
+                    <rect x="64" y={y + 2} width={barMax} height="13" fill="var(--bg-surface)" />
+                    <rect
+                      x="64"
+                      y={y + 2}
+                      width={barW.toFixed(1)}
+                      height="13"
+                      fill={
+                        item.mode === 'Marine'
+                          ? 'var(--viz-focal)'
+                          : item.mode === 'Road'
+                            ? 'var(--viz-series-2)'
+                            : 'var(--viz-series-4)'
+                      }
+                      fill-opacity={isLead ? '0.92' : '0.62'}
+                    />
+                    <text
+                      x="336"
+                      y={y + 12}
+                      text-anchor="end"
+                      fill={isLead ? 'var(--ink-primary)' : 'var(--ink-secondary)'}
+                      font-family="var(--font-mono)"
+                      font-size="11"
+                      font-weight={isLead ? '600' : '400'}
+                    >
+                      {item.sharePct.toFixed(1)}%
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import {
+    FREIGHT_DATES,
+    FREIGHT_DECOMPOSITION_RESIDUAL,
+    FREIGHT_DECOMPOSITION_TREND,
+    FREIGHT_FORECAST,
+    FREIGHT_HEATMAP_MONTHS,
+    FREIGHT_MARINE_HEATMAP,
+    FREIGHT_SEASONAL_PROFILE,
+    FREIGHT_SHOCK_PRESETS,
+    FREIGHT_TEU_EXPORT,
+    FREIGHT_TEU_IMPORT,
+    FREIGHT_TEU_NET,
+    FREIGHT_TEU_TOTAL,
+  } from '../../data/labs/freight-verified';
+
+  const CHART_W = 760;
+  const PAD_L = 54;
+  const PAD_R = 18;
+  const PLOT_W = CHART_W - PAD_L - PAD_R;
+  const TOP_Y = 22;
+  const TOP_H = 200;
+  const TOP_BOT = TOP_Y + TOP_H;
+  const TEU_MIN = 340;
+  const TEU_MAX = 700;
+  const TOTAL_SLOTS = FREIGHT_DATES.length + FREIGHT_FORECAST.length;
+  const HM_MAX_DOLLARS = 12679.4;
+
+  const SHOCK_NOTES: Record<string, string> = {
+    '2020-05':
+      'COVID-19 lockups: Observed 512.9k TEUs (residual -70.44k TEUs) during initial pandemic lockups.',
+    '2020-10':
+      'Pandemic restock peak: 93-month peak at 681.8k TEUs (residual +64.15k TEUs) as import demand surged.',
+    '2021-11':
+      'BC floods outage: Observed 520.5k TEUs (residual -55.74k TEUs) after BC rail and highway washouts.',
+    '2022-08':
+      '2022 trade & congestion peak: Observed 662.3k TEUs (largest positive residual +66.51k TEUs) during container backlog.',
+    '2023-07':
+      'BC port strike: 93-month trough at 419.4k TEUs (residual -74.03k TEUs) during the 13-day BC port strike.',
+  };
+
+  const xAt = (idx: number): number => PAD_L + (idx / (TOTAL_SLOTS - 1)) * PLOT_W;
+  const yTeu = (val: number): number => TOP_BOT - ((val - TEU_MIN) / (TEU_MAX - TEU_MIN)) * TOP_H;
+
+  function formatCompactDollars(valM: number): string {
+    if (valM >= 10000) return `${(valM / 1000).toFixed(1)}B`;
+    return `${(valM / 1000).toFixed(2)}B`;
+  }
+
+  function initFreightLab(root: HTMLElement): void {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-freight-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-freight-panel]'));
+
+    const activateTab = (targetId: string, focusTab = false): void => {
+      for (const tab of tabs) {
+        const isActive = tab.dataset.freightTab === targetId;
+        tab.setAttribute('aria-selected', String(isActive));
+        tab.tabIndex = isActive ? 0 : -1;
+        tab.classList.toggle('border-accent-primary', isActive);
+        tab.classList.toggle('border-transparent', !isActive);
+        tab.classList.toggle('text-ink-primary', isActive);
+        tab.classList.toggle('font-medium', isActive);
+        tab.classList.toggle('text-ink-muted', !isActive);
+        if (isActive && focusTab) tab.focus();
+      }
+      for (const panel of panels) {
+        panel.hidden = panel.dataset.freightPanel !== targetId;
+      }
+    };
+
+    for (const tab of tabs) {
+      tab.addEventListener('click', () => {
+        if (tab.dataset.freightTab) activateTab(tab.dataset.freightTab);
+      });
+      tab.addEventListener('keydown', (event) => {
+        const idx = tabs.indexOf(tab);
+        if (idx === -1) return;
+        let nextIdx = -1;
+        if (event.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') nextIdx = 0;
+        else if (event.key === 'End') nextIdx = tabs.length - 1;
+        if (nextIdx >= 0) {
+          event.preventDefault();
+          const nextTab = tabs[nextIdx];
+          if (nextTab.dataset.freightTab) activateTab(nextTab.dataset.freightTab, true);
+        }
+      });
+    }
+
+    // Tab 1: Decomposition & Scrubber
+    const presetBtns = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-freight-preset]'),
+    );
+    const layerBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-freight-layer]'));
+    const svg = root.querySelector<SVGSVGElement>('[data-freight-decomp-svg]');
+    const scrubber = root.querySelector<HTMLInputElement>('[data-freight-scrubber]');
+    const scrubberLabel = root.querySelector<HTMLElement>('[data-freight-scrubber-label]');
+    const cursorLine = root.querySelector<SVGLineElement>('[data-freight-cursor-line]');
+    const cursorDot = root.querySelector<SVGCircleElement>('[data-freight-cursor-dot]');
+    const windowRect = root.querySelector<SVGRectElement>('[data-freight-window-rect]');
+    const resBars = Array.from(root.querySelectorAll<SVGRectElement>('[data-freight-res-bar]'));
+
+    const readoutDate = root.querySelector<HTMLElement>('[data-freight-readout="date"]');
+    const readoutTotal = root.querySelector<HTMLElement>('[data-freight-readout="total"]');
+    const readoutBalance = root.querySelector<HTMLElement>('[data-freight-readout="balance"]');
+    const readoutTrend = root.querySelector<HTMLElement>('[data-freight-readout="trend"]');
+    const readoutSeasonal = root.querySelector<HTMLElement>('[data-freight-readout="seasonal"]');
+    const readoutResidual = root.querySelector<HTMLElement>('[data-freight-readout="residual"]');
+    const readoutNote = root.querySelector<HTMLElement>('[data-freight-readout="note"]');
+
+    const activeLayers: Record<string, boolean> = {
+      observed: true,
+      trend: true,
+      residual: true,
+      forecast: true,
+    };
+
+    let currentIdx = 92;
+    let activePresetId: string | null = 'full';
+
+    const updatePresetStyles = (): void => {
+      for (const btn of presetBtns) {
+        const on = btn.dataset.freightPreset === activePresetId;
+        btn.setAttribute('aria-pressed', String(on));
+        btn.classList.toggle('border-accent-primary', on);
+        btn.classList.toggle('bg-accent-soft', on);
+        btn.classList.toggle('font-medium', on);
+        btn.classList.toggle('text-ink-primary', on);
+        btn.classList.toggle('border-rule-hairline', !on);
+        btn.classList.toggle('bg-transparent', !on);
+        btn.classList.toggle('text-ink-secondary', !on);
+      }
+    };
+
+    const renderScrubber = (idx: number, presetDetail?: string): void => {
+      const maxAllowed = activeLayers.forecast ? TOTAL_SLOTS - 1 : FREIGHT_DATES.length - 1;
+      currentIdx = Math.max(0, Math.min(maxAllowed, idx));
+      if (scrubber) {
+        scrubber.max = String(maxAllowed);
+        scrubber.value = String(currentIdx);
+      }
+
+      const cx = xAt(currentIdx);
+      const isForecast = currentIdx >= FREIGHT_DATES.length;
+
+      if (cursorLine) {
+        cursorLine.setAttribute('x1', cx.toFixed(1));
+        cursorLine.setAttribute('x2', cx.toFixed(1));
+      }
+
+      for (const bar of resBars) {
+        const barIdx = Number(bar.dataset.freightResBar);
+        const isSelected = barIdx === currentIdx;
+        bar.setAttribute('fill-opacity', isSelected ? '1' : '0.72');
+        bar.setAttribute('stroke', isSelected ? 'var(--ink-primary)' : 'none');
+        bar.setAttribute('stroke-width', isSelected ? '1' : '0');
+      }
+
+      if (!isForecast) {
+        const date = FREIGHT_DATES[currentIdx];
+        const total = FREIGHT_TEU_TOTAL[currentIdx];
+        const imp = FREIGHT_TEU_IMPORT[currentIdx];
+        const exp = FREIGHT_TEU_EXPORT[currentIdx];
+        const net = FREIGHT_TEU_NET[currentIdx];
+        const trend = FREIGHT_DECOMPOSITION_TREND[currentIdx];
+        const seasonal = FREIGHT_SEASONAL_PROFILE[currentIdx % 12];
+        const residual = FREIGHT_DECOMPOSITION_RESIDUAL[currentIdx];
+
+        if (cursorDot) {
+          cursorDot.setAttribute('cx', cx.toFixed(1));
+          cursorDot.setAttribute('cy', yTeu(total).toFixed(1));
+          cursorDot.setAttribute('stroke', 'var(--viz-focal)');
+        }
+        if (scrubberLabel)
+          scrubberLabel.textContent = `${date} (Observed month ${currentIdx + 1} of ${FREIGHT_DATES.length})`;
+        if (readoutDate) readoutDate.textContent = date;
+        if (readoutTotal) readoutTotal.textContent = `${total.toFixed(1)}k`;
+        if (readoutBalance) {
+          readoutBalance.textContent = `${imp.toFixed(1)}k / ${exp.toFixed(1)}k (${net >= 0 ? '+' : ''}${net.toFixed(1)}k)`;
+        }
+        if (readoutTrend)
+          readoutTrend.textContent = trend === null ? 'Edge window' : `${trend.toFixed(1)}k`;
+        if (readoutSeasonal)
+          readoutSeasonal.textContent = `${seasonal >= 0 ? '+' : ''}${seasonal.toFixed(1)}k`;
+        if (readoutResidual) {
+          readoutResidual.textContent =
+            residual === null
+              ? 'Edge window'
+              : `${residual >= 0 ? '+' : ''}${residual.toFixed(2)}k`;
+        }
+        if (readoutNote) {
+          readoutNote.textContent =
+            presetDetail ||
+            SHOCK_NOTES[date] ||
+            `${date}: ${total.toFixed(1)}k aggregate TEUs across 4 Canadian ports (${imp.toFixed(1)}k import vs ${exp.toFixed(1)}k export).`;
+        }
+      } else {
+        const fIdx = currentIdx - FREIGHT_DATES.length;
+        const fPt = FREIGHT_FORECAST[fIdx];
+        const seasonal = FREIGHT_SEASONAL_PROFILE[(9 + fIdx) % 12];
+        if (cursorDot) {
+          cursorDot.setAttribute('cx', cx.toFixed(1));
+          cursorDot.setAttribute('cy', yTeu(fPt.point).toFixed(1));
+          cursorDot.setAttribute('stroke', 'var(--viz-series-3)');
+        }
+        if (scrubberLabel)
+          scrubberLabel.textContent = `${fPt.date} (Holt-Winters forecast +${fPt.horizon} mo)`;
+        if (readoutDate) readoutDate.textContent = fPt.date;
+        if (readoutTotal) readoutTotal.textContent = `${fPt.point.toFixed(1)}k (est.)`;
+        if (readoutBalance)
+          readoutBalance.textContent = `80% CI: ${fPt.lo80.toFixed(1)}k to ${fPt.hi80.toFixed(1)}k`;
+        if (readoutTrend) readoutTrend.textContent = 'Damped trend';
+        if (readoutSeasonal)
+          readoutSeasonal.textContent = `${seasonal >= 0 ? '+' : ''}${seasonal.toFixed(1)}k`;
+        if (readoutResidual) readoutResidual.textContent = 'Forecast';
+        if (readoutNote) {
+          readoutNote.textContent = `Holt-Winters forecast horizon +${fPt.horizon} (${fPt.date}): ${fPt.point.toFixed(2)}k TEUs (80% CI ${fPt.lo80.toFixed(1)}k to ${fPt.hi80.toFixed(1)}k; 95% CI ${fPt.lo95.toFixed(1)}k to ${fPt.hi95.toFixed(1)}k).`;
+        }
+      }
+    };
+
+    for (const btn of presetBtns) {
+      btn.addEventListener('click', () => {
+        const preset = FREIGHT_SHOCK_PRESETS.find((p) => p.id === btn.dataset.freightPreset);
+        if (!preset) return;
+        activePresetId = preset.id;
+        updatePresetStyles();
+        if (windowRect) {
+          if (preset.id === 'full') {
+            windowRect.classList.add('hidden');
+          } else {
+            const x1 = xAt(preset.windowStart);
+            const x2 = xAt(preset.windowEnd);
+            windowRect.setAttribute('x', x1.toFixed(1));
+            windowRect.setAttribute('width', Math.max(8, x2 - x1).toFixed(1));
+            windowRect.classList.remove('hidden');
+          }
+        }
+        renderScrubber(preset.index, preset.detail);
+      });
+    }
+
+    for (const btn of layerBtns) {
+      btn.addEventListener('click', () => {
+        const layerKey = btn.dataset.freightLayer;
+        if (!layerKey) return;
+        const nextVal = !activeLayers[layerKey];
+        activeLayers[layerKey] = nextVal;
+        btn.setAttribute('aria-pressed', String(nextVal));
+        btn.classList.toggle('border-accent-primary', nextVal);
+        btn.classList.toggle('bg-accent-soft', nextVal);
+        btn.classList.toggle('font-medium', nextVal);
+        btn.classList.toggle('text-ink-primary', nextVal);
+        btn.classList.toggle('border-rule-hairline', !nextVal);
+        btn.classList.toggle('bg-transparent', !nextVal);
+        btn.classList.toggle('text-ink-secondary', !nextVal);
+
+        const group = root.querySelector<SVGGElement>(`[data-freight-svg-layer="${layerKey}"]`);
+        group?.classList.toggle('hidden', !nextVal);
+        renderScrubber(currentIdx);
+      });
+    }
+
+    scrubber?.addEventListener('input', () => {
+      activePresetId = null;
+      updatePresetStyles();
+      windowRect?.classList.add('hidden');
+      renderScrubber(Number(scrubber.value));
+    });
+
+    svg?.addEventListener('click', (event) => {
+      const rect = svg.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const svgX = ((event.clientX - rect.left) / rect.width) * CHART_W;
+      const frac = Math.max(0, Math.min(1, (svgX - PAD_L) / PLOT_W));
+      const idx = Math.round(frac * (TOTAL_SLOTS - 1));
+      activePresetId = null;
+      updatePresetStyles();
+      windowRect?.classList.add('hidden');
+      renderScrubber(idx);
+    });
+
+    // Tab 2: 4x12 Heatmap
+    const heatModeBtns = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-freight-heat-mode]'),
+    );
+    const cellGroups = Array.from(root.querySelectorAll<SVGGElement>('[data-freight-cell]'));
+    const cellDetail = root.querySelector<HTMLElement>('[data-freight-cell-detail]');
+    let heatMode: 'dollars' | 'index' = 'dollars';
+    let selectedRow = 0;
+    let selectedCol = 7;
+
+    const updateCellReadout = (r: number, c: number): void => {
+      selectedRow = r;
+      selectedCol = c;
+      const corridor = FREIGHT_MARINE_HEATMAP[r];
+      if (!corridor || !cellDetail) return;
+      const month = FREIGHT_HEATMAP_MONTHS[c];
+      const valM = corridor.byMonthM[c];
+      const idxPct = corridor.seasonalIndexPct[c];
+      const sign = idxPct >= 0 ? '+' : '';
+      cellDetail.textContent = `${corridor.name} · ${month}: $${valM.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}M CAD monthly mean (${sign}${idxPct.toFixed(2)}% vs $${corridor.meanMonthlyM.toLocaleString('en-US')}M corridor mean)`;
+    };
+
+    const renderHeatmap = (): void => {
+      for (const btn of heatModeBtns) {
+        const on = btn.dataset.freightHeatMode === heatMode;
+        btn.setAttribute('aria-pressed', String(on));
+        btn.classList.toggle('border-accent-primary', on);
+        btn.classList.toggle('bg-accent-soft', on);
+        btn.classList.toggle('font-medium', on);
+        btn.classList.toggle('text-ink-primary', on);
+        btn.classList.toggle('border-rule-hairline', !on);
+        btn.classList.toggle('bg-transparent', !on);
+        btn.classList.toggle('text-ink-secondary', !on);
+      }
+
+      FREIGHT_MARINE_HEATMAP.forEach((corridor, r) => {
+        corridor.byMonthM.forEach((valM, c) => {
+          const key = `${r}-${c}`;
+          const rect = root.querySelector<SVGRectElement>(`[data-freight-cell-rect="${key}"]`);
+          const txt = root.querySelector<SVGTextElement>(`[data-freight-cell-text="${key}"]`);
+          const idxPct = corridor.seasonalIndexPct[c];
+
+          if (rect) {
+            if (heatMode === 'dollars') {
+              const ratio = Math.max(0, Math.min(1, valM / HM_MAX_DOLLARS));
+              rect.setAttribute('fill', 'var(--viz-focal)');
+              rect.setAttribute('fill-opacity', (0.06 + ratio * 0.34).toFixed(2));
+            } else {
+              const mag = Math.min(1, Math.abs(idxPct) / 22.5);
+              rect.setAttribute('fill', idxPct >= 0 ? 'var(--viz-focal)' : 'var(--viz-series-2)');
+              rect.setAttribute('fill-opacity', (0.07 + mag * 0.33).toFixed(2));
+            }
+            const isSel = r === selectedRow && c === selectedCol;
+            rect.setAttribute('stroke', isSel ? 'var(--rule-strong)' : 'var(--rule-hairline)');
+            rect.setAttribute('stroke-width', isSel ? '1.8' : '1');
+          }
+
+          const cellGroup = root.querySelector<SVGGElement>(`[data-freight-cell="${key}"]`);
+          if (txt) {
+            const sign = idxPct >= 0 ? '+' : '';
+            const visibleLabel =
+              heatMode === 'dollars' ? formatCompactDollars(valM) : `${sign}${idxPct.toFixed(0)}%`;
+            txt.textContent = visibleLabel;
+            if (cellGroup) {
+              cellGroup.setAttribute(
+                'aria-label',
+                `${visibleLabel} (${corridor.name}, ${FREIGHT_HEATMAP_MONTHS[c]}, $${valM.toLocaleString('en-US')}M, ${sign}${idxPct.toFixed(1)}% vs mean)`,
+              );
+            }
+          }
+        });
+      });
+
+      updateCellReadout(selectedRow, selectedCol);
+    };
+
+    for (const btn of heatModeBtns) {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.freightHeatMode;
+        if (mode === 'dollars' || mode === 'index') {
+          heatMode = mode;
+          renderHeatmap();
+        }
+      });
+    }
+
+    for (const cell of cellGroups) {
+      const [rStr, cStr] = (cell.dataset.freightCell ?? '0-0').split('-');
+      const r = Number(rStr);
+      const c = Number(cStr);
+      const select = (): void => {
+        selectedRow = r;
+        selectedCol = c;
+        renderHeatmap();
+      };
+      cell.addEventListener('click', select);
+      cell.addEventListener('mouseenter', select);
+      cell.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          select();
+        }
+      });
+    }
+
+    renderScrubber(currentIdx, FREIGHT_SHOCK_PRESETS[0].detail);
+    renderHeatmap();
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-freight-lab]')) {
+    initFreightLab(root);
+  }
+</script>

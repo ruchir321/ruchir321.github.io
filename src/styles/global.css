@@ -29,6 +29,12 @@
   --color-ink-on-accent: var(--ink-on-accent);
   --color-ring-focus: var(--ring-focus);
 
+  --color-viz-focal: var(--viz-focal);
+  --color-viz-series-2: var(--viz-series-2);
+  --color-viz-series-3: var(--viz-series-3);
+  --color-viz-series-4: var(--viz-series-4);
+  --color-viz-grid: var(--viz-grid);
+
   --font-display: 'Newsreader Variable', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
@@ -108,9 +114,36 @@
   }
 }
 
+.editorial-dialog {
+  transition:
+    opacity var(--duration-base) var(--ease-editorial),
+    transform var(--duration-base) var(--ease-editorial),
+    overlay var(--duration-base) var(--ease-editorial) allow-discrete,
+    display var(--duration-base) var(--ease-editorial) allow-discrete;
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.editorial-dialog[open] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@starting-style {
+  .editorial-dialog[open] {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
 .editorial-dialog::backdrop {
   background-color: color-mix(in srgb, var(--bg-canvas) 82%, transparent);
   backdrop-filter: blur(2px);
+}
+
+.specimen-frame {
+  border-top: 2px solid var(--rule-strong);
+  border-bottom: 2px solid var(--rule-strong);
 }
 
 @media print {
