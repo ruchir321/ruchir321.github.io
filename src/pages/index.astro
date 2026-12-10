@@ -2,48 +2,25 @@
 import { Picture } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import portraitImage from '../assets/images/portrait.jpeg';
-import HeroManifoldCanvas from '../components/interactive/HeroManifoldCanvas.astro';
-import ProjectPreviewDialog, {
-  type ProjectPreviewItem,
-} from '../components/interactive/ProjectPreviewDialog.astro';
 import Button from '../components/primitives/Button.astro';
-import EditorialList from '../components/primitives/EditorialList.astro';
 import EditorialRow from '../components/primitives/EditorialRow.astro';
-import ProjectSpecimen from '../components/primitives/ProjectSpecimen.astro';
 import SectionHeader from '../components/primitives/SectionHeader.astro';
 import {
   HOME_BACKGROUND,
   HOME_CTA,
   HOME_HERO,
-  HOME_INTERACTIVE_LABS,
   HOME_SELECTED_WORK,
   INTERACTIVE_LAB_IDS,
 } from '../data/home';
 import { RESUME } from '../data/resume';
 import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { compareProjectPeriodsDesc, formatProjectPeriod } from '../utils/period';
+import { formatProjectPeriod } from '../utils/period';
 
-const allProjects = (await getCollection('projects', ({ data }) => !data.draft)).sort((a, b) =>
-  compareProjectPeriodsDesc(a.data, b.data),
+const allProjects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
 );
 const featuredProjects = allProjects.filter((project) => project.data.featured).slice(0, 3);
-
-const previewItems: ProjectPreviewItem[] = featuredProjects.map((project) => ({
-  id: project.id,
-  title: project.data.title,
-  period: formatProjectPeriod(project.data.periodStart, project.data.periodEnd),
-  role: project.data.byline ?? project.data.role,
-  summary: project.data.summary,
-  impact: project.data.impact,
-  stack: project.data.stack,
-  domains: project.data.domains,
-  metrics: project.data.metrics,
-  href: `/projects/${project.id}/`,
-  repoUrl: project.data.repoUrl,
-  demoUrl: project.data.demoUrl,
-  demoLabel: project.data.demoUrl?.endsWith('.pdf') ? 'Read paper (PDF)' : 'Open live demo',
-}));
 
 const linkedInProfile = RESUME.basics.profiles.find((p) => p.network === 'LinkedIn');
 const githubUrl =
@@ -94,97 +71,117 @@ const homeJsonLd = [
 ];
 ---
 
-<BaseLayout title={SITE.title} description={SITE.description} jsonLd={homeJsonLd}>
-  {/* Editorial Hero with 3D Archival Specimen */}
-  <section class="grid items-start gap-8 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.92fr)] lg:gap-10">
-    <div class="space-y-4">
-      <p class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.1em] text-ink-muted">
+<BaseLayout
+  title={SITE.title}
+  description={SITE.description}
+  containerSize="wide"
+  jsonLd={homeJsonLd}
+>
+  {/* Editorial Hero with Profile & Proof Dossier */}
+  <section class="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.14fr)_minmax(0,0.98fr)] lg:gap-12">
+    <div class="min-w-0 space-y-5">
+      <p class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.11em] text-ink-muted">
         {HOME_HERO.eyebrow}
       </p>
-      <h1 class="font-display text-4xl leading-[1.08] font-medium tracking-[-0.025em] text-ink-primary sm:text-[2.75rem]">
+      <h1 class="font-display text-4xl leading-[1.08] font-medium tracking-[-0.025em] text-ink-primary sm:text-[2.85rem]">
         {HOME_HERO.headlinePrefix}{' '}
         <em class="italic text-accent-primary">{HOME_HERO.headlineEmphasis}</em>
       </h1>
       <p class="max-w-xl text-base leading-relaxed text-ink-secondary">{HOME_HERO.pitch}</p>
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-2.5 pt-1">
-        {HOME_HERO.actions.map((action, index) =>
-          action.variant === 'primary' ? (
-            <Button
-              href={action.href}
-              variant={index === 0 ? 'primary' : 'secondary'}
-              size="md"
-              download={action.download}
-            >
-              {action.label}
-            </Button>
-          ) : (
-            <a
-              href={action.href}
-              download={action.download}
-              class="inline-flex min-h-10 items-center text-sm font-medium text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
-            >
-              {action.label}
-            </a>
-          ),
-        )}
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        {HOME_HERO.actions.map((action) => (
+          <Button
+            href={action.href}
+            variant={action.variant}
+            size="md"
+            download={action.download}
+            class="min-h-11"
+          >
+            {action.label}
+          </Button>
+        ))}
       </div>
+    </div>
 
-      {/* Compact portrait + direct availability line */}
-      <div class="flex items-center gap-3.5 border-t border-rule-hairline pt-4">
+    {/* Right Column: Editorial Profile & Proof Dossier (open booktabs rules) */}
+    <aside
+      aria-label="Profile and verified impact"
+      class="min-w-0 border-t-2 border-rule-strong border-b-2 border-b-rule-strong py-5"
+    >
+      <div class="flex items-start gap-4 sm:gap-5">
         <Picture
           src={portraitImage}
           formats={['avif', 'webp']}
           densities={[1, 2]}
-          width={64}
-          height={64}
+          width={120}
+          height={120}
           alt="Portrait of Ruchir Attri"
           loading="eager"
           fetchpriority="high"
-          class="h-14 w-14 shrink-0 border border-rule-hairline object-cover"
+          pictureAttributes={{ class: 'shrink-0' }}
+          class="h-28 w-28 border border-rule-hairline object-cover sm:h-[7.5rem] sm:w-[7.5rem]"
         />
-        <div class="min-w-0 space-y-1 text-sm">
-          <p class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+        <div class="min-w-0 flex-1 space-y-1">
+          <p class="font-display text-2xl leading-tight font-medium tracking-[-0.015em] text-ink-primary">
+            {SITE.name}
+          </p>
+          <p class="font-mono text-xs leading-relaxed text-ink-muted">
             {SITE.location} &middot; Open to AI &amp; ML roles across Canada
           </p>
-          <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-sm">
+          <div class="pt-0.5">
             <a
               href={`mailto:${SITE.email}`}
-              class="font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover"
+              class="inline-flex min-h-11 max-w-full items-center break-all font-mono text-xs font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus sm:min-h-8"
             >
-              Email
+              {SITE.email}
             </a>
-            {linkedInProfile && (
-              <a
-                href={linkedInProfile.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
-              >
-                LinkedIn
-              </a>
-            )}
-            {githubUrl && (
-              <a
-                href={githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
-              >
-                GitHub
-              </a>
-            )}
+            <div class="flex flex-wrap items-center gap-x-4">
+              {linkedInProfile && (
+                <a
+                  href={linkedInProfile.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex min-h-11 items-center text-sm text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus sm:min-h-8"
+                >
+                  LinkedIn
+                </a>
+              )}
+              {githubUrl && (
+                <a
+                  href={githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex min-h-11 items-center text-sm text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus sm:min-h-8"
+                >
+                  GitHub
+                </a>
+              )}
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <HeroManifoldCanvas class="w-full" />
+      <dl class="mt-4 divide-y divide-rule-hairline border-t border-rule-hairline pt-1">
+        {HOME_HERO.proofLedger.map((item) => (
+          <div class="grid grid-cols-1 gap-0.5 py-2.5 sm:grid-cols-[9.75rem_minmax(0,1fr)] sm:items-baseline sm:gap-3">
+            <dt class="font-mono text-xs font-medium uppercase tracking-[0.08em] text-ink-muted">
+              {item.organization}
+            </dt>
+            <dd class="text-sm leading-snug text-ink-secondary">
+              <span class="font-medium text-ink-primary">{item.highlight}</span>
+              <span class="text-ink-muted"> &middot; </span>
+              <span>{item.detail}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </aside>
   </section>
 
-  {/* Selected Work: 3-column open-rule editorial grid */}
+  {/* 01 Selected Work: symmetric 3-column open-rule editorial grid */}
   <section
     id="selected-work"
-    class="mt-10 scroll-mt-24 space-y-5"
+    class="mt-16 scroll-mt-24 space-y-6 sm:mt-20"
     aria-labelledby="selected-work-heading"
   >
     <SectionHeader
@@ -196,7 +193,7 @@ const homeJsonLd = [
       actionHref="/projects/"
     />
 
-    <div class="grid grid-cols-1 divide-y divide-rule-hairline border-t-2 border-rule-strong border-b-2 border-b-rule-strong md:grid-cols-3 md:divide-x md:divide-y-0">
+    <div class="grid grid-cols-1 divide-y divide-rule-hairline border-t-2 border-rule-strong border-b border-b-rule-strong md:grid-cols-3 md:gap-x-10 md:divide-y-0">
       {featuredProjects.map((project, index) => {
         const primaryMetric = project.data.metrics[0];
         const hasInteractiveLab = INTERACTIVE_LAB_IDS.has(project.id);
@@ -207,12 +204,13 @@ const homeJsonLd = [
         return (
           <article
             class:list={[
-              'flex flex-col justify-between gap-4 py-5 md:py-5',
-              index === 0 ? 'md:pr-6' : index === 1 ? 'md:px-6' : 'md:pl-6',
+              'relative flex min-w-0 flex-col justify-between gap-5 py-6',
+              index > 0 &&
+                'md:before:absolute md:before:inset-y-0 md:before:-left-5 md:before:w-px md:before:bg-rule-hairline',
             ]}
           >
-            <div class="space-y-2.5">
-              <div class="flex items-baseline justify-between gap-2">
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
                 <p class="font-mono text-xs tracking-[0.06em] text-ink-muted tabular-nums">
                   {formatProjectPeriod(project.data.periodStart, project.data.periodEnd)}
                 </p>
@@ -228,6 +226,17 @@ const homeJsonLd = [
                 )}
               </div>
 
+              {primaryMetric && (
+                <div class="pt-0.5">
+                  <p class="font-display text-2xl leading-tight font-medium tracking-[-0.015em] text-accent-primary tabular-nums sm:text-[1.65rem]">
+                    {primaryMetric.value}
+                  </p>
+                  <p class="mt-0.5 font-mono text-[0.7rem] uppercase tracking-[0.09em] text-ink-muted">
+                    {primaryMetric.label}
+                  </p>
+                </div>
+              )}
+
               <h3 class="font-display text-xl leading-snug font-medium tracking-[-0.012em] text-ink-primary">
                 <a
                   href={`/projects/${project.id}/`}
@@ -237,41 +246,17 @@ const homeJsonLd = [
                 </a>
               </h3>
 
-              <ProjectSpecimen projectId={project.id} />
-
-              <p class="line-clamp-3 text-sm leading-relaxed text-ink-secondary">
-                {project.data.summary}
-              </p>
+              <p class="text-sm leading-relaxed text-ink-secondary">{project.data.summary}</p>
             </div>
 
-            <div class="space-y-3 pt-1">
-              {primaryMetric && (
-                <div class="border-t border-rule-hairline pt-2.5">
-                  <p class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
-                    {primaryMetric.label}
-                  </p>
-                  <p class="font-display text-lg font-medium text-accent-primary tabular-nums">
-                    {primaryMetric.value}
-                  </p>
-                </div>
-              )}
-
-              <div class="flex flex-wrap items-center justify-between gap-3 border-t border-rule-hairline pt-2.5 text-sm">
-                <button
-                  type="button"
-                  data-project-preview={project.id}
-                  class="inline-flex min-h-9 cursor-pointer items-center font-mono text-xs font-medium text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-                >
-                  Quick peek
-                </button>
-                <a
-                  href={`/projects/${project.id}/`}
-                  class="inline-flex min-h-9 items-center gap-1 font-medium text-accent-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover"
-                >
-                  <span>Case study</span>
-                  <span aria-hidden="true">&rarr;</span>
-                </a>
-              </div>
+            <div class="border-t border-rule-hairline pt-3">
+              <a
+                href={`/projects/${project.id}/`}
+                class="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-accent-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+              >
+                <span>Case study</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
             </div>
           </article>
         );
@@ -279,116 +264,10 @@ const homeJsonLd = [
     </div>
   </section>
 
-  {/* Interactive Browser Labs Quick-Launch Strip */}
-  <section
-    id="interactive-labs"
-    class="mt-10 scroll-mt-24 space-y-5"
-    aria-labelledby="interactive-labs-heading"
-  >
-    <SectionHeader
-      id="interactive-labs-heading"
-      eyebrow={HOME_INTERACTIVE_LABS.eyebrow}
-      title={HOME_INTERACTIVE_LABS.title}
-      description={HOME_INTERACTIVE_LABS.intro}
-      actionLabel="Filter interactive labs"
-      actionHref="/projects/?category=interactive"
-    />
-
-    <ul class="m-0 grid list-none grid-cols-1 border-t-2 border-rule-strong border-b-2 border-b-rule-strong p-0 sm:grid-cols-2 lg:grid-cols-3">
-      {HOME_INTERACTIVE_LABS.items.map((lab, idx) => (
-        <li
-          class:list={[
-            'border-b border-rule-hairline last:border-b-0',
-            idx % 2 === 0 ? 'sm:border-r sm:pr-5' : 'sm:pl-5',
-            idx % 3 === 0
-              ? 'lg:border-r lg:pr-5 lg:pl-0'
-              : idx % 3 === 1
-                ? 'lg:border-r lg:px-5'
-                : 'lg:border-r-0 lg:pr-0 lg:pl-5',
-            idx >= 4 ? 'sm:border-b-0' : '',
-            idx >= 3 ? 'lg:border-b-0' : 'lg:border-b',
-          ]}
-        >
-          <a
-            href={lab.href}
-            class="group flex h-full flex-col justify-between gap-2.5 py-4 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring-focus"
-          >
-            <div class="space-y-1">
-              <p class="font-mono text-[0.7rem] font-medium uppercase tracking-[0.09em] text-viz-series-2">
-                {lab.tag}
-              </p>
-              <h3 class="font-display text-lg leading-snug font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial group-hover:text-accent-primary">
-                {lab.title}
-              </h3>
-              <p class="text-xs leading-relaxed text-ink-secondary">{lab.summary}</p>
-            </div>
-            <span class="inline-flex items-center gap-1 font-mono text-xs font-medium text-accent-primary">
-              <span>Open lab</span>
-              <span
-                aria-hidden="true"
-                class="inline-block transition-transform duration-[var(--duration-fast)] ease-editorial group-hover:translate-x-0.5"
-              >
-                &rarr;
-              </span>
-            </span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  {/* Full-width Next Role / Contact CTA Band (positioned after proof of work) */}
-  <section
-    id="contact"
-    aria-labelledby="contact-cta-heading"
-    class="mt-10 border-l-[3px] border-l-accent-primary bg-accent-soft px-5 py-4 sm:px-6"
-  >
-    <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
-      <div class="space-y-1">
-        <p class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-accent-deep">
-          {HOME_CTA.eyebrow}
-        </p>
-        <h2
-          id="contact-cta-heading"
-          class="font-display text-xl leading-snug font-medium tracking-[-0.012em] text-ink-primary sm:text-[1.35rem]"
-        >
-          {HOME_CTA.title}
-        </h2>
-        <p class="max-w-2xl text-sm leading-relaxed text-ink-secondary">{HOME_CTA.description}</p>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-0.5 text-sm font-medium lg:shrink-0 lg:justify-end">
-        <Button href={`mailto:${SITE.email}`} variant="primary" size="sm">
-          Email Ruchir
-        </Button>
-        {linkedInProfile && (
-          <a
-            href={linkedInProfile.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex min-h-9 items-center text-ink-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
-          >
-            LinkedIn
-          </a>
-        )}
-        {githubUrl && (
-          <a
-            href={githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex min-h-9 items-center text-ink-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
-          >
-            GitHub
-          </a>
-        )}
-      </div>
-    </div>
-  </section>
-
-  {/* Compact Background Snapshot */}
+  {/* 02 Experience & Education (separated chronological groups) */}
   <section
     id="background"
-    class="mt-10 scroll-mt-24 space-y-5"
+    class="mt-16 scroll-mt-24 space-y-6 sm:mt-20"
     aria-labelledby="background-heading"
   >
     <SectionHeader
@@ -400,32 +279,99 @@ const homeJsonLd = [
       actionHref="/resume/"
     />
 
-    <EditorialList ariaLabel="Experience and education">
-      {HOME_BACKGROUND.experience.map((item) => (
-        <EditorialRow
-          dense={true}
-          title={`${item.role}, ${item.organization}`}
-          titleAs="h3"
-          description={item.summary}
-          trailing={item.location}
+    <div class="space-y-8">
+      <div class="space-y-2">
+        <h3 class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink-muted">
+          Experience
+        </h3>
+        <ul
+          aria-label="Work experience"
+          class="m-0 list-none border-t-2 border-rule-strong border-b border-b-rule-hairline p-0"
         >
-          <Fragment slot="meta">{item.period}</Fragment>
-        </EditorialRow>
-      ))}
+          {HOME_BACKGROUND.experience.map((item) => (
+            <EditorialRow
+              dense={true}
+              title={`${item.role}, ${item.organization}`}
+              titleAs="h4"
+              description={item.summary}
+              trailing={item.location}
+            >
+              <Fragment slot="meta">{item.period}</Fragment>
+            </EditorialRow>
+          ))}
+        </ul>
+      </div>
 
-      {HOME_BACKGROUND.education.map((item) => (
-        <EditorialRow
-          dense={true}
-          title={item.degree}
-          titleAs="h3"
-          subtitle={`${item.institution} · GPA ${item.gpa}`}
-          trailing={item.location}
+      <div class="space-y-2">
+        <h3 class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink-muted">
+          Education
+        </h3>
+        <ul
+          aria-label="Education"
+          class="m-0 list-none border-t border-rule-strong border-b-2 border-b-rule-strong p-0"
         >
-          <Fragment slot="meta">{item.period}</Fragment>
-        </EditorialRow>
-      ))}
-    </EditorialList>
+          {HOME_BACKGROUND.education.map((item) => (
+            <EditorialRow
+              dense={true}
+              title={item.degree}
+              titleAs="h4"
+              subtitle={`${item.institution} · GPA ${item.gpa}`}
+              description={item.summary}
+              trailing={item.location}
+            >
+              <Fragment slot="meta">{item.period}</Fragment>
+            </EditorialRow>
+          ))}
+        </ul>
+      </div>
+    </div>
   </section>
 
-  <ProjectPreviewDialog projects={previewItems} />
+  {/* Closing Contact CTA */}
+  <section
+    id="contact"
+    aria-labelledby="contact-cta-heading"
+    class="mt-16 border-l-[3px] border-l-accent-primary bg-accent-soft px-5 py-5 sm:mt-20 sm:px-6"
+  >
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+      <div class="space-y-1.5">
+        <p class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-accent-deep">
+          {HOME_CTA.eyebrow}
+        </p>
+        <h2
+          id="contact-cta-heading"
+          class="font-display text-xl leading-snug font-medium tracking-[-0.012em] text-ink-primary sm:text-[1.4rem]"
+        >
+          {HOME_CTA.title}
+        </h2>
+        <p class="max-w-2xl text-sm leading-relaxed text-ink-secondary">{HOME_CTA.description}</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium lg:shrink-0 lg:justify-end">
+        <Button href={`mailto:${SITE.email}`} variant="primary" size="md" class="min-h-11">
+          Email Ruchir
+        </Button>
+        {linkedInProfile && (
+          <a
+            href={linkedInProfile.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-11 items-center text-ink-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            LinkedIn
+          </a>
+        )}
+        {githubUrl && (
+          <a
+            href={githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-11 items-center text-ink-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            GitHub
+          </a>
+        )}
+      </div>
+    </div>
+  </section>
 </BaseLayout>

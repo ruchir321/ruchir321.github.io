@@ -1,21 +1,17 @@
 ---
 import { getCollection } from 'astro:content';
-import ProjectPreviewDialog, {
-  type ProjectPreviewItem,
-} from '../../components/interactive/ProjectPreviewDialog.astro';
-import ProjectSpecimen from '../../components/primitives/ProjectSpecimen.astro';
 import { INTERACTIVE_LAB_IDS, PROJECTS_PAGE } from '../../data/home';
 import { SITE } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { compareProjectPeriodsDesc, formatProjectPeriod } from '../../utils/period';
+import { formatProjectPeriod } from '../../utils/period';
 
-const allProjects = (await getCollection('projects', ({ data }) => !data.draft)).sort((a, b) =>
-  compareProjectPeriodsDesc(a.data, b.data),
+const allProjects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
 );
 
 function getCategoryKeys(entry: (typeof allProjects)[number]): string[] {
   const keys = new Set<string>(['all']);
-  if (entry.data.tier === 'flagship') {
+  if (entry.data.featured) {
     keys.add('featured');
   }
   if (INTERACTIVE_LAB_IDS.has(entry.id)) {
@@ -53,14 +49,14 @@ const enrichedProjects = allProjects.map((project) => ({
 const filters = [
   { id: 'all', label: 'All', count: enrichedProjects.length },
   {
+    id: 'featured',
+    label: 'Featured',
+    count: enrichedProjects.filter((p) => p.categories.includes('featured')).length,
+  },
+  {
     id: 'interactive',
     label: 'Interactive Labs',
     count: enrichedProjects.filter((p) => p.categories.includes('interactive')).length,
-  },
-  {
-    id: 'featured',
-    label: 'Featured builds',
-    count: enrichedProjects.filter((p) => p.categories.includes('featured')).length,
   },
   {
     id: 'ai',
@@ -79,21 +75,8 @@ const filters = [
   },
 ];
 
-const previewItems: ProjectPreviewItem[] = enrichedProjects.map(({ project, period }) => ({
-  id: project.id,
-  title: project.data.title,
-  period,
-  role: project.data.byline ?? project.data.role,
-  summary: project.data.summary,
-  impact: project.data.impact,
-  stack: project.data.stack,
-  domains: project.data.domains,
-  metrics: project.data.metrics,
-  href: `/projects/${project.id}/`,
-  repoUrl: project.data.repoUrl,
-  demoUrl: project.data.demoUrl,
-  demoLabel: project.data.demoUrl?.endsWith('.pdf') ? 'Read paper (PDF)' : 'Open live demo',
-}));
+const totalCount = enrichedProjects.length;
+const lastDesktopRowStart = totalCount % 2 === 0 ? totalCount - 2 : totalCount - 1;
 
 const githubUrl = SITE.socials.find((s) => s.label === 'GitHub')?.href;
 
@@ -124,7 +107,7 @@ const projectsJsonLd = {
   <nav
     aria-label="Filter projects by category"
     data-project-filters=""
-    class="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-rule-hairline pb-3"
+    class="mt-7 flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-rule-hairline pb-2"
   >
     {filters.map((filter, idx) => (
       <button
@@ -132,7 +115,7 @@ const projectsJsonLd = {
         data-filter-btn={filter.id}
         aria-pressed={idx === 0 ? 'true' : 'false'}
         class:list={[
-          'inline-flex min-h-9 cursor-pointer items-baseline gap-1.5 border-b-2 pb-1 text-sm transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
+          'inline-flex min-h-11 cursor-pointer items-center gap-1.5 border-b-2 text-sm transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
           idx === 0
             ? 'border-accent-primary font-medium text-ink-primary'
             : 'border-transparent text-ink-secondary hover:text-ink-primary',
@@ -148,7 +131,7 @@ const projectsJsonLd = {
     Showing all {enrichedProjects.length} projects.
   </p>
 
-  {/* Compact 2-column editorial grid on desktop */}
+  {/* 2-column open-rule editorial grid on desktop */}
   <section class="mt-6" aria-label="Project list">
     <div
       data-project-grid=""
@@ -158,30 +141,48 @@ const projectsJsonLd = {
         ({ project, period, categories, hasInteractiveLab, hasLiveDemo }, idx) => {
           const primaryMetric = project.data.metrics[0];
           const isLeftCol = idx % 2 === 0;
+          const hasRightSibling = isLeftCol && idx + 1 < totalCount;
+          const isLastMobile = idx === totalCount - 1;
+          const isInLastDesktopRow = idx >= lastDesktopRowStart;
+
           return (
             <article
               data-project-card=""
               data-categories={categories.join(' ')}
               class:list={[
-                'flex flex-col justify-between gap-4 border-b border-rule-hairline py-5',
-                isLeftCol ? 'md:border-r md:pr-6' : 'md:pl-6',
+                'flex min-w-0 flex-col justify-between gap-5 py-6',
+                !isLastMobile && 'border-b border-rule-hairline',
+                isInLastDesktopRow && 'md:border-b-0',
+                hasRightSibling && 'md:border-r md:border-r-rule-hairline',
+                isLeftCol ? 'md:pr-6' : 'md:pl-6',
               ]}
             >
-              <div class="space-y-2.5">
+              <div class="space-y-3">
                 <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                   <p class="font-mono text-xs tracking-[0.04em] text-ink-muted tabular-nums">
                     {period}
                   </p>
                   <div class="flex items-baseline gap-2 font-mono text-[0.7rem] font-medium uppercase tracking-[0.09em]">
-                    {hasInteractiveLab && <span class="text-accent-primary">Live Lab</span>}
+                    {hasInteractiveLab && <span class="text-accent-primary">Interactive Lab</span>}
                     {hasLiveDemo && <span class="text-viz-series-2">Live Demo</span>}
-                    {project.data.tier === 'flagship' && (
+                    {project.data.featured && (
                       <span class="text-ink-muted">
                         {hasInteractiveLab || hasLiveDemo ? '· ' : ''}Featured
                       </span>
                     )}
                   </div>
                 </div>
+
+                {primaryMetric && (
+                  <div class="pt-0.5">
+                    <p class="font-display text-2xl leading-tight font-medium tracking-[-0.015em] text-accent-primary tabular-nums">
+                      {primaryMetric.value}
+                    </p>
+                    <p class="mt-0.5 font-mono text-[0.7rem] uppercase tracking-[0.09em] text-ink-muted">
+                      {primaryMetric.label}
+                    </p>
+                  </div>
+                )}
 
                 <h2 class="font-display text-xl leading-snug font-medium tracking-[-0.012em] text-ink-primary">
                   <a
@@ -192,11 +193,7 @@ const projectsJsonLd = {
                   </a>
                 </h2>
 
-                <ProjectSpecimen projectId={project.id} />
-
-                <p class="line-clamp-3 text-sm leading-relaxed text-ink-secondary">
-                  {project.data.summary}
-                </p>
+                <p class="text-sm leading-relaxed text-ink-secondary">{project.data.summary}</p>
 
                 <p class="font-mono text-xs leading-relaxed text-ink-muted">
                   {project.data.stack.slice(0, 5).join(', ')}
@@ -204,26 +201,10 @@ const projectsJsonLd = {
                 </p>
               </div>
 
-              <div class="flex flex-wrap items-center justify-between gap-3 border-t border-rule-hairline/70 pt-2.5 text-sm">
-                <div class="flex items-center gap-4">
-                  <button
-                    type="button"
-                    data-project-preview={project.id}
-                    class="inline-flex min-h-9 cursor-pointer items-center font-mono text-xs font-medium text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-                  >
-                    Quick peek
-                  </button>
-                  {primaryMetric && (
-                    <span class="font-mono text-xs text-ink-muted tabular-nums">
-                      {primaryMetric.label}:{' '}
-                      <strong class="font-medium text-ink-primary">{primaryMetric.value}</strong>
-                    </span>
-                  )}
-                </div>
-
+              <div class="border-t border-rule-hairline pt-3">
                 <a
                   href={`/projects/${project.id}/`}
-                  class="inline-flex min-h-9 items-center gap-1 font-medium text-accent-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover"
+                  class="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-accent-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
                 >
                   <span>Case study</span>
                   <span aria-hidden="true">&rarr;</span>
@@ -259,8 +240,6 @@ const projectsJsonLd = {
     </a>
     .
   </p>
-
-  <ProjectPreviewDialog projects={previewItems} />
 </BaseLayout>
 
 <script>
@@ -274,7 +253,7 @@ const projectsJsonLd = {
 
     const applyFilter = (category: string, syncUrl = true) => {
       const target = validIds.has(category) ? category : 'all';
-      let visibleIdx = 0;
+      const visibleCards: HTMLElement[] = [];
 
       for (const card of cards) {
         const cats = (card.dataset.categories ?? '').split(/\s+/);
@@ -282,15 +261,37 @@ const projectsJsonLd = {
         card.classList.toggle('hidden', !matches);
 
         if (matches) {
-          const isLeft = visibleIdx % 2 === 0;
-          card.classList.toggle('md:border-r', isLeft);
-          card.classList.toggle('md:pr-6', isLeft);
-          card.classList.toggle('md:pl-6', !isLeft);
-          visibleIdx += 1;
+          visibleCards.push(card);
         } else {
-          card.classList.remove('md:border-r', 'md:pr-6', 'md:pl-6');
+          card.classList.remove(
+            'border-b',
+            'border-rule-hairline',
+            'md:border-b-0',
+            'md:border-r',
+            'md:border-r-rule-hairline',
+            'md:pr-6',
+            'md:pl-6',
+          );
         }
       }
+
+      const count = visibleCards.length;
+      const lastDesktopRowStart = count % 2 === 0 ? count - 2 : count - 1;
+
+      visibleCards.forEach((card, visibleIdx) => {
+        const isLeft = visibleIdx % 2 === 0;
+        const hasRightSibling = isLeft && visibleIdx + 1 < count;
+        const isLastMobile = visibleIdx === count - 1;
+        const isInLastDesktopRow = visibleIdx >= lastDesktopRowStart;
+
+        card.classList.toggle('border-b', !isLastMobile);
+        card.classList.toggle('border-rule-hairline', !isLastMobile);
+        card.classList.toggle('md:border-b-0', isInLastDesktopRow);
+        card.classList.toggle('md:border-r', hasRightSibling);
+        card.classList.toggle('md:border-r-rule-hairline', hasRightSibling);
+        card.classList.toggle('md:pr-6', isLeft);
+        card.classList.toggle('md:pl-6', !isLeft);
+      });
 
       for (const btn of buttons) {
         const active = btn.dataset.filterBtn === target;
@@ -303,7 +304,7 @@ const projectsJsonLd = {
       }
 
       if (statusEl) {
-        statusEl.textContent = `Showing ${visibleIdx} project${visibleIdx === 1 ? '' : 's'}.`;
+        statusEl.textContent = `Showing ${count} project${count === 1 ? '' : 's'}.`;
       }
 
       if (syncUrl) {
