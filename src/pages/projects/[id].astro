@@ -69,7 +69,7 @@ const projectJsonLd = [
 <BaseLayout
   title={`${entry.data.title} | ${SITE.name}`}
   description={entry.data.summary}
-  containerSize="narrow"
+  containerSize="default"
   jsonLd={projectJsonLd}
   ogType="article"
   publishedTime={publishedIso}
@@ -93,7 +93,9 @@ const projectJsonLd = [
         {metadataLine}
       </p>
 
-      <p class="text-base leading-relaxed text-ink-secondary sm:text-lg">{entry.data.summary}</p>
+      <p class="max-w-[65ch] text-base leading-relaxed text-ink-secondary sm:text-lg">
+        {entry.data.summary}
+      </p>
 
       <div class="flex flex-wrap items-center gap-2.5 pt-1">
         {entry.data.repoUrl && (

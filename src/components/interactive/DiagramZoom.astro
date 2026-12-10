@@ -43,7 +43,13 @@ const uid = `diagram-${Math.random().toString(36).slice(2, 9)}`;
     </button>
   </div>
 
-  <div data-diagram-source="" class="overflow-x-auto py-5">
+  <div
+    data-diagram-source=""
+    tabindex="0"
+    role="region"
+    aria-label={`${title} diagram`}
+    class="overflow-x-auto py-5 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring-focus"
+  >
     <slot />
   </div>
 
@@ -62,15 +68,20 @@ const uid = `diagram-${Math.random().toString(36).slice(2, 9)}`;
   >
     <div class="flex flex-wrap items-start justify-between gap-4 border-b border-rule-hairline px-5 py-4">
       <div class="min-w-0 flex-1 space-y-1">
-        <h2 id={`${uid}-title`} class="font-display text-xl font-medium text-ink-primary">
+        <div
+          id={`${uid}-title`}
+          role="heading"
+          aria-level="2"
+          class="!m-0 !border-b-0 !pb-0 font-display text-xl font-medium leading-tight text-ink-primary"
+        >
           {title}
-        </h2>
-        <p
+        </div>
+        <div
           id={`${uid}-desc`}
-          class={caption ? 'text-xs leading-relaxed text-ink-muted' : 'sr-only'}
+          class={caption ? '!m-0 text-xs leading-relaxed text-ink-muted' : 'sr-only'}
         >
           {caption ?? `Expanded view of ${title}`}
-        </p>
+        </div>
       </div>
 
       <div class="flex shrink-0 flex-wrap items-center gap-1.5">
@@ -132,6 +143,11 @@ const uid = `diagram-${Math.random().toString(36).slice(2, 9)}`;
       class="flex-1 overflow-auto bg-bg-canvas p-6 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring-focus"
     >
       <div data-diagram-stage="" class="mx-auto w-full min-w-[32rem] select-none"></div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-rule-hairline bg-bg-surface px-5 py-2 font-mono text-xs text-ink-muted">
+      <span>Drag to pan · +/-/0 keys · Double-click to zoom</span>
+      <span>Esc to close</span>
     </div>
   </dialog>
 </figure>
@@ -199,10 +215,14 @@ const uid = `diagram-${Math.random().toString(36).slice(2, 9)}`;
       if (!state.baseBox) return;
       const vw = state.baseBox.w / state.scale;
       const vh = state.baseBox.h / state.scale;
-      const maxX = state.baseBox.x + state.baseBox.w - vw;
-      const maxY = state.baseBox.y + state.baseBox.h - vh;
-      state.panX = Math.max(state.baseBox.x, Math.min(maxX, state.panX));
-      state.panY = Math.max(state.baseBox.y, Math.min(maxY, state.panY));
+      const padX = state.scale > MIN_SCALE ? Math.min(20, state.baseBox.w * 0.025) : 0;
+      const padY = state.scale > MIN_SCALE ? Math.min(16, state.baseBox.h * 0.04) : 0;
+      const minX = state.baseBox.x - padX;
+      const minY = state.baseBox.y - padY;
+      const maxX = state.baseBox.x + state.baseBox.w - vw + padX;
+      const maxY = state.baseBox.y + state.baseBox.h - vh + padY;
+      state.panX = Math.max(minX, Math.min(maxX, state.panX));
+      state.panY = Math.max(minY, Math.min(maxY, state.panY));
     };
 
     const syncControlsAndViewBox = (dialog: HTMLDialogElement, state: DiagramDialogState) => {
@@ -356,6 +376,15 @@ const uid = `diagram-${Math.random().toString(36).slice(2, 9)}`;
 
         stage.addEventListener('pointerup', endDrag);
         stage.addEventListener('pointercancel', endDrag);
+        stage.addEventListener('dblclick', () => {
+          const state = activeState.get(dialog);
+          if (!state || !state.svg) return;
+          if (state.scale >= 2) {
+            resetZoom(dialog);
+          } else {
+            applyScale(dialog, state.scale + 0.5);
+          }
+        });
       }
     });
 

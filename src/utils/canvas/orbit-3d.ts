@@ -89,8 +89,18 @@ export function createOrbitController(
   let velPitch = 0;
   let rafId = 0;
   let destroyed = false;
+  let isVisible = true;
+  let isDocumentVisible =
+    typeof document === 'undefined' ? true : document.visibilityState !== 'hidden';
 
   const clamp = (val: number, min: number, max: number) => Math.max(min, Math.min(max, val));
+
+  const stopLoop = () => {
+    if (rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  };
 
   const renderOnce = () => {
     if (!destroyed) {
@@ -99,7 +109,10 @@ export function createOrbitController(
   };
 
   const tick = () => {
-    if (destroyed) return;
+    if (destroyed || !isVisible || !isDocumentVisible) {
+      rafId = 0;
+      return;
+    }
     let moved = false;
 
     if (!dragging) {
@@ -127,7 +140,7 @@ export function createOrbitController(
   };
 
   const ensureLoop = () => {
-    if (!rafId && !destroyed) {
+    if (!rafId && !destroyed && isVisible && isDocumentVisible) {
       rafId = window.requestAnimationFrame(tick);
     }
   };
@@ -200,9 +213,37 @@ export function createOrbitController(
   const onReducedMotionChange = (event: MediaQueryListEvent) => {
     if (event.matches) {
       state.paused = true;
+      stopLoop();
     }
     renderOnce();
   };
+
+  const onVisibilityChange = () => {
+    isDocumentVisible = document.visibilityState !== 'hidden';
+    if (isVisible && isDocumentVisible && !state.paused) {
+      ensureLoop();
+    } else if (!isDocumentVisible) {
+      stopLoop();
+    }
+  };
+
+  let intersectionObserver: IntersectionObserver | null = null;
+  if (typeof IntersectionObserver !== 'undefined') {
+    intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        if (!entry) return;
+        isVisible = entry.isIntersecting;
+        if (isVisible && isDocumentVisible && !state.paused) {
+          ensureLoop();
+        } else if (!isVisible) {
+          stopLoop();
+        }
+      },
+      { threshold: 0 },
+    );
+    intersectionObserver.observe(canvas);
+  }
 
   canvas.addEventListener('pointerdown', onPointerDown);
   canvas.addEventListener('pointermove', onPointerMove);
@@ -210,6 +251,7 @@ export function createOrbitController(
   canvas.addEventListener('pointercancel', onPointerUp);
   canvas.addEventListener('keydown', onKeyDown);
   mq.addEventListener('change', onReducedMotionChange);
+  document.addEventListener('visibilitychange', onVisibilityChange);
 
   renderOnce();
   if (!state.paused) {
@@ -221,7 +263,9 @@ export function createOrbitController(
     setPaused(paused: boolean) {
       state.paused = paused;
       renderOnce();
-      if (!paused) {
+      if (paused) {
+        stopLoop();
+      } else {
         ensureLoop();
       }
     },
@@ -235,16 +279,16 @@ export function createOrbitController(
     },
     destroy() {
       destroyed = true;
-      if (rafId) {
-        window.cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
+      stopLoop();
+      intersectionObserver?.disconnect();
+      intersectionObserver = null;
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerup', onPointerUp);
       canvas.removeEventListener('pointercancel', onPointerUp);
       canvas.removeEventListener('keydown', onKeyDown);
       mq.removeEventListener('change', onReducedMotionChange);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     },
   };
 }

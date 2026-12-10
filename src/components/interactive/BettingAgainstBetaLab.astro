@@ -58,7 +58,7 @@ const neutralWeight = (
       aria-controls="bab-panel-sml"
       tabindex="0"
       data-bab-tab="sml"
-      class="min-h-11 cursor-pointer border-b-2 border-accent-primary px-3.5 py-2 font-mono text-xs font-medium uppercase tracking-[0.06em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      class="min-h-11 cursor-pointer whitespace-nowrap border-b-2 border-accent-primary px-3 py-2 font-mono text-xs font-medium uppercase tracking-[0.06em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
     >
       1. Empirical SML &amp; Quintiles
     </button>
@@ -70,9 +70,9 @@ const neutralWeight = (
       aria-controls="bab-panel-regimes"
       tabindex="-1"
       data-bab-tab="regimes"
-      class="min-h-11 cursor-pointer border-b-2 border-transparent px-3.5 py-2 font-mono text-xs uppercase tracking-[0.06em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      class="min-h-11 cursor-pointer whitespace-nowrap border-b-2 border-transparent px-3 py-2 font-mono text-xs uppercase tracking-[0.06em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
     >
-      2. FF3 Attribution &amp; 1930-2023 Regimes
+      2. FF3 Attribution &amp; Regimes
     </button>
     <button
       type="button"
@@ -82,9 +82,9 @@ const neutralWeight = (
       aria-controls="bab-panel-sim"
       tabindex="-1"
       data-bab-tab="sim"
-      class="min-h-11 cursor-pointer border-b-2 border-transparent px-3.5 py-2 font-mono text-xs uppercase tracking-[0.06em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      class="min-h-11 cursor-pointer whitespace-nowrap border-b-2 border-transparent px-3 py-2 font-mono text-xs uppercase tracking-[0.06em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
     >
-      3. Leverage Constraint &amp; Weighting
+      3. Leverage &amp; Weighting
     </button>
   </div>
 
@@ -96,7 +96,7 @@ const neutralWeight = (
     data-bab-panel="sml"
     class="space-y-5 pt-5"
   >
-    <div class="flex flex-col gap-3 border-b border-rule-hairline pb-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex flex-col gap-3 border-b border-rule-hairline pb-4 lg:flex-row lg:items-end lg:justify-between">
       <div class="space-y-1">
         <span class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
           Factor model view
@@ -104,13 +104,13 @@ const neutralWeight = (
         <div
           role="group"
           aria-label="Asset pricing model view"
-          class="inline-flex border border-rule-hairline"
+          class="inline-flex flex-wrap border border-rule-hairline sm:flex-nowrap"
         >
           <button
             type="button"
             data-bab-model="capm"
             aria-pressed="true"
-            class="min-h-10 cursor-pointer bg-accent-soft px-3 py-1.5 font-mono text-xs font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            class="min-h-10 cursor-pointer whitespace-nowrap bg-accent-soft px-3 py-1.5 font-mono text-xs font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
           >
             CAPM SML (Excess Return vs. Beta)
           </button>
@@ -118,7 +118,7 @@ const neutralWeight = (
             type="button"
             data-bab-model="ff3"
             aria-pressed="false"
-            class="min-h-10 cursor-pointer bg-transparent px-3 py-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            class="min-h-10 cursor-pointer whitespace-nowrap bg-transparent px-3 py-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
           >
             Fama-French 3-Factor Alpha Decay
           </button>
@@ -129,14 +129,18 @@ const neutralWeight = (
         <span class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
           Inspect portfolio
         </span>
-        <div role="group" aria-label="Select portfolio to inspect" class="flex flex-wrap gap-1">
+        <div
+          role="group"
+          aria-label="Select portfolio to inspect"
+          class="flex flex-wrap gap-1 sm:flex-nowrap"
+        >
           {BAB_PORTFOLIOS.map((p) => (
             <button
               type="button"
               data-bab-select={p.id}
               aria-pressed={p.id === initialPortfolio.id ? 'true' : 'false'}
               class:list={[
-                'min-h-10 cursor-pointer border px-2.5 py-1 font-mono text-xs transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
+                'min-h-10 cursor-pointer whitespace-nowrap border px-2.5 py-1 font-mono text-xs transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
                 p.id === initialPortfolio.id
                   ? 'border-accent-primary bg-accent-soft font-medium text-ink-primary'
                   : 'border-rule-hairline bg-transparent text-ink-secondary hover:border-border-strong hover:text-ink-primary',
@@ -198,13 +202,14 @@ const neutralWeight = (
       >
         <div>
           <dt class="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-ink-muted">
-            Mean Excess
+            Mean Excess (Exact)
           </dt>
           <dd
             data-bab-stat="mean"
             class="!m-0 font-mono text-sm font-medium text-ink-primary tabular-nums"
           >
-            {(initialPortfolio.excess.meanReported * 100).toFixed(2)}%
+            {(initialPortfolio.excess.meanExact * 100).toFixed(2)}% (Tbl 1:{' '}
+            {(initialPortfolio.excess.meanReported * 100).toFixed(2)}%)
           </dd>
         </div>
         <div>
@@ -308,6 +313,11 @@ const neutralWeight = (
           </dd>
         </div>
       </dl>
+      <div class="font-mono text-xs leading-relaxed text-ink-muted">
+        Exact 4-decimal sample means are plotted in the scatter chart; parenthetical Table 1 values
+        reflect the notebook's 3-decimal rounding (e.g., BAB 0.004796 = 0.48% rounds to 0.005 =
+        0.50%).
+      </div>
     </div>
   </div>
 
@@ -520,6 +530,11 @@ const neutralWeight = (
           </dd>
         </div>
       </dl>
+      <div class="font-mono text-xs leading-relaxed text-ink-muted">
+        Exact 4-decimal sample means are plotted in the scatter chart; parenthetical Table 1 values
+        reflect the notebook's 3-decimal rounding (e.g., BAB 0.004796 = 0.48% rounds to 0.005 =
+        0.50%).
+      </div>
     </div>
 
     {/* Part B: BAB Long-Leg Weighting w_L */}
@@ -597,6 +612,11 @@ const neutralWeight = (
           </dd>
         </div>
       </dl>
+      <div class="font-mono text-xs leading-relaxed text-ink-muted">
+        Exact 4-decimal sample means are plotted in the scatter chart; parenthetical Table 1 values
+        reflect the notebook's 3-decimal rounding (e.g., BAB 0.004796 = 0.48% rounds to 0.005 =
+        0.50%).
+      </div>
     </div>
   </div>
 </section>
@@ -826,7 +846,9 @@ const neutralWeight = (
           : `FF3 Alpha: ${formatPct(alphaVal, 2, true)}/mo (t = ${alphaT.toFixed(2)}) · b_Mkt: ${betaVal.toFixed(3)}, b_SMB: ${p.ff3.betaSmb.toFixed(3)}, b_HML: ${p.ff3.betaHml.toFixed(3)}`;
       }
 
-      if (statEls.mean) statEls.mean.textContent = formatPct(p.excess.meanReported, 2);
+      if (statEls.mean) {
+        statEls.mean.textContent = `${formatPct(p.excess.meanExact, 2)} (Tbl 1: ${formatPct(p.excess.meanReported, 2)})`;
+      }
       if (statEls.tstat) statEls.tstat.textContent = p.excess.tStat.toFixed(3);
       if (statEls.sharpe) statEls.sharpe.textContent = p.excess.sharpeMonthly.toFixed(3);
       if (statEls.sd) statEls.sd.textContent = formatPct(p.excess.sd, 2);
@@ -970,20 +992,6 @@ const neutralWeight = (
             'stroke-dasharray': '5 4',
           }),
         );
-        smlSvg.appendChild(
-          svgEl(
-            'text',
-            {
-              x: xScale(2.15),
-              y: yScale(2.15 * muM) + 16,
-              'text-anchor': 'end',
-              fill: 'var(--ink-muted)',
-              'font-family': 'var(--font-mono)',
-              'font-size': 10,
-            },
-            'Theoretical CAPM SML',
-          ),
-        );
 
         // Empirical OLS line across P1..P5
         smlSvg.appendChild(
@@ -996,17 +1004,59 @@ const neutralWeight = (
             'stroke-width': 1.75,
           }),
         );
+
+        // Crisp top-left inline legend in open quadrant (zero line/marker collisions)
+        const legX = pad.left + 12;
+        const legY1 = pad.top + 14;
+        const legY2 = pad.top + 32;
+        smlSvg.appendChild(
+          svgEl('line', {
+            x1: legX,
+            y1: legY1,
+            x2: legX + 22,
+            y2: legY1,
+            stroke: 'var(--viz-series-2)',
+            'stroke-width': 1.75,
+          }),
+        );
         smlSvg.appendChild(
           svgEl(
             'text',
             {
-              x: xScale(0.32),
-              y: yScale(empiricalFit.intercept + empiricalFit.slope * 0.3) + 16,
+              x: legX + 28,
+              y: legY1 + 3.5,
+              'text-anchor': 'start',
               fill: 'var(--viz-series-2)',
               'font-family': 'var(--font-mono)',
-              'font-size': 10,
+              'font-size': 10.5,
             },
             'Empirical P1-P5 slope',
+          ),
+        );
+
+        smlSvg.appendChild(
+          svgEl('line', {
+            x1: legX,
+            y1: legY2,
+            x2: legX + 22,
+            y2: legY2,
+            stroke: 'var(--ink-muted)',
+            'stroke-width': 1.5,
+            'stroke-dasharray': '5 4',
+          }),
+        );
+        smlSvg.appendChild(
+          svgEl(
+            'text',
+            {
+              x: legX + 28,
+              y: legY2 + 3.5,
+              'text-anchor': 'start',
+              fill: 'var(--ink-muted)',
+              'font-family': 'var(--font-mono)',
+              'font-size': 10.5,
+            },
+            'Theoretical CAPM SML',
           ),
         );
       } else {
@@ -1077,17 +1127,49 @@ const neutralWeight = (
           }),
         );
 
-        const labelYOffset = p.id === 'P5' && !isCapm ? 18 : -11;
+        let labelXOffset = 0;
+        let labelYOffset = -14;
+        let labelAnchor = 'middle';
+        if (isCapm) {
+          if (p.id === 'BAB') {
+            labelXOffset = 6;
+            labelYOffset = -14;
+          } else if (p.id === 'P1') {
+            labelYOffset = -14;
+          } else if (p.id === 'P2') {
+            labelYOffset = 20;
+          } else if (p.id === 'P3') {
+            labelYOffset = -16;
+          } else if (p.id === 'P4') {
+            // Sit cleanly below both the empirical OLS line and dashed CAPM SML
+            labelXOffset = 8;
+            labelYOffset = 28;
+          } else if (p.id === 'P5') {
+            labelXOffset = -6;
+            labelYOffset = -14;
+            labelAnchor = 'end';
+          }
+        } else {
+          if (p.id === 'P2' || p.id === 'P4' || p.id === 'P5') {
+            labelYOffset = 20;
+          } else {
+            labelYOffset = -14;
+          }
+          if (p.id === 'BAB') {
+            labelXOffset = 6;
+          }
+        }
+
         group.appendChild(
           svgEl(
             'text',
             {
-              x: cx,
+              x: cx + labelXOffset,
               y: cy + labelYOffset,
-              'text-anchor': 'middle',
+              'text-anchor': labelAnchor,
               fill: isSelected || p.isBab ? 'var(--ink-primary)' : 'var(--ink-secondary)',
               'font-family': 'var(--font-mono)',
-              'font-size': 11,
+              'font-size': 10.5,
               'font-weight': isSelected || p.isBab ? 600 : 400,
             },
             isCapm

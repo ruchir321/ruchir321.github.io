@@ -84,15 +84,21 @@ const yearTicks = [
 
 const teuTicks = [400, 500, 600, 700];
 
-const initialIdx = 92;
+const initialPreset =
+  FREIGHT_SHOCK_PRESETS.find((preset) => preset.id === 'strike-2023') ?? FREIGHT_SHOCK_PRESETS[0];
+const initialIdx = initialPreset.index; // 78 -> 2023-07 (BC port strike trough; non-edge STL window)
 const initialDate = FREIGHT_DATES[initialIdx];
 const initialTotal = FREIGHT_TEU_TOTAL[initialIdx];
 const initialImport = FREIGHT_TEU_IMPORT[initialIdx];
 const initialExport = FREIGHT_TEU_EXPORT[initialIdx];
 const initialNet = FREIGHT_TEU_NET[initialIdx];
+const initialTrend = FREIGHT_DECOMPOSITION_TREND[initialIdx];
 const initialSeasonal = FREIGHT_SEASONAL_PROFILE[initialIdx % 12];
+const initialResidual = FREIGHT_DECOMPOSITION_RESIDUAL[initialIdx];
 const initialCursorX = xAt(initialIdx);
 const initialCursorY = yTeu(initialTotal);
+const initialWindowX = xAt(initialPreset.windowStart);
+const initialWindowW = Math.max(8, xAt(initialPreset.windowEnd) - initialWindowX);
 
 // Heatmap geometry
 const HM_W = 760;
@@ -192,21 +198,24 @@ function formatCompactDollars(valM: number): string {
           Shock &amp; window presets
         </span>
         <div role="group" aria-label="Freight shock presets" class="flex flex-wrap gap-1.5">
-          {FREIGHT_SHOCK_PRESETS.map((preset, idx) => (
-            <button
-              type="button"
-              data-freight-preset={preset.id}
-              aria-pressed={idx === 0 ? 'true' : 'false'}
-              class:list={[
-                'min-h-10 cursor-pointer border px-3 py-1.5 font-mono text-xs transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
-                idx === 0
-                  ? 'border-accent-primary bg-accent-soft font-medium text-ink-primary'
-                  : 'border-rule-hairline bg-transparent text-ink-secondary hover:border-border-strong hover:text-ink-primary',
-              ]}
-            >
-              {preset.shortLabel}
-            </button>
-          ))}
+          {FREIGHT_SHOCK_PRESETS.map((preset) => {
+            const isDefault = preset.id === initialPreset.id;
+            return (
+              <button
+                type="button"
+                data-freight-preset={preset.id}
+                aria-pressed={isDefault ? 'true' : 'false'}
+                class:list={[
+                  'min-h-10 cursor-pointer border px-3 py-1.5 font-mono text-xs transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
+                  isDefault
+                    ? 'border-accent-primary bg-accent-soft font-medium text-ink-primary'
+                    : 'border-rule-hairline bg-transparent text-ink-secondary hover:border-border-strong hover:text-ink-primary',
+                ]}
+              >
+                {preset.shortLabel}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -270,13 +279,12 @@ function formatCompactDollars(valM: number): string {
         {/* Optional preset window highlight */}
         <rect
           data-freight-window-rect=""
-          x={PAD_L}
+          x={initialWindowX.toFixed(1)}
           y={TOP_Y}
-          width="0"
+          width={initialWindowW.toFixed(1)}
           height={TOP_H}
           fill="var(--accent-soft)"
           fill-opacity="0.7"
-          class="hidden"
         />
 
         {/* Horizontal gridlines for TEU plot */}
@@ -360,25 +368,58 @@ function formatCompactDollars(valM: number): string {
           />
         </g>
 
-        {/* Key shock reference markers */}
+        {/* Key shock reference markers with concise non-overlapping labels */}
         <circle
           cx={xAt(45).toFixed(1)}
           cy={yTeu(681.8).toFixed(1)}
           r="3.5"
           fill="var(--viz-focal)"
         />
+        <text
+          x={(xAt(45) - 7).toFixed(1)}
+          y={(yTeu(681.8) - 4).toFixed(1)}
+          text-anchor="end"
+          fill="var(--viz-focal)"
+          font-family="var(--font-mono)"
+          font-size="9.5"
+          font-weight="600"
+        >
+          Oct &apos;20 Peak
+        </text>
         <circle
           cx={xAt(67).toFixed(1)}
           cy={yTeu(662.3).toFixed(1)}
           r="3.5"
           fill="var(--viz-focal)"
         />
+        <text
+          x={(xAt(67) + 7).toFixed(1)}
+          y={(yTeu(662.3) - 4).toFixed(1)}
+          text-anchor="start"
+          fill="var(--viz-focal)"
+          font-family="var(--font-mono)"
+          font-size="9.5"
+          font-weight="600"
+        >
+          Aug &apos;22 Peak
+        </text>
         <circle
           cx={xAt(78).toFixed(1)}
           cy={yTeu(419.4).toFixed(1)}
           r="3.5"
           fill="var(--viz-focal)"
         />
+        <text
+          x={xAt(78).toFixed(1)}
+          y={(yTeu(419.4) + 17).toFixed(1)}
+          text-anchor="middle"
+          fill="var(--viz-focal)"
+          font-family="var(--font-mono)"
+          font-size="9.5"
+          font-weight="600"
+        >
+          Jul &apos;23 Strike
+        </text>
 
         {/* Residual sub-panel */}
         <g data-freight-svg-layer="residual">
@@ -499,7 +540,7 @@ function formatCompactDollars(valM: number): string {
           data-freight-scrubber-label=""
           class="font-mono text-xs font-medium text-ink-primary tabular-nums"
         >
-          {initialDate} (Observed month 93 of 93)
+          {initialDate} (Observed month {initialIdx + 1} of {FREIGHT_DATES.length})
         </span>
       </div>
       <input
@@ -551,7 +592,7 @@ function formatCompactDollars(valM: number): string {
             12-Mo Trend
           </span>
           <span data-freight-readout="trend" class="font-mono text-sm font-semibold tabular-nums">
-            Edge window
+            {initialTrend === null ? 'Edge window' : `${initialTrend.toFixed(1)}k`}
           </span>
         </div>
         <div>
@@ -574,7 +615,9 @@ function formatCompactDollars(valM: number): string {
             data-freight-readout="residual"
             class="font-mono text-sm font-semibold tabular-nums"
           >
-            Edge window
+            {initialResidual === null
+              ? 'Edge window'
+              : `${initialResidual >= 0 ? '+' : ''}${initialResidual.toFixed(2)}k`}
           </span>
         </div>
       </div>
@@ -582,7 +625,7 @@ function formatCompactDollars(valM: number): string {
         data-freight-readout="note"
         class="border-t border-rule-accent pt-2 text-xs text-ink-secondary"
       >
-        {FREIGHT_SHOCK_PRESETS[0].detail}
+        {initialPreset.detail}
       </div>
     </div>
   </div>
@@ -924,8 +967,11 @@ function formatCompactDollars(valM: number): string {
       forecast: true,
     };
 
-    let currentIdx = 92;
-    let activePresetId: string | null = 'full';
+    const defaultPreset =
+      FREIGHT_SHOCK_PRESETS.find((preset) => preset.id === 'strike-2023') ??
+      FREIGHT_SHOCK_PRESETS[0];
+    let currentIdx = defaultPreset.index;
+    let activePresetId: string | null = defaultPreset.id;
 
     const updatePresetStyles = (): void => {
       for (const btn of presetBtns) {
@@ -1194,7 +1240,7 @@ function formatCompactDollars(valM: number): string {
       });
     }
 
-    renderScrubber(currentIdx, FREIGHT_SHOCK_PRESETS[0].detail);
+    renderScrubber(currentIdx, defaultPreset.detail);
     renderHeatmap();
   }
 

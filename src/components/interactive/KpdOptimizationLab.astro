@@ -185,11 +185,15 @@ import { KPD_PEAK_MEAN, KPD_PEAK_TRIAL } from '../../data/labs/kpd-surface';
       </div>
 
       <div class="space-y-1.5">
-        <div class="flex items-baseline justify-between font-mono text-xs">
-          <label for="kpd-ratio" class="uppercase tracking-[0.06em] text-ink-muted">
-            Donor / Patient ratio
+        <div class="flex items-baseline justify-between gap-2 font-mono text-xs">
+          <label
+            for="kpd-ratio"
+            title="Donor / Patient ratio"
+            class="whitespace-nowrap uppercase tracking-[0.06em] text-ink-muted"
+          >
+            D/P ratio
           </label>
-          <span data-kpd-ratio-value="" class="text-ink-primary tabular-nums">
+          <span data-kpd-ratio-value="" class="whitespace-nowrap text-ink-primary tabular-nums">
             1.00 (16/16)
           </span>
         </div>
@@ -228,26 +232,26 @@ import { KPD_PEAK_MEAN, KPD_PEAK_TRIAL } from '../../data/labs/kpd-surface';
             Step 0 / 0
           </span>
         </div>
-        <div class="flex flex-wrap gap-1.5">
+        <div class="flex flex-nowrap gap-1">
           <button
             type="button"
             data-kpd-play=""
             aria-pressed="false"
-            class="min-h-9 flex-1 cursor-pointer rounded-sm bg-accent-primary px-2.5 py-1 font-mono text-xs font-medium text-ink-on-accent transition-colors duration-[var(--duration-fast)] ease-editorial hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            class="min-h-9 flex-1 cursor-pointer whitespace-nowrap rounded-sm bg-accent-primary px-2 py-1 font-mono text-xs font-medium text-ink-on-accent transition-colors duration-[var(--duration-fast)] ease-editorial hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
           >
             Play
           </button>
           <button
             type="button"
             data-kpd-step=""
-            class="min-h-9 cursor-pointer rounded-sm border border-rule-hairline px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            class="min-h-9 cursor-pointer whitespace-nowrap rounded-sm border border-rule-hairline px-2 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
           >
             Step
           </button>
           <button
             type="button"
             data-kpd-reset=""
-            class="min-h-9 cursor-pointer rounded-sm border border-rule-hairline px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            class="min-h-9 cursor-pointer whitespace-nowrap rounded-sm border border-rule-hairline px-2 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
           >
             Reset
           </button>
@@ -843,7 +847,7 @@ import { KPD_PEAK_MEAN, KPD_PEAK_TRIAL } from '../../data/labs/kpd-surface';
           if (metricRh) {
             if (matrixMode === 'clinical') {
               const delta = bipartiteSolution.clinicalDelta;
-              const deltaStr = delta > 0 ? ` (+${delta} match)` : ' (+0 match)';
+              const deltaStr = ` (+${delta} ${delta === 1 ? 'match' : 'matches'})`;
               metricRh.textContent = `${bipartiteSolution.unlockedFeasibleCount} active${deltaStr}`;
             } else {
               metricRh.textContent = `${bipartiteSolution.unlockedFeasibleCount} locked`;
@@ -859,9 +863,10 @@ import { KPD_PEAK_MEAN, KPD_PEAK_TRIAL } from '../../data/labs/kpd-surface';
             } else {
               const st = bipartiteSolution.steps[currentStep - 1];
               const pathLen = st ? st.addedEdges.length : 1;
+              const rerouted = pathLen - 1;
               stepNote.textContent =
                 pathLen > 1
-                  ? `Augmenting path len ${pathLen * 2 - 1} (+1 match, re-routed ${pathLen - 1} edge)`
+                  ? `Augmenting path len ${pathLen * 2 - 1} (+1 match, re-routed ${rerouted} ${rerouted === 1 ? 'edge' : 'edges'})`
                   : `Direct match D${(st?.donorIdx ?? 0) + 1} -> P${(st?.patientIdx ?? 0) + 1}`;
             }
           }
@@ -885,7 +890,7 @@ import { KPD_PEAK_MEAN, KPD_PEAK_TRIAL } from '../../data/labs/kpd-surface';
           if (metricRh) {
             if (matrixMode === 'clinical') {
               const delta = pairedSolution.clinicalDelta;
-              const deltaStr = delta > 0 ? ` (+${delta} match)` : ' (+0 match)';
+              const deltaStr = ` (+${delta} ${delta === 1 ? 'match' : 'matches'})`;
               metricRh.textContent = `${pairedSolution.unlockedFeasibleCount} active${deltaStr}`;
             } else {
               metricRh.textContent = `${pairedSolution.unlockedFeasibleCount} locked`;
@@ -1527,10 +1532,10 @@ import { KPD_PEAK_MEAN, KPD_PEAK_TRIAL } from '../../data/labs/kpd-surface';
               'text',
               {
                 x: padL - 6,
-                y: y + 3,
+                y: y + 3.5,
                 'text-anchor': 'end',
                 fill: 'var(--ink-muted)',
-                'font-size': 9,
+                'font-size': 10.5,
                 'font-family': 'var(--font-mono)',
               },
               `${pct}%`,
@@ -1627,7 +1632,7 @@ import { KPD_PEAK_MEAN, KPD_PEAK_TRIAL } from '../../data/labs/kpd-surface';
               y: 202,
               'text-anchor': 'start',
               fill: 'var(--ink-muted)',
-              'font-size': 9,
+              'font-size': 10,
               'font-family': 'var(--font-mono)',
             },
             `D/P ${minR.toFixed(2)}`,
@@ -1641,10 +1646,10 @@ import { KPD_PEAK_MEAN, KPD_PEAK_TRIAL } from '../../data/labs/kpd-surface';
               y: 202,
               'text-anchor': 'middle',
               fill: 'var(--ink-primary)',
-              'font-size': 9,
+              'font-size': 10,
               'font-family': 'var(--font-mono)',
             },
-            `Patient ${selPRate.toFixed(1)}% · Donor ${selDRate.toFixed(1)}%`,
+            `Pat ${selPRate.toFixed(1)}% · Don ${selDRate.toFixed(1)}%`,
           ),
         );
         sliceSvg.appendChild(
@@ -1655,7 +1660,7 @@ import { KPD_PEAK_MEAN, KPD_PEAK_TRIAL } from '../../data/labs/kpd-surface';
               y: 202,
               'text-anchor': 'end',
               fill: 'var(--ink-muted)',
-              'font-size': 9,
+              'font-size': 10,
               'font-family': 'var(--font-mono)',
             },
             `D/P ${maxR.toFixed(2)}`,

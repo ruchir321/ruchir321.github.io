@@ -1,4 +1,6 @@
 ---
+import DiagramZoom from '../interactive/DiagramZoom.astro';
+
 interface StageSpec {
   id: 'encoder' | 'decoder' | 'patchgan' | 'reconstruct';
   step: string;
@@ -55,7 +57,9 @@ const STAGES: readonly StageSpec[] = [
         Generator, PatchGAN, and LAB bypass pipeline
       </h3>
     </div>
-    <span class="font-mono text-xs text-ink-muted">Select a stage to inspect tensor shapes</span>
+    <span class="font-mono text-xs text-ink-muted">
+      Select a stage tab or click a block to inspect tensor shapes
+    </span>
   </div>
 
   <div
@@ -88,14 +92,13 @@ const STAGES: readonly StageSpec[] = [
     ))}
   </div>
 
-  <div
-    tabindex="0"
-    role="region"
-    aria-label="Scrollable Pix2Pix MobileNetV2 CIE LAB architecture diagram"
-    class="overflow-x-auto rounded-sm border border-rule-hairline bg-bg-surface p-3"
+  <DiagramZoom
+    title="Pix2Pix + MobileNetV2 CIE LAB tensor flow"
+    caption="Grayscale L* bypasses the generator directly into LAB-to-sRGB reconstruction while five MobileNetV2 skip tensors feed the 5-stage U-Net decoder and 30x30 PatchGAN loss."
+    class="!my-0 !border-t !border-t-rule-hairline !border-b-rule-hairline"
   >
     <svg
-      viewBox="0 0 860 320"
+      viewBox="0 0 880 340"
       role="img"
       aria-label="Interactive architecture diagram of Pix2Pix MobileNetV2 CIE LAB colorization tracing L* input through five MobileNetV2 encoder skips, a 5-stage U-Net decoder, a 30x30 conditional PatchGAN discriminator with L_cGAN plus 100 L_L1 loss, and direct L* bypass into CIE LAB to sRGB reconstruction"
       class="h-auto w-full min-w-[640px]"
@@ -139,9 +142,9 @@ const STAGES: readonly StageSpec[] = [
       </defs>
 
       {/* Stage 4 L* Direct Bypass Rail (top rail from L* Input to CIE LAB -> sRGB) */}
-      <g data-arch-group="reconstruct" opacity="0.45">
+      <g data-arch-group="reconstruct" opacity="0.78" class="cursor-pointer">
         <path
-          d="M 74 74 L 74 26 L 762 26 L 762 74"
+          d="M 73 78 L 73 25 L 775 25 L 775 78"
           fill="none"
           stroke="var(--viz-series-2)"
           stroke-width="1.75"
@@ -150,22 +153,22 @@ const STAGES: readonly StageSpec[] = [
           data-arch-accent-stroke=""
         ></path>
         <rect
-          x="306"
-          y="14"
-          width="248"
-          height="22"
+          x="295"
+          y="12"
+          width="290"
+          height="26"
           rx="4"
           fill="var(--bg-canvas)"
           stroke="var(--viz-series-2)"
-          stroke-width="1.2"
+          stroke-width="1.25"
           data-arch-box=""
         ></rect>
         <text
-          x="430"
+          x="440"
           y="29"
           text-anchor="middle"
           fill="var(--ink-primary)"
-          font-size="9.5"
+          font-size="10.75"
           font-family="var(--font-mono)"
         >
           Input L* bypasses generator untouched
@@ -173,12 +176,12 @@ const STAGES: readonly StageSpec[] = [
       </g>
 
       {/* Stage 1: L* Input + MobileNetV2 Encoder */}
-      <g data-arch-group="encoder" opacity="1">
+      <g data-arch-group="encoder" opacity="1" class="cursor-pointer">
         <rect
-          x="16"
-          y="78"
-          width="116"
-          height="112"
+          x="12"
+          y="80"
+          width="122"
+          height="120"
           rx="6"
           fill="var(--accent-soft)"
           stroke="var(--accent-primary)"
@@ -186,52 +189,52 @@ const STAGES: readonly StageSpec[] = [
           data-arch-box=""
         ></rect>
         <text
-          x="74"
-          y="102"
+          x="73"
+          y="106"
           text-anchor="middle"
           fill="var(--ink-primary)"
-          font-size="11.5"
+          font-size="12.5"
           font-family="var(--font-sans)"
           font-weight="600"
         >
           L* Input
         </text>
         <text
-          x="74"
-          y="124"
+          x="73"
+          y="130"
           text-anchor="middle"
           fill="var(--accent-primary)"
-          font-size="10"
+          font-size="11"
           font-family="var(--font-mono)"
         >
           256x256x1
         </text>
         <text
-          x="74"
-          y="146"
+          x="73"
+          y="154"
           text-anchor="middle"
           fill="var(--ink-secondary)"
-          font-size="9"
+          font-size="10.5"
           font-family="var(--font-mono)"
         >
           norm [-1, 1]
         </text>
         <text
-          x="74"
-          y="166"
+          x="73"
+          y="176"
           text-anchor="middle"
           fill="var(--ink-muted)"
-          font-size="8.5"
+          font-size="10.25"
           font-family="var(--font-mono)"
         >
           tile -&gt; 3 ch
         </text>
 
         <line
-          x1="132"
-          y1="134"
-          x2="156"
-          y2="134"
+          x1="134"
+          y1="140"
+          x2="152"
+          y2="140"
           stroke="var(--accent-primary)"
           stroke-width="1.75"
           marker-end="url(#col-arch-arrow-accent)"
@@ -239,10 +242,10 @@ const STAGES: readonly StageSpec[] = [
         ></line>
 
         <rect
-          x="162"
-          y="58"
-          width="196"
-          height="152"
+          x="158"
+          y="56"
+          width="210"
+          height="168"
           rx="6"
           fill="var(--accent-soft)"
           stroke="var(--accent-primary)"
@@ -250,73 +253,73 @@ const STAGES: readonly StageSpec[] = [
           data-arch-box=""
         ></rect>
         <text
-          x="260"
+          x="263"
           y="80"
           text-anchor="middle"
           fill="var(--ink-primary)"
-          font-size="11.5"
+          font-size="12.5"
           font-family="var(--font-sans)"
           font-weight="600"
         >
           MobileNetV2 Encoder
         </text>
         <text
-          x="260"
-          y="100"
+          x="263"
+          y="102"
           text-anchor="middle"
           fill="var(--ink-secondary)"
-          font-size="9"
+          font-size="10.5"
           font-family="var(--font-mono)"
         >
           skip_128: 128x128x96
         </text>
         <text
-          x="260"
-          y="119"
+          x="263"
+          y="122"
           text-anchor="middle"
           fill="var(--ink-secondary)"
-          font-size="9"
+          font-size="10.5"
           font-family="var(--font-mono)"
         >
           skip_64: 64x64x144
         </text>
         <text
-          x="260"
-          y="138"
+          x="263"
+          y="142"
           text-anchor="middle"
           fill="var(--ink-secondary)"
-          font-size="9"
+          font-size="10.5"
           font-family="var(--font-mono)"
         >
           skip_32: 32x32x192
         </text>
         <text
-          x="260"
-          y="157"
+          x="263"
+          y="162"
           text-anchor="middle"
           fill="var(--ink-secondary)"
-          font-size="9"
+          font-size="10.5"
           font-family="var(--font-mono)"
         >
           skip_16: 16x16x576
         </text>
         <text
-          x="260"
-          y="178"
+          x="263"
+          y="185"
           text-anchor="middle"
           fill="var(--accent-primary)"
-          font-size="9.5"
+          font-size="10.75"
           font-family="var(--font-mono)"
           font-weight="600"
         >
           bottleneck: 8x8x320
         </text>
         <text
-          x="260"
-          y="198"
+          x="263"
+          y="207"
           text-anchor="middle"
           fill="var(--ink-muted)"
-          font-size="8.25"
+          font-size="10.25"
           font-family="var(--font-mono)"
         >
           ImageNet pretrained
@@ -324,12 +327,12 @@ const STAGES: readonly StageSpec[] = [
       </g>
 
       {/* Stage 2: Skip Connectors + 5-Stage U-Net Decoder */}
-      <g data-arch-group="decoder" opacity="0.45">
+      <g data-arch-group="decoder" opacity="0.78" class="cursor-pointer">
         <line
-          x1="358"
-          y1="96"
-          x2="404"
-          y2="96"
+          x1="368"
+          y1="98"
+          x2="400"
+          y2="98"
           stroke="var(--border-strong)"
           stroke-width="1.35"
           stroke-dasharray="3 2"
@@ -337,10 +340,10 @@ const STAGES: readonly StageSpec[] = [
           data-arch-accent-stroke=""
         ></line>
         <line
-          x1="358"
-          y1="115"
-          x2="404"
-          y2="115"
+          x1="368"
+          y1="118"
+          x2="400"
+          y2="118"
           stroke="var(--border-strong)"
           stroke-width="1.35"
           stroke-dasharray="3 2"
@@ -348,10 +351,10 @@ const STAGES: readonly StageSpec[] = [
           data-arch-accent-stroke=""
         ></line>
         <line
-          x1="358"
-          y1="134"
-          x2="404"
-          y2="134"
+          x1="368"
+          y1="138"
+          x2="400"
+          y2="138"
           stroke="var(--border-strong)"
           stroke-width="1.35"
           stroke-dasharray="3 2"
@@ -359,10 +362,10 @@ const STAGES: readonly StageSpec[] = [
           data-arch-accent-stroke=""
         ></line>
         <line
-          x1="358"
-          y1="153"
-          x2="404"
-          y2="153"
+          x1="368"
+          y1="158"
+          x2="400"
+          y2="158"
           stroke="var(--border-strong)"
           stroke-width="1.35"
           stroke-dasharray="3 2"
@@ -370,10 +373,10 @@ const STAGES: readonly StageSpec[] = [
           data-arch-accent-stroke=""
         ></line>
         <line
-          x1="358"
-          y1="175"
-          x2="404"
-          y2="175"
+          x1="368"
+          y1="182"
+          x2="400"
+          y2="182"
           stroke="var(--border-strong)"
           stroke-width="1.75"
           marker-end="url(#col-arch-arrow-muted)"
@@ -381,10 +384,10 @@ const STAGES: readonly StageSpec[] = [
         ></line>
 
         <rect
-          x="410"
-          y="58"
-          width="216"
-          height="152"
+          x="406"
+          y="56"
+          width="244"
+          height="168"
           rx="6"
           fill="var(--bg-elevated)"
           stroke="var(--border-strong)"
@@ -392,63 +395,63 @@ const STAGES: readonly StageSpec[] = [
           data-arch-box=""
         ></rect>
         <text
-          x="518"
+          x="528"
           y="80"
           text-anchor="middle"
           fill="var(--ink-primary)"
-          font-size="11.5"
+          font-size="12.5"
           font-family="var(--font-sans)"
           font-weight="600"
         >
           5-Stage U-Net Decoder
         </text>
         <text
-          x="518"
-          y="102"
+          x="528"
+          y="104"
           text-anchor="middle"
           fill="var(--ink-secondary)"
-          font-size="9"
+          font-size="10.5"
           font-family="var(--font-mono)"
         >
           Conv2DTranspose 4x4 s2 + BN
         </text>
         <text
-          x="518"
-          y="122"
+          x="528"
+          y="126"
           text-anchor="middle"
           fill="var(--ink-secondary)"
-          font-size="9"
+          font-size="10.25"
           font-family="var(--font-mono)"
         >
           Skip Concat: 16 -&gt; 32 -&gt; 64 -&gt; 128
         </text>
         <text
-          x="518"
-          y="142"
+          x="528"
+          y="148"
           text-anchor="middle"
           fill="var(--ink-muted)"
-          font-size="8.75"
+          font-size="10.25"
           font-family="var(--font-mono)"
         >
           Dropout 0.3 on deep blocks
         </text>
         <text
-          x="518"
-          y="168"
+          x="528"
+          y="176"
           text-anchor="middle"
           fill="var(--accent-primary)"
-          font-size="9.5"
+          font-size="10.75"
           font-family="var(--font-mono)"
           font-weight="600"
         >
           Conv2D(2, 3x3, tanh)
         </text>
         <text
-          x="518"
-          y="192"
+          x="528"
+          y="202"
           text-anchor="middle"
           fill="var(--ink-primary)"
-          font-size="9.5"
+          font-size="10.75"
           font-family="var(--font-mono)"
         >
           Pred (a*, b*): 256x256x2
@@ -456,12 +459,12 @@ const STAGES: readonly StageSpec[] = [
       </g>
 
       {/* Stage 4: LAB -> sRGB Reconstruction Box */}
-      <g data-arch-group="reconstruct" opacity="0.45">
+      <g data-arch-group="reconstruct" opacity="0.78" class="cursor-pointer">
         <line
-          x1="626"
-          y1="134"
-          x2="668"
-          y2="134"
+          x1="650"
+          y1="140"
+          x2="676"
+          y2="140"
           stroke="var(--border-strong)"
           stroke-width="1.75"
           marker-end="url(#col-arch-arrow-muted)"
@@ -469,10 +472,10 @@ const STAGES: readonly StageSpec[] = [
         ></line>
 
         <rect
-          x="674"
-          y="78"
-          width="170"
-          height="112"
+          x="682"
+          y="80"
+          width="186"
+          height="120"
           rx="6"
           fill="var(--bg-elevated)"
           stroke="var(--border-strong)"
@@ -480,42 +483,42 @@ const STAGES: readonly StageSpec[] = [
           data-arch-box=""
         ></rect>
         <text
-          x="759"
-          y="102"
+          x="775"
+          y="106"
           text-anchor="middle"
           fill="var(--ink-primary)"
-          font-size="11.5"
+          font-size="12.5"
           font-family="var(--font-sans)"
           font-weight="600"
         >
           CIE LAB -&gt; sRGB
         </text>
         <text
-          x="759"
-          y="124"
+          x="775"
+          y="130"
           text-anchor="middle"
           fill="var(--viz-series-2)"
-          font-size="9.25"
+          font-size="10.25"
           font-family="var(--font-mono)"
         >
           Concat [L*, a*128, b*128]
         </text>
         <text
-          x="759"
-          y="146"
+          x="775"
+          y="154"
           text-anchor="middle"
           fill="var(--ink-secondary)"
-          font-size="9"
+          font-size="10.5"
           font-family="var(--font-mono)"
         >
           D65 XYZ -&gt; sRGB
         </text>
         <text
-          x="759"
-          y="168"
+          x="775"
+          y="178"
           text-anchor="middle"
           fill="var(--ink-primary)"
-          font-size="9.5"
+          font-size="10.75"
           font-family="var(--font-mono)"
           font-weight="600"
         >
@@ -524,9 +527,9 @@ const STAGES: readonly StageSpec[] = [
       </g>
 
       {/* Stage 3: PatchGAN Conditional Discriminator & Combined Loss (lower branch, training only) */}
-      <g data-arch-group="patchgan" opacity="0.45">
+      <g data-arch-group="patchgan" opacity="0.78" class="cursor-pointer">
         <path
-          d="M 74 190 L 74 266 L 236 266"
+          d="M 73 200 L 73 290 L 170 290"
           fill="none"
           stroke="var(--border-strong)"
           stroke-width="1.4"
@@ -534,7 +537,7 @@ const STAGES: readonly StageSpec[] = [
           data-arch-accent-stroke=""
         ></path>
         <path
-          d="M 518 210 L 518 232 L 380 232 L 380 242"
+          d="M 528 224 L 528 242 L 376 242 L 376 250"
           fill="none"
           stroke="var(--border-strong)"
           stroke-width="1.4"
@@ -543,10 +546,10 @@ const STAGES: readonly StageSpec[] = [
         ></path>
 
         <rect
-          x="242"
-          y="246"
-          width="320"
-          height="58"
+          x="176"
+          y="256"
+          width="400"
+          height="68"
           rx="6"
           fill="var(--bg-elevated)"
           stroke="var(--border-strong)"
@@ -554,32 +557,32 @@ const STAGES: readonly StageSpec[] = [
           data-arch-box=""
         ></rect>
         <text
-          x="402"
-          y="266"
+          x="376"
+          y="281"
           text-anchor="middle"
           fill="var(--ink-primary)"
-          font-size="11"
+          font-size="12"
           font-family="var(--font-sans)"
           font-weight="600"
         >
           Conditional PatchGAN Discriminator (train only)
         </text>
         <text
-          x="402"
-          y="286"
+          x="376"
+          y="305"
           text-anchor="middle"
           fill="var(--ink-secondary)"
-          font-size="9"
+          font-size="10.25"
           font-family="var(--font-mono)"
         >
-          Concat([L, ab]) 256x256x3 -&gt; 128 -&gt; 64 -&gt; 32 -&gt; 30x30x1 grid
+          Concat([L, ab]) 256x256x3 -&gt; 128 -&gt; 64 -&gt; 32 -&gt; 30x30x1
         </text>
 
         <line
-          x1="562"
-          y1="275"
-          x2="594"
-          y2="275"
+          x1="576"
+          y1="290"
+          x2="602"
+          y2="290"
           stroke="var(--border-strong)"
           stroke-width="1.5"
           marker-end="url(#col-arch-arrow-muted)"
@@ -587,10 +590,10 @@ const STAGES: readonly StageSpec[] = [
         ></line>
 
         <rect
-          x="600"
-          y="246"
-          width="244"
-          height="58"
+          x="608"
+          y="256"
+          width="260"
+          height="68"
           rx="6"
           fill="var(--bg-elevated)"
           stroke="var(--border-strong)"
@@ -598,22 +601,22 @@ const STAGES: readonly StageSpec[] = [
           data-arch-box=""
         ></rect>
         <text
-          x="722"
-          y="266"
+          x="738"
+          y="281"
           text-anchor="middle"
           fill="var(--ink-primary)"
-          font-size="11"
+          font-size="12"
           font-family="var(--font-sans)"
           font-weight="600"
         >
           Combined Generator Objective
         </text>
         <text
-          x="722"
-          y="287"
+          x="738"
+          y="306"
           text-anchor="middle"
           fill="var(--accent-primary)"
-          font-size="9.5"
+          font-size="11"
           font-family="var(--font-mono)"
           font-weight="600"
         >
@@ -621,7 +624,7 @@ const STAGES: readonly StageSpec[] = [
         </text>
       </g>
     </svg>
-  </div>
+  </DiagramZoom>
 
   <div
     id="colorize-arch-panel"
@@ -670,7 +673,7 @@ const STAGES: readonly StageSpec[] = [
 
         for (const group of groups) {
           const isMatch = group.dataset.archGroup === stageId;
-          group.setAttribute('opacity', isMatch ? '1' : '0.38');
+          group.setAttribute('opacity', isMatch ? '1' : '0.78');
 
           const boxes = group.querySelectorAll<SVGElement>('[data-arch-box]');
           for (const box of boxes) {
@@ -723,6 +726,13 @@ const STAGES: readonly StageSpec[] = [
             const nextStage = tabs[nextIdx].dataset.archStage;
             if (nextStage) selectStage(nextStage, true);
           }
+        });
+      }
+
+      for (const group of groups) {
+        group.addEventListener('click', () => {
+          const stageId = group.dataset.archGroup;
+          if (stageId) selectStage(stageId);
         });
       }
 

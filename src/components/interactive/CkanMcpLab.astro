@@ -75,7 +75,7 @@ const maxInitialBm25Score = initialBm25.ranked[0]?.score || 1;
       aria-controls="ckan-panel-trace"
       tabindex="0"
       data-ckan-tab="trace"
-      class="min-h-11 cursor-pointer border-b-2 border-accent-primary px-3.5 py-2 font-mono text-xs font-medium uppercase tracking-[0.06em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      class="min-h-11 cursor-pointer whitespace-nowrap border-b-2 border-accent-primary px-3.5 py-2 font-mono text-xs font-medium uppercase tracking-[0.06em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
     >
       1. Protocol Trace
     </button>
@@ -87,7 +87,7 @@ const maxInitialBm25Score = initialBm25.ranked[0]?.score || 1;
       aria-controls="ckan-panel-bm25"
       tabindex="-1"
       data-ckan-tab="bm25"
-      class="min-h-11 cursor-pointer border-b-2 border-transparent px-3.5 py-2 font-mono text-xs uppercase tracking-[0.06em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      class="min-h-11 cursor-pointer whitespace-nowrap border-b-2 border-transparent px-3.5 py-2 font-mono text-xs uppercase tracking-[0.06em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
     >
       2. Live BM25 Grounding
     </button>
@@ -99,7 +99,7 @@ const maxInitialBm25Score = initialBm25.ranked[0]?.score || 1;
       aria-controls="ckan-panel-ssrf"
       tabindex="-1"
       data-ckan-tab="ssrf"
-      class="min-h-11 cursor-pointer border-b-2 border-transparent px-3.5 py-2 font-mono text-xs uppercase tracking-[0.06em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      class="min-h-11 cursor-pointer whitespace-nowrap border-b-2 border-transparent px-3.5 py-2 font-mono text-xs uppercase tracking-[0.06em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
     >
       3. SSRF &amp; Redirect Guard
     </button>
@@ -143,12 +143,16 @@ const maxInitialBm25Score = initialBm25.ranked[0]?.score || 1;
         <span class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
           Four-stage skill sequence (discover &rarr; inspect &rarr; query &rarr; ground)
         </span>
-        <div role="group" aria-label="MCP workflow stages" class="flex flex-wrap gap-1.5">
+        <div
+          role="group"
+          aria-label="MCP workflow stages"
+          class="flex flex-wrap gap-1.5 sm:flex-nowrap"
+        >
           <button
             type="button"
             data-ckan-stage="discover"
             aria-pressed="true"
-            class="min-h-10 cursor-pointer border border-accent-primary bg-accent-soft px-3 py-1.5 font-mono text-xs font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            class="min-h-10 cursor-pointer whitespace-nowrap border border-accent-primary bg-accent-soft px-2.5 py-1.5 font-mono text-xs font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
           >
             1. Discover
           </button>
@@ -156,7 +160,7 @@ const maxInitialBm25Score = initialBm25.ranked[0]?.score || 1;
             type="button"
             data-ckan-stage="inspect"
             aria-pressed="false"
-            class="min-h-10 cursor-pointer border border-rule-hairline bg-transparent px-3 py-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            class="min-h-10 cursor-pointer whitespace-nowrap border border-rule-hairline bg-transparent px-2.5 py-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
           >
             2. Inspect
           </button>
@@ -164,7 +168,7 @@ const maxInitialBm25Score = initialBm25.ranked[0]?.score || 1;
             type="button"
             data-ckan-stage="query"
             aria-pressed="false"
-            class="min-h-10 cursor-pointer border border-rule-hairline bg-transparent px-3 py-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            class="min-h-10 cursor-pointer whitespace-nowrap border border-rule-hairline bg-transparent px-2.5 py-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
           >
             3. Query
           </button>
@@ -172,7 +176,7 @@ const maxInitialBm25Score = initialBm25.ranked[0]?.score || 1;
             type="button"
             data-ckan-stage="ground"
             aria-pressed="false"
-            class="min-h-10 cursor-pointer border border-rule-hairline bg-transparent px-3 py-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            class="min-h-10 cursor-pointer whitespace-nowrap border border-rule-hairline bg-transparent px-2.5 py-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
           >
             4. Ground
           </button>
@@ -210,7 +214,7 @@ const maxInitialBm25Score = initialBm25.ranked[0]?.score || 1;
           tabindex="0"
           role="region"
           aria-label="JSON-RPC 2.0 request payload"
-          class="!my-0 max-h-64 overflow-auto border-t border-b border-rule-hairline bg-bg-surface p-3 font-mono text-xs leading-relaxed text-ink-primary"
+          class="!my-0 max-h-64 overflow-auto whitespace-pre-wrap break-words border-t border-b border-rule-hairline bg-bg-surface p-3 font-mono text-xs leading-relaxed text-ink-primary"
         ></pre>
       </div>
 
@@ -228,7 +232,7 @@ const maxInitialBm25Score = initialBm25.ranked[0]?.score || 1;
           tabindex="0"
           role="region"
           aria-label="CKAN MCP tool response preview"
-          class="!my-0 max-h-64 overflow-auto border-t border-b border-rule-hairline bg-bg-surface p-3 font-mono text-xs leading-relaxed text-ink-primary"
+          class="!my-0 max-h-64 overflow-auto whitespace-pre-wrap break-words border-t border-b border-rule-hairline bg-bg-surface p-3 font-mono text-xs leading-relaxed text-ink-primary"
         ></pre>
       </div>
     </div>
