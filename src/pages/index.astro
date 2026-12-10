@@ -2,6 +2,7 @@
 import { Picture } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import portraitImage from '../assets/images/portrait.jpeg';
+import ChapterPill from '../components/interactive/ChapterPill.astro';
 import Button from '../components/primitives/Button.astro';
 import EditorialRow from '../components/primitives/EditorialRow.astro';
 import SectionHeader from '../components/primitives/SectionHeader.astro';
@@ -69,6 +70,12 @@ const homeJsonLd = [
     },
   },
 ];
+const homeChapters = [
+  { id: 'hero', label: 'Intro' },
+  { id: 'selected-work', label: 'Selected work' },
+  { id: 'background', label: 'Background' },
+  { id: 'contact', label: 'Contact' },
+];
 ---
 
 <BaseLayout
@@ -78,7 +85,10 @@ const homeJsonLd = [
   jsonLd={homeJsonLd}
 >
   {/* Editorial Hero with Profile & Proof Dossier */}
-  <section class="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.14fr)_minmax(0,0.98fr)] lg:gap-12">
+  <section
+    id="hero"
+    class="grid scroll-mt-24 grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.14fr)_minmax(0,0.98fr)] lg:gap-12"
+  >
     <div class="min-w-0 space-y-5">
       <p class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.11em] text-ink-muted">
         {HOME_HERO.eyebrow}
@@ -181,7 +191,7 @@ const homeJsonLd = [
   {/* 01 Selected Work: symmetric 3-column open-rule editorial grid */}
   <section
     id="selected-work"
-    class="mt-16 scroll-mt-24 space-y-6 sm:mt-20"
+    class="scroll-reveal mt-16 scroll-mt-24 space-y-6 sm:mt-20"
     aria-labelledby="selected-work-heading"
   >
     <SectionHeader
@@ -228,7 +238,10 @@ const homeJsonLd = [
 
               {primaryMetric && (
                 <div class="pt-0.5">
-                  <p class="font-display text-2xl leading-tight font-medium tracking-[-0.015em] text-accent-primary tabular-nums sm:text-[1.65rem]">
+                  <p
+                    data-vt-metric={project.id}
+                    class="font-display text-2xl leading-tight font-medium tracking-[-0.015em] text-accent-primary tabular-nums sm:text-[1.65rem]"
+                  >
                     {primaryMetric.value}
                   </p>
                   <p class="mt-0.5 font-mono text-[0.7rem] uppercase tracking-[0.09em] text-ink-muted">
@@ -237,7 +250,10 @@ const homeJsonLd = [
                 </div>
               )}
 
-              <h3 class="font-display text-xl leading-snug font-medium tracking-[-0.012em] text-ink-primary">
+              <h3
+                data-vt-title={project.id}
+                class="font-display text-xl leading-snug font-medium tracking-[-0.012em] text-ink-primary"
+              >
                 <a
                   href={`/projects/${project.id}/`}
                   class="transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
@@ -267,7 +283,7 @@ const homeJsonLd = [
   {/* 02 Experience & Education (separated chronological groups) */}
   <section
     id="background"
-    class="mt-16 scroll-mt-24 space-y-6 sm:mt-20"
+    class="scroll-reveal mt-16 scroll-mt-24 space-y-6 sm:mt-20"
     aria-labelledby="background-heading"
   >
     <SectionHeader
@@ -331,7 +347,7 @@ const homeJsonLd = [
   <section
     id="contact"
     aria-labelledby="contact-cta-heading"
-    class="mt-16 border-l-[3px] border-l-accent-primary bg-accent-soft px-5 py-5 sm:mt-20 sm:px-6"
+    class="scroll-reveal mt-16 scroll-mt-24 border-l-[3px] border-l-accent-primary bg-accent-soft px-5 py-5 sm:mt-20 sm:px-6"
   >
     <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
       <div class="space-y-1.5">
@@ -374,4 +390,6 @@ const homeJsonLd = [
       </div>
     </div>
   </section>
+
+  <ChapterPill chapters={homeChapters} />
 </BaseLayout>

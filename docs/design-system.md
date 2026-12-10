@@ -39,6 +39,24 @@ All color tokens live in `src/styles/tokens.css` and map into Tailwind CSS v4 `@
 | `--viz-series-4`     | `#66635C`            | 5.84:1 vs canvas (AA)     | `#979288`             | 6.19:1 vs canvas (AA)     | Baseline or neutral comparative series       |
 | `--viz-grid`         | `#E2DCD0`            | 1px chart grid            | `#2B2925`             | 1px chart grid            | Hairline chart axes and 3D wireframe guides  |
 
+## Matte Paper + Floating Liquid Glass layer rule
+
+The visual system separates surfaces into two layers:
+
+- **Matte Paper layer (reading canvas):** `--bg-canvas`, `--bg-surface`, open booktabs rules, archival SVG grain, and editorial typography. Body copy, project grids, and long-form MDX prose stay matte so reading contrast stays crisp.
+- **Floating Liquid Glass layer (ephemeral chrome only):** Applied strictly to detached floating surfaces that hover above scrolled content: the scrolled top navigation capsule, bottom floating `ChapterPill`, mobile navigation dropdown sheet, `CommandPalette`, and `DiagramZoom` dialogs.
+
+| Token                    | Bone Ochre (Light)                                          | Charcoal Amber (Dark)                                  | Usage                                                             |
+| ------------------------ | ----------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------- |
+| `--glass-surface`        | `rgba(253, 252, 250, 0.76)`                                 | `rgba(26, 25, 23, 0.74)`                               | Detached header pill and floating `ChapterPill` (`.liquid-glass`) |
+| `--glass-surface-strong` | `rgba(255, 254, 252, 0.86)`                                 | `rgba(34, 32, 29, 0.86)`                               | Modals (`CommandPalette`, `DiagramZoom`) and mobile nav sheet     |
+| `--glass-border`         | `rgba(199, 191, 175, 0.56)`                                 | `rgba(247, 245, 240, 0.15)`                            | Outer translucent glass hairline                                  |
+| `--glass-specular`       | `inset 0 1px 0` luminous white top rim + inner edge bevel   | `inset 0 1px 0` warm-bone top rim + inner dark bevel   | Glossy light-catching top rim on floating capsules and modals     |
+| `--glass-shadow`         | Soft warm-charcoal ambient shadow (`0 12px 32px -10px ...`) | Deep ambient floating shadow (`0 16px 38px -10px ...`) | Soft floating elevation without heavy dark boxes                  |
+| `--glass-backdrop`       | `rgba(15, 15, 14, 0.24)`                                    | `rgba(5, 5, 5, 0.56)`                                  | Frosted `::backdrop` veil behind native `<dialog>` overlays       |
+
+`.liquid-glass` (`blur(20px) saturate(170%)`) and `.liquid-glass-strong` (`blur(22px) saturate(175%)`) automatically fall back to solid `var(--bg-elevated)` when `@supports not (backdrop-filter: blur(1px))` or `@media (prefers-reduced-transparency: reduce)` matches.
+
 ## Typography scale and paper surface
 
 Fonts are self-hosted via `@fontsource-variable` packages so `font-src 'self'` stays strict under CSP.
@@ -52,7 +70,7 @@ Fonts are self-hosted via `@fontsource-variable` packages so `font-src 'self'` s
 
 - Spacing invariants: `--inset-focal: 14px` (horizontal inset padding on tinted `.focal-row` cells and outward-bleeding `EditorialRow focal={true}` rows so text stays flush with sibling rows while never touching the wash edge) and `--sliver-width: 3px` for callout slivers.
 - Motion: `--ease-editorial: cubic-bezier(0.22, 1, 0.36, 1)`, `--duration-fast: 160ms`, `--duration-base: 220ms` for UI chrome and pure-CSS `@starting-style` native `<dialog>` transitions. Avoid `transition: all`. Interactive data and 3D specimen canvases (`src/utils/canvas/orbit-3d.ts`) may run user-controlled `requestAnimationFrame` loops with Pause/Play controls and automatic static-frame rendering under `@media (prefers-reduced-motion: reduce)`.
-- View transitions and CSP: Astro 7 `security.csp` does not support `<ClientRouter />`. This site uses native CSS cross-document view transitions (`@view-transition { navigation: auto; }`) and strict CSP script hashes in `astro.config.mjs` with zero `'unsafe-inline'` exceptions. Interactive canvases read live CSS custom properties via `getComputedStyle` (`src/utils/canvas/theme-tokens.ts`) with zero inline `style` attributes.
+- View transitions and CSP: Astro 7 `security.csp` does not support `<ClientRouter />`. This site uses native CSS cross-document view transitions (`@view-transition { navigation: auto; }`) with static `data-vt-title` and `data-vt-metric` morph pairs plus a persistent `site-header-glass` header, progressive-enhancement `.scroll-reveal` via `@supports (animation-timeline: view())` on below-the-fold sections, and strict CSP script hashes in `astro.config.mjs` with zero `'unsafe-inline'` exceptions. Interactive canvases read live CSS custom properties via `getComputedStyle` (`src/utils/canvas/theme-tokens.ts`) with zero inline `style` attributes.
 
 ## Primitive usage rules
 

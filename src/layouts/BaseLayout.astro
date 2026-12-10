@@ -89,7 +89,12 @@ Astro.csp?.insertScriptHash(themeInitHash);
     {serializedJsonLd && <script type="application/ld+json" set:html={serializedJsonLd} />}
     <script is:inline set:html={themeInitScript} />
   </head>
-  <body class="flex min-h-screen flex-col bg-bg-canvas text-ink-primary antialiased">
+  <body class="relative flex min-h-screen flex-col bg-bg-canvas text-ink-primary antialiased">
+    <div
+      data-scroll-sentinel=""
+      aria-hidden="true"
+      class="pointer-events-none absolute top-0 left-0 h-6 w-px"
+    ></div>
     <svg class="paper-grain" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
       <filter id="archival-grain">
         <feTurbulence
@@ -112,9 +117,13 @@ Astro.csp?.insertScriptHash(themeInitHash);
 
     <header
       data-site-header=""
-      class="sticky top-0 z-40 border-b border-rule-hairline bg-bg-canvas"
+      data-scrolled="false"
+      class="site-header sticky top-0 z-40 px-3 py-1 sm:px-6"
     >
-      <Container size="default" class="flex min-h-16 items-center justify-between gap-4 py-2">
+      <div
+        data-site-header-bar=""
+        class="site-header-bar mx-auto flex min-h-14 w-full max-w-[60rem] items-center justify-between gap-4 rounded-2xl px-3.5 py-1.5 sm:rounded-full sm:px-6"
+      >
         <a
           href="/"
           class="inline-flex min-h-11 items-center py-1 font-display text-lg font-medium tracking-[-0.015em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary lg:min-h-0"
@@ -144,8 +153,8 @@ Astro.csp?.insertScriptHash(themeInitHash);
           </nav>
 
           <div class="flex items-center gap-2" data-header-utilities>
-            <CommandPalette mode="desktop-trigger" />
-            <ThemeToggle />
+            <CommandPalette mode="desktop-trigger" class="rounded-full px-3" />
+            <ThemeToggle class="rounded-full" />
             <slot name="header-utilities" />
           </div>
         </div>
@@ -154,7 +163,7 @@ Astro.csp?.insertScriptHash(themeInitHash);
         <details data-mobile-nav="" class="group relative sm:hidden">
           <summary
             aria-label="Toggle navigation menu"
-            class="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-sm border border-rule-hairline bg-transparent px-3.5 py-2 font-mono text-[0.8125rem] uppercase tracking-[0.1em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong group-open:border-border-strong group-open:bg-bg-surface"
+            class="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-full border border-rule-hairline bg-transparent px-3.5 py-2 font-mono text-[0.8125rem] uppercase tracking-[0.1em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong group-open:border-border-strong group-open:bg-bg-surface"
           >
             <span>Menu</span>
             <svg
@@ -174,7 +183,7 @@ Astro.csp?.insertScriptHash(themeInitHash);
           </summary>
           <nav
             aria-label="Mobile navigation"
-            class="absolute right-0 mt-2 w-60 rounded-sm border border-border-strong bg-bg-elevated p-2 shadow-md"
+            class="liquid-glass-strong absolute right-0 mt-3 w-60 rounded-2xl p-2"
           >
             <ul class="space-y-1">
               {SITE.nav.map((item) => {
@@ -185,7 +194,7 @@ Astro.csp?.insertScriptHash(themeInitHash);
                       href={item.href}
                       aria-current={active ? 'page' : undefined}
                       class:list={[
-                        'flex min-h-11 items-center justify-between px-3 py-2 text-sm transition-colors duration-[var(--duration-fast)] ease-editorial',
+                        'flex min-h-11 items-center justify-between rounded-xl px-3 py-2 text-sm transition-colors duration-[var(--duration-fast)] ease-editorial',
                         active
                           ? 'border-l-2 border-l-accent-primary bg-accent-soft font-medium text-accent-deep'
                           : 'text-ink-secondary hover:bg-bg-surface hover:text-ink-primary',
@@ -198,13 +207,13 @@ Astro.csp?.insertScriptHash(themeInitHash);
               })}
             </ul>
             <div class="mt-2 space-y-1.5 border-t border-rule-hairline pt-2" data-mobile-utilities>
-              <CommandPalette mode="trigger-only" />
-              <ThemeToggle showLabel={true} />
+              <CommandPalette mode="trigger-only" class="rounded-xl" />
+              <ThemeToggle showLabel={true} class="rounded-xl" />
               <slot name="mobile-utilities" />
             </div>
           </nav>
         </details>
-      </Container>
+      </div>
     </header>
 
     <main
@@ -288,6 +297,20 @@ Astro.csp?.insertScriptHash(themeInitHash);
             d.querySelector<HTMLElement>('summary')?.focus();
           });
         });
+      }
+
+      const siteHeader = document.querySelector<HTMLElement>('[data-site-header]');
+      const scrollSentinel = document.querySelector<HTMLElement>('[data-scroll-sentinel]');
+      if (siteHeader && scrollSentinel && 'IntersectionObserver' in window) {
+        const headerObserver = new IntersectionObserver(
+          (entries) => {
+            const entry = entries[0];
+            if (!entry) return;
+            siteHeader.dataset.scrolled = entry.isIntersecting ? 'false' : 'true';
+          },
+          { threshold: 0 },
+        );
+        headerObserver.observe(scrollSentinel);
       }
 
       document.querySelectorAll<HTMLTableElement>('.prose-editorial > table').forEach((table) => {

@@ -207,6 +207,39 @@ const vizTokenSwatches: TokenSwatch[] = [
   },
 ];
 
+const glassTokens = [
+  {
+    token: '--glass-surface',
+    lightVal: 'rgba(253, 252, 250, 0.76)',
+    darkVal: 'rgba(26, 25, 23, 0.74)',
+    role: 'Floating navbar capsule and ChapterPill (.liquid-glass)',
+  },
+  {
+    token: '--glass-surface-strong',
+    lightVal: 'rgba(255, 254, 252, 0.86)',
+    darkVal: 'rgba(34, 32, 29, 0.86)',
+    role: 'CommandPalette, DiagramZoom, mobile nav sheet (.liquid-glass-strong)',
+  },
+  {
+    token: '--glass-border',
+    lightVal: 'rgba(199, 191, 175, 0.56)',
+    darkVal: 'rgba(247, 245, 240, 0.15)',
+    role: 'Translucent edge hairline separating glass from paper',
+  },
+  {
+    token: '--glass-specular',
+    lightVal: 'inset 0 1px 0 white rim',
+    darkVal: 'inset 0 1px 0 bone rim',
+    role: 'Light-catching top specular highlight and subtle bevel',
+  },
+  {
+    token: '--glass-shadow',
+    lightVal: '0 12px 32px -10px ink/14%',
+    darkVal: '0 16px 38px -10px black/58%',
+    role: 'Ambient floating elevation shadow',
+  },
+];
+
 const sampleMetricsThree = [
   {
     label: 'Primary Ink (Bone Ochre)',
@@ -410,6 +443,132 @@ const sampleMetricsTwo = [
                   <p class="font-mono text-[0.7rem] text-ink-muted tabular-nums">
                     {item.darkContrast}
                   </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {/* Matte Paper + Floating Liquid Glass live specimen */}
+    <div class="space-y-4 pt-4">
+      <div class="space-y-1">
+        <h3 class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.12em] text-ink-muted">
+          Matte Paper + Floating Liquid Glass (--glass-*)
+        </h3>
+        <p class="max-w-3xl text-sm leading-relaxed text-ink-secondary">
+          Reading surfaces stay matte archival paper. Translucent frosted glass with a top specular
+          rim is reserved strictly for detached floating chrome: the scrolled navigation capsule,
+          bottom ChapterPill, mobile menu sheet, CommandPalette, and DiagramZoom dialogs. Falls back
+          to solid <code>--bg-elevated</code> under{' '}
+          <code>prefers-reduced-transparency: reduce</code>.
+        </p>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-2">
+        <div class="border-x border-t-2 border-b-2 border-x-border-hairline border-t-rule-strong border-b-rule-strong">
+          <div data-theme="light" class="bg-bg-canvas px-4 py-5 text-ink-primary sm:px-6">
+            <p class="mb-3 font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
+              Bone Ochre · Matte Paper Under Floating Glass
+            </p>
+            <div class="relative overflow-hidden border-y-2 border-rule-strong bg-bg-surface/60 px-4 py-6">
+              <div aria-hidden="true" class="space-y-2.5 select-none">
+                <p class="font-display text-3xl leading-none font-medium tracking-[-0.02em] text-ink-primary">
+                  Deterministic <em class="italic text-accent-primary">retrieval</em> &amp; systems
+                </p>
+                <div class="h-0.5 w-full bg-accent-primary"></div>
+                <p class="font-mono text-xs tracking-[0.08em] text-ink-secondary">
+                  339 DATASETS · 18.70:1 INK · OPEN BOOKTABS RULES · ZERO CARD NESTING
+                </p>
+                <div class="h-px w-full bg-rule-strong"></div>
+              </div>
+
+              <div class="relative z-10 -mt-12 flex flex-col gap-3">
+                <div class="liquid-glass flex items-center justify-between gap-3 rounded-full px-4 py-2.5">
+                  <span class="font-display text-sm font-medium text-ink-primary">
+                    .liquid-glass
+                  </span>
+                  <span class="rounded-full bg-accent-soft px-2.5 py-0.5 font-mono text-[0.7rem] font-medium text-accent-deep">
+                    76% · blur 20px
+                  </span>
+                </div>
+                <div class="liquid-glass-strong flex items-center justify-between gap-3 rounded-2xl px-4 py-3">
+                  <div>
+                    <p class="font-mono text-xs font-medium text-ink-primary">
+                      .liquid-glass-strong
+                    </p>
+                    <p class="text-xs text-ink-secondary">
+                      Dense modal chrome for CommandPalette &amp; DiagramZoom
+                    </p>
+                  </div>
+                  <span class="shrink-0 font-mono text-xs text-accent-primary">86%</span>
+                </div>
+              </div>
+            </div>
+
+            <ul class="mt-4 m-0 list-none divide-y divide-rule-hairline p-0">
+              {glassTokens.map((item) => (
+                <li class="flex items-baseline justify-between gap-3 py-2 text-xs">
+                  <div class="min-w-0">
+                    <p class="font-mono font-medium text-ink-primary">{item.token}</p>
+                    <p class="text-ink-muted">{item.role}</p>
+                  </div>
+                  <code class="shrink-0 font-mono text-ink-secondary">{item.lightVal}</code>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div class="border-x border-t-2 border-b-2 border-x-border-hairline border-t-rule-strong border-b-rule-strong">
+          <div data-theme="dark" class="bg-bg-canvas px-4 py-5 text-ink-primary sm:px-6">
+            <p class="mb-3 font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
+              Charcoal Amber · Matte Paper Under Floating Glass
+            </p>
+            <div class="relative overflow-hidden border-y-2 border-rule-strong bg-bg-surface/60 px-4 py-6">
+              <div aria-hidden="true" class="space-y-2.5 select-none">
+                <p class="font-display text-3xl leading-none font-medium tracking-[-0.02em] text-ink-primary">
+                  Deterministic <em class="italic text-accent-primary">retrieval</em> &amp; systems
+                </p>
+                <div class="h-0.5 w-full bg-accent-primary"></div>
+                <p class="font-mono text-xs tracking-[0.08em] text-ink-secondary">
+                  339 DATASETS · 17.60:1 INK · OPEN BOOKTABS RULES · ZERO CARD NESTING
+                </p>
+                <div class="h-px w-full bg-rule-strong"></div>
+              </div>
+
+              <div class="relative z-10 -mt-12 flex flex-col gap-3">
+                <div class="liquid-glass flex items-center justify-between gap-3 rounded-full px-4 py-2.5">
+                  <span class="font-display text-sm font-medium text-ink-primary">
+                    .liquid-glass
+                  </span>
+                  <span class="rounded-full bg-accent-soft px-2.5 py-0.5 font-mono text-[0.7rem] font-medium text-accent-deep">
+                    74% · blur 20px
+                  </span>
+                </div>
+                <div class="liquid-glass-strong flex items-center justify-between gap-3 rounded-2xl px-4 py-3">
+                  <div>
+                    <p class="font-mono text-xs font-medium text-ink-primary">
+                      .liquid-glass-strong
+                    </p>
+                    <p class="text-xs text-ink-secondary">
+                      Dense modal chrome for CommandPalette &amp; DiagramZoom
+                    </p>
+                  </div>
+                  <span class="shrink-0 font-mono text-xs text-accent-primary">86%</span>
+                </div>
+              </div>
+            </div>
+
+            <ul class="mt-4 m-0 list-none divide-y divide-rule-hairline p-0">
+              {glassTokens.map((item) => (
+                <li class="flex items-baseline justify-between gap-3 py-2 text-xs">
+                  <div class="min-w-0">
+                    <p class="font-mono font-medium text-ink-primary">{item.token}</p>
+                    <p class="text-ink-muted">{item.role}</p>
+                  </div>
+                  <code class="shrink-0 font-mono text-ink-secondary">{item.darkVal}</code>
                 </li>
               ))}
             </ul>

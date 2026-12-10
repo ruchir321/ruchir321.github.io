@@ -1,0 +1,175 @@
+---
+export interface ChapterItem {
+  id: string;
+  label: string;
+}
+
+interface Props {
+  chapters: ChapterItem[];
+}
+
+const { chapters } = Astro.props;
+---
+
+{chapters.length > 0 && (
+  <>
+    <div
+      data-chapter-reveal-sentinel=""
+      aria-hidden="true"
+      class="pointer-events-none absolute top-0 left-0 h-44 w-px"
+    ></div>
+
+    <div
+      data-chapter-pill-wrap=""
+      data-print-hide=""
+      class="pointer-events-none fixed inset-x-0 bottom-5 z-40 hidden justify-center px-4 sm:flex"
+    >
+      <nav
+        aria-label="Page chapters"
+        data-chapter-pill=""
+        data-visible="false"
+        class="chapter-pill liquid-glass inline-flex items-center gap-1 rounded-full p-1.5"
+      >
+        {chapters.map((chapter, idx) => (
+          <a
+            href={`#${chapter.id}`}
+            data-chapter-link={chapter.id}
+            aria-current={idx === 0 ? 'location' : undefined}
+            class:list={[
+              'inline-flex min-h-10 items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium tracking-[0.02em] whitespace-nowrap transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
+              idx === 0
+                ? 'bg-accent-soft text-accent-deep'
+                : 'text-ink-secondary hover:text-ink-primary',
+            ]}
+          >
+            <span
+              data-chapter-dot=""
+              aria-hidden="true"
+              class:list={[
+                'h-1.5 w-1.5 rounded-full bg-accent-primary transition-opacity duration-[var(--duration-fast)] ease-editorial',
+                idx === 0 ? 'opacity-100' : 'opacity-30',
+              ]}
+            />
+            <span>{chapter.label}</span>
+          </a>
+        ))}
+      </nav>
+    </div>
+  </>
+)}
+
+<script>
+  const pill = document.querySelector<HTMLElement>('[data-chapter-pill]');
+  const revealSentinel = document.querySelector<HTMLElement>('[data-chapter-reveal-sentinel]');
+
+  if (pill) {
+    const links = Array.from(pill.querySelectorAll<HTMLAnchorElement>('[data-chapter-link]'));
+    const sections = links
+      .map((link) => {
+        const id = link.dataset.chapterLink ?? '';
+        return id ? document.getElementById(id) : null;
+      })
+      .filter((el): el is HTMLElement => el !== null);
+
+    const setVisible = (visible: boolean) => {
+      pill.dataset.visible = visible ? 'true' : 'false';
+      pill.inert = !visible;
+    };
+
+    const setActive = (activeId: string) => {
+      for (const link of links) {
+        const active = link.dataset.chapterLink === activeId;
+        link.classList.toggle('bg-accent-soft', active);
+        link.classList.toggle('text-accent-deep', active);
+        link.classList.toggle('text-ink-secondary', !active);
+        link.classList.toggle('hover:text-ink-primary', !active);
+
+        const dot = link.querySelector<HTMLElement>('[data-chapter-dot]');
+        if (dot) {
+          dot.classList.toggle('opacity-100', active);
+          dot.classList.toggle('opacity-30', !active);
+        }
+
+        if (active) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      }
+    };
+
+    setVisible(false);
+
+    if (revealSentinel && 'IntersectionObserver' in window) {
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          setVisible(!entry.isIntersecting);
+        },
+        { threshold: 0 },
+      );
+      revealObserver.observe(revealSentinel);
+    }
+
+    if (sections.length > 0 && 'IntersectionObserver' in window) {
+      const visibleIds = new Set<string>();
+      const sectionObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              visibleIds.add(entry.target.id);
+            } else {
+              visibleIds.delete(entry.target.id);
+            }
+          }
+
+          if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 48) {
+            setActive(sections[sections.length - 1].id);
+            return;
+          }
+
+          if (visibleIds.size > 0) {
+            const firstVisible = sections.find((section) => visibleIds.has(section.id));
+            if (firstVisible) {
+              setActive(firstVisible.id);
+              return;
+            }
+          }
+
+          let latest = sections[0];
+          const thresholdY = Math.min(280, window.innerHeight * 0.35);
+          for (const section of sections) {
+            if (section.getBoundingClientRect().top <= thresholdY) {
+              latest = section;
+            }
+          }
+          setActive(latest.id);
+        },
+        { rootMargin: '-18% 0px -35% 0px', threshold: 0 },
+      );
+
+      for (const section of sections) {
+        sectionObserver.observe(section);
+      }
+    }
+
+    pill.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const link = target.closest<HTMLAnchorElement>('[data-chapter-link]');
+      const id = link?.dataset.chapterLink;
+      if (!id) return;
+      const dest = document.getElementById(id);
+      if (!dest) return;
+      event.preventDefault();
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      dest.scrollIntoView({
+        behavior: prefersReduced ? 'auto' : 'smooth',
+        block: 'start',
+      });
+      setActive(id);
+      window.history.replaceState(null, '', `#${id}`);
+    });
+  }
+</script>

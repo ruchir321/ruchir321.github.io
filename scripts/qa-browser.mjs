@@ -532,6 +532,44 @@ async function runInteractiveChecks(browser, baseUrl) {
       timeout: 5000,
     });
 
+    // 1b. Floating Liquid-Glass scrolled navbar, ChapterPill reveal + axe, and unique view-transition-name check
+    await page.evaluate(() => window.scrollTo(0, 520));
+    await page.waitForFunction(
+      () =>
+        document.querySelector('[data-site-header]')?.getAttribute('data-scrolled') === 'true' &&
+        document.querySelector('[data-chapter-pill]')?.getAttribute('data-visible') === 'true',
+      null,
+      { timeout: 5000 },
+    );
+    await runAxeCheck(page, baseUrl, 'interactive/home-scrolled-glass', failures);
+
+    const dupVtHome = await page.evaluate(() => {
+      const seen = new Set();
+      const dups = [];
+      for (const el of document.querySelectorAll(
+        '[data-site-header-bar], [data-vt-title], [data-vt-metric]',
+      )) {
+        const name = window.getComputedStyle(el).viewTransitionName;
+        if (name && name !== 'none') {
+          if (seen.has(name)) dups.push(name);
+          seen.add(name);
+        }
+      }
+      return dups;
+    });
+    if (dupVtHome.length > 0) {
+      failures.push(
+        `interactive/view-transitions(/): duplicate view-transition-name: ${dupVtHome.join(', ')}`,
+      );
+    }
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForFunction(
+      () => document.querySelector('[data-site-header]')?.getAttribute('data-scrolled') === 'false',
+      null,
+      { timeout: 5000 },
+    );
+
     // 2. CommandPalette (Ctrl+K), hover DOM stability, arrow nav, + Pagefind search for CKAN
     await page.keyboard.press('Control+k');
     const dialog = page.locator('dialog[open]').first();
@@ -693,7 +731,9 @@ async function runInteractiveChecks(browser, baseUrl) {
           await secondTocLink.click();
           await page.waitForTimeout(150);
           const tocClearance = await page.evaluate((slug) => {
-            const header = document.querySelector('[data-site-header]');
+            const header =
+              document.querySelector('[data-site-header-bar]') ??
+              document.querySelector('[data-site-header]');
             const toc = document.querySelector('[data-toc-nav]');
             const heading = slug ? document.getElementById(slug) : null;
             const headerBottom = header ? header.getBoundingClientRect().bottom : 0;

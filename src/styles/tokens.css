@@ -35,6 +35,15 @@
   --viz-series-3: #46613d;
   --viz-series-4: #66635c;
   --viz-grid: #e2dcd0;
+
+  --glass-surface: rgba(253, 252, 250, 0.76);
+  --glass-surface-strong: rgba(255, 254, 252, 0.86);
+  --glass-border: rgba(199, 191, 175, 0.56);
+  --glass-specular:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94), inset 0 0 0 1px rgba(255, 255, 255, 0.38),
+    inset 0 -1px 0 rgba(15, 15, 14, 0.04);
+  --glass-shadow: 0 12px 32px -10px rgba(15, 15, 14, 0.14), 0 2px 8px -2px rgba(15, 15, 14, 0.06);
+  --glass-backdrop: rgba(15, 15, 14, 0.24);
 }
 
 [data-theme='dark'] {
@@ -68,6 +77,15 @@
   --viz-series-3: #97b889;
   --viz-series-4: #979288;
   --viz-grid: #2b2925;
+
+  --glass-surface: rgba(26, 25, 23, 0.74);
+  --glass-surface-strong: rgba(34, 32, 29, 0.86);
+  --glass-border: rgba(247, 245, 240, 0.15);
+  --glass-specular:
+    inset 0 1px 0 rgba(247, 245, 240, 0.24), inset 0 0 0 1px rgba(247, 245, 240, 0.06),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28);
+  --glass-shadow: 0 16px 38px -10px rgba(0, 0, 0, 0.58), 0 3px 10px -2px rgba(0, 0, 0, 0.36);
+  --glass-backdrop: rgba(5, 5, 5, 0.56);
 }
 
 :root,

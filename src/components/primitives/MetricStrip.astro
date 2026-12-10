@@ -9,10 +9,11 @@ export interface MetricItem {
 interface Props {
   items: MetricItem[];
   columns?: 2 | 3 | 4;
+  vtMetricId?: string;
   class?: string;
 }
 
-const { items, columns, class: className = '' } = Astro.props;
+const { items, columns, vtMetricId, class: className = '' } = Astro.props;
 
 const resolvedColumns = columns ?? (items.length === 2 ? 2 : items.length === 4 ? 4 : 3);
 const gridClasses =
@@ -31,12 +32,13 @@ const gridClasses =
       className,
     ]}
   >
-    {items.map((item) => (
+    {items.map((item, idx) => (
       <div class="flex min-w-0 flex-col gap-1">
         <dt class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.09em] text-ink-muted">
           {item.label}
         </dt>
         <dd
+          data-vt-metric={idx === 0 && vtMetricId ? vtMetricId : undefined}
           class:list={[
             'font-display text-2xl leading-[1.12] font-medium tracking-[-0.02em] tabular-nums sm:text-[1.875rem]',
             item.accent ? 'text-accent-primary' : 'text-ink-primary',

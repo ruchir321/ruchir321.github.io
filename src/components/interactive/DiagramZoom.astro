@@ -64,7 +64,7 @@ const uid = `diagram-${Math.random().toString(36).slice(2, 9)}`;
     role="dialog"
     aria-labelledby={`${uid}-title`}
     aria-describedby={`${uid}-desc`}
-    class="editorial-dialog fixed top-1/2 left-1/2 m-0 max-h-[90vh] w-[min(94vw,68rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-sm border border-border-strong bg-bg-canvas p-0 text-ink-primary shadow-lg open:flex"
+    class="editorial-dialog liquid-glass-strong fixed top-1/2 left-1/2 m-0 max-h-[90vh] w-[min(94vw,68rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl p-0 text-ink-primary open:flex"
   >
     <div class="flex flex-wrap items-start justify-between gap-4 border-b border-rule-hairline px-5 py-4">
       <div class="min-w-0 flex-1 space-y-1">
@@ -145,7 +145,7 @@ const uid = `diagram-${Math.random().toString(36).slice(2, 9)}`;
       <div data-diagram-stage="" class="mx-auto w-full min-w-[32rem] select-none"></div>
     </div>
 
-    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-rule-hairline bg-bg-surface px-5 py-2 font-mono text-xs text-ink-muted">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-t border-rule-hairline px-5 py-2 font-mono text-xs text-ink-muted">
       <span>Drag to pan · +/-/0 keys · Double-click to zoom</span>
       <span>Esc to close</span>
     </div>

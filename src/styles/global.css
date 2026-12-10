@@ -52,10 +52,79 @@
   navigation: auto;
 }
 
-::view-transition-old(root),
-::view-transition-new(root) {
+[data-site-header-bar] {
+  view-transition-name: site-header-glass;
+}
+
+[data-vt-title='ckan-mcp-server'] {
+  view-transition-name: vt-title-ckan-mcp-server;
+}
+[data-vt-title='agentic-job-search-platform'] {
+  view-transition-name: vt-title-agentic-job-search-platform;
+}
+[data-vt-title='world-bicycle-day'] {
+  view-transition-name: vt-title-world-bicycle-day;
+}
+[data-vt-title='freight-flow'] {
+  view-transition-name: vt-title-freight-flow;
+}
+[data-vt-title='image-colorization-gan'] {
+  view-transition-name: vt-title-image-colorization-gan;
+}
+[data-vt-title='kidney-paired-donation'] {
+  view-transition-name: vt-title-kidney-paired-donation;
+}
+[data-vt-title='betting-against-beta'] {
+  view-transition-name: vt-title-betting-against-beta;
+}
+
+[data-vt-metric='ckan-mcp-server'] {
+  view-transition-name: vt-metric-ckan-mcp-server;
+}
+[data-vt-metric='agentic-job-search-platform'] {
+  view-transition-name: vt-metric-agentic-job-search-platform;
+}
+[data-vt-metric='world-bicycle-day'] {
+  view-transition-name: vt-metric-world-bicycle-day;
+}
+[data-vt-metric='freight-flow'] {
+  view-transition-name: vt-metric-freight-flow;
+}
+[data-vt-metric='image-colorization-gan'] {
+  view-transition-name: vt-metric-image-colorization-gan;
+}
+[data-vt-metric='kidney-paired-donation'] {
+  view-transition-name: vt-metric-kidney-paired-donation;
+}
+[data-vt-metric='betting-against-beta'] {
+  view-transition-name: vt-metric-betting-against-beta;
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
   animation-duration: var(--duration-base);
   animation-timing-function: var(--ease-editorial);
+}
+
+::view-transition-old(site-header-glass),
+::view-transition-new(site-header-glass) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-site-header-bar],
+  [data-vt-title],
+  [data-vt-metric] {
+    view-transition-name: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
 
 @layer base {
@@ -137,8 +206,124 @@
 }
 
 .editorial-dialog::backdrop {
-  background-color: color-mix(in srgb, var(--bg-canvas) 82%, transparent);
-  backdrop-filter: blur(2px);
+  background-color: var(--glass-backdrop);
+  -webkit-backdrop-filter: blur(8px) saturate(130%);
+  backdrop-filter: blur(8px) saturate(130%);
+}
+
+/* Floating Liquid Glass chrome surfaces (strictly for detached/floating chrome, never matte reading canvas) */
+.liquid-glass {
+  background-color: var(--glass-surface);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-specular), var(--glass-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+}
+
+.liquid-glass-strong {
+  background-color: var(--glass-surface-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-specular), var(--glass-shadow);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  backdrop-filter: blur(22px) saturate(175%);
+}
+
+/* Detached floating top navbar: integrated matte at top, frosted glass pill once scrolled */
+.site-header {
+  background-color: var(--bg-canvas);
+  border-bottom: 1px solid var(--rule-hairline);
+  transition:
+    background-color var(--duration-base) var(--ease-editorial),
+    border-color var(--duration-base) var(--ease-editorial);
+}
+
+.site-header[data-scrolled='true'] {
+  background-color: transparent;
+  border-bottom-color: transparent;
+  pointer-events: none;
+}
+
+.site-header-bar {
+  background-color: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+  transform: translateY(0);
+  transition:
+    transform var(--duration-base) var(--ease-editorial),
+    background-color var(--duration-base) var(--ease-editorial),
+    border-color var(--duration-base) var(--ease-editorial),
+    box-shadow var(--duration-base) var(--ease-editorial);
+}
+
+.site-header[data-scrolled='true'] .site-header-bar {
+  pointer-events: auto;
+  transform: translateY(0.625rem);
+  background-color: var(--glass-surface);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-specular), var(--glass-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+}
+
+/* Bottom floating Liquid Glass chapter capsule */
+.chapter-pill {
+  opacity: 0;
+  transform: translateY(12px) scale(0.97);
+  pointer-events: none;
+  transition:
+    opacity var(--duration-base) var(--ease-editorial),
+    transform var(--duration-base) var(--ease-editorial);
+}
+
+.chapter-pill[data-visible='true'] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .liquid-glass,
+  .liquid-glass-strong,
+  .site-header[data-scrolled='true'] .site-header-bar {
+    background-color: var(--bg-elevated);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .liquid-glass,
+  .liquid-glass-strong,
+  .site-header[data-scrolled='true'] .site-header-bar {
+    background-color: var(--bg-elevated);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .editorial-dialog::backdrop {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Progressive-enhancement scroll-driven reveal for below-the-fold sections only */
+@keyframes editorial-scroll-reveal {
+  from {
+    opacity: 0.15;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-reveal {
+      animation: editorial-scroll-reveal linear forwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 20%;
+    }
+  }
 }
 
 #command-palette-input::-webkit-search-cancel-button,
@@ -192,7 +377,7 @@
 
 .prose-editorial h2,
 .prose-editorial h3 {
-  scroll-margin-top: 9.5rem;
+  scroll-margin-top: 11rem;
 }
 
 .prose-editorial > p,

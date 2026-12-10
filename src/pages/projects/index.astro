@@ -175,7 +175,10 @@ const projectsJsonLd = {
 
                 {primaryMetric && (
                   <div class="pt-0.5">
-                    <p class="font-display text-2xl leading-tight font-medium tracking-[-0.015em] text-accent-primary tabular-nums">
+                    <p
+                      data-vt-metric={project.id}
+                      class="font-display text-2xl leading-tight font-medium tracking-[-0.015em] text-accent-primary tabular-nums"
+                    >
                       {primaryMetric.value}
                     </p>
                     <p class="mt-0.5 font-mono text-[0.7rem] uppercase tracking-[0.09em] text-ink-muted">
@@ -184,7 +187,10 @@ const projectsJsonLd = {
                   </div>
                 )}
 
-                <h2 class="font-display text-xl leading-snug font-medium tracking-[-0.012em] text-ink-primary">
+                <h2
+                  data-vt-title={project.id}
+                  class="font-display text-xl leading-snug font-medium tracking-[-0.012em] text-ink-primary"
+                >
                   <a
                     href={`/projects/${project.id}/`}
                     class="transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
