@@ -69,7 +69,7 @@ const innerClasses = [
 <RowTag
   class:list={[
     'border-b last:border-b-0',
-    focal ? 'border-rule-accent bg-accent-soft' : 'border-rule-hairline',
+    focal ? '-mx-[var(--inset-focal)] border-rule-accent bg-accent-soft' : 'border-rule-hairline',
     className,
   ]}
 >
@@ -87,7 +87,7 @@ const innerClasses = [
         <div
           class:list={[
             'font-mono text-[0.8125rem] tracking-[0.04em] tabular-nums',
-            focal ? 'text-accent-primary' : 'text-ink-muted',
+            focal ? 'text-accent-deep' : 'text-ink-muted',
           ]}
         >
           <slot name="meta">{meta}</slot>
@@ -141,7 +141,7 @@ const innerClasses = [
         <div
           class:list={[
             'font-mono text-[0.8125rem] tracking-[0.04em] tabular-nums',
-            focal ? 'text-accent-primary' : 'text-ink-muted',
+            focal ? 'text-accent-deep' : 'text-ink-muted',
           ]}
         >
           <slot name="meta">{meta}</slot>

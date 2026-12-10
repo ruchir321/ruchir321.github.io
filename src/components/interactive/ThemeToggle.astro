@@ -10,11 +10,12 @@ const { showLabel = false, class: className = '' } = Astro.props;
 <button
   type="button"
   data-theme-toggle=""
-  aria-label="Switch to dark theme"
+  aria-label={showLabel ? undefined : 'Dark theme'}
+  title={showLabel ? undefined : 'Dark theme'}
   aria-pressed="false"
   class:list={[
     'inline-flex cursor-pointer items-center justify-center gap-2 rounded-sm border border-rule-hairline bg-transparent text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
-    showLabel ? 'min-h-11 w-full justify-start px-3 py-2 text-sm' : 'h-9 w-9',
+    showLabel ? 'min-h-11 w-full justify-start px-3 py-2 text-sm' : 'h-11 w-11 lg:h-9 lg:w-9',
     className,
   ]}
 >
@@ -55,7 +56,14 @@ const { showLabel = false, class: className = '' } = Astro.props;
   >
     <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
   </svg>
-  {showLabel && <span data-theme-label="">Switch to dark theme</span>}
+  {showLabel && (
+    <>
+      <span data-theme-label="">Dark theme</span>
+      <span data-theme-state="" aria-hidden="true" class="ml-auto font-mono text-xs text-ink-muted">
+        Off
+      </span>
+    </>
+  )}
 </button>
 
 <script>
@@ -72,18 +80,16 @@ const { showLabel = false, class: className = '' } = Astro.props;
 
   function syncThemeUI(theme: Theme): void {
     const isDark = theme === 'dark';
-    const nextLabel = isDark ? 'Switch to light theme' : 'Switch to dark theme';
 
     document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
       button.setAttribute('aria-pressed', String(isDark));
-      button.setAttribute('aria-label', nextLabel);
       const sun = button.querySelector<SVGElement>('[data-theme-icon="sun"]');
       const moon = button.querySelector<SVGElement>('[data-theme-icon="moon"]');
-      const label = button.querySelector<HTMLElement>('[data-theme-label]');
+      const stateEl = button.querySelector<HTMLElement>('[data-theme-state]');
       sun?.classList.toggle('hidden', !isDark);
       moon?.classList.toggle('hidden', isDark);
-      if (label) {
-        label.textContent = nextLabel;
+      if (stateEl) {
+        stateEl.textContent = isDark ? 'On' : 'Off';
       }
     });
 

@@ -12,12 +12,12 @@ const { mdHref, class: className = '' } = Astro.props;
   data-md-href={mdHref}
   data-pagefind-ignore=""
   data-print-hide=""
-  class:list={['inline-flex flex-wrap items-center gap-2.5 text-[0.8125rem]', className]}
+  class:list={['inline-flex flex-wrap items-center gap-1.5 text-[0.8125rem] sm:gap-2', className]}
 >
   <button
     type="button"
     data-copy-md-btn=""
-    class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-sm border border-border-strong bg-transparent px-3 py-1.5 font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-60"
+    class="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-sm border border-border-strong bg-transparent px-3 py-2 font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-60 lg:min-h-9 lg:py-1.5"
   >
     <svg
       data-copy-icon="copy"
@@ -49,23 +49,30 @@ const { mdHref, class: className = '' } = Astro.props;
     >
       <path d="M20 6 9 17l-5-5"></path>
     </svg>
-    <span data-copy-md-label="">Copy as Markdown</span>
+    <span class="inline-grid text-left">
+      <span aria-hidden="true" class="invisible col-start-1 row-start-1 select-none">
+        Copy as Markdown
+      </span>
+      <span data-copy-md-label="" class="col-start-1 row-start-1">
+        Copy as Markdown
+      </span>
+    </span>
   </button>
 
   <a
     href={mdHref}
-    class="py-1 font-mono text-[0.8125rem] text-ink-muted underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary hover:decoration-accent-primary"
+    class="inline-flex min-h-11 min-w-11 items-center justify-center px-2 py-2 font-mono text-[0.8125rem] text-ink-muted underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary hover:decoration-accent-primary lg:min-h-9 lg:min-w-8 lg:px-1.5 lg:py-1"
   >
     .md
   </a>
 
-  <span class="text-rule-hairline" aria-hidden="true">
+  <span class="text-ink-muted" aria-hidden="true">
     /
   </span>
 
   <a
     href="/llms.txt"
-    class="py-1 font-mono text-[0.8125rem] text-ink-muted underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary hover:decoration-accent-primary"
+    class="inline-flex min-h-11 items-center px-1.5 py-2 font-mono text-[0.8125rem] text-ink-muted underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary hover:decoration-accent-primary lg:min-h-9 lg:px-1 lg:py-1"
   >
     /llms.txt
   </a>

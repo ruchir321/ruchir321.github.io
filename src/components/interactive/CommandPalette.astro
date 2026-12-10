@@ -2,119 +2,138 @@
 import { SITE } from '../../data/site';
 
 interface Props {
-  mode?: 'full' | 'trigger-only';
+  mode?: 'full' | 'trigger-only' | 'desktop-trigger' | 'dialog-only';
   class?: string;
 }
 
 const { mode = 'full', class: className = '' } = Astro.props;
+const renderDesktopTrigger = mode === 'full' || mode === 'desktop-trigger';
+const renderDialog = mode === 'full' || mode === 'dialog-only';
 ---
 
-{mode === 'trigger-only' ? (
+{mode === 'trigger-only' && (
   <button
     type="button"
     data-command-palette-open=""
     class:list={[
-      'inline-flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-sm border border-rule-hairline bg-transparent px-3 py-2 text-sm text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
+      'inline-flex min-h-11 w-full cursor-pointer items-center justify-start gap-2 rounded-sm border border-rule-hairline bg-transparent px-3 py-2 text-sm text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
       className,
     ]}
   >
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="8"></circle>
+      <path d="m21 21-4.3-4.3"></path>
+    </svg>
     <span>Search &amp; commands</span>
-    <kbd aria-hidden="true" class="font-mono text-[0.8125rem] text-ink-muted">
-      &#8984;K
+  </button>
+)}
+
+{renderDesktopTrigger && (
+  <button
+    type="button"
+    data-command-palette-trigger=""
+    data-command-palette-open=""
+    class:list={[
+      'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-sm border border-rule-hairline bg-transparent px-2.5 text-[0.8125rem] text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus lg:h-9 lg:min-h-9',
+      className,
+    ]}
+  >
+    <svg
+      width="13"
+      height="13"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="8"></circle>
+      <path d="m21 21-4.3-4.3"></path>
+    </svg>
+    <span>Search</span>
+    <kbd
+      data-palette-shortcut=""
+      aria-hidden="true"
+      class="font-mono text-[0.8125rem] tracking-[0.04em] text-ink-muted"
+    >
+      Ctrl K
     </kbd>
   </button>
-) : (
-  <>
-    <button
-      type="button"
-      data-command-palette-trigger=""
-      data-command-palette-open=""
-      class:list={[
-        'inline-flex h-9 cursor-pointer items-center gap-2 rounded-sm border border-rule-hairline bg-transparent px-2.5 text-[0.8125rem] text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
-        className,
-      ]}
-    >
+)}
+
+{renderDialog && (
+  <dialog
+    id="command-palette-dialog"
+    role="dialog"
+    aria-labelledby="command-palette-title"
+    aria-describedby="command-palette-description"
+    data-site-email={SITE.email}
+    class="editorial-dialog fixed top-[10vh] right-auto bottom-auto left-1/2 m-0 w-[min(92vw,38rem)] -translate-x-1/2 overflow-hidden rounded-sm border border-border-strong bg-bg-elevated p-0 text-ink-primary shadow-md"
+  >
+    <h2 id="command-palette-title" class="sr-only">
+      Command palette and site search
+    </h2>
+    <p id="command-palette-description" class="sr-only">
+      Search site pages with Pagefind or trigger navigation and theme actions.
+    </p>
+
+    <div class="flex items-center gap-3 border-b border-rule-hairline px-4 py-2">
       <svg
-        width="13"
-        height="13"
+        width="16"
+        height="16"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
         stroke-width="2"
         stroke-linecap="round"
         stroke-linejoin="round"
+        class="shrink-0 text-ink-muted"
         aria-hidden="true"
       >
         <circle cx="11" cy="11" r="8"></circle>
         <path d="m21 21-4.3-4.3"></path>
       </svg>
-      <span>Search</span>
-      <kbd aria-hidden="true" class="font-mono text-[0.8125rem] tracking-[0.04em] text-ink-muted">
-        &#8984;K
-      </kbd>
-    </button>
+      <label for="command-palette-input" class="sr-only">
+        Search pages or commands
+      </label>
+      <input
+        id="command-palette-input"
+        type="search"
+        placeholder="Search projects, resume, or run a command..."
+        autocomplete="off"
+        class="w-full rounded-sm bg-transparent px-1.5 py-1.5 text-sm text-ink-primary placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      />
+      <button
+        type="button"
+        data-palette-close=""
+        class="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-rule-hairline bg-transparent px-2.5 py-1.5 font-mono text-[0.75rem] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      >
+        <span aria-hidden="true">ESC</span>
+        <span class="sr-only">Close command palette</span>
+      </button>
+    </div>
 
-    <dialog
-      id="command-palette-dialog"
-      role="dialog"
-      aria-labelledby="command-palette-title"
-      aria-describedby="command-palette-description"
-      data-site-email={SITE.email}
-      class="editorial-dialog fixed top-[10vh] right-auto bottom-auto left-1/2 m-0 w-[min(92vw,38rem)] -translate-x-1/2 overflow-hidden rounded-sm border border-border-strong bg-bg-canvas p-0 text-ink-primary shadow-md"
-    >
-      <h2 id="command-palette-title" class="sr-only">
-        Command palette and site search
-      </h2>
-      <p id="command-palette-description" class="sr-only">
-        Search site pages with Pagefind or trigger navigation and theme actions.
-      </p>
+    <div data-palette-results="" class="max-h-[60vh] overflow-y-auto p-2"></div>
 
-      <div class="flex items-center gap-3 border-b border-rule-hairline px-4 py-3">
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="shrink-0 text-ink-muted"
-          aria-hidden="true"
-        >
-          <circle cx="11" cy="11" r="8"></circle>
-          <path d="m21 21-4.3-4.3"></path>
-        </svg>
-        <label for="command-palette-input" class="sr-only">
-          Search pages or commands
-        </label>
-        <input
-          id="command-palette-input"
-          type="search"
-          placeholder="Search projects, resume, or run a command..."
-          autocomplete="off"
-          class="w-full bg-transparent text-sm text-ink-primary placeholder:text-ink-muted focus:outline-none"
-        />
-        <button
-          type="button"
-          data-palette-close=""
-          class="shrink-0 cursor-pointer rounded-sm border border-rule-hairline bg-transparent px-2 py-0.5 font-mono text-[0.75rem] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-        >
-          <span aria-hidden="true">ESC</span>
-          <span class="sr-only">Close command palette</span>
-        </button>
-      </div>
-
-      <div data-palette-results="" class="max-h-[60vh] overflow-y-auto p-2"></div>
-
-      <div class="flex items-center justify-between border-t border-rule-hairline px-4 py-2 font-mono text-xs text-ink-muted">
-        <span data-palette-status="" role="status" aria-live="polite">
-          Arrow keys to move, Enter to select
-        </span>
-        <span>Pagefind static index</span>
-      </div>
-    </dialog>
-  </>
+    <div class="flex items-center justify-between border-t border-rule-hairline px-4 py-2 font-mono text-xs text-ink-muted">
+      <span data-palette-status="" role="status" aria-live="polite">
+        Arrow keys to move, Enter to select
+      </span>
+      <span>Pagefind static index</span>
+    </div>
+  </dialog>
 )}
 
 <script>
@@ -159,7 +178,7 @@ const { mode = 'full', class: className = '' } = Astro.props;
       const markMatch = part.match(/^<mark>([\s\S]*?)<\/mark>$/i);
       if (markMatch) {
         const mark = document.createElement('mark');
-        mark.className = 'rounded-sm bg-accent-soft px-0.5 font-medium text-accent-primary';
+        mark.className = 'rounded-sm bg-accent-soft px-0.5 font-medium text-accent-deep';
         mark.textContent = decodeEntities(markMatch[1].replace(/<[^>]+>/g, ''));
         parent.appendChild(mark);
       } else {
@@ -173,6 +192,16 @@ const { mode = 'full', class: className = '' } = Astro.props;
   const w = window as Window & { __portfolioPaletteBound?: boolean };
   if (!w.__portfolioPaletteBound) {
     w.__portfolioPaletteBound = true;
+
+    const navWithUaData = navigator as Navigator & {
+      userAgentData?: { platform?: string };
+    };
+    const platformHint =
+      navWithUaData.userAgentData?.platform || navigator.platform || navigator.userAgent || '';
+    const isApplePlatform = /Mac|iPhone|iPad|iPod/i.test(platformHint);
+    document.querySelectorAll<HTMLElement>('[data-palette-shortcut]').forEach((el) => {
+      el.textContent = isApplePlatform ? '\u2318K' : 'Ctrl K';
+    });
 
     const dialog = document.getElementById('command-palette-dialog') as HTMLDialogElement | null;
     const input = document.getElementById('command-palette-input') as HTMLInputElement | null;
@@ -190,6 +219,8 @@ const { mode = 'full', class: className = '' } = Astro.props;
       let activeIndex = 0;
       let searchTimer: number | null = null;
       let renderedItems: PaletteItem[] = [];
+      let itemButtons: HTMLButtonElement[] = [];
+      let returnFocusEl: HTMLElement | null = null;
 
       const setStatus = (msg: string) => {
         statusEl.textContent = msg;
@@ -346,6 +377,44 @@ const { mode = 'full', class: className = '' } = Astro.props;
         return pagefindPromise;
       };
 
+      const applyButtonActiveState = (btn: HTMLButtonElement, isActive: boolean) => {
+        if (isActive) {
+          btn.setAttribute('aria-current', 'true');
+        } else {
+          btn.removeAttribute('aria-current');
+        }
+        btn.classList.toggle('bg-accent-soft', isActive);
+        btn.classList.toggle('text-ink-primary', isActive);
+        btn.classList.toggle('text-ink-secondary', !isActive);
+        btn.classList.toggle('hover:bg-bg-surface', !isActive);
+        btn.classList.toggle('hover:text-ink-primary', !isActive);
+
+        const labelEl = btn.querySelector<HTMLElement>('[data-palette-label]');
+        if (labelEl) {
+          labelEl.classList.toggle('text-accent-deep', isActive);
+          labelEl.classList.toggle('text-ink-primary', !isActive);
+        }
+      };
+
+      const setActiveIndex = (nextIndex: number, scrollIntoView: boolean) => {
+        if (itemButtons.length === 0) {
+          activeIndex = 0;
+          return;
+        }
+        const prevBtn = itemButtons[activeIndex];
+        activeIndex = nextIndex;
+        const nextBtn = itemButtons[activeIndex];
+        if (prevBtn && prevBtn !== nextBtn) {
+          applyButtonActiveState(prevBtn, false);
+        }
+        if (nextBtn) {
+          applyButtonActiveState(nextBtn, true);
+          if (scrollIntoView) {
+            nextBtn.scrollIntoView({ block: 'nearest' });
+          }
+        }
+      };
+
       const render = () => {
         const trimmed = input.value.trim().toLowerCase();
         const filteredStatic = trimmed
@@ -371,6 +440,7 @@ const { mode = 'full', class: className = '' } = Astro.props;
         }
 
         resultsContainer.replaceChildren();
+        itemButtons = new Array<HTMLButtonElement>(renderedItems.length);
 
         if (searching) {
           const loadingP = document.createElement('p');
@@ -416,19 +486,11 @@ const { mode = 'full', class: className = '' } = Astro.props;
             const li = document.createElement('li');
             const btn = document.createElement('button');
             btn.type = 'button';
-            if (isActive) {
-              btn.setAttribute('aria-current', 'true');
-            }
-            btn.className = [
-              'flex w-full cursor-pointer flex-col gap-1 rounded-sm px-3 py-2 text-left transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
-              isActive
-                ? 'bg-accent-soft text-ink-primary'
-                : 'text-ink-secondary hover:bg-bg-surface hover:text-ink-primary',
-            ].join(' ');
+            btn.className =
+              'flex w-full cursor-pointer flex-col gap-1 rounded-sm px-3 py-2 text-left transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus';
             btn.addEventListener('mouseenter', () => {
               if (activeIndex !== flatIndex) {
-                activeIndex = flatIndex;
-                render();
+                setActiveIndex(flatIndex, false);
               }
             });
             btn.addEventListener('click', () => item.run());
@@ -437,10 +499,8 @@ const { mode = 'full', class: className = '' } = Astro.props;
             row.className = 'flex items-center justify-between gap-3';
 
             const labelSpan = document.createElement('span');
-            labelSpan.className = [
-              'text-sm font-medium',
-              isActive ? 'text-accent-primary' : 'text-ink-primary',
-            ].join(' ');
+            labelSpan.dataset.paletteLabel = '';
+            labelSpan.className = 'text-sm font-medium';
             labelSpan.textContent = item.label;
             row.appendChild(labelSpan);
 
@@ -459,6 +519,9 @@ const { mode = 'full', class: className = '' } = Astro.props;
               btn.appendChild(excerptP);
             }
 
+            applyButtonActiveState(btn, isActive);
+            itemButtons[flatIndex] = btn;
+
             li.appendChild(btn);
             list.appendChild(li);
           }
@@ -475,7 +538,23 @@ const { mode = 'full', class: className = '' } = Astro.props;
         }
       };
 
-      const openPalette = () => {
+      const resolveReturnFocusTarget = (triggerEl?: Element | null): HTMLElement | null => {
+        const source = triggerEl ?? document.activeElement;
+        if (source instanceof Element) {
+          const mobileDetails = source.closest<HTMLDetailsElement>('header details');
+          if (mobileDetails) {
+            return mobileDetails.querySelector<HTMLElement>('summary');
+          }
+          if (source instanceof HTMLElement) {
+            return source;
+          }
+        }
+        return null;
+      };
+
+      const openPalette = (triggerEl?: Element | null) => {
+        returnFocusEl = resolveReturnFocusTarget(triggerEl);
+
         // Close mobile navigation drawer if open
         document.querySelectorAll<HTMLDetailsElement>('header details[open]').forEach((d) => {
           d.open = false;
@@ -499,6 +578,14 @@ const { mode = 'full', class: className = '' } = Astro.props;
         if (searchTimer !== null) {
           window.clearTimeout(searchTimer);
           searchTimer = null;
+        }
+        const target = returnFocusEl;
+        returnFocusEl = null;
+        if (target && target.isConnected) {
+          const rect = target.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            target.focus();
+          }
         }
       });
 
@@ -561,12 +648,10 @@ const { mode = 'full', class: className = '' } = Astro.props;
         if (renderedItems.length === 0) return;
         if (event.key === 'ArrowDown') {
           event.preventDefault();
-          activeIndex = (activeIndex + 1) % renderedItems.length;
-          render();
+          setActiveIndex((activeIndex + 1) % renderedItems.length, true);
         } else if (event.key === 'ArrowUp') {
           event.preventDefault();
-          activeIndex = (activeIndex - 1 + renderedItems.length) % renderedItems.length;
-          render();
+          setActiveIndex((activeIndex - 1 + renderedItems.length) % renderedItems.length, true);
         } else if (event.key === 'Enter') {
           event.preventDefault();
           renderedItems[activeIndex]?.run();
@@ -576,8 +661,9 @@ const { mode = 'full', class: className = '' } = Astro.props;
       document.addEventListener('click', (event) => {
         const target = event.target;
         if (!(target instanceof Element)) return;
-        if (target.closest('[data-command-palette-open]')) {
-          openPalette();
+        const openTrigger = target.closest('[data-command-palette-open]');
+        if (openTrigger) {
+          openPalette(openTrigger);
         }
       });
 

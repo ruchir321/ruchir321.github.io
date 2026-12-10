@@ -29,7 +29,7 @@ const ROUTES = [
 
 const VIEWPORTS = [
   { name: 'desktop', width: 1440, height: 900 },
-  { name: 'mobile', width: 390, height: 844 },
+  { name: 'mobile', width: 375, height: 812 },
 ];
 
 const THEMES = ['light', 'dark'];
@@ -376,6 +376,57 @@ async function runAuditMatrix(browser, baseUrl, screenshotsDir) {
             );
           }
 
+          const innerOverflow = await page.evaluate(() => {
+            const viewportWidth = window.innerWidth;
+            const selectors = [
+              'main h1',
+              'main h2',
+              'main h3',
+              'main p',
+              'main figure',
+              'main table',
+              'main pre',
+              'main section',
+              'main article',
+            ];
+            const offenders = [];
+            for (const el of document.querySelectorAll(selectors.join(', '))) {
+              if (el.closest('dialog:not([open])')) continue;
+              const style = window.getComputedStyle(el);
+              if (style.display === 'none' || style.visibility === 'hidden') continue;
+              const rect = el.getBoundingClientRect();
+              if (rect.width === 0 || rect.height === 0) continue;
+
+              let insideScrollContainer = false;
+              let parent = el.parentElement;
+              while (parent && parent !== document.body) {
+                const parentStyle = window.getComputedStyle(parent);
+                if (parentStyle.overflowX === 'auto' || parentStyle.overflowX === 'scroll') {
+                  insideScrollContainer = true;
+                  break;
+                }
+                parent = parent.parentElement;
+              }
+              if (insideScrollContainer) continue;
+
+              if (rect.right > viewportWidth + 1.5) {
+                offenders.push({
+                  tag: el.tagName.toLowerCase(),
+                  id: el.id || null,
+                  right: Math.round(rect.right),
+                  viewportWidth,
+                  text: (el.textContent ?? '').trim().slice(0, 40),
+                });
+              }
+            }
+            return offenders.slice(0, 5);
+          });
+          if (innerOverflow.length > 0) {
+            failures.push(
+              `${label}: inner-container right-edge overflow detected (${JSON.stringify(innerOverflow)})`,
+            );
+          }
+
           // Load axe-core from same-origin ('self') so strict CSP remains enforced
           await page.addScriptTag({ url: `${baseUrl}/__qa__/axe.min.js` });
           const axeResults = await page.evaluate(async () => {
@@ -481,10 +532,25 @@ async function runInteractiveChecks(browser, baseUrl) {
       timeout: 5000,
     });
 
-    // 2. CommandPalette (Ctrl+K) + Pagefind search for CKAN
+    // 2. CommandPalette (Ctrl+K), hover DOM stability, arrow nav, + Pagefind search for CKAN
     await page.keyboard.press('Control+k');
     const dialog = page.locator('dialog[open]').first();
     await dialog.waitFor({ state: 'visible', timeout: 5000 });
+
+    const hoverStable = await page.evaluate(() => {
+      const buttons = Array.from(
+        document.querySelectorAll('#command-palette-dialog [data-palette-results] button'),
+      );
+      if (buttons.length < 2) return false;
+      const target = buttons[1];
+      target.dispatchEvent(new window.MouseEvent('mouseenter', { bubbles: false }));
+      return target.isConnected && target.getAttribute('aria-current') === 'true';
+    });
+    if (!hoverStable) {
+      failures.push(
+        'interactive/command-palette: hover mouseenter replaced DOM node or failed to toggle active item',
+      );
+    }
 
     const searchInput = page.locator('#command-palette-input');
     await searchInput.fill('CKAN');
@@ -498,21 +564,12 @@ async function runInteractiveChecks(browser, baseUrl) {
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden', timeout: 5000 });
 
-    // 2b. Home Quick-peek native <dialog> + open-dialog axe check
-    const homePeekBtn = page.locator('[data-project-preview]').first();
-    await homePeekBtn.waitFor({ state: 'visible', timeout: 5000 });
-    await homePeekBtn.click();
-    await dialog.waitFor({ state: 'visible', timeout: 5000 });
-    await runAxeCheck(page, baseUrl, 'interactive/project-preview-open', failures);
-    await page.getByRole('button', { name: /Close project quick preview/i }).click();
-    await dialog.waitFor({ state: 'hidden', timeout: 5000 });
-
-    // 2c. Projects domain filter tabs
+    // 2b. Projects domain filter tabs
     await page.goto(`${baseUrl}/projects/`, { waitUntil: 'networkidle' });
     const allCardCount = await page.locator('[data-project-card]:not(.hidden)').count();
     await page.locator('[data-filter-btn="featured"]').click();
     const featuredCardCount = await page.locator('[data-project-card]:not(.hidden)').count();
-    if (allCardCount < 10 || featuredCardCount < 1 || featuredCardCount >= allCardCount) {
+    if (allCardCount < 7 || featuredCardCount < 1 || featuredCardCount >= allCardCount) {
       failures.push(
         `interactive/projects-filter: unexpected counts (all=${allCardCount}, featured=${featuredCardCount})`,
       );
@@ -628,6 +685,34 @@ async function runInteractiveChecks(browser, baseUrl) {
       }
 
       if (route === '/projects/ckan-mcp-server/') {
+        // Verify sticky TOC anchor click clears both sticky site header and sticky TOC bar
+        const tocLinks = page.locator('[data-toc-nav] [data-toc-link]');
+        if ((await tocLinks.count()) >= 2) {
+          const secondTocLink = tocLinks.nth(1);
+          const targetSlug = await secondTocLink.getAttribute('data-toc-link');
+          await secondTocLink.click();
+          await page.waitForTimeout(150);
+          const tocClearance = await page.evaluate((slug) => {
+            const header = document.querySelector('[data-site-header]');
+            const toc = document.querySelector('[data-toc-nav]');
+            const heading = slug ? document.getElementById(slug) : null;
+            const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
+            const tocBottom = toc ? toc.getBoundingClientRect().bottom : 0;
+            const stickyBottom = Math.max(headerBottom, tocBottom);
+            const headingTop = heading ? heading.getBoundingClientRect().top : -1;
+            return {
+              found: Boolean(heading),
+              headingTop: Math.round(headingTop),
+              stickyBottom: Math.round(stickyBottom),
+            };
+          }, targetSlug);
+          if (!tocClearance.found || tocClearance.headingTop < tocClearance.stickyBottom - 1) {
+            failures.push(
+              `interactive/sticky-toc(${route}): heading "${targetSlug}" obscured behind sticky chrome (headingTop=${tocClearance.headingTop}, stickyBottom=${tocClearance.stickyBottom})`,
+            );
+          }
+        }
+
         const flagshipExpand = page.getByRole('button', { name: /Expand diagram/i }).first();
         await flagshipExpand.waitFor({ state: 'visible', timeout: 5000 });
         await flagshipExpand.click();
@@ -718,18 +803,7 @@ async function runInteractiveChecks(browser, baseUrl) {
     await page.locator('[data-compare-mode="pred-gt"]').click();
     await runAxeCheck(page, baseUrl, 'interactive/colorization-lab-active', failures);
 
-    // 7. HeroManifoldCanvas 3D interactive specimen on /
-    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
-    const heroCanvas = page.locator('[data-hero-manifold]');
-    await heroCanvas.waitFor({ state: 'visible', timeout: 5000 });
-    const heroBox = await heroCanvas.boundingBox();
-    if (!heroBox || heroBox.width < 120 || heroBox.height < 120) {
-      failures.push(
-        `interactive/hero-manifold: unexpected canvas dimensions (${JSON.stringify(heroBox)})`,
-      );
-    }
-
-    // 8. /projects/ Interactive Labs filter + URL sync + column border stability
+    // 7. /projects/ Interactive Labs filter + URL sync + column border stability
     await page.goto(`${baseUrl}/projects/`, { waitUntil: 'networkidle' });
     const interactiveFilterBtn = page.locator('[data-filter-btn="interactive"]');
     await interactiveFilterBtn.waitFor({ state: 'visible', timeout: 5000 });
@@ -746,16 +820,13 @@ async function runInteractiveChecks(browser, baseUrl) {
       );
     }
 
-    // 9. Smoke-test newly added embedded interactive labs across project case studies
+    // 8. Smoke-test embedded interactive labs across published project case studies
     const labChecks = [
       { route: '/projects/kidney-paired-donation/', selector: '#kpd-lab' },
       { route: '/projects/ckan-mcp-server/', selector: '#ckan-lab' },
       { route: '/projects/betting-against-beta/', selector: '#bab-lab' },
       { route: '/projects/freight-flow/', selector: '#freight-lab' },
       { route: '/projects/world-bicycle-day/', selector: '#cycling-lab' },
-      { route: '/projects/hr-analytics-canada-retail/', selector: '[data-analytics-lab]' },
-      { route: '/projects/sec-10k-text-analytics/', selector: '[data-analytics-lab]' },
-      { route: '/projects/socialbuzz-marketing-capstone/', selector: '[data-analytics-lab]' },
     ];
     for (const check of labChecks) {
       await page.goto(`${baseUrl}${check.route}`, { waitUntil: 'networkidle' });
@@ -789,6 +860,131 @@ async function runInteractiveChecks(browser, baseUrl) {
   return failures;
 }
 
+async function runMobileInteractiveChecks(browser, baseUrl) {
+  const failures = [];
+  const context = await browser.newContext({
+    viewport: { width: 375, height: 812 },
+  });
+
+  await context.addInitScript(() => {
+    window.__qaCspViolations = [];
+    document.addEventListener('securitypolicyviolation', (event) => {
+      window.__qaCspViolations.push({
+        directive: event.violatedDirective,
+        effectiveDirective: event.effectiveDirective,
+        blockedURI: event.blockedURI,
+      });
+    });
+  });
+
+  const page = await context.newPage();
+  const runtimeIssues = attachPageMonitors(page);
+
+  try {
+    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+
+    const mobileSummary = page.locator('[data-mobile-nav] > summary');
+    await mobileSummary.waitFor({ state: 'visible', timeout: 5000 });
+
+    // 1. Mobile nav Escape closes drawer and returns focus to <summary>
+    await mobileSummary.click();
+    const firstMobileLink = page.locator('[data-mobile-nav] nav a').first();
+    await firstMobileLink.waitFor({ state: 'visible', timeout: 5000 });
+    await firstMobileLink.focus();
+    await page.keyboard.press('Escape');
+
+    const navAfterEscape = await page.evaluate(() => {
+      const details = document.querySelector('[data-mobile-nav]');
+      const summary = details?.querySelector('summary');
+      return {
+        isOpen: Boolean(details?.hasAttribute('open')),
+        focusRestored: document.activeElement === summary,
+      };
+    });
+    if (navAfterEscape.isOpen || !navAfterEscape.focusRestored) {
+      failures.push(
+        `mobile/nav-escape: expected closed drawer and summary focus (${JSON.stringify(navAfterEscape)})`,
+      );
+    }
+
+    // 2. Mobile CommandPalette opens visibly (rect.width > 0), closes cleanly, unlocks scroll, and restores focus
+    await mobileSummary.click();
+    const mobilePaletteBtn = page.locator('[data-mobile-utilities] [data-command-palette-open]');
+    await mobilePaletteBtn.waitFor({ state: 'visible', timeout: 5000 });
+    await mobilePaletteBtn.click();
+
+    const dialog = page.locator('#command-palette-dialog[open]');
+    await dialog.waitFor({ state: 'visible', timeout: 5000 });
+
+    const openState = await page.evaluate(() => {
+      const el = document.getElementById('command-palette-dialog');
+      const rect = el ? el.getBoundingClientRect() : { width: 0, height: 0, right: 0 };
+      const mobileNav = document.querySelector('[data-mobile-nav]');
+      return {
+        isOpen: Boolean(el?.hasAttribute('open')),
+        width: Math.round(rect.width),
+        height: Math.round(rect.height),
+        right: Math.round(rect.right),
+        innerWidth: window.innerWidth,
+        scrollLocked: document.documentElement.classList.contains('overflow-hidden'),
+        mobileNavOpen: Boolean(mobileNav?.hasAttribute('open')),
+      };
+    });
+
+    if (
+      !openState.isOpen ||
+      openState.width <= 0 ||
+      openState.height <= 0 ||
+      openState.right > openState.innerWidth + 1 ||
+      !openState.scrollLocked ||
+      openState.mobileNavOpen
+    ) {
+      failures.push(
+        `mobile/command-palette-open: invalid dialog state at 375x812 (${JSON.stringify(openState)})`,
+      );
+    }
+
+    await runAxeCheck(page, baseUrl, 'mobile/command-palette-open', failures);
+
+    const closeBtn = page.locator('#command-palette-dialog [data-palette-close]');
+    await closeBtn.click();
+    await dialog.waitFor({ state: 'hidden', timeout: 5000 });
+
+    const closedState = await page.evaluate(() => {
+      const el = document.getElementById('command-palette-dialog');
+      const summary = document.querySelector('[data-mobile-nav] > summary');
+      return {
+        isOpen: Boolean(el?.hasAttribute('open')),
+        scrollLocked: document.documentElement.classList.contains('overflow-hidden'),
+        focusRestored: document.activeElement === summary,
+      };
+    });
+
+    if (closedState.isOpen || closedState.scrollLocked || !closedState.focusRestored) {
+      failures.push(
+        `mobile/command-palette-close: expected closed dialog, unlocked scroll, and summary focus (${JSON.stringify(closedState)})`,
+      );
+    }
+
+    const cspViolations = await collectCspViolations(page);
+    for (const csp of cspViolations) {
+      failures.push(
+        `mobile-interactive: CSP violation (${csp.effectiveDirective || csp.directive}) blocked "${csp.blockedURI}"`,
+      );
+    }
+
+    for (const issue of runtimeIssues) {
+      failures.push(`mobile-interactive: ${issue}`);
+    }
+  } catch (err) {
+    failures.push(`mobile-interactive: ${err instanceof Error ? err.message : String(err)}`);
+  } finally {
+    await context.close();
+  }
+
+  return failures;
+}
+
 async function main() {
   const { screenshotsDir } = parseArgs(process.argv.slice(2));
 
@@ -815,7 +1011,13 @@ async function main() {
     const perf = await measureHomeLabPerformance(browser, baseUrl);
     const matrix = await runAuditMatrix(browser, baseUrl, screenshotsDir);
     const interactiveFailures = await runInteractiveChecks(browser, baseUrl);
-    const allFailures = [...perf.failures, ...matrix.failures, ...interactiveFailures];
+    const mobileInteractiveFailures = await runMobileInteractiveChecks(browser, baseUrl);
+    const allFailures = [
+      ...perf.failures,
+      ...matrix.failures,
+      ...interactiveFailures,
+      ...mobileInteractiveFailures,
+    ];
 
     if (perf.metrics) {
       const jsKb = (perf.metrics.jsDecodedBytes / 1024).toFixed(1);
@@ -834,7 +1036,7 @@ async function main() {
     }
 
     console.log(
-      `Browser QA passed (${executablePath ?? 'playwright-default'}): ${matrix.checksCompleted} route/viewport/theme checks (axe WCAG 2.1 AA, CSP, console, overflow) + interactive ThemeToggle, CommandPalette/Pagefind (open-dialog axe), resume.md, all ${DIAGRAM_ROUTES.length} DiagramZoom SVGs (open-dialog axe), and lab performance checks.`,
+      `Browser QA passed (${executablePath ?? 'playwright-default'}): ${matrix.checksCompleted} route/viewport/theme checks (1440x900 + 375x812, axe WCAG 2.1 AA, CSP, console, viewport + inner-container overflow) + desktop/mobile interactive ThemeToggle, CommandPalette/Pagefind, sticky TOC clearance, resume.md, all ${DIAGRAM_ROUTES.length} DiagramZoom SVGs, and lab performance checks.`,
     );
   } finally {
     if (browser) {

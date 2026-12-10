@@ -112,18 +112,18 @@ Astro.csp?.insertScriptHash(themeInitHash);
 
     <header
       data-site-header=""
-      class="sticky top-0 z-40 border-b border-rule-hairline bg-bg-canvas/95 backdrop-blur-xs"
+      class="sticky top-0 z-40 border-b border-rule-hairline bg-bg-canvas"
     >
-      <Container size="default" class="flex min-h-16 items-center justify-between gap-4 py-2.5">
+      <Container size="default" class="flex min-h-16 items-center justify-between gap-4 py-2">
         <a
           href="/"
-          class="font-display text-lg font-medium tracking-[-0.015em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary"
+          class="inline-flex min-h-11 items-center py-1 font-display text-lg font-medium tracking-[-0.015em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary lg:min-h-0"
         >
           {SITE.name}
         </a>
 
-        <div class="hidden items-center gap-6 sm:flex">
-          <nav aria-label="Primary" class="flex items-center gap-5">
+        <div class="hidden items-center gap-5 sm:flex lg:gap-6">
+          <nav aria-label="Primary" class="flex items-center gap-3 lg:gap-5">
             {SITE.nav.map((item) => {
               const active = isActiveNav(item.href);
               return (
@@ -131,9 +131,9 @@ Astro.csp?.insertScriptHash(themeInitHash);
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
                   class:list={[
-                    'relative py-1 text-sm transition-colors duration-[var(--duration-fast)] ease-editorial',
+                    'relative inline-flex min-h-11 items-center px-1 py-2 text-sm transition-colors duration-[var(--duration-fast)] ease-editorial lg:min-h-0 lg:px-0 lg:py-1.5',
                     active
-                      ? 'font-medium text-ink-primary after:absolute after:right-0 after:bottom-0 after:left-0 after:h-[1.5px] after:bg-accent-primary'
+                      ? 'font-medium text-ink-primary after:absolute after:right-1 after:bottom-2 after:left-1 after:h-[1.5px] after:bg-accent-primary lg:after:right-0 lg:after:bottom-0 lg:after:left-0'
                       : 'text-ink-secondary hover:text-ink-primary',
                   ]}
                 >
@@ -144,23 +144,37 @@ Astro.csp?.insertScriptHash(themeInitHash);
           </nav>
 
           <div class="flex items-center gap-2" data-header-utilities>
-            <CommandPalette />
+            <CommandPalette mode="desktop-trigger" />
             <ThemeToggle />
             <slot name="header-utilities" />
           </div>
         </div>
 
         {/* Accessible mobile navigation with 44px touch targets */}
-        <details data-mobile-nav="" class="relative sm:hidden">
+        <details data-mobile-nav="" class="group relative sm:hidden">
           <summary
             aria-label="Toggle navigation menu"
-            class="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-sm border border-rule-hairline bg-transparent px-3.5 py-2 font-mono text-[0.8125rem] uppercase tracking-[0.1em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong"
+            class="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-sm border border-rule-hairline bg-transparent px-3.5 py-2 font-mono text-[0.8125rem] uppercase tracking-[0.1em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong group-open:border-border-strong group-open:bg-bg-surface"
           >
             <span>Menu</span>
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              class="transition-transform duration-[var(--duration-fast)] ease-editorial group-open:rotate-180"
+            >
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
           </summary>
           <nav
             aria-label="Mobile navigation"
-            class="absolute right-0 mt-2 w-60 rounded-sm border border-border-strong bg-bg-canvas p-2 shadow-md"
+            class="absolute right-0 mt-2 w-60 rounded-sm border border-border-strong bg-bg-elevated p-2 shadow-md"
           >
             <ul class="space-y-1">
               {SITE.nav.map((item) => {
@@ -173,7 +187,7 @@ Astro.csp?.insertScriptHash(themeInitHash);
                       class:list={[
                         'flex min-h-11 items-center justify-between px-3 py-2 text-sm transition-colors duration-[var(--duration-fast)] ease-editorial',
                         active
-                          ? 'border-l-2 border-l-accent-primary bg-accent-soft font-medium text-accent-primary'
+                          ? 'border-l-2 border-l-accent-primary bg-accent-soft font-medium text-accent-deep'
                           : 'text-ink-secondary hover:bg-bg-surface hover:text-ink-primary',
                       ]}
                     >
@@ -212,8 +226,8 @@ Astro.csp?.insertScriptHash(themeInitHash);
             <p class="font-mono text-xs text-ink-muted">{SITE.location}</p>
           </div>
 
-          <div class="flex flex-col gap-2.5 sm:items-end">
-            <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+          <div class="flex flex-col gap-1 sm:items-end">
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-0 text-sm">
               {SITE.socials.map((social) => {
                 const isExternal = social.href.startsWith('http');
                 return (
@@ -221,17 +235,17 @@ Astro.csp?.insertScriptHash(themeInitHash);
                     href={social.href}
                     target={isExternal ? '_blank' : undefined}
                     rel={isExternal ? 'noopener noreferrer' : undefined}
-                    class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+                    class="-mx-1 inline-flex min-h-11 items-center px-1 py-2 text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary lg:mx-0 lg:min-h-0 lg:px-0 lg:py-1"
                   >
                     {social.label}
                   </a>
                 );
               })}
             </div>
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-ink-muted">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-0 font-mono text-xs text-ink-muted">
               <a
                 href="/llms.txt"
-                class="transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary"
+                class="inline-flex min-h-11 items-center py-2 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary lg:min-h-0 lg:py-1"
                 title="Machine-readable site summary (llms.txt)"
               >
                 /llms.txt
@@ -239,7 +253,7 @@ Astro.csp?.insertScriptHash(themeInitHash);
               <span aria-hidden="true">/</span>
               <a
                 href="/rss.xml"
-                class="transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary"
+                class="inline-flex min-h-11 items-center py-2 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary lg:min-h-0 lg:py-1"
                 title="RSS feed for flagship projects"
               >
                 /rss.xml
@@ -249,6 +263,8 @@ Astro.csp?.insertScriptHash(themeInitHash);
         </div>
       </Container>
     </footer>
+
+    <CommandPalette mode="dialog-only" />
 
     <script>
       const w = window as Window & { __portfolioMobileNavBound?: boolean };
@@ -269,9 +285,16 @@ Astro.csp?.insertScriptHash(themeInitHash);
           if (event.key !== 'Escape') return;
           document.querySelectorAll<HTMLDetailsElement>('[data-mobile-nav][open]').forEach((d) => {
             d.open = false;
+            d.querySelector<HTMLElement>('summary')?.focus();
           });
         });
       }
+
+      document.querySelectorAll<HTMLTableElement>('.prose-editorial > table').forEach((table) => {
+        if (table.scrollWidth > table.clientWidth && !table.hasAttribute('tabindex')) {
+          table.setAttribute('tabindex', '0');
+        }
+      });
     </script>
   </body>
 </html>
