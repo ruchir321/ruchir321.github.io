@@ -56,11 +56,11 @@ const resumeJsonLd = {
 
 <BaseLayout
   title={`Resume | ${SITE.name}`}
-  description={`Resume of ${RESUME.basics.name}: recent AI and LLM builds, machine learning experience across CIBC and Accenture, UBC Sauder MBAN education, and technical skills.`}
+  description={`Resume of ${RESUME.basics.name}: machine learning experience at CIBC and Accenture, selected AI and LLM projects, technical skills, and UBC Sauder MBAN education.`}
   ogImage="/og/resume.png"
   jsonLd={resumeJsonLd}
 >
-  {/* Balanced full-width resume header with unified links & PDF actions */}
+  {/* Balanced full-width resume header with focused PDF and contact actions */}
   <header class="space-y-4">
     <p class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.1em] text-ink-muted">
       {RESUME.basics.label} &middot; {RESUME.basics.location}
@@ -76,12 +76,10 @@ const resumeJsonLd = {
         download="Resume_Ruchir_Attri.pdf"
         variant="primary"
         size="md"
-        ariaLabel="Download PDF of sanitized public resume"
+        ariaLabel="Download PDF resume for Ruchir Attri"
       >
         Download PDF
       </Button>
-
-      <CopyMarkdownControl mdHref="/resume.md" />
 
       <span class="hidden text-rule-hairline sm:inline" aria-hidden="true">
         |
@@ -90,7 +88,7 @@ const resumeJsonLd = {
       <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
         <a
           href={`mailto:${RESUME.basics.email}`}
-          class="text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover"
+          class="inline-flex min-h-9 items-center text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover"
         >
           {RESUME.basics.email}
         </a>
@@ -99,7 +97,7 @@ const resumeJsonLd = {
             href={profile.url}
             target="_blank"
             rel="noopener noreferrer"
-            class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+            class="inline-flex min-h-9 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
           >
             {profile.network}
           </a>
@@ -108,7 +106,7 @@ const resumeJsonLd = {
     </div>
 
     <p class="font-mono text-xs text-ink-muted" data-print-hide="">
-      Sanitized public edition &middot; Letter PDF
+      Letter PDF &middot; {RESUME.basics.location}
     </p>
   </header>
 
@@ -116,59 +114,84 @@ const resumeJsonLd = {
   <nav
     aria-label="Resume sections"
     data-print-hide=""
-    class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-b border-rule-hairline py-2.5 text-sm"
+    class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-b border-rule-hairline py-2 text-sm"
   >
     <span class="font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">Jump to</span>
     <a
-      href="#projects-heading"
-      class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
-    >
-      01 Selected projects
-    </a>
-    <a
       href="#experience-heading"
-      class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+      class="inline-flex min-h-9 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
     >
-      02 Experience
+      01 Experience
     </a>
     <a
-      href="#education-heading"
-      class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+      href="#projects-heading"
+      class="inline-flex min-h-9 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
     >
-      03 Education
+      02 Selected projects
     </a>
     <a
       href="#skills-heading"
-      class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+      class="inline-flex min-h-9 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
     >
-      04 Technical skills
+      03 Technical skills
+    </a>
+    <a
+      href="#education-heading"
+      class="inline-flex min-h-9 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+    >
+      04 Education
     </a>
   </nav>
 
-  {/* Active skill highlight banner (shown when a skill keyword is selected) */}
-  <div
-    data-skill-banner=""
-    role="status"
-    aria-live="polite"
-    data-print-hide=""
-    class="mt-5 hidden flex-wrap items-center justify-between gap-3 border-l-[3px] border-l-accent-primary bg-accent-soft px-4 py-2.5 font-mono text-xs text-ink-primary"
-  >
-    <span data-skill-banner-text=""></span>
-    <button
-      type="button"
-      data-skill-clear=""
-      class="cursor-pointer font-medium text-accent-deep underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-    >
-      Clear highlight
-    </button>
-  </div>
+  {/* 01 Experience */}
+  <section class="mt-9 scroll-mt-24 space-y-5" aria-labelledby="experience-heading">
+    <SectionHeader id="experience-heading" eyebrow="01 · Career" title="Experience" />
 
-  {/* 01 Selected Technical Projects (promoted before Experience) */}
-  <section class="mt-9 scroll-mt-24 space-y-5" aria-labelledby="projects-heading">
+    <EditorialList ariaLabel="Work experience">
+      {RESUME.work.map((role) => (
+        <EditorialRow title={role.position} titleAs="h3">
+          <Fragment slot="meta">
+            <span class="block">{formatProjectPeriod(role.startDate, role.endDate)}</span>
+            <span class="mt-0.5 block text-ink-muted">{role.location}</span>
+          </Fragment>
+
+          <p class="font-mono text-[0.8125rem] text-ink-muted">
+            {role.url ? (
+              <a
+                href={role.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover"
+              >
+                {role.organization}
+              </a>
+            ) : (
+              role.organization
+            )}
+          </p>
+
+          {role.highlights.length > 0 ? (
+            <ul class="mt-2 list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-ink-secondary marker:text-ink-muted">
+              {role.highlights.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          ) : (
+            <p class="mt-2 text-sm leading-relaxed text-ink-secondary">{role.summary}</p>
+          )}
+        </EditorialRow>
+      ))}
+    </EditorialList>
+  </section>
+
+  <Divider class="my-10" />
+
+  {/* 02 Selected Projects */}
+  <section class="scroll-mt-24 space-y-5" aria-labelledby="projects-heading">
     <SectionHeader
       id="projects-heading"
-      eyebrow="01 · Selected builds"
-      title="Selected technical projects"
+      eyebrow="02 · Selected builds"
+      title="Selected projects"
       actionLabel="Project case studies"
       actionHref="/projects/"
     />
@@ -181,8 +204,7 @@ const resumeJsonLd = {
             meta={formatProjectPeriod(project.startDate, project.endDate)}
             title={project.name}
             titleAs="h3"
-            description={project.summary}
-            class="resume-entry transition-colors duration-[var(--duration-fast)] ease-editorial"
+            description={project.highlights.length === 0 ? project.summary : undefined}
           >
             {(caseStudyHref || project.url) && (
               <Fragment slot="trailing">
@@ -209,18 +231,20 @@ const resumeJsonLd = {
               </Fragment>
             )}
 
-            <ul class="mt-2 list-disc space-y-1 pl-4 text-sm leading-relaxed text-ink-secondary marker:text-ink-muted">
-              {project.highlights.map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
+            {project.highlights.length > 0 && (
+              <ul class="mt-2 list-disc space-y-1 pl-4 text-sm leading-relaxed text-ink-secondary marker:text-ink-muted">
+                {project.highlights.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            )}
           </EditorialRow>
         );
       })}
     </EditorialList>
 
     {earlierProjects.length > 0 && (
-      <details data-additional-projects="" class="group border-b border-rule-hairline pb-3">
+      <details class="group border-b border-rule-hairline pb-3">
         <summary class="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 font-mono text-[0.8125rem] font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover">
           <span class="group-open:hidden">
             Show {earlierProjects.length} additional technical projects
@@ -240,8 +264,7 @@ const resumeJsonLd = {
                   meta={formatProjectPeriod(project.startDate, project.endDate)}
                   title={project.name}
                   titleAs="h3"
-                  description={project.summary}
-                  class="resume-entry transition-colors duration-[var(--duration-fast)] ease-editorial"
+                  description={project.highlights.length === 0 ? project.summary : undefined}
                 >
                   {(caseStudyHref || project.url) && (
                     <Fragment slot="trailing">
@@ -268,11 +291,13 @@ const resumeJsonLd = {
                     </Fragment>
                   )}
 
-                  <ul class="mt-2 list-disc space-y-1 pl-4 text-sm leading-relaxed text-ink-secondary marker:text-ink-muted">
-                    {project.highlights.map((item) => (
-                      <li>{item}</li>
-                    ))}
-                  </ul>
+                  {project.highlights.length > 0 && (
+                    <ul class="mt-2 list-disc space-y-1 pl-4 text-sm leading-relaxed text-ink-secondary marker:text-ink-muted">
+                      {project.highlights.map((item) => (
+                        <li>{item}</li>
+                      ))}
+                    </ul>
+                  )}
                 </EditorialRow>
               );
             })}
@@ -284,44 +309,14 @@ const resumeJsonLd = {
 
   <Divider class="my-10" />
 
-  {/* 02 Experience */}
-  <section class="scroll-mt-24 space-y-5" aria-labelledby="experience-heading">
-    <SectionHeader id="experience-heading" eyebrow="02 · Career" title="Experience" />
+  {/* 03 Technical Skills */}
+  <section class="scroll-mt-24 space-y-5" aria-labelledby="skills-heading">
+    <SectionHeader id="skills-heading" eyebrow="03 · Capabilities" title="Technical skills" />
 
-    <EditorialList ariaLabel="Work experience">
-      {RESUME.work.map((role) => (
-        <EditorialRow
-          title={role.position}
-          titleAs="h3"
-          class="resume-entry transition-colors duration-[var(--duration-fast)] ease-editorial"
-        >
-          <Fragment slot="meta">
-            <span class="block">{formatProjectPeriod(role.startDate, role.endDate)}</span>
-            <span class="mt-0.5 block text-ink-muted">{role.location}</span>
-          </Fragment>
-
-          <p class="font-mono text-[0.8125rem] text-ink-muted">
-            {role.url ? (
-              <a
-                href={role.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover"
-              >
-                {role.organization}
-              </a>
-            ) : (
-              role.organization
-            )}
-          </p>
-
-          <p class="mt-2 text-sm leading-relaxed text-ink-secondary">{role.summary}</p>
-
-          <ul class="mt-2.5 list-disc space-y-1.5 pl-4 text-sm leading-relaxed text-ink-secondary marker:text-ink-muted">
-            {role.highlights.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
+    <EditorialList ariaLabel="Technical skills">
+      {RESUME.skills.map((group) => (
+        <EditorialRow meta={group.name} dense={true}>
+          <p class="text-sm leading-relaxed text-ink-secondary">{group.keywords.join(' · ')}</p>
         </EditorialRow>
       ))}
     </EditorialList>
@@ -329,9 +324,9 @@ const resumeJsonLd = {
 
   <Divider class="my-10" />
 
-  {/* 03 Education */}
+  {/* 04 Education */}
   <section class="scroll-mt-24 space-y-5" aria-labelledby="education-heading">
-    <SectionHeader id="education-heading" eyebrow="03 · Academic" title="Education" />
+    <SectionHeader id="education-heading" eyebrow="04 · Academic" title="Education" />
 
     <EditorialList ariaLabel="Education">
       {RESUME.education.map((edu) => (
@@ -374,191 +369,15 @@ const resumeJsonLd = {
     </EditorialList>
   </section>
 
-  <Divider class="my-10" />
-
-  {/* 04 Technical Skills (interactive ledger highlighter) */}
-  <section
-    class="scroll-mt-24 space-y-5"
-    aria-labelledby="skills-heading"
-    data-skill-filter-root=""
+  {/* Secondary machine-readable & Markdown metadata row */}
+  <aside
+    aria-label="Machine-readable resume formats"
+    data-print-hide=""
+    class="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-rule-hairline pt-5"
   >
-    <div class="flex flex-wrap items-end justify-between gap-3">
-      <SectionHeader
-        id="skills-heading"
-        eyebrow="04 · Capabilities"
-        title="Technical skills"
-        description="Select a skill keyword to highlight matching roles and projects in the ledger above."
-      />
-      <button
-        type="button"
-        data-skill-clear=""
-        data-print-hide=""
-        class="hidden cursor-pointer font-mono text-xs font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-      >
-        Clear highlight
-      </button>
-    </div>
-
-    <EditorialList ariaLabel="Technical skills">
-      {RESUME.skills.map((group) => (
-        <EditorialRow meta={group.name} dense={true}>
-          <div class="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-sm leading-relaxed text-ink-secondary">
-            {group.keywords.map((keyword, idx) => (
-              <span>
-                <button
-                  type="button"
-                  data-skill-keyword={keyword}
-                  aria-pressed="false"
-                  class="cursor-pointer border-b border-transparent px-1 py-0.5 text-left text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-                >
-                  {keyword}
-                </button>
-                {idx < group.keywords.length - 1 && (
-                  <span aria-hidden="true" class="text-ink-muted">
-                    ,
-                  </span>
-                )}
-              </span>
-            ))}
-          </div>
-        </EditorialRow>
-      ))}
-    </EditorialList>
-  </section>
+    <p class="font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
+      Plain-text &amp; agent formats
+    </p>
+    <CopyMarkdownControl mdHref="/resume.md" />
+  </aside>
 </BaseLayout>
-
-<script>
-  const skillRoot = document.querySelector<HTMLElement>('[data-skill-filter-root]');
-  const entries = Array.from(document.querySelectorAll<HTMLElement>('li.resume-entry'));
-  const banner = document.querySelector<HTMLElement>('[data-skill-banner]');
-  const bannerText = document.querySelector<HTMLElement>('[data-skill-banner-text]');
-  const additionalDetails = document.querySelector<HTMLDetailsElement>(
-    '[data-additional-projects]',
-  );
-  const clearButtons = Array.from(
-    document.querySelectorAll<HTMLButtonElement>('[data-skill-clear]'),
-  );
-
-  if (skillRoot && entries.length > 0) {
-    const skillButtons = Array.from(
-      skillRoot.querySelectorAll<HTMLButtonElement>('[data-skill-keyword]'),
-    );
-    let activeSkill: string | null = null;
-
-    const extractTerms = (keyword: string): string[] => {
-      const normalized = keyword.toLowerCase();
-      const rawTokens = normalized
-        .replace(/[()/]/g, ',')
-        .split(',')
-        .map((part) => part.trim())
-        .filter((part) => part.length >= 2);
-
-      const terms = new Set<string>(rawTokens);
-      if (normalized.includes('nlp')) {
-        terms.add('spacy');
-        terms.add('bert');
-      }
-      if (normalized.includes('agentic')) {
-        terms.add('agent');
-        terms.add('multi-agent');
-      }
-      if (normalized.includes('eval')) {
-        terms.add('evaluation');
-        terms.add('langfuse');
-      }
-      if (normalized.includes('llm')) {
-        terms.add('transformer');
-        terms.add('gemma');
-      }
-      if (normalized.includes('warehouse') || normalized.includes('warehousing')) {
-        terms.add('ciw');
-        terms.add('snowflake');
-        terms.add('redshift');
-      }
-      if (normalized.includes('scrum')) {
-        terms.add('agile');
-        terms.add('jira');
-      }
-      if (normalized.includes('statistical')) {
-        terms.add('arima');
-        terms.add('sarimax');
-        terms.add('statsmodels');
-      }
-      return Array.from(terms);
-    };
-
-    const escapeRe = (str: string) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-    const entryMatches = (text: string, terms: string[]): boolean =>
-      terms.some((term) => new RegExp(`\\b${escapeRe(term)}`, 'i').test(text));
-
-    const applyHighlight = (keyword: string | null) => {
-      activeSkill = keyword;
-      const terms = keyword ? extractTerms(keyword) : [];
-      let matchCount = 0;
-      let hiddenMatchCount = 0;
-
-      for (const entry of entries) {
-        const text = entry.textContent ?? '';
-        const matched = Boolean(keyword && entryMatches(text, terms));
-        entry.classList.toggle('bg-accent-soft', matched);
-        entry.classList.toggle('border-rule-accent', matched);
-        entry.classList.toggle('px-[var(--inset-focal)]', matched);
-        if (matched) {
-          matchCount += 1;
-          if (additionalDetails && additionalDetails.contains(entry)) {
-            hiddenMatchCount += 1;
-          }
-        }
-      }
-
-      if (additionalDetails && hiddenMatchCount > 0) {
-        additionalDetails.open = true;
-      }
-
-      for (const btn of skillButtons) {
-        const active = btn.dataset.skillKeyword === keyword;
-        btn.setAttribute('aria-pressed', String(active));
-        btn.classList.toggle('bg-accent-soft', active);
-        btn.classList.toggle('border-accent-primary', active);
-        btn.classList.toggle('font-medium', active);
-        btn.classList.toggle('text-accent-deep', active);
-        btn.classList.toggle('border-transparent', !active);
-        btn.classList.toggle('text-ink-secondary', !active);
-      }
-
-      for (const clearBtn of clearButtons) {
-        clearBtn.classList.toggle('hidden', !keyword);
-      }
-
-      if (banner && bannerText) {
-        if (keyword) {
-          banner.classList.remove('hidden');
-          banner.classList.add('flex');
-          bannerText.textContent =
-            matchCount > 0
-              ? `Highlighted ${matchCount} matching ledger ${matchCount === 1 ? 'entry' : 'entries'} for "${keyword}".`
-              : `No direct keyword matches in listed entries for "${keyword}".`;
-        } else {
-          banner.classList.add('hidden');
-          banner.classList.remove('flex');
-          bannerText.textContent = '';
-        }
-      }
-    };
-
-    skillRoot.addEventListener('click', (event) => {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      const btn = target.closest<HTMLButtonElement>('[data-skill-keyword]');
-      const kw = btn?.dataset.skillKeyword;
-      if (kw) {
-        applyHighlight(activeSkill === kw ? null : kw);
-      }
-    });
-
-    for (const clearBtn of clearButtons) {
-      clearBtn.addEventListener('click', () => applyHighlight(null));
-    }
-  }
-</script>

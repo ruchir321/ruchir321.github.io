@@ -1,11 +1,11 @@
 ---
 title: 'Agentic Job-Search & Resume Platform'
-summary: 'A self-hosted multi-agent platform that turns fragmented job boards into a reviewed shortlist and tailors resumes strictly from verified career facts. Across 40+ alert senders and 230+ employer boards, it has filtered 9,400+ postings down to 860+ target roles for owner review and pauses in Telegram for human sign-off on uncertain decisions.'
+summary: 'Self-hosted multi-agent career platform that filtered 9,400+ postings into 860+ target roles, with Telegram review gates and provenance-grounded resume curation.'
 impact: 'Job seekers lose hours sorting fragmented career alerts, and unconstrained AI writing tools often invent credentials or break document layouts. This self-hosted platform monitors 40+ alert senders and 230+ employer boards across 10 hiring systems. It has collected 9,400+ postings and filtered 860+ target roles for owner review. Role-separated agents pause in Telegram for human sign-off on uncertain calls and tie every resume edit to verified career records and exact job-posting passages. Offline evaluations across 2,000+ scrubbed runs catch model regressions early, while sandboxed PDF compilation isolates final document builds.'
 byline: 'Architect & Sole Developer · Self-hosted multi-agent career platform'
 tier: 'flagship'
 featured: true
-order: 1
+order: 2
 periodStart: '2026-06'
 periodEnd: 'Present'
 publishedAt: 2026-06-15
@@ -26,15 +26,15 @@ domains:
   - 'Backend Engineering'
   - 'Observability'
 metrics:
+  - label: 'Roles Screened'
+    value: '9,400+ → 860+'
+    context: 'Postings collected across 40+ alert senders and 230+ employer boards, filtered to 860+ target roles'
   - label: 'Architecture'
     value: '4-layer DAG'
     context: '18 Python packages total: 17 runtime DAG packages plus 1 offline evaluation package'
-  - label: 'Grounding'
-    value: 'Provenance v2'
-    context: 'Value-bound career facts, exact job-passage quotes, and deterministic ATS/quality gates'
-  - label: 'Operations'
-    value: 'Evals + Telemetry'
-    context: 'Offline evaluation baselines, Langfuse traces, Prometheus/Grafana metrics, and read-only MCP'
+  - label: 'Evaluation Gates'
+    value: '2,000+ runs'
+    context: 'Offline scrubbed runs, provenance-bound resume checks, Langfuse traces, and Prometheus/Grafana metrics'
 architectureSummary: 'Strict four-layer Python package DAG running fixed-role LLM agents (relevance judge, resume curator, Q&A drafter) through a shared inference boundary, strict Pydantic v2 owner config, Landlock-sandboxed LaTeX compilation, and read-only MCP access.'
 agentEvalNotes: 'Every item-level resume proposal must cite verified career evidence IDs and exact substrings of the source job description before passing deterministic prose, chronology, and ATS extraction checks.'
 draft: false

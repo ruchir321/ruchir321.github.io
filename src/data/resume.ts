@@ -68,7 +68,7 @@ export const RESUME: ResumeData = {
     url: 'https://ruchir321.github.io',
     location: 'Toronto, ON',
     summary:
-      'AI engineer with 3+ years of hands-on machine learning and AI experience across Accenture, CIBC, and production LLM systems. Builds agentic workflows, RAG pipelines, and Model Context Protocol (MCP) tool servers with automated evaluations, observability, and human review. Shipped spaCy and BERT NLP models for Fortune 500 clients and modeled 14 million CIBC client records with SHAP.',
+      'AI and ML engineer with 2+ years of industry ML and data science experience at Accenture and CIBC, alongside independent LLM and agentic systems. Builds agentic workflows, RAG pipelines, and Model Context Protocol (MCP) tool servers with automated evaluations, observability, and human review. Shipped spaCy and BERT NLP models for Fortune 500 clients and modeled 14 million CIBC client records with SHAP.',
     profiles: [
       {
         network: 'GitHub',
@@ -212,26 +212,38 @@ export const RESUME: ResumeData = {
   ],
   projects: [
     {
-      name: 'LinkedIn Leads',
+      name: 'Agentic Job-Search & Resume Platform',
       summary:
-        'Self-hosted agentic job-search platform with deterministic multi-agent orchestration, offline LLM evaluations, security isolation, and read-only MCP access.',
+        'Self-hosted multi-agent career platform (Architect & Sole Developer) with deterministic orchestration, provenance-grounded resume curation, offline LLM evaluations, and read-only MCP access.',
       highlights: [
-        'Architected a self-hosted agentic job-search platform as product owner, enforcing a 4-layer DAG across 18 Python packages that eliminated 19 circular dependencies and set coding-agent acceptance gates.',
-        'Directed an intake and screening pipeline across 40+ alert senders and 230+ employer boards (10 ATS providers), collecting 9,400+ postings and filtering 860+ target roles for review.',
-        'Designed a role-separated multi-agent runtime (relevance judge, employer scout, resume curator) on a leased SQLite worker queue so agents pause in Telegram for human review on uncertain decisions.',
-        'Specified offline and runtime LLM evaluation gates (schema checks, paired baselines, human labeling, 2,000+ scrubbed runs, 2-run release canaries, 48h guards) to identify regressions early.',
-        'Established 3-provider LLM failover (Anthropic, Gemini, Claude CLI) with cooldowns, file-locked spend caps, Langfuse traces, and Prometheus/Grafana alerts.',
+        'Built an intake and screening pipeline across 40+ alert senders and 230+ employer boards (10 ATS providers), collecting 9,400+ postings and filtering 860+ target roles for review.',
+        'Architected a self-hosted multi-agent platform across 18 Python packages in a strict 4-layer DAG that eliminated 19 circular dependencies and isolated credentials behind Unix domain sockets.',
+        'Designed a role-separated multi-agent runtime (relevance judge, employer scout, resume curator) on a leased SQLite worker queue that pauses in Telegram for human review on uncertain decisions.',
+        'Implemented offline and runtime LLM evaluation gates (schema checks, paired baselines, human labeling, 2,000+ scrubbed runs, 2-run release canaries, 48h guards) and Landlock-sandboxed PDF compilation.',
+        'Built 3-provider LLM failover (Anthropic, Gemini, Claude CLI) with cooldowns, file-locked spend caps, Langfuse traces, and Prometheus/Grafana alerts.',
       ],
       startDate: '2026-06',
       endDate: 'Present',
     },
     {
+      name: 'Toronto on Two Wheels',
+      summary:
+        'Interactive public cycling analytics web app and offline Python pipeline uniting 39,969 Toronto Police bicycle theft records, 17,137 municipal bike parking assets, live Bike Share feeds, and 2028 ridership forecasts.',
+      highlights: [
+        'Mapped 39,593 of 39,969 Toronto Police bicycle theft records and 17,128 of 17,137 bike parking assets across 25 wards in Python, forecasting 10.14M annual trips by 2028 via Holt smoothing.',
+        'Shipped a zero-build ES6 web app (Leaflet.js, Chart.js) pairing live Bike Share GBFS feeds with a client-side Naive Bayes theft risk scorer across 17 police divisions.',
+      ],
+      startDate: '2026-06',
+      endDate: '2026-06',
+      url: 'https://github.com/ruchir321/world-bicycle-day',
+    },
+    {
       name: 'CKAN MCP Server',
       summary:
-        'Python Model Context Protocol (MCP) server bridging LLMs with CKAN civic open-data portals; Toronto Open Data Awards honorable mention for Innovation.',
+        'Python Model Context Protocol (MCP) server bridging LLMs with CKAN civic open-data portals; Toronto Open Data Awards Honorable Mention for Innovation.',
       highlights: [
-        'Earned a Toronto Open Data Awards honorable mention for Innovation and demonstrated a live proof of concept to the Toronto Open Data Team for natural-language access to civic datasets.',
-        'Engineered a Python MCP server with 13+ async FastMCP and Pydantic tools for schema extraction, SQL-like datastore querying, and resource previewing across CKAN open-data portals.',
+        'Earned a Toronto Open Data Awards Honorable Mention for Innovation and demonstrated a live proof of concept to the City of Toronto Open Data Team for natural-language civic data access.',
+        'Engineered a Python MCP server with 8 read-only default async FastMCP tools (16 total with opt-in), an SSRF-safe web/PDF crawler, pure-Python BM25 grounding, and 78 offline pytest tests.',
       ],
       startDate: '2026-01',
       endDate: '2026-01',
@@ -246,8 +258,8 @@ export const RESUME: ResumeData = {
         'Synthesized logistics data with dynamic Plotly visualizations to track shifts in US vs. International trade volumes, port throughput, and TEU fluctuations.',
         'Cleaned 3,000+ trade records in Python (Pandas) and applied StatsModels time-series decomposition to report supply chain resilience and post-2020 recovery patterns.',
       ],
-      startDate: '2025-11',
-      endDate: '2025-11',
+      startDate: '2025-10',
+      endDate: '2025-10',
       url: 'https://github.com/ruchir321/freight-flow',
     },
     {
