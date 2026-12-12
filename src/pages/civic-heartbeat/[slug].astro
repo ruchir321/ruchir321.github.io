@@ -1,0 +1,260 @@
+---
+import { getCollection, render } from 'astro:content';
+import CivicHeartbeatPlayer from '../../components/interactive/CivicHeartbeatPlayer.astro';
+import Divider from '../../components/primitives/Divider.astro';
+import { SITE } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatWritingDate, resolveReadingTime } from '../../utils/writing';
+
+export async function getStaticPaths() {
+  const issues = (await getCollection('civicHeartbeat', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
+  );
+
+  return issues.map((entry, idx) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      prevIssue: idx > 0 ? issues[idx - 1] : null,
+      nextIssue: idx < issues.length - 1 ? issues[idx + 1] : null,
+    },
+  }));
+}
+
+const { entry, prevIssue, nextIssue } = Astro.props;
+const { Content, headings } = await render(entry);
+const tocHeadings = headings.filter((h) => h.depth === 2);
+
+const issueLabel = `Issue ${String(entry.data.issueNumber).padStart(2, '0')}`;
+const publishedIso = entry.data.publishedAt.toISOString();
+const publishedLabel = formatWritingDate(entry.data.publishedAt);
+const updatedLabel = entry.data.updatedAt ? formatWritingDate(entry.data.updatedAt) : null;
+const readingTime = resolveReadingTime(entry.data.readingTime, entry.body);
+const issueUrl = `${SITE.url}/civic-heartbeat/${entry.id}/`;
+
+const issueJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: entry.data.title,
+    description: entry.data.description,
+    url: issueUrl,
+    datePublished: publishedIso.slice(0, 10),
+    ...(entry.data.updatedAt
+      ? { dateModified: entry.data.updatedAt.toISOString().slice(0, 10) }
+      : {}),
+    author: {
+      '@type': 'Person',
+      name: SITE.name,
+      url: `${SITE.url}/`,
+    },
+    ...(entry.data.tags.length > 0 ? { keywords: entry.data.tags } : {}),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Civic Heartbeat',
+        item: `${SITE.url}/civic-heartbeat/`,
+      },
+      { '@type': 'ListItem', position: 3, name: entry.data.title, item: issueUrl },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={`${entry.data.title} | Civic Heartbeat | ${SITE.name}`}
+  description={entry.data.description}
+  containerSize="default"
+  jsonLd={issueJsonLd}
+  ogType="article"
+  publishedTime={publishedIso}
+  ogImage={`/og/civic-heartbeat/${entry.id}.png`}
+>
+  <article class="space-y-7">
+    <header class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <a
+          href="/civic-heartbeat/"
+          class="inline-flex min-h-9 items-center gap-1.5 font-mono text-[0.8125rem] uppercase tracking-[0.08em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary"
+        >
+          <span aria-hidden="true">&larr;</span>
+          <span>Back to Civic Heartbeat</span>
+        </a>
+        <a
+          href="/civic-heartbeat/rss.xml"
+          class="inline-flex min-h-9 items-center font-mono text-xs uppercase tracking-[0.08em] text-ink-muted underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+        >
+          RSS Feed
+        </a>
+      </div>
+
+      <p class="font-mono text-xs uppercase tracking-[0.12em] text-accent-primary">
+        Toronto Civic Heartbeat · {issueLabel}
+        {entry.data.dataWindow && ` · ${entry.data.dataWindow}`}
+      </p>
+
+      <h1 class="font-display text-3xl leading-tight font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl">
+        {entry.data.title}
+      </h1>
+
+      <p class="font-mono text-[0.8125rem] leading-relaxed text-ink-muted tabular-nums">
+        <time datetime={publishedIso.slice(0, 10)}>{publishedLabel}</time>
+        {updatedLabel && (
+          <>
+            {' · '}Updated{' '}
+            <time datetime={entry.data.updatedAt?.toISOString().slice(0, 10)}>{updatedLabel}</time>
+          </>
+        )}
+        {' · '}
+        {readingTime}
+        {entry.data.tags.length > 0 && ` · ${entry.data.tags.join(', ')}`}
+      </p>
+
+      <p class="max-w-[65ch] text-base leading-relaxed text-ink-secondary sm:text-lg">
+        {entry.data.description}
+      </p>
+    </header>
+
+    {tocHeadings.length >= 2 && (
+      <nav
+        aria-label="On this page"
+        data-print-hide=""
+        data-toc-nav=""
+        class="flex flex-wrap items-baseline gap-x-4 gap-y-1.5 border-t border-b border-rule-hairline bg-bg-canvas/95 py-2.5 text-sm backdrop-blur-xs md:sticky md:top-20 md:z-10"
+      >
+        <span class="font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">Jump to</span>
+        {tocHeadings.map((heading, idx) => (
+          <a
+            href={`#${heading.slug}`}
+            data-toc-link={heading.slug}
+            class:list={[
+              'border-b-2 pb-0.5 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary',
+              idx === 0
+                ? 'border-accent-primary font-medium text-ink-primary'
+                : 'border-transparent text-ink-secondary',
+            ]}
+          >
+            {heading.text}
+          </a>
+        ))}
+      </nav>
+    )}
+
+    {entry.data.instrument === 'ttc-heartbeat' && (
+      <CivicHeartbeatPlayer dataUrl={entry.data.dataJsonUrl} />
+    )}
+
+    <Divider />
+
+    <div class="prose-editorial">
+      <Content />
+    </div>
+
+    {(prevIssue || nextIssue) && (
+      <nav
+        aria-label="Adjacent issues"
+        data-print-hide=""
+        class="grid grid-cols-1 gap-4 border-t-2 border-rule-strong pt-6 sm:grid-cols-2"
+      >
+        <div>
+          {prevIssue && (
+            <a
+              href={`/civic-heartbeat/${prevIssue.id}/`}
+              class="group inline-flex flex-col gap-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              <span class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+                &larr; Newer issue
+              </span>
+              <span class="font-display text-lg font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial group-hover:text-accent-primary">
+                {prevIssue.data.title}
+              </span>
+            </a>
+          )}
+        </div>
+        <div class="sm:text-right">
+          {nextIssue && (
+            <a
+              href={`/civic-heartbeat/${nextIssue.id}/`}
+              class="group inline-flex flex-col gap-1 sm:items-end focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              <span class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+                Earlier issue &rarr;
+              </span>
+              <span class="font-display text-lg font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial group-hover:text-accent-primary">
+                {nextIssue.data.title}
+              </span>
+            </a>
+          )}
+        </div>
+      </nav>
+    )}
+  </article>
+</BaseLayout>
+
+<script>
+  const tocNav = document.querySelector<HTMLElement>('[data-toc-nav]');
+  if (tocNav) {
+    const links = Array.from(tocNav.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+    const headings = links
+      .map((link) => {
+        const slug = link.dataset.tocLink ?? '';
+        return slug ? document.getElementById(slug) : null;
+      })
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (headings.length > 0 && 'IntersectionObserver' in window) {
+      const setActive = (slug: string) => {
+        for (const link of links) {
+          const active = link.dataset.tocLink === slug;
+          link.classList.toggle('border-accent-primary', active);
+          link.classList.toggle('font-medium', active);
+          link.classList.toggle('text-ink-primary', active);
+          link.classList.toggle('border-transparent', !active);
+          link.classList.toggle('text-ink-secondary', !active);
+          if (active) {
+            link.setAttribute('aria-current', 'location');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        }
+      };
+
+      const visible = new Set<string>();
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const id = entry.target.id;
+            if (entry.isIntersecting) {
+              visible.add(id);
+            } else {
+              visible.delete(id);
+            }
+          }
+          if (visible.size > 0) {
+            const topVisible = headings.find((h) => visible.has(h.id));
+            if (topVisible) setActive(topVisible.id);
+          } else {
+            let latest = headings[0];
+            for (const h of headings) {
+              if (h.getBoundingClientRect().top <= 140) {
+                latest = h;
+              }
+            }
+            setActive(latest.id);
+          }
+        },
+        { rootMargin: '-96px 0px -65% 0px', threshold: 0 },
+      );
+
+      for (const heading of headings) {
+        observer.observe(heading);
+      }
+    }
+  }
+</script>

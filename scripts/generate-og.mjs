@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node
 import { createServer } from 'node:http';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
-import { HOME_HERO, PROJECTS_PAGE, WRITING_PAGE } from '../src/data/home.ts';
+import { CIVIC_HEARTBEAT_PAGE, HOME_HERO, PROJECTS_PAGE, WRITING_PAGE } from '../src/data/home.ts';
 import { SITE } from '../src/data/site.ts';
 import { compareProjectPeriodsDesc, formatProjectPeriod } from '../src/utils/period.ts';
 import { formatWritingDate } from '../src/utils/writing.ts';
@@ -13,6 +13,7 @@ const DIST_DIR = resolve(ROOT_DIR, 'dist');
 const OG_OUT_DIR = resolve(DIST_DIR, 'og');
 const PROJECTS_DIR = resolve(ROOT_DIR, 'src/content/projects');
 const WRITING_DIR = resolve(ROOT_DIR, 'src/content/writing');
+const CIVIC_HEARTBEAT_DIR = resolve(ROOT_DIR, 'src/content/civic-heartbeat');
 
 const FONT_ASSETS = {
   '/fonts/newsreader.woff2': resolve(
@@ -172,7 +173,7 @@ function loadCollection(baseDir) {
     .filter((entry) => entry.data.draft !== true);
 }
 
-function buildCardSpecs(projects, writing) {
+function buildCardSpecs(projects, writing, civicHeartbeat) {
   const flagshipCount = projects.filter((p) => p.data.tier === 'flagship').length;
   const labCount = projects.filter((p) => p.data.tier === 'lab').length;
 
@@ -184,7 +185,7 @@ function buildCardSpecs(projects, writing) {
       title: HOME_HERO.headline,
       subtitle: SITE.description,
       metaLine: 'Agentic Systems · Model Context Protocol · NLP · Data Systems',
-      footerMeta: 'Projects · Writing · Resume',
+      footerMeta: 'Projects · Writing · Civic Heartbeat · Resume',
     },
     {
       outPath: join(OG_OUT_DIR, 'projects.png'),
@@ -203,6 +204,15 @@ function buildCardSpecs(projects, writing) {
       subtitle: WRITING_PAGE.intro,
       metaLine: 'Multi-Agent Systems · Production ML · Software Architecture',
       footerMeta: '/writing/',
+    },
+    {
+      outPath: join(OG_OUT_DIR, 'civic-heartbeat.png'),
+      eyebrow: `Toronto Civic Heartbeat · ${SITE.location}`,
+      topMeta: `${civicHeartbeat.length} ${civicHeartbeat.length === 1 ? 'Issue' : 'Issues'}`,
+      title: 'Toronto Civic Heartbeat',
+      subtitle: CIVIC_HEARTBEAT_PAGE.intro,
+      metaLine: 'Web Audio Sonification · Toronto Open Data · Reproducible Pipelines',
+      footerMeta: '/civic-heartbeat/',
     },
     {
       outPath: join(OG_OUT_DIR, 'resume.png'),
@@ -252,6 +262,25 @@ function buildCardSpecs(projects, writing) {
       subtitle: String(post.data.description ?? ''),
       metaLine: tags.slice(0, 5).map(String).join(' · '),
       footerMeta: `/writing/${post.id}/`,
+    });
+  }
+
+  for (const issue of civicHeartbeat) {
+    const tags = Array.isArray(issue.data.tags) ? issue.data.tags : [];
+    const issueNum = issue.data.issueNumber
+      ? `Issue ${String(issue.data.issueNumber).padStart(2, '0')}`
+      : 'Issue';
+    const rawDate = issue.data.publishedAt ? new Date(String(issue.data.publishedAt)) : null;
+    const dateLabel = rawDate && !Number.isNaN(rawDate.valueOf()) ? formatWritingDate(rawDate) : '';
+
+    cards.push({
+      outPath: join(OG_OUT_DIR, 'civic-heartbeat', `${issue.id}.png`),
+      eyebrow: `Toronto Civic Heartbeat · ${issueNum}`,
+      topMeta: dateLabel,
+      title: String(issue.data.title ?? issue.id),
+      subtitle: String(issue.data.description ?? ''),
+      metaLine: tags.slice(0, 5).map(String).join(' · '),
+      footerMeta: `/civic-heartbeat/${issue.id}/`,
     });
   }
 
@@ -516,8 +545,13 @@ async function main() {
     const bTime = new Date(String(b.data.publishedAt ?? 0)).valueOf();
     return bTime - aTime;
   });
+  const civicHeartbeat = loadCollection(CIVIC_HEARTBEAT_DIR).sort((a, b) => {
+    const aTime = new Date(String(a.data.publishedAt ?? 0)).valueOf();
+    const bTime = new Date(String(b.data.publishedAt ?? 0)).valueOf();
+    return bTime - aTime;
+  });
 
-  const cards = buildCardSpecs(projects, writing);
+  const cards = buildCardSpecs(projects, writing, civicHeartbeat);
   const { server, baseUrl } = await startLocalServer();
   const executablePath = resolveBrowserExecutable();
 

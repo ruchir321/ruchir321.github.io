@@ -287,6 +287,14 @@ const renderDialog = mode === 'full' || mode === 'dialog-only';
           run: () => navigate('/projects/world-bicycle-day/'),
         },
         {
+          id: 'lab-civic-heartbeat',
+          group: 'Interactive labs',
+          label: 'TTC Civic Heartbeat Instrument',
+          hint: 'Web Audio',
+          keywords: 'civic heartbeat ttc transit subway streetcar bus sonification audio',
+          run: () => navigate('/civic-heartbeat/three-pulses-one-commute/'),
+        },
+        {
           id: 'nav-home',
           group: 'Navigation',
           label: 'Home',
@@ -309,6 +317,14 @@ const renderDialog = mode === 'full' || mode === 'dialog-only';
           hint: '/writing/',
           keywords: 'articles essays blog notes engineering',
           run: () => navigate('/writing/'),
+        },
+        {
+          id: 'nav-civic-heartbeat',
+          group: 'Navigation',
+          label: 'Civic Heartbeat',
+          hint: '/civic-heartbeat/',
+          keywords: 'civic heartbeat toronto open data transit publication rss',
+          run: () => navigate('/civic-heartbeat/'),
         },
         {
           id: 'nav-resume',

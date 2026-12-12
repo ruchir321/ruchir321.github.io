@@ -33,6 +33,21 @@ function discoverWritingRoutes() {
   return routes.sort();
 }
 
+function discoverCivicHeartbeatRoutes() {
+  const chDistDir = join(DIST_DIR, 'civic-heartbeat');
+  if (!existsSync(chDistDir)) {
+    return [];
+  }
+  const routes = [];
+  for (const entry of readdirSync(chDistDir)) {
+    const fullPath = join(chDistDir, entry);
+    if (statSync(fullPath).isDirectory() && existsSync(join(fullPath, 'index.html'))) {
+      routes.push(`/civic-heartbeat/${entry}/`);
+    }
+  }
+  return routes.sort();
+}
+
 const ROUTES = [
   '/',
   '/projects/',
@@ -40,6 +55,8 @@ const ROUTES = [
   '/projects/image-colorization-gan/',
   '/writing/',
   ...discoverWritingRoutes(),
+  '/civic-heartbeat/',
+  ...discoverCivicHeartbeatRoutes(),
   '/resume/',
   '/design-system/',
 ];
@@ -896,6 +913,89 @@ async function runInteractiveChecks(browser, baseUrl) {
         await tabButtons.nth(1).click();
       }
       await runAxeCheck(page, baseUrl, `interactive${check.route}`, failures);
+    }
+
+    // 9. Civic Heartbeat RSS + interactive Web Audio / Canvas instrument smoke check
+    const chRssFetch = await page.evaluate(async () => {
+      const response = await fetch('/civic-heartbeat/rss.xml');
+      const text = await response.text();
+      return {
+        status: response.status,
+        hasRssRoot: text.includes('<rss') && text.includes('<channel>'),
+        itemCount: (text.match(/<item>/g) ?? []).length,
+      };
+    });
+    if (chRssFetch.status !== 200 || !chRssFetch.hasRssRoot || chRssFetch.itemCount < 1) {
+      failures.push(
+        `interactive/civic-heartbeat-rss: expected HTTP 200 RSS feed with items, got HTTP ${chRssFetch.status} (hasRssRoot=${chRssFetch.hasRssRoot}, items=${chRssFetch.itemCount})`,
+      );
+    }
+
+    const chRoutes = discoverCivicHeartbeatRoutes();
+    if (chRoutes.length > 0) {
+      await page.goto(`${baseUrl}${chRoutes[0]}`, { waitUntil: 'networkidle' });
+      const chPlayer = page.locator('[data-civic-heartbeat-player]').first();
+      await chPlayer.scrollIntoViewIfNeeded();
+      await chPlayer.waitFor({ state: 'visible', timeout: 5000 });
+      await page.waitForFunction(
+        () =>
+          document
+            .querySelector('[data-civic-heartbeat-player]')
+            ?.getAttribute('data-player-ready') === 'true',
+        null,
+        { timeout: 10000 },
+      );
+
+      const initialPlayerState = await page.evaluate(() => {
+        const playBtn = document.querySelector('[data-ch-play]');
+        const muteBtn = document.querySelector('[data-ch-mute]');
+        const canvas = document.querySelector('[data-ch-canvas]');
+        const rect = canvas ? canvas.getBoundingClientRect() : { width: 0, height: 0 };
+        return {
+          playPressed: playBtn?.getAttribute('aria-pressed') ?? '',
+          mutePressed: muteBtn?.getAttribute('aria-pressed') ?? '',
+          canvasWidth: Math.round(rect.width),
+          canvasHeight: Math.round(rect.height),
+        };
+      });
+
+      if (
+        initialPlayerState.playPressed !== 'false' ||
+        initialPlayerState.mutePressed !== 'true' ||
+        initialPlayerState.canvasWidth < 200 ||
+        initialPlayerState.canvasHeight < 120
+      ) {
+        failures.push(
+          `interactive/civic-heartbeat-player: invalid initial paused/muted/canvas state (${JSON.stringify(initialPlayerState)})`,
+        );
+      }
+
+      // Exercise controls: Include Diversions toggle, track Solo/Mute, and 168-hour scrubber
+      await page.locator('[data-ch-diversions]').click();
+      const divPressed = await page.locator('[data-ch-diversions]').getAttribute('aria-pressed');
+      if (divPressed !== 'true') {
+        failures.push(`interactive/civic-heartbeat-player: diversions toggle failed`);
+      }
+
+      await page.locator('[data-ch-track-mute="subway"]').click();
+      const subMuted = await page
+        .locator('[data-ch-track-mute="subway"]')
+        .getAttribute('aria-pressed');
+      if (subMuted !== 'true') {
+        failures.push(`interactive/civic-heartbeat-player: subway mute toggle failed`);
+      }
+      await page.locator('[data-ch-track-mute="subway"]').click();
+
+      await page.locator('[data-ch-scrubber]').fill('65');
+      await page.locator('[data-ch-scrubber]').dispatchEvent('input');
+      const liveText = await page.locator('[data-ch-live]').textContent();
+      if (!liveText || !liveText.includes('Wed')) {
+        failures.push(
+          `interactive/civic-heartbeat-player: scrubber failed to update live readout (got "${liveText}")`,
+        );
+      }
+
+      await runAxeCheck(page, baseUrl, 'interactive/civic-heartbeat-player-active', failures);
     }
 
     const cspViolations = await collectCspViolations(page);

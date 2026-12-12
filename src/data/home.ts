@@ -141,3 +141,9 @@ export const WRITING_PAGE = {
   intro:
     'Engineering notes on multi-agent orchestration, production ML pipelines, and systems architecture.',
 } as const;
+
+export const CIVIC_HEARTBEAT_PAGE = {
+  title: 'Civic Heartbeat',
+  intro:
+    'Deterministic data sonification and reproducible civic open-data journalism built from City of Toronto public archives.',
+} as const;

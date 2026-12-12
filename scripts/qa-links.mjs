@@ -13,6 +13,7 @@ const REQUIRED_FILES = [
   'llms-full.txt',
   'resume.md',
   'rss.xml',
+  'civic-heartbeat/rss.xml',
   'sitemap-index.xml',
   'sitemap-0.xml',
   'site.webmanifest',

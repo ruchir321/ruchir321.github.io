@@ -48,7 +48,25 @@ const writing = defineCollection({
   }),
 });
 
+const civicHeartbeat = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/civic-heartbeat' }),
+  schema: z.object({
+    issueNumber: z.number().int().positive(),
+    title: z.string(),
+    description: z.string(),
+    publishedAt: z.coerce.date(),
+    updatedAt: z.coerce.date().optional(),
+    draft: z.boolean().default(false),
+    tags: z.array(z.string()).default([]),
+    readingTime: z.string().optional(),
+    dataWindow: z.string().optional(),
+    dataJsonUrl: z.string().optional(),
+    instrument: z.enum(['ttc-heartbeat', 'none']).default('none'),
+  }),
+});
+
 export const collections = {
   projects,
   writing,
+  civicHeartbeat,
 };
