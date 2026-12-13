@@ -25,62 +25,62 @@ const tokenSwatches: TokenSwatch[] = [
   {
     token: '--bg-canvas',
     swatchClass: 'bg-bg-canvas',
-    lightHex: '#FDFCFA',
-    darkHex: '#0F0F0E',
+    lightHex: '#F5F5F2',
+    darkHex: '#0D1017',
     lightContrast: 'Canvas base',
     darkContrast: 'Canvas base',
-    role: 'Primary archival paper background',
+    role: 'Primary matte reading surface',
   },
   {
     token: '--bg-surface',
     swatchClass: 'bg-bg-surface',
-    lightHex: '#F3F0EA',
-    darkHex: '#1A1917',
+    lightHex: '#ECECE7',
+    darkHex: '#151923',
     lightContrast: 'Surface wash',
     darkContrast: 'Surface wash',
-    role: 'Code blocks and recessed regions',
+    role: 'Code blocks and dot-grid specimen plate base',
   },
   {
     token: '--bg-elevated',
     swatchClass: 'bg-bg-elevated',
-    lightHex: '#FFFFFF',
-    darkHex: '#242320',
+    lightHex: '#FDFDFB',
+    darkHex: '#1C2230',
     lightContrast: 'Elevated layer',
     darkContrast: 'Elevated layer',
-    role: 'Modals and floating menus',
+    role: 'Specimen cards, dialogs, and floating menus',
   },
   {
     token: '--ink-primary',
     swatchClass: 'bg-ink-primary',
-    lightHex: '#0F0F0E',
-    darkHex: '#F7F5F0',
-    lightContrast: '18.70:1 (AAA)',
-    darkContrast: '17.60:1 (AAA)',
+    lightHex: '#0E1015',
+    darkHex: '#F3F4F6',
+    lightContrast: '17.42:1 (AAA)',
+    darkContrast: '17.29:1 (AAA)',
     role: 'Display headings and primary copy',
   },
   {
     token: '--ink-secondary',
     swatchClass: 'bg-ink-secondary',
-    lightHex: '#45433E',
-    darkHex: '#C6C2B9',
-    lightContrast: '9.64:1 (AAA)',
-    darkContrast: '10.79:1 (AAA)',
+    lightHex: '#3B4049',
+    darkHex: '#C5CAD4',
+    lightContrast: '9.54:1 (AAA)',
+    darkContrast: '11.57:1 (AAA)',
     role: 'Body copy and editorial prose',
   },
   {
     token: '--ink-muted',
     swatchClass: 'bg-ink-muted',
-    lightHex: '#66635C',
-    darkHex: '#979288',
-    lightContrast: '5.84:1 (AA)',
-    darkContrast: '6.19:1 (AA)',
+    lightHex: '#555B66',
+    darkHex: '#8E96A5',
+    lightContrast: '6.25:1 (AA)',
+    darkContrast: '6.39:1 (AA)',
     role: 'Running heads, dates, captions',
   },
   {
     token: '--rule-hairline',
     swatchClass: 'bg-rule-hairline',
-    lightHex: '#E2DCD0',
-    darkHex: '#2B2925',
+    lightHex: '#D6D8DC',
+    darkHex: '#262D3D',
     lightContrast: '1px rule',
     darkContrast: '1px rule',
     role: 'Row separators and subtle hairlines',
@@ -88,8 +88,8 @@ const tokenSwatches: TokenSwatch[] = [
   {
     token: '--rule-strong',
     swatchClass: 'bg-rule-strong',
-    lightHex: '#1A1917',
-    darkHex: '#E6E1D8',
+    lightHex: '#0E1015',
+    darkHex: '#E5E7EB',
     lightContrast: '2px rule',
     darkContrast: '2px rule',
     role: 'Booktabs top/bottom and header rules',
@@ -97,8 +97,8 @@ const tokenSwatches: TokenSwatch[] = [
   {
     token: '--rule-accent',
     swatchClass: 'bg-rule-accent',
-    lightHex: '#D5C0AB',
-    darkHex: '#7A5334',
+    lightHex: '#A5B8F0',
+    darkHex: '#2F4C93',
     lightContrast: 'Accent rule',
     darkContrast: 'Accent rule',
     role: 'Focal row dividers and underlines',
@@ -106,8 +106,8 @@ const tokenSwatches: TokenSwatch[] = [
   {
     token: '--rule-accent-soft',
     swatchClass: 'bg-rule-accent-soft',
-    lightHex: '#E4D2C1',
-    darkHex: '#473120',
+    lightHex: '#CAD7F8',
+    darkHex: '#1F315E',
     lightContrast: 'Soft rule',
     darkContrast: 'Soft rule',
     role: 'Secondary dividers inside focal wash',
@@ -115,8 +115,8 @@ const tokenSwatches: TokenSwatch[] = [
   {
     token: '--border-strong',
     swatchClass: 'bg-border-strong',
-    lightHex: '#C7BFAF',
-    darkHex: '#423E38',
+    lightHex: '#B2B6BE',
+    darkHex: '#3C465E',
     lightContrast: 'Control border',
     darkContrast: 'Control border',
     role: 'Interactive button and dialog outlines',
@@ -124,37 +124,46 @@ const tokenSwatches: TokenSwatch[] = [
   {
     token: '--accent-primary',
     swatchClass: 'bg-accent-primary',
-    lightHex: '#8F5323',
-    darkHex: '#D9935B',
-    lightContrast: '5.97:1 (AA)',
-    darkContrast: '7.56:1 (AAA)',
-    role: 'Italic turns, links, focal sliver',
+    lightHex: '#1E40AF',
+    darkHex: '#6B9BFF',
+    lightContrast: '7.99:1 (AAA)',
+    darkContrast: '7.03:1 (AAA)',
+    role: 'Primary CTA, links, focal metrics, SVG strokes',
   },
   {
     token: '--accent-deep',
     swatchClass: 'bg-accent-deep',
-    lightHex: '#6E3E18',
-    darkHex: '#E8AA79',
-    lightContrast: '7.50:1 on wash (AAA)',
-    darkContrast: '7.77:1 on wash (AAA)',
+    lightHex: '#17328A',
+    darkHex: '#93B8FF',
+    lightContrast: '9.71:1 on wash (AAA)',
+    darkContrast: '7.76:1 on wash (AAA)',
     role: 'Hover states and focal wash labels',
   },
   {
     token: '--accent-soft',
     swatchClass: 'bg-accent-soft',
-    lightHex: '#F5EAE0',
-    darkHex: '#2E2116',
-    lightContrast: '16.19:1 primary ink',
-    darkContrast: '14.33:1 primary ink',
+    lightHex: '#E8EEFC',
+    darkHex: '#162344',
+    lightContrast: '16.37:1 primary ink',
+    darkContrast: '14.05:1 primary ink',
     role: 'Callout slivers, focal rows, selection',
+  },
+  {
+    token: '--status-positive-text',
+    swatchClass: 'bg-status-positive-text',
+    lightHex: '#057A55',
+    darkHex: '#34D399',
+    lightContrast: '4.90:1 (AA)',
+    darkContrast: '9.90:1 (AAA)',
+    role: 'Verified, award, and live-lab status labels',
   },
   {
     token: '--ink-on-accent',
     swatchClass: 'bg-ink-on-accent',
-    lightHex: '#FDFCFA',
-    darkHex: '#0F0F0E',
-    lightContrast: '5.97:1 on accent',
-    darkContrast: '7.56:1 on accent',
+    lightHex: '#FDFDFB',
+    darkHex: '#0D1017',
+    lightContrast: '8.56:1 on accent',
+    darkContrast: '7.03:1 on accent',
     role: 'Text inside solid accent controls',
   },
 ];
@@ -163,73 +172,73 @@ const vizTokenSwatches: TokenSwatch[] = [
   {
     token: '--viz-focal',
     swatchClass: 'bg-viz-focal',
-    lightHex: '#8F5323',
-    darkHex: '#D9935B',
-    lightContrast: '5.97:1 (AA)',
-    darkContrast: '7.56:1 (AAA)',
+    lightHex: '#1E40AF',
+    darkHex: '#6B9BFF',
+    lightContrast: '7.99:1 (AAA)',
+    darkContrast: '7.03:1 (AAA)',
     role: 'Focal ridge, active curve, optimal peak',
   },
   {
     token: '--viz-series-2',
     swatchClass: 'bg-viz-series-2',
-    lightHex: '#2B5B6C',
-    darkHex: '#7AB3C4',
-    lightContrast: '7.27:1 (AAA)',
-    darkContrast: '8.29:1 (AAA)',
-    role: 'Secondary series, baseline comparison',
+    lightHex: '#057A55',
+    darkHex: '#34D399',
+    lightContrast: '4.90:1 (AA)',
+    darkContrast: '9.90:1 (AAA)',
+    role: 'Secondary emerald series, baseline comparison',
   },
   {
     token: '--viz-series-3',
     swatchClass: 'bg-viz-series-3',
-    lightHex: '#46613D',
-    darkHex: '#97B889',
-    lightContrast: '6.74:1 (AA)',
-    darkContrast: '8.71:1 (AAA)',
-    role: 'Tertiary series, chroma / recovery',
+    lightHex: '#7C3AED',
+    darkHex: '#C4B5FD',
+    lightContrast: '5.22:1 (AA)',
+    darkContrast: '10.31:1 (AAA)',
+    role: 'Tertiary violet series in multi-series labs',
   },
   {
     token: '--viz-series-4',
     swatchClass: 'bg-viz-series-4',
-    lightHex: '#66635C',
-    darkHex: '#979288',
-    lightContrast: '5.84:1 (AA)',
-    darkContrast: '6.19:1 (AA)',
+    lightHex: '#555B66',
+    darkHex: '#8E96A5',
+    lightContrast: '6.25:1 (AA)',
+    darkContrast: '6.39:1 (AA)',
     role: 'Neutral reference and muted annotations',
   },
   {
     token: '--viz-grid',
     swatchClass: 'bg-viz-grid',
-    lightHex: '#E2DCD0',
-    darkHex: '#2B2925',
+    lightHex: '#D6D8DC',
+    darkHex: '#262D3D',
     lightContrast: 'Mesh & grid',
     darkContrast: 'Mesh & grid',
-    role: '3D wireframe mesh, chart gridlines',
+    role: '3D wireframe mesh, chart gridlines, dot-grid plates',
   },
 ];
 
 const glassTokens = [
   {
     token: '--glass-surface',
-    lightVal: 'rgba(253, 252, 250, 0.76)',
-    darkVal: 'rgba(26, 25, 23, 0.74)',
+    lightVal: 'rgba(245, 245, 242, 0.82)',
+    darkVal: 'rgba(21, 25, 35, 0.80)',
     role: 'Floating navbar capsule and ChapterPill (.liquid-glass)',
   },
   {
     token: '--glass-surface-strong',
-    lightVal: 'rgba(255, 254, 252, 0.86)',
-    darkVal: 'rgba(34, 32, 29, 0.86)',
+    lightVal: 'rgba(253, 253, 251, 0.90)',
+    darkVal: 'rgba(28, 34, 48, 0.90)',
     role: 'CommandPalette, DiagramZoom, mobile nav sheet (.liquid-glass-strong)',
   },
   {
     token: '--glass-border',
-    lightVal: 'rgba(199, 191, 175, 0.56)',
-    darkVal: 'rgba(247, 245, 240, 0.15)',
+    lightVal: 'rgba(178, 182, 190, 0.56)',
+    darkVal: 'rgba(243, 244, 246, 0.14)',
     role: 'Translucent edge hairline separating glass from paper',
   },
   {
     token: '--glass-specular',
     lightVal: 'inset 0 1px 0 white rim',
-    darkVal: 'inset 0 1px 0 bone rim',
+    darkVal: 'inset 0 1px 0 stone rim',
     role: 'Light-catching top specular highlight and subtle bevel',
   },
   {
@@ -242,15 +251,15 @@ const glassTokens = [
 
 const sampleMetricsThree = [
   {
-    label: 'Primary Ink (Bone Ochre)',
-    value: '18.70:1',
-    context: 'Primary charcoal ink on archival paper (WCAG AAA)',
+    label: 'Primary Ink (Museum Stone)',
+    value: '17.42:1',
+    context: 'Deep carbon ink on museum stone canvas (WCAG AAA)',
     accent: true,
   },
   {
     label: 'Accent on Wash',
-    value: '7.50:1',
-    context: 'Deep ochre on soft wash in light mode (7.77:1 in dark)',
+    value: '9.71:1',
+    context: 'Deep cobalt on soft wash in light mode (7.76:1 in dark)',
   },
   {
     label: 'Motion Budget',
@@ -262,13 +271,13 @@ const sampleMetricsThree = [
 const sampleMetricsTwo = [
   {
     label: 'Default Theme',
-    value: 'Bone Ochre',
-    context: 'Light archival paper via data-theme="light"',
+    value: 'Museum Stone',
+    context: 'Light archival stone via data-theme="light"',
   },
   {
     label: 'Alternate Theme',
-    value: 'Charcoal Amber',
-    context: 'Dark archival charcoal via data-theme="dark"',
+    value: 'Obsidian Cobalt',
+    context: 'Dark obsidian cobalt via data-theme="dark"',
   },
 ];
 ---
@@ -281,10 +290,10 @@ const sampleMetricsTwo = [
 >
   <header class="space-y-4">
     <p class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.12em] text-ink-muted">
-      Internal Verification Catalog &middot; Editorial Bone &amp; Ink
+      Internal Verification Catalog &middot; Tactile Editorial Specimen
     </p>
     <h1 class="font-display text-4xl leading-[1.09] font-medium tracking-[-0.022em] text-ink-primary sm:text-5xl">
-      Archival paper, open rules, and <em class="italic text-accent-primary">restrained ochre</em>.
+      Museum stone, open rules, and <em class="italic text-accent-primary">electric cobalt</em>.
     </h1>
     <p class="max-w-2xl text-base leading-relaxed text-ink-secondary">
       Live specimen route for semantic tokens, true variable italic typography, open booktabs
@@ -294,17 +303,17 @@ const sampleMetricsTwo = [
 
   <Divider variant="strong" class="my-10" />
 
-  {/* Token Swatches: Bone Ochre (Default) & Charcoal Amber (Alternate) side-by-side */}
+  {/* Token Swatches: Museum Stone (Default) & Obsidian Cobalt (Alternate) side-by-side */}
   <section class="space-y-6" aria-labelledby="tokens-heading">
     <SectionHeader
       id="tokens-heading"
       eyebrow="Color Tokens"
-      title="Bone Ochre default & Charcoal Amber dark swatches"
+      title="Museum Stone default & Obsidian Cobalt dark swatches"
       description="Each column sets its own data-theme attribute so swatches render directly from semantic CSS custom properties."
     />
 
     <div class="grid gap-8 lg:grid-cols-2">
-      {/* Bone Ochre Light Panel (Default) */}
+      {/* Museum Stone Light Panel (Default) */}
       <div class="border-x border-t-2 border-b-2 border-x-border-hairline border-t-rule-strong border-b-rule-strong">
         <div data-theme="light" class="h-full bg-bg-canvas px-4 py-5 text-ink-primary sm:px-6">
           <div class="mb-4 flex items-baseline justify-between border-b-[1.5px] border-rule-strong pb-3">
@@ -312,7 +321,7 @@ const sampleMetricsTwo = [
               <p class="font-mono text-[0.8125rem] uppercase tracking-[0.12em] text-accent-primary">
                 Default Theme
               </p>
-              <h3 class="font-display text-xl font-medium text-ink-primary">Bone Ochre</h3>
+              <h3 class="font-display text-xl font-medium text-ink-primary">Museum Stone</h3>
             </div>
             <span class="font-mono text-[0.8125rem] text-ink-muted">
               data-theme=&quot;light&quot;
@@ -354,7 +363,7 @@ const sampleMetricsTwo = [
               <p class="font-mono text-[0.8125rem] uppercase tracking-[0.12em] text-accent-primary">
                 Alternate Theme
               </p>
-              <h3 class="font-display text-xl font-medium text-ink-primary">Charcoal Amber</h3>
+              <h3 class="font-display text-xl font-medium text-ink-primary">Obsidian Cobalt</h3>
             </div>
             <span class="font-mono text-[0.8125rem] text-ink-muted">
               data-theme=&quot;dark&quot;

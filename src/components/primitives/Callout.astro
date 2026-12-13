@@ -9,13 +9,13 @@ const { variant = 'note', title, class: className = '' } = Astro.props;
 
 const variantClasses: Record<NonNullable<Props['variant']>, string> = {
   note: 'border-l-accent-primary bg-accent-soft',
-  metric: 'border-l-accent-primary bg-accent-soft',
+  metric: 'border-l-status-positive bg-status-positive-soft',
   warning: 'border-l-accent-deep bg-accent-soft',
 };
 
 const titleClasses: Record<NonNullable<Props['variant']>, string> = {
   note: 'text-accent-deep',
-  metric: 'text-accent-deep',
+  metric: 'text-status-positive-text',
   warning: 'text-accent-deep',
 };
 ---

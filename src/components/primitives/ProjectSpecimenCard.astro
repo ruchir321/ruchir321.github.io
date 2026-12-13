@@ -1,0 +1,180 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { INTERACTIVE_LAB_IDS, PROJECT_LAB_ANCHORS } from '../../data/home';
+import { formatProjectPeriod } from '../../utils/period';
+import ProjectMotif from './ProjectMotif.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  figureNumber: string;
+  categories?: string[];
+  headingLevel?: 'h2' | 'h3';
+  showStack?: boolean;
+  showLabLink?: boolean;
+}
+
+const {
+  project,
+  figureNumber,
+  categories,
+  headingLevel = 'h2',
+  showStack = true,
+  showLabLink = true,
+} = Astro.props;
+
+const Heading = headingLevel;
+const period = formatProjectPeriod(project.data.periodStart, project.data.periodEnd);
+const primaryMetric = project.data.metrics[0];
+const hasInteractiveLab = INTERACTIVE_LAB_IDS.has(project.id);
+const labAnchor = PROJECT_LAB_ANCHORS[project.id];
+const hasLiveDemo =
+  !hasInteractiveLab &&
+  Boolean(project.data.demoUrl && !project.data.demoUrl.toLowerCase().endsWith('.pdf'));
+const detailHref = `/projects/${project.id}/`;
+const labHref = hasInteractiveLab && labAnchor ? `/projects/${project.id}/#${labAnchor}` : null;
+---
+
+<article
+  data-project-card={categories ? '' : undefined}
+  data-categories={categories ? categories.join(' ') : undefined}
+  class="specimen-card group flex min-w-0 flex-col rounded-[10px] border border-border-hairline bg-bg-elevated px-5 pt-4.5 pb-0 transition-[border-color,transform,box-shadow] duration-[var(--duration-fast)] ease-editorial hover:-translate-y-0.5 hover:border-accent-primary hover:shadow-[var(--card-shadow)] focus-within:border-accent-primary sm:px-6 sm:pt-5"
+>
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[0.6875rem] text-ink-muted">
+    <span class="mr-auto uppercase tracking-[0.055em] tabular-nums">{period}</span>
+    {project.data.featured && (
+      <span class="inline-flex items-center gap-1 font-medium text-ink-muted">
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="m12 2 3 6.5 7 .9-5 5 1.3 7-6.3-3.3-6.3 3.3 1.3-7-5-5 7-.9Z"></path>
+        </svg>
+        <span>Featured</span>
+      </span>
+    )}
+    {hasInteractiveLab && (
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-status-positive-soft px-2.5 py-0.5 font-medium text-status-positive-text">
+        <span class="h-1.5 w-1.5 rounded-full bg-status-positive" aria-hidden="true"></span>
+        <span>Interactive Lab</span>
+      </span>
+    )}
+    {hasLiveDemo && (
+      <span class="inline-flex items-center rounded-full bg-accent-soft px-2.5 py-0.5 font-medium text-accent-deep">
+        Live Demo
+      </span>
+    )}
+  </div>
+
+  <div
+    class="specimen-dot-grid relative my-3.5 grid h-[7.25rem] place-items-center overflow-hidden rounded-[6px] border border-border-hairline px-2"
+    aria-hidden="true"
+  >
+    <span class="pointer-events-none absolute top-1.5 left-2.5 hidden font-mono text-[0.5625rem] tracking-[0.08em] text-ink-muted sm:inline">
+      {figureNumber}
+    </span>
+    <span class="pointer-events-none absolute right-2.5 bottom-1 hidden font-mono text-xs text-ink-muted sm:inline">
+      +
+    </span>
+    <ProjectMotif id={project.id} />
+  </div>
+
+  {primaryMetric && (
+    <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+      <p
+        data-vt-metric={project.id}
+        class="font-display text-[1.75rem] leading-[1.08] font-medium tracking-[-0.03em] text-accent-primary tabular-nums sm:text-[2rem]"
+      >
+        {primaryMetric.value}
+      </p>
+      <p class="font-mono text-[0.6875rem] font-medium uppercase tracking-[0.075em] text-ink-muted">
+        {primaryMetric.label}
+      </p>
+    </div>
+  )}
+
+  <Heading
+    data-vt-title={project.id}
+    class="mt-2.5 font-sans text-lg leading-snug font-bold tracking-[-0.025em] text-ink-primary sm:text-[1.2rem]"
+  >
+    <a
+      href={detailHref}
+      class="transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+    >
+      {project.data.title}
+    </a>
+  </Heading>
+
+  <p class="mt-1.5 mb-4 text-sm leading-relaxed text-ink-secondary">{project.data.summary}</p>
+
+  {showStack && (
+    <p class="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[0.71875rem] text-ink-muted">
+      {project.data.stack.slice(0, 5).map((item, idx) => (
+        <>
+          {idx > 0 && (
+            <span aria-hidden="true" class="text-border-strong">
+              /
+            </span>
+          )}
+          <span>{item}</span>
+        </>
+      ))}
+    </p>
+  )}
+
+  <div
+    class:list={[
+      'flex items-center justify-between gap-3 border-t border-border-hairline',
+      showStack ? 'mt-4' : 'mt-auto',
+    ]}
+  >
+    <a
+      href={detailHref}
+      aria-label={`Case study for ${project.data.title}`}
+      class="inline-flex min-h-11 items-center gap-2 py-3 text-[0.8125rem] font-bold text-accent-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-deep hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+    >
+      <span>Case study</span>
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        class="transition-transform duration-[var(--duration-fast)] ease-editorial group-hover:translate-x-1"
+      >
+        <path d="M2 10h15m-6-6 6 6-6 6"></path>
+      </svg>
+    </a>
+
+    {showLabLink && labHref && (
+      <a
+        href={labHref}
+        aria-label={`Live Lab for ${project.data.title}`}
+        class="inline-flex min-h-11 items-center gap-1.5 py-3 text-[0.8125rem] font-semibold text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      >
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M8 3h8m-6 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8"></path>
+        </svg>
+        <span>Live Lab</span>
+      </a>
+    )}
+  </div>
+</article>

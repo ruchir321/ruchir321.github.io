@@ -1,0 +1,666 @@
+---
+// Interactive 4-Layer Package DAG Explorer + 5-step Provenance & Telegram Human-Gate Trace
+// Zero React, zero inline style attributes, strict Astro 7 CSP compliant.
+---
+
+<section id="lab" aria-labelledby="agentic-dag-lab-title" class="not-prose my-8 scroll-mt-40">
+  <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+    <h2
+      id="agentic-dag-lab-title"
+      class="font-display text-2xl leading-tight font-medium tracking-[-0.02em] text-ink-primary sm:text-[1.75rem]"
+    >
+      Interactive DAG Lab
+    </h2>
+    <span class="inline-flex items-center gap-2 font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.085em] text-status-positive-text">
+      <span
+        class="status-dot-pulse inline-block h-[7px] w-[7px] rounded-full bg-status-positive"
+        aria-hidden="true"
+      ></span>
+      <span>Browser simulation</span>
+    </span>
+  </div>
+
+  <div
+    id="agentic-dag-lab"
+    data-agentic-dag-lab=""
+    data-pagefind-ignore=""
+    class="border-y-2 border-rule-strong bg-bg-elevated sm:border-2"
+  >
+    <div
+      role="tablist"
+      aria-label="Agentic platform lab views"
+      class="flex border-b border-border-strong bg-bg-surface"
+    >
+      <button
+        type="button"
+        role="tab"
+        id="dag-tab-explorer"
+        aria-selected="true"
+        aria-controls="dag-panel-explorer"
+        data-dag-tab="0"
+        class="inline-flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2.5 border-b-[3px] border-accent-primary bg-accent-soft px-3 py-3 text-xs font-semibold text-accent-deep transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring-focus sm:text-sm"
+      >
+        <svg
+          width="17"
+          height="17"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          class="hidden shrink-0 sm:block"
+        >
+          <path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"></path>
+        </svg>
+        <span>4-Layer Package DAG Explorer</span>
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        id="dag-tab-trace"
+        aria-selected="false"
+        aria-controls="dag-panel-trace"
+        tabindex="-1"
+        data-dag-tab="1"
+        class="inline-flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2.5 border-b-[3px] border-l border-b-transparent border-l-border-strong px-3 py-3 text-xs font-semibold text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring-focus sm:text-sm"
+      >
+        <svg
+          width="17"
+          height="17"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          class="hidden shrink-0 sm:block"
+        >
+          <circle cx="6" cy="5" r="3"></circle>
+          <circle cx="18" cy="19" r="3"></circle>
+          <path d="M9 5h8a3.5 3.5 0 0 1 0 7H7a3.5 3.5 0 0 0 0 7h8"></path>
+        </svg>
+        <span>Provenance &amp; Telegram Human-Gate Trace</span>
+      </button>
+    </div>
+
+    {/* Tab 1: 4-Layer Package DAG Explorer */}
+    <div
+      role="tabpanel"
+      id="dag-panel-explorer"
+      aria-labelledby="dag-tab-explorer"
+      data-dag-panel="0"
+      class="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr]"
+    >
+      <div class="specimen-dot-grid border-b border-border-hairline p-5 sm:p-6 lg:border-r lg:border-b-0">
+        <div class="flex items-center justify-between gap-3">
+          <span class="font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.085em] text-ink-muted">
+            Select a layer
+          </span>
+          <button
+            type="button"
+            data-dag-reset=""
+            class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"></path>
+            </svg>
+            <span>Reset</span>
+          </button>
+        </div>
+
+        <div class="my-5 grid grid-cols-[minmax(0,1fr)_56px] items-center sm:grid-cols-[minmax(0,1fr)_72px]">
+          <div class="grid gap-6">
+            <button
+              type="button"
+              class="dag-layer cursor-pointer"
+              data-dag-layer="0"
+              aria-pressed="false"
+            >
+              <span class="font-mono text-xs font-semibold uppercase tracking-[0.08em]">L4</span>
+              <span>Orchestration &amp; Human Review</span>
+            </button>
+            <button
+              type="button"
+              class="dag-layer cursor-pointer"
+              data-dag-layer="1"
+              aria-pressed="true"
+            >
+              <span class="font-mono text-xs font-semibold uppercase tracking-[0.08em]">L3</span>
+              <span>Fixed-Role Agents &amp; Quality Gates</span>
+            </button>
+            <button
+              type="button"
+              class="dag-layer cursor-pointer"
+              data-dag-layer="2"
+              aria-pressed="false"
+            >
+              <span class="font-mono text-xs font-semibold uppercase tracking-[0.08em]">L2</span>
+              <span>Intake, Failover &amp; Sandboxed Builders</span>
+            </button>
+            <button
+              type="button"
+              class="dag-layer cursor-pointer"
+              data-dag-layer="3"
+              aria-pressed="false"
+            >
+              <span class="font-mono text-xs font-semibold uppercase tracking-[0.08em]">L1</span>
+              <span>Core Contracts &amp; Provenance Store</span>
+            </button>
+          </div>
+
+          <svg
+            data-dag-wires=""
+            viewBox="0 0 72 328"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            class="h-[328px] w-[56px] overflow-visible sm:w-[72px]"
+          ></svg>
+        </div>
+
+        <div class="border border-dashed border-border-strong bg-bg-elevated px-3 py-2.5 text-center font-mono text-xs text-ink-secondary">
+          17 runtime packages + 1 offline eval package
+        </div>
+      </div>
+
+      <div class="p-5 sm:p-6" aria-live="polite" data-dag-readout="">
+        <p class="font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.085em] text-accent-primary">
+          Layer 03 / 04
+        </p>
+        <h3 class="mt-1.5 font-display text-2xl leading-tight font-medium tracking-[-0.02em] text-ink-primary sm:text-[1.7rem]">
+          Fixed-Role Agents &amp; Quality Gates
+        </h3>
+        <p class="mt-2 text-sm leading-relaxed text-ink-secondary">
+          Each agent has one decision to make. Shared schemas constrain what it can return.
+        </p>
+        <ul class="mt-3 mb-4 divide-y divide-border-hairline border-t border-border-hairline text-sm leading-snug text-ink-primary">
+          <li class="py-2">
+            The Relevance Judge applies role-family and seniority rules to return proceed or reject.
+          </li>
+          <li class="py-2">
+            The Resume Curator cites career evidence IDs and exact text from passages J1..J120.
+          </li>
+          <li class="py-2">
+            The Q&amp;A Drafter reuses approved answers and abstains on personal, legal, or
+            compensation fields.
+          </li>
+          <li class="py-2">
+            Prose and ATS checks allow one retry. Layout repair targets two US Letter pages.
+          </li>
+        </ul>
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-xs">
+          <span class="font-medium text-status-positive-text">↓ Allowed · L2, L1</span>
+          <span class="text-ink-muted">× Blocked · L4</span>
+        </div>
+      </div>
+    </div>
+
+    {/* Tab 2: Provenance & Telegram Human-Gate Trace */}
+    <div
+      role="tabpanel"
+      id="dag-panel-trace"
+      aria-labelledby="dag-tab-trace"
+      data-dag-panel="1"
+      hidden
+      class="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr]"
+    >
+      <div class="specimen-dot-grid border-b border-border-hairline p-5 sm:p-6 lg:border-r lg:border-b-0">
+        <div class="flex items-center justify-between gap-3">
+          <span class="font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.085em] text-ink-muted">
+            Simulated workflow
+          </span>
+          <button
+            type="button"
+            data-trace-restart=""
+            class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"></path>
+            </svg>
+            <span>Restart</span>
+          </button>
+        </div>
+
+        <div class="mt-5 grid gap-2.5">
+          {[
+            ['01', 'Ingest job postings'],
+            ['02', 'Relevance Judge'],
+            ['03', 'Telegram human sign-off'],
+            ['04', 'Provenance-locked resume curation'],
+            ['05', 'Sandboxed PDF & offline evaluation'],
+          ].map(([num, label], idx) => (
+            <button
+              type="button"
+              data-trace-step={idx}
+              aria-current={idx === 0 ? 'step' : undefined}
+              disabled={idx > 2}
+              class:list={[
+                'flex min-h-12 w-full cursor-pointer items-center gap-3.5 rounded-[6px] border px-3.5 py-2.5 text-left text-sm font-semibold transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:border-dashed disabled:text-ink-muted',
+                idx === 0
+                  ? 'border-accent-primary bg-accent-soft text-accent-deep'
+                  : 'border-border-strong bg-bg-elevated text-ink-primary hover:border-accent-primary',
+              ]}
+            >
+              <span class="font-mono text-xs">{num}</span>
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="flex flex-col p-5 sm:p-7">
+        <div aria-live="polite">
+          <p
+            data-trace-counter=""
+            class="font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.085em] text-accent-primary"
+          >
+            Step 01 / 05
+          </p>
+          <h3
+            data-trace-stage=""
+            class="mt-2 font-display text-2xl leading-tight font-medium tracking-[-0.02em] text-ink-primary sm:text-[1.75rem]"
+          >
+            Collect the postings
+          </h3>
+          <p data-trace-detail="" class="mt-2.5 text-sm leading-relaxed text-ink-secondary">
+            The intake pipeline monitors 230+ employer boards across 10 ATS providers and reads
+            alerts from 40+ senders. SQLite stores discoveries for screening.
+          </p>
+          <div
+            data-trace-guard=""
+            class="my-4 whitespace-pre-line rounded-[6px] border border-border-hairline bg-bg-surface p-3.5 font-mono text-xs leading-relaxed text-ink-primary"
+          >
+            Boundary · Mail access is read-only. The worker gets no mail OAuth token.
+          </div>
+        </div>
+
+        <div data-trace-choices="" hidden class="mt-1 flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            data-trace-approve=""
+            class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[6px] border border-accent-primary bg-accent-primary px-4 text-sm font-semibold text-ink-on-accent transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-hover hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            Approve
+          </button>
+          <button
+            type="button"
+            data-trace-hold=""
+            class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[6px] border border-border-strong bg-bg-elevated px-4 text-sm font-semibold text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            Hold
+          </button>
+        </div>
+
+        <p
+          data-trace-decision=""
+          role="status"
+          class="mt-3 text-sm font-semibold text-status-positive-text"
+        ></p>
+
+        <div class="mt-auto flex items-center justify-between gap-3 pt-6">
+          <button
+            type="button"
+            data-trace-prev=""
+            disabled
+            class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[6px] border border-border-strong bg-bg-elevated px-4 text-sm font-semibold text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            &larr; Previous
+          </button>
+          <button
+            type="button"
+            data-trace-next=""
+            class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[6px] border border-accent-primary bg-accent-primary px-4 text-sm font-semibold text-ink-on-accent transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-hover hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            Next &rarr;
+          </button>
+        </div>
+      </div>
+    </div>
+
+    {/* Lab footer legend */}
+    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border-hairline px-5 py-3.5 font-mono text-xs sm:px-6">
+      <div data-dag-legend-explorer="" class="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span class="font-medium text-status-positive-text">↓ Allowed dependency</span>
+        <span class="text-ink-muted">× Blocked import</span>
+      </div>
+      <div data-dag-legend-trace="" hidden class="text-ink-muted">
+        Local simulation &middot; No messages sent
+      </div>
+      <button
+        type="button"
+        data-dag-switch=""
+        class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 font-mono text-xs font-semibold text-accent-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-deep hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      >
+        Follow the trace &rarr;
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  const lab = document.querySelector<HTMLElement>('[data-agentic-dag-lab]');
+
+  if (lab) {
+    const tabs = Array.from(lab.querySelectorAll<HTMLButtonElement>('[data-dag-tab]'));
+    const panels = Array.from(lab.querySelectorAll<HTMLElement>('[data-dag-panel]'));
+    const layers = Array.from(lab.querySelectorAll<HTMLButtonElement>('[data-dag-layer]'));
+    const wiresSvg = lab.querySelector<SVGSVGElement>('[data-dag-wires]');
+    const readout = lab.querySelector<HTMLElement>('[data-dag-readout]');
+    const resetBtn = lab.querySelector<HTMLButtonElement>('[data-dag-reset]');
+    const switchBtn = lab.querySelector<HTMLButtonElement>('[data-dag-switch]');
+    const legendExplorer = lab.querySelector<HTMLElement>('[data-dag-legend-explorer]');
+    const legendTrace = lab.querySelector<HTMLElement>('[data-dag-legend-trace]');
+
+    const specs: Array<[string, string, string[]]> = [
+      [
+        'Orchestration & Human Review',
+        'The operator controls ambiguous decisions. This layer coordinates delivery through the sandboxed builder in L2.',
+        [
+          'Telegram and a local FastAPI review interface collect approvals. Inline Q&A replies have a 240-second window.',
+          'Attended browser handoffs for CAPTCHA or two-factor authentication last 5 to 10 minutes.',
+          'Langfuse records prompt traces. Prometheus and Grafana track worker throughput and errors.',
+          'FastMCP exposes read-only queries over stdio. The 18th offline package checks regressions across 2,000+ scrubbed runs.',
+        ],
+      ],
+      [
+        'Fixed-Role Agents & Quality Gates',
+        'Each agent has one decision to make. Shared schemas constrain what it can return.',
+        [
+          'The Relevance Judge applies role-family and seniority rules to return proceed or reject (narrowing 9,400+ postings to 860+ target roles).',
+          'The Resume Curator cites career evidence IDs and exact text from passages J1..J120.',
+          'The Q&A Drafter reuses approved answers and abstains on personal, legal, or compensation fields.',
+          'Prose and ATS checks allow one retry. Layout repair targets two US Letter pages.',
+        ],
+      ],
+      [
+        'Intake, Failover & Sandboxed Builders',
+        'This layer collects postings and isolates external services and document builds.',
+        [
+          '40+ alert senders and 230+ employer boards across 10 ATS providers supplied 9,400+ postings.',
+          'Anthropic, Gemini, and Claude CLI share a failover boundary with cooldowns and file-locked spend caps.',
+          'Linux Landlock and RLIMIT_* caps constrain XeLaTeX or Tectonic. pypdf verifies the compiled document.',
+        ],
+      ],
+      [
+        'Core Contracts & Provenance Store',
+        'Shared contracts define the data every other layer can use. Removing upward imports eliminated 19 circular dependencies.',
+        [
+          'Strict Pydantic v2 schemas validate owner configuration.',
+          'SQLite stores discoveries and manages a leased worker queue.',
+          'The master career profile locks evidence to provenance_version = 2.',
+          'Unix domain sockets isolate model keys, read-only mail OAuth tokens, and bot credentials from web and worker containers.',
+        ],
+      ],
+    ];
+
+    const switchView = (index: number, focusTab = false) => {
+      tabs.forEach((btn, i) => {
+        const active = i === index;
+        btn.setAttribute('aria-selected', String(active));
+        btn.tabIndex = active ? 0 : -1;
+        btn.classList.toggle('border-accent-primary', active);
+        btn.classList.toggle('bg-accent-soft', active);
+        btn.classList.toggle('text-accent-deep', active);
+        btn.classList.toggle('border-b-transparent', !active);
+        btn.classList.toggle('text-ink-muted', !active);
+      });
+      panels.forEach((panel, i) => {
+        panel.hidden = i !== index;
+      });
+      if (legendExplorer) legendExplorer.hidden = index !== 0;
+      if (legendTrace) legendTrace.hidden = index !== 1;
+      if (switchBtn) {
+        switchBtn.textContent = index === 0 ? 'Follow the trace →' : 'Return to DAG →';
+      }
+      if (focusTab) {
+        tabs[index]?.focus({ preventScroll: true });
+      }
+    };
+
+    const bindArrowNav = (buttons: HTMLButtonElement[], onSelect: (idx: number) => void) => {
+      buttons.forEach((btn, idx) => {
+        btn.addEventListener('click', () => onSelect(idx));
+        btn.addEventListener('keydown', (event) => {
+          const n = buttons.length;
+          const map: Record<string, number> = {
+            Home: 0,
+            End: n - 1,
+            ArrowLeft: (idx + n - 1) % n,
+            ArrowRight: (idx + 1) % n,
+            ArrowUp: (idx + n - 1) % n,
+            ArrowDown: (idx + 1) % n,
+          };
+          if (Object.hasOwn(map, event.key)) {
+            event.preventDefault();
+            const target = map[event.key];
+            buttons[target]?.focus();
+            onSelect(target);
+          }
+        });
+      });
+    };
+
+    bindArrowNav(tabs, (idx) => switchView(idx, true));
+    switchBtn?.addEventListener('click', () => {
+      const nextIdx = panels[1]?.hidden ? 1 : 0;
+      switchView(nextIdx, false);
+    });
+
+    const selectLayer = (i: number) => {
+      const spec = specs[i];
+      if (!spec) return;
+      const [title, description, items] = spec;
+      const down: string[] = [];
+      const up: string[] = [];
+      let wires = '';
+
+      layers.forEach((btn, j) => {
+        const baseY = 32 + i * 88;
+        const endY = 32 + j * 88;
+        const dist = Math.abs(j - i);
+        btn.setAttribute('aria-pressed', String(i === j));
+        btn.dataset.state = j === i ? 'selected' : j > i ? 'allowed' : 'blocked';
+        if (i === j) return;
+
+        const allowed = j > i;
+        // Separate start anchors vertically so blocked upward line never touches allowed green stem
+        const startY = allowed ? baseY + 7 : baseY - 7;
+        const x = allowed ? 18 + dist * 16 : 24 + dist * 14;
+        (allowed ? down : up).push(`L${4 - j}`);
+        const stroke = allowed ? 'var(--status-positive-text)' : 'var(--ink-muted)';
+        const dashAttr = allowed ? '' : 'stroke-dasharray="4 4"';
+        const marker = allowed ? `M15 ${endY - 5}l-6 5 6 5` : `M15 ${endY - 5}l-10 10m0-10 10 10`;
+        wires += `<g stroke="${stroke}" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path ${dashAttr} d="M0 ${startY}H${x}V${endY}H10"/><path d="${marker}"/></g>`;
+      });
+
+      if (wiresSvg) {
+        wiresSvg.innerHTML = wires;
+      }
+
+      if (readout) {
+        readout.replaceChildren();
+        const eyebrow = document.createElement('p');
+        eyebrow.className =
+          'font-mono text-[0.6875rem] font-semibold uppercase tracking-[0.085em] text-accent-primary';
+        eyebrow.textContent = `Layer 0${4 - i} / 04`;
+
+        const heading = document.createElement('h3');
+        heading.className =
+          'mt-1.5 font-display text-2xl leading-tight font-medium tracking-[-0.02em] text-ink-primary sm:text-[1.7rem]';
+        heading.textContent = title;
+
+        const desc = document.createElement('p');
+        desc.className = 'mt-2 text-sm leading-relaxed text-ink-secondary';
+        desc.textContent = description;
+
+        const list = document.createElement('ul');
+        list.className =
+          'mt-3 mb-4 divide-y divide-border-hairline border-t border-border-hairline text-sm leading-snug text-ink-primary';
+        for (const itemText of items) {
+          const li = document.createElement('li');
+          li.className = 'py-2';
+          li.textContent = itemText;
+          list.append(li);
+        }
+
+        const edges = document.createElement('div');
+        edges.className = 'flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-xs';
+        const allowedRow = document.createElement('span');
+        allowedRow.className = 'font-medium text-status-positive-text';
+        allowedRow.textContent = `↓ Allowed · ${down.join(', ') || 'No lower layer'}`;
+        const blockedRow = document.createElement('span');
+        blockedRow.className = 'text-ink-muted';
+        blockedRow.textContent = `× Blocked · ${up.join(', ') || 'No higher layer'}`;
+        edges.append(allowedRow, blockedRow);
+
+        readout.append(eyebrow, heading, desc, list, edges);
+      }
+    };
+
+    bindArrowNav(layers, selectLayer);
+    resetBtn?.addEventListener('click', () => selectLayer(1));
+    selectLayer(1);
+
+    // Tab 2: 5-step Provenance & Telegram Human-Gate Trace
+    const stages: Array<[string, string, string]> = [
+      [
+        'Collect the postings',
+        'The intake pipeline monitors 230+ employer boards across 10 ATS providers and reads alerts from 40+ senders. SQLite stores discoveries for screening.',
+        'Boundary · Mail access is read-only. The worker gets no mail OAuth token.',
+      ],
+      [
+        'Screen for fit',
+        'The Relevance Judge narrowed 9,400+ postings to 860+ target roles. Follow a role that needs a human decision.',
+        'Policy · Check role family and seniority. A reject verdict stops the role here.',
+      ],
+      [
+        'Ask the operator',
+        'The workflow pauses in Telegram. Approve this simulated role to allow resume curation, or hold it for later review.',
+        'Human gate · A held role cannot enter curation. The drafter abstains on personal, legal, and compensation questions.',
+      ],
+      [
+        'Ground each edit',
+        'The curator proposes one summary or bullet edit at a time. It must support the claim and explain its relevance to the job.',
+        'Career → Verify the cited evidence IDs against provenance_version = 2.\n\nPosting → Require an exact substring from J1..J120.\n\nReject unsupported edits. Prose and ATS failures get at most one retry.',
+      ],
+      [
+        'Build and verify',
+        'XeLaTeX or Tectonic compiles the PDF under Linux Landlock and resource caps. A failed document check blocks publication.',
+        'PDF → pypdf checks dimensions, extracted text, glyphs, and hyperlinks.\n\nOffline release gate → Compare 2,000+ scrubbed runs against paired baselines, with two-run release canaries and 48-hour guards.',
+      ],
+    ];
+
+    const stepBtns = Array.from(lab.querySelectorAll<HTMLButtonElement>('[data-trace-step]'));
+    const counterEl = lab.querySelector<HTMLElement>('[data-trace-counter]');
+    const stageEl = lab.querySelector<HTMLElement>('[data-trace-stage]');
+    const detailEl = lab.querySelector<HTMLElement>('[data-trace-detail]');
+    const guardEl = lab.querySelector<HTMLElement>('[data-trace-guard]');
+    const choicesEl = lab.querySelector<HTMLElement>('[data-trace-choices]');
+    const decisionEl = lab.querySelector<HTMLElement>('[data-trace-decision]');
+    const approveBtn = lab.querySelector<HTMLButtonElement>('[data-trace-approve]');
+    const holdBtn = lab.querySelector<HTMLButtonElement>('[data-trace-hold]');
+    const prevBtn = lab.querySelector<HTMLButtonElement>('[data-trace-prev]');
+    const nextBtn = lab.querySelector<HTMLButtonElement>('[data-trace-next]');
+    const restartBtn = lab.querySelector<HTMLButtonElement>('[data-trace-restart]');
+
+    let pos = 0;
+    let decision: '' | 'approved' | 'held' = '';
+
+    const showStep = (n: number) => {
+      if (n < 0 || n >= stages.length || (n > 2 && decision !== 'approved')) return;
+      pos = n;
+
+      stepBtns.forEach((btn, i) => {
+        const locked = i > 2 && decision !== 'approved';
+        const active = i === n;
+        btn.disabled = locked;
+        btn.classList.toggle('border-accent-primary', active);
+        btn.classList.toggle('bg-accent-soft', active);
+        btn.classList.toggle('text-accent-deep', active);
+        btn.classList.toggle('border-border-strong', !active);
+        btn.classList.toggle('bg-bg-elevated', !active);
+        btn.classList.toggle('text-ink-primary', !active && !locked);
+        if (active) {
+          btn.setAttribute('aria-current', 'step');
+        } else {
+          btn.removeAttribute('aria-current');
+        }
+      });
+
+      const [stageTitle, stageDetail, stageGuard] = stages[n];
+      if (counterEl) counterEl.textContent = `Step 0${n + 1} / 05`;
+      if (stageEl) stageEl.textContent = stageTitle;
+      if (detailEl) detailEl.textContent = stageDetail;
+      if (guardEl) guardEl.textContent = stageGuard;
+      if (choicesEl) choicesEl.hidden = n !== 2;
+      if (decisionEl) {
+        decisionEl.textContent =
+          n === 2
+            ? decision === 'held'
+              ? 'On hold. Curation and PDF delivery are locked.'
+              : decision === 'approved'
+                ? 'Approved. Continue to curation.'
+                : 'Waiting for sign-off.'
+            : n > 2
+              ? 'Telegram sign-off received in this simulation.'
+              : '';
+      }
+      if (prevBtn) prevBtn.disabled = n === 0;
+      if (nextBtn) {
+        nextBtn.disabled = n === 2 && decision !== 'approved';
+        nextBtn.textContent = n === stages.length - 1 ? 'Restart trace ↺' : 'Next →';
+      }
+    };
+
+    stepBtns.forEach((btn, idx) => {
+      btn.addEventListener('click', () => showStep(idx));
+    });
+    holdBtn?.addEventListener('click', () => {
+      decision = 'held';
+      showStep(2);
+    });
+    approveBtn?.addEventListener('click', () => {
+      decision = 'approved';
+      showStep(3);
+      prevBtn?.focus({ preventScroll: true });
+    });
+    prevBtn?.addEventListener('click', () => showStep(pos - 1));
+    const restartTrace = () => {
+      decision = '';
+      showStep(0);
+    };
+    restartBtn?.addEventListener('click', restartTrace);
+    nextBtn?.addEventListener('click', () => {
+      if (pos === stages.length - 1) {
+        restartTrace();
+      } else {
+        showStep(pos + 1);
+      }
+    });
+
+    showStep(0);
+  }
+</script>

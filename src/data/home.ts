@@ -29,16 +29,18 @@ export interface BackgroundEducationItem {
 }
 
 export const HOME_HERO = {
-  eyebrow: 'AI Engineering & Applied ML',
-  headlinePrefix: 'AI & ML engineer building',
-  headlineEmphasis: 'production NLP, RAG, and agentic systems.',
-  headline: 'AI & ML engineer building production NLP, RAG, and agentic systems.',
+  availability: 'Toronto, ON · Open to AI & ML roles across Canada',
+  eyebrow: 'Applied ML & AI Engineering · Toronto, ON',
+  role: 'AI, ML & Data Systems Engineer',
+  headlinePrefix: 'Applied ML and AI engineer building',
+  headlineEmphasis: 'production NLP, data, and agentic systems.',
+  headline: 'Applied ML and AI engineer building production NLP, data, and agentic systems.',
   pitch:
-    'Former Machine Learning Engineer at Accenture (+60% sensitive-data NLP accuracy and ~$3K/mo AWS savings) and Data Scientist at CIBC (14M client records with SHAP interpretability). UBC Sauder MBAN graduate shipping open-source MCP servers, retrieval pipelines, and auditable agent workflows.',
+    'Former Machine Learning Engineer at Accenture (+60% sensitive-data NLP accuracy, ~$3K/mo AWS saved) and Data Scientist at CIBC (14M client records modeled with SHAP interpretability), holding a UBC Sauder MBAN. Today I build self-hosted multi-agent workflows, open-source MCP servers, and interactive browser ML tools backed by automated evaluations and verifiable data.',
   actions: [
     { label: 'Explore projects', href: '/projects/', variant: 'primary' },
     {
-      label: 'Download resume PDF',
+      label: 'Resume PDF',
       href: '/assets/pdf/Resume_Ruchir_Attri.pdf',
       variant: 'secondary',
       download: 'Resume_Ruchir_Attri.pdf',
@@ -48,12 +50,12 @@ export const HOME_HERO = {
     {
       organization: 'Accenture',
       highlight: '+60% NLP accuracy',
-      detail: '$3K/mo AWS savings',
+      detail: '~$3K/mo AWS saved',
     },
     {
       organization: 'CIBC',
       highlight: '14M client records',
-      detail: 'SHAP interpretability',
+      detail: '250+ features, SHAP',
     },
     {
       organization: 'Toronto Open Data',
@@ -65,12 +67,13 @@ export const HOME_HERO = {
 
 export const HOME_CTA = {
   eyebrow: 'Open to opportunities · Canada',
-  title: 'Looking for my next AI, ML, or Data Systems role',
+  title: 'Looking for my next Applied ML or AI Engineering role',
   description:
-    'Based in Toronto and open to AI Engineering and Applied Machine Learning roles across Canada. Reach out directly if your team builds production ML or agentic systems.',
+    'Based in Toronto and open to roles across Canada. Reach out directly if your team builds production NLP, retrieval pipelines, or evaluated agentic systems.',
 } as const;
 
 export const INTERACTIVE_LAB_IDS = new Set<string>([
+  'agentic-job-search-platform',
   'image-colorization-gan',
   'kidney-paired-donation',
   'ckan-mcp-server',
@@ -79,18 +82,31 @@ export const INTERACTIVE_LAB_IDS = new Set<string>([
   'world-bicycle-day',
 ]);
 
+export const PROJECT_LAB_ANCHORS: Record<string, string> = {
+  'ckan-mcp-server': 'ckan-lab',
+  'agentic-job-search-platform': 'lab',
+  'world-bicycle-day': 'cycling-lab',
+  'freight-flow': 'freight-lab',
+  'image-colorization-gan': 'colorization-lab',
+  'kidney-paired-donation': 'kpd-lab',
+  'betting-against-beta': 'bab-lab',
+  'hr-analytics-canada-retail': 'hr-analytics-lab',
+  'sec-10k-text-analytics': 'sec10k-analytics-lab',
+  'socialbuzz-marketing-capstone': 'socialbuzz-analytics-lab',
+};
+
 export const HOME_SELECTED_WORK = {
-  eyebrow: '01 · Portfolio',
-  title: 'Selected work',
+  eyebrow: '01 · Selected Work',
+  title: 'Production systems and civic tools',
   intro:
-    'Three recent builds across civic MCP tooling, multi-agent orchestration, and geospatial forecasting.',
+    'Three flagship builds spanning open-source MCP tooling, bounded multi-agent orchestration, and city-scale geospatial forecasting.',
 } as const;
 
 export const HOME_BACKGROUND = {
   eyebrow: '02 · Career',
   title: 'Experience & Education',
   intro:
-    'Enterprise ML in banking and consulting, backed by UBC Sauder MBAN and University of Mumbai BTech degrees.',
+    'Production ML across Fortune 500 consulting at Accenture and retail banking at CIBC, grounded in a UBC Sauder MBAN and a University of Mumbai BTech.',
   experience: [
     {
       organization: 'CIBC',
@@ -132,18 +148,18 @@ export const HOME_BACKGROUND = {
 export const PROJECTS_PAGE = {
   title: 'Projects',
   intro:
-    'Independent software builds, civic open-data tools, and applied ML research, each framed around the problem solved and its verified outcome.',
-  closingNote: 'Looking for more? Check out the rest of my work on',
+    'Production AI systems, civic open-data software, and applied ML research. Each build states the engineering constraint, the architecture choices behind it, and the measured outcome.',
+  closingNote: 'More repositories and experiments live on',
 } as const;
 
 export const WRITING_PAGE = {
   title: 'Writing',
   intro:
-    'Engineering notes on multi-agent orchestration, production ML pipelines, and systems architecture.',
+    'Field notes from building and operating real software, covering multi-agent coordination on live Python codebases, evaluation gates, and production ML architecture.',
 } as const;
 
 export const CIVIC_HEARTBEAT_PAGE = {
   title: 'Civic Heartbeat',
   intro:
-    'Deterministic data sonification and reproducible civic open-data journalism built from City of Toronto public archives.',
+    'Reproducible Toronto open-data journalism paired with deterministic Web Audio sonification. Every track is synthesized in the browser directly from City of Toronto public archives, with zero AI-generated audio and full methodology tables.',
 } as const;

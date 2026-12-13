@@ -326,8 +326,8 @@ const OG_TEMPLATE_HTML = `<!doctype html>
         width: 1200px;
         height: 630px;
         overflow: hidden;
-        background: #FDFCFA;
-        color: #0F0F0E;
+        background: #F5F5F2;
+        color: #0E1015;
         font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
         -webkit-font-smoothing: antialiased;
       }
@@ -336,15 +336,15 @@ const OG_TEMPLATE_HTML = `<!doctype html>
         width: 1200px;
         height: 630px;
         padding: 46px 64px;
-        background: #FDFCFA;
+        background: #F5F5F2;
         display: flex;
       }
 
       .sheet {
         width: 100%;
         height: 100%;
-        border-top: 2px solid #1A1917;
-        border-bottom: 2px solid #1A1917;
+        border-top: 2px solid #0E1015;
+        border-bottom: 2px solid #0E1015;
         padding: 26px 0;
         display: flex;
         flex-direction: column;
@@ -357,11 +357,11 @@ const OG_TEMPLATE_HTML = `<!doctype html>
         justify-content: space-between;
         gap: 24px;
         padding-bottom: 18px;
-        border-bottom: 1px solid #E2DCD0;
+        border-bottom: 1px solid #D6D8DC;
       }
 
       .eyebrow {
-        color: #8F5323;
+        color: #1E40AF;
         font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
         font-size: 15px;
         font-weight: 500;
@@ -372,7 +372,7 @@ const OG_TEMPLATE_HTML = `<!doctype html>
       .top-meta {
         font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
         font-size: 15px;
-        color: #66635C;
+        color: #555B66;
         letter-spacing: 0.04em;
         font-variant-numeric: tabular-nums;
       }
@@ -389,7 +389,7 @@ const OG_TEMPLATE_HTML = `<!doctype html>
         font-weight: 500;
         line-height: 1.1;
         letter-spacing: -0.022em;
-        color: #0F0F0E;
+        color: #0E1015;
         display: -webkit-box;
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
@@ -406,7 +406,7 @@ const OG_TEMPLATE_HTML = `<!doctype html>
         max-width: 960px;
         font-size: 22px;
         line-height: 1.48;
-        color: #45433E;
+        color: #3B4049;
         display: -webkit-box;
         -webkit-line-clamp: 3;
         -webkit-box-orient: vertical;
@@ -418,7 +418,7 @@ const OG_TEMPLATE_HTML = `<!doctype html>
         font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
         font-size: 15px;
         line-height: 1.4;
-        color: #66635C;
+        color: #555B66;
         letter-spacing: 0.02em;
         white-space: nowrap;
         overflow: hidden;
@@ -427,7 +427,7 @@ const OG_TEMPLATE_HTML = `<!doctype html>
 
       .footer {
         padding-top: 18px;
-        border-top: 1px solid #E2DCD0;
+        border-top: 1px solid #D6D8DC;
         display: flex;
         align-items: baseline;
         justify-content: space-between;
@@ -444,25 +444,25 @@ const OG_TEMPLATE_HTML = `<!doctype html>
         font-family: 'Newsreader Variable', Georgia, serif;
         font-size: 22px;
         font-weight: 500;
-        color: #0F0F0E;
+        color: #0E1015;
         letter-spacing: -0.01em;
       }
 
       .brand-sep {
-        color: #66635C;
+        color: #555B66;
         font-size: 18px;
       }
 
       .brand-host {
         font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
         font-size: 15px;
-        color: #8F5323;
+        color: #1E40AF;
       }
 
       .footer-meta {
         font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
         font-size: 15px;
-        color: #66635C;
+        color: #555B66;
         max-width: 480px;
         white-space: nowrap;
         overflow: hidden;

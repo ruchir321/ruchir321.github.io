@@ -22,13 +22,13 @@ const { chapters } = Astro.props;
     <div
       data-chapter-pill-wrap=""
       data-print-hide=""
-      class="pointer-events-none fixed inset-x-0 bottom-5 z-40 hidden justify-center px-4 sm:flex"
+      class="pointer-events-none fixed inset-x-0 bottom-4 z-40 hidden justify-center px-4 sm:flex"
     >
       <nav
         aria-label="Page chapters"
         data-chapter-pill=""
         data-visible="false"
-        class="chapter-pill liquid-glass inline-flex items-center gap-1 rounded-full p-1.5"
+        class="chapter-pill liquid-glass inline-flex items-center gap-0.5 rounded-full px-1.5 py-1"
       >
         {chapters.map((chapter, idx) => (
           <a
@@ -36,7 +36,7 @@ const { chapters } = Astro.props;
             data-chapter-link={chapter.id}
             aria-current={idx === 0 ? 'location' : undefined}
             class:list={[
-              'inline-flex min-h-10 items-center gap-2 rounded-full px-3.5 py-2 text-xs font-medium tracking-[0.02em] whitespace-nowrap transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
+              'inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium tracking-[0.02em] whitespace-nowrap transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
               idx === 0
                 ? 'bg-accent-soft text-accent-deep'
                 : 'text-ink-secondary hover:text-ink-primary',

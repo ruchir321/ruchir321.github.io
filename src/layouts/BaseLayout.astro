@@ -46,7 +46,7 @@ const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
 const ogImageUrl = new URL(ogImage, SITE.url).toString();
 
 const themeInitScript =
-  "(() => { try { if (window.localStorage.getItem('theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; const m = document.querySelector('meta[name=\"theme-color\"]'); if (m) m.setAttribute('content', '#0F0F0E'); } } catch {} })();";
+  "(() => { try { if (window.localStorage.getItem('theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; const m = document.querySelector('meta[name=\"theme-color\"]'); if (m) m.setAttribute('content', '#0D1017'); } } catch {} })();";
 const themeInitHash =
   `sha256-${createHash('sha256').update(themeInitScript).digest('base64')}` as const;
 Astro.csp?.insertScriptHash(themeInitHash);
@@ -122,17 +122,30 @@ Astro.csp?.insertScriptHash(themeInitHash);
     >
       <div
         data-site-header-bar=""
-        class="site-header-bar mx-auto flex min-h-14 w-full max-w-[60rem] items-center justify-between gap-4 rounded-2xl px-3.5 py-1.5 sm:rounded-full sm:px-6"
+        class="site-header-bar mx-auto flex min-h-14 w-full max-w-[74rem] items-center justify-between gap-4 rounded-2xl px-4 py-1.5 sm:rounded-full sm:px-6"
       >
         <a
           href="/"
-          class="inline-flex min-h-11 items-center py-1 font-display text-lg font-medium tracking-[-0.015em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary lg:min-h-0"
+          class="inline-flex min-h-11 shrink-0 items-center gap-2.5 py-1 font-display text-lg font-medium tracking-[-0.015em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary lg:min-h-0"
         >
-          {SITE.name}
+          <svg
+            width="28"
+            height="28"
+            viewBox="0 0 32 32"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.7"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            class="h-7 w-7 shrink-0 text-accent-primary"
+          >
+            <path d="M2 28V4h8a7 7 0 0 1 0 14H2m8 0 5 8M13 28 22 4l9 24M16 21h12"></path>
+          </svg>
+          <span>{SITE.name}</span>
         </a>
 
         <div class="hidden items-center gap-5 sm:flex lg:gap-6">
-          <nav aria-label="Primary" class="flex items-center gap-3 lg:gap-5">
+          <nav aria-label="Primary" class="flex items-center gap-3 lg:gap-6">
             {SITE.nav.map((item) => {
               const active = isActiveNav(item.href);
               return (
@@ -142,8 +155,8 @@ Astro.csp?.insertScriptHash(themeInitHash);
                   class:list={[
                     'relative inline-flex min-h-11 items-center px-1 py-2 text-sm transition-colors duration-[var(--duration-fast)] ease-editorial lg:min-h-0 lg:px-0 lg:py-1.5',
                     active
-                      ? 'font-medium text-ink-primary after:absolute after:right-1 after:bottom-2 after:left-1 after:h-[1.5px] after:bg-accent-primary lg:after:right-0 lg:after:bottom-0 lg:after:left-0'
-                      : 'text-ink-secondary hover:text-ink-primary',
+                      ? 'font-semibold text-accent-primary after:absolute after:right-1 after:bottom-1.5 after:left-1 after:h-[2px] after:bg-accent-primary lg:after:right-0 lg:after:bottom-0 lg:after:left-0'
+                      : 'font-medium text-ink-secondary hover:text-ink-primary',
                   ]}
                 >
                   {item.label}
@@ -152,7 +165,10 @@ Astro.csp?.insertScriptHash(themeInitHash);
             })}
           </nav>
 
-          <div class="flex items-center gap-2" data-header-utilities>
+          <div
+            class="flex items-center gap-2 border-l border-rule-hairline pl-4"
+            data-header-utilities
+          >
             <CommandPalette mode="desktop-trigger" class="rounded-full px-3" />
             <ThemeToggle class="rounded-full" />
             <slot name="header-utilities" />
@@ -266,6 +282,14 @@ Astro.csp?.insertScriptHash(themeInitHash);
                 title="RSS feed for flagship projects"
               >
                 /rss.xml
+              </a>
+              <span aria-hidden="true">/</span>
+              <a
+                href="/civic-heartbeat/rss.xml"
+                class="inline-flex min-h-11 items-center py-2 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary lg:min-h-0 lg:py-1"
+                title="RSS feed for Toronto Civic Heartbeat"
+              >
+                /civic-heartbeat/rss.xml
               </a>
             </div>
           </div>

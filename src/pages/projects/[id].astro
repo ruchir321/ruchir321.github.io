@@ -5,6 +5,7 @@ import Button from '../../components/primitives/Button.astro';
 import Callout from '../../components/primitives/Callout.astro';
 import Divider from '../../components/primitives/Divider.astro';
 import MetricStrip from '../../components/primitives/MetricStrip.astro';
+import { INTERACTIVE_LAB_IDS, PROJECT_LAB_ANCHORS } from '../../data/home';
 import { SITE } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { compareProjectPeriodsDesc, formatProjectPeriod } from '../../utils/period';
@@ -33,6 +34,10 @@ const metadataLine = [periodLabel, entry.data.role, entry.data.stack.join(', ')]
   .join(' · ');
 
 const isPdfDemo = Boolean(entry.data.demoUrl?.toLowerCase().endsWith('.pdf'));
+const hasInteractiveLab = INTERACTIVE_LAB_IDS.has(entry.id);
+const labAnchor = PROJECT_LAB_ANCHORS[entry.id];
+const labJumpLabel =
+  entry.id === 'agentic-job-search-platform' ? 'Explore DAG Lab' : 'Explore Interactive Lab';
 
 const projectUrl = `${SITE.url}/projects/${entry.id}/`;
 const publishedIso = entry.data.publishedAt.toISOString();
@@ -101,6 +106,11 @@ const projectJsonLd = [
       </p>
 
       <div class="flex flex-wrap items-center gap-2.5 pt-1">
+        {hasInteractiveLab && labAnchor && !entry.data.repoUrl && (
+          <Button href={`#${labAnchor}`} variant="primary" size="md">
+            {labJumpLabel}
+          </Button>
+        )}
         {entry.data.repoUrl && (
           <Button href={entry.data.repoUrl} target="_blank" variant="primary" size="md">
             View repository
@@ -116,6 +126,11 @@ const projectJsonLd = [
             {isPdfDemo ? 'Read paper (PDF)' : 'Open live demo'}
           </Button>
         )}
+        {hasInteractiveLab && labAnchor && entry.data.repoUrl && (
+          <Button href={`#${labAnchor}`} variant="secondary" size="md">
+            {labJumpLabel}
+          </Button>
+        )}
         <CopyMarkdownControl mdHref={`/projects/${entry.id}.md`} />
       </div>
     </header>
@@ -125,7 +140,7 @@ const projectJsonLd = [
         aria-label="On this page"
         data-print-hide=""
         data-toc-nav=""
-        class="flex flex-wrap items-baseline gap-x-4 gap-y-1.5 border-t border-b border-rule-hairline bg-bg-canvas/95 py-2.5 text-sm backdrop-blur-xs md:sticky md:top-20 md:z-10"
+        class="flex flex-wrap items-baseline gap-x-4 gap-y-1.5 border-t border-b border-rule-hairline bg-bg-canvas py-2.5 text-sm md:sticky md:top-16 md:z-30 md:pt-4 md:pb-2.5"
       >
         <span class="font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">Jump to</span>
         {tocHeadings.map((heading, idx) => (
@@ -135,7 +150,7 @@ const projectJsonLd = [
             class:list={[
               'border-b-2 pb-0.5 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary',
               idx === 0
-                ? 'border-accent-primary font-medium text-ink-primary'
+                ? 'border-accent-primary font-semibold text-accent-primary'
                 : 'border-transparent text-ink-secondary',
             ]}
           >
@@ -226,8 +241,8 @@ const projectJsonLd = [
         for (const link of links) {
           const active = link.dataset.tocLink === slug;
           link.classList.toggle('border-accent-primary', active);
-          link.classList.toggle('font-medium', active);
-          link.classList.toggle('text-ink-primary', active);
+          link.classList.toggle('font-semibold', active);
+          link.classList.toggle('text-accent-primary', active);
           link.classList.toggle('border-transparent', !active);
           link.classList.toggle('text-ink-secondary', !active);
           if (active) {

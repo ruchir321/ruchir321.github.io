@@ -1,0 +1,715 @@
+---
+import { HERO_SPECIMEN_CARDS } from '../../data/hero-deck';
+---
+
+<div
+  class="min-w-0 px-1 sm:px-2"
+  role="region"
+  aria-label="Engineering specimens"
+  aria-roledescription="carousel"
+  data-hero-deck=""
+  data-active-index="0"
+>
+  <div class="hero-stack" data-hero-stack="">
+    {HERO_SPECIMEN_CARDS.map((card, index) => {
+      const isFirst = index === 0;
+      return (
+        <article
+          id={`hero-card-${index}`}
+          role="tabpanel"
+          aria-labelledby={`hero-tab-${index}`}
+          aria-hidden={isFirst ? 'false' : 'true'}
+          data-hero-card={index}
+          data-active={isFirst ? 'true' : 'false'}
+          class="hero-spec-card specimen-card-shadow flex min-w-0 flex-col overflow-hidden rounded-[12px] border border-border-strong bg-bg-elevated"
+        >
+          <div class="flex min-h-[3.1rem] items-center justify-between gap-2 px-4 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.065em] text-ink-muted sm:px-5">
+            <span>
+              <strong class="font-semibold text-accent-primary">{card.indexLabel}</strong>
+              <span class="hidden sm:inline"> &middot; {card.domain}</span>
+            </span>
+            <span
+              class:list={[
+                'rounded-[4px] px-2 py-1 text-[0.625rem] font-semibold tracking-[0.06em]',
+                card.badgeVariant === 'positive'
+                  ? 'bg-status-positive-soft text-status-positive-text'
+                  : 'bg-accent-soft text-accent-deep',
+              ]}
+            >
+              {card.badge}
+            </span>
+          </div>
+
+          <div
+            class="specimen-dot-grid relative grid h-[9.75rem] shrink-0 place-items-center border-y border-border-hairline sm:h-[10.75rem]"
+            aria-hidden="true"
+          >
+            {card.id === 'enterprise-ml' && (
+              <svg class="hero-plate-svg absolute inset-0" viewBox="0 0 550 170">
+                <text x="136" y="21">
+                  ACCENTURE / NLP
+                </text>
+                <text x="415" y="21">
+                  CIBC / CREDIT MODELS
+                </text>
+                <path class="hp-gray hp-flow" d="M275 10V137M28 33H245M305 33H522" />
+                <path class="hp-flow" d="M52 83H231M334 83H502" />
+                <g transform="translate(20 95)">
+                  <path class="hp-solid" d="M0 0l33 -16 32 16 -33 16Z" />
+                  <path d="M14 -1L35 -11M21 2L42 -8M28 5L40 -1M35 8L53 -1" />
+                </g>
+                <g transform="translate(20 84)">
+                  <path class="hp-white" d="M0 0l33 -16 32 16 -33 16Z" />
+                  <path d="M14 -1L35 -11M21 2L42 -8M28 5L40 -1M35 8L53 -1" />
+                </g>
+                <g transform="translate(20 73)">
+                  <path class="hp-white" d="M0 0l33 -16 32 16 -33 16Z" />
+                  <path d="M14 -1L35 -11M21 2L42 -8M28 5L40 -1M35 8L53 -1" />
+                </g>
+                <g transform="translate(20 62)">
+                  <path class="hp-white" d="M0 0l33 -16 32 16 -33 16Z" />
+                  <path d="M14 -1L35 -11M21 2L42 -8M28 5L40 -1M35 8L53 -1" />
+                </g>
+                <path
+                  class="hp-gray"
+                  d="M110 60L136 50M110 60L136 72M110 60L136 94M110 60L136 116"
+                />
+                <path
+                  class="hp-gray"
+                  d="M110 83L136 50M110 83L136 72M110 83L136 94M110 83L136 116"
+                />
+                <path
+                  class="hp-gray"
+                  d="M110 106L136 50M110 106L136 72M110 106L136 94M110 106L136 116"
+                />
+                <path
+                  class="hp-gray"
+                  d="M136 60L162 50M136 60L162 72M136 60L162 94M136 60L162 116"
+                />
+                <path
+                  class="hp-gray"
+                  d="M136 83L162 50M136 83L162 72M136 83L162 94M136 83L162 116"
+                />
+                <path
+                  class="hp-gray"
+                  d="M136 106L162 50M136 106L162 72M136 106L162 94M136 106L162 116"
+                />
+                <circle cx="110" cy="60" r="4.6" class="hp-white" />
+                <circle cx="110" cy="83" r="4.6" class="hp-white" />
+                <circle cx="110" cy="106" r="4.6" class="hp-white" />
+                <circle cx="136" cy="50" r="4.6" class="hp-solid" />
+                <circle cx="136" cy="72" r="4.6" class="hp-solid" />
+                <circle cx="136" cy="94" r="4.6" class="hp-solid" />
+                <circle cx="136" cy="116" r="4.6" class="hp-solid" />
+                <circle cx="162" cy="60" r="4.6" class="hp-white" />
+                <circle cx="162" cy="83" r="4.6" class="hp-white" />
+                <circle cx="162" cy="106" r="4.6" class="hp-white" />
+                <g transform="translate(222 83)">
+                  <path
+                    class="hp-solid"
+                    d="M0 -20Q10 -14 18 -14V0Q17 14 0 23Q-17 14 -18 0V-14Q-10 -14 0 -20Z"
+                  />
+                  <path d="M-8 0l6 6 11 -13" stroke="var(--ink-on-accent)" stroke-width="2.6" />
+                </g>
+                <g transform="translate(332 94)">
+                  <path class="hp-tint" d="M-27 0v13a27 10 0 0 0 54 0V0" />
+                  <ellipse rx="27" ry="10" class="hp-white" />
+                  <circle cx="16" cy="14" r="2.5" class="hp-point" />
+                </g>
+                <g transform="translate(332 77)">
+                  <path class="hp-tint" d="M-27 0v13a27 10 0 0 0 54 0V0" />
+                  <ellipse rx="27" ry="10" class="hp-white" />
+                  <circle cx="16" cy="14" r="2.5" class="hp-point" />
+                </g>
+                <g transform="translate(332 60)">
+                  <path class="hp-tint" d="M-27 0v13a27 10 0 0 0 54 0V0" />
+                  <ellipse rx="27" ry="10" class="hp-white" />
+                  <circle cx="16" cy="14" r="2.5" class="hp-point" />
+                </g>
+                <path
+                  class="hp-gray"
+                  d="M390 83L416 53L440 83M390 83L416 65L440 83M390 83L416 77L440 83M390 83L416 89L440 83M390 83L416 101L440 83M390 83L416 113L440 83"
+                />
+                <circle cx="416" cy="53" r="3.2" class="hp-white" />
+                <circle cx="416" cy="65" r="3.2" class="hp-white" />
+                <circle cx="416" cy="77" r="3.2" class="hp-white" />
+                <circle cx="416" cy="89" r="3.2" class="hp-white" />
+                <circle cx="416" cy="101" r="3.2" class="hp-white" />
+                <circle cx="416" cy="113" r="3.2" class="hp-white" />
+                <path class="hp-gray" d="M494 45V120" />
+                <path class="hp-solid" d="M494 51h31v5H494Z" />
+                <path class="hp-green hp-tint" d="M494 61h-25v5H494Z" />
+                <path class="hp-solid" d="M494 71h20v5H494Z" />
+                <path class="hp-green hp-tint" d="M494 81h-18v5H494Z" />
+                <path class="hp-solid" d="M494 91h14v5H494Z" />
+                <path class="hp-green hp-tint" d="M494 101h8v5H494Z" />
+                <path class="hp-solid" d="M494 111h-7v5H494Z" />
+                <text x="52" y="133">
+                  Sources
+                </text>
+                <text x="136" y="133">
+                  spaCy + BERT
+                </text>
+                <text x="222" y="133">
+                  Governance
+                </text>
+                <text x="330" y="133">
+                  10+ tables
+                </text>
+                <text x="418" y="133">
+                  250+ inputs
+                </text>
+                <text x="498" y="133">
+                  SHAP
+                </text>
+                <path class="hp-gray" d="M26 154H182M368 154H524" />
+                <g transform="translate(198 154) scale(0.36)">
+                  <path
+                    class="hp-solid"
+                    d="M0 -20Q10 -14 18 -14V0Q17 14 0 23Q-17 14 -18 0V-14Q-10 -14 0 -20Z"
+                  />
+                  <path d="M-8 0l6 6 11 -13" stroke="var(--ink-on-accent)" stroke-width="2.6" />
+                </g>
+                <text x="288" y="158">
+                  UBC SAUDER / MBAN 3.8
+                </text>
+              </svg>
+            )}
+
+            {card.id === 'agentic-platform' && (
+              <svg class="hero-plate-svg absolute inset-0" viewBox="0 0 550 170">
+                <g transform="translate(84 0) scale(1.2)">
+                  <g transform="translate(140 113)">
+                    <path class="hp-white" d="M-100 0L-36 -27 100 -7 36 20Z" />
+                    <path class="hp-solid" d="M-100 0L36 20 100 -7v5L36 25 -100 5Z" />
+                    <g transform="translate(-59 -6)">
+                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
+                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
+                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
+                    </g>
+                    <g transform="translate(-35 -2.5)">
+                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
+                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
+                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
+                    </g>
+                    <g transform="translate(-11 1)">
+                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
+                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
+                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
+                    </g>
+                    <g transform="translate(13 4.5)">
+                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
+                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
+                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
+                    </g>
+                    <text x="-122" y="4">
+                      L1
+                    </text>
+                  </g>
+                  <g transform="translate(140 88)">
+                    <path class="hp-white" d="M-100 0L-36 -27 100 -7 36 20Z" />
+                    <path class="hp-tint" d="M-100 0L36 20 100 -7v5L36 25 -100 5Z" />
+                    <g transform="translate(-59 -6)">
+                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
+                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
+                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
+                    </g>
+                    <g transform="translate(-35 -2.5)">
+                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
+                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
+                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
+                    </g>
+                    <g transform="translate(-11 1)">
+                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
+                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
+                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
+                    </g>
+                    <g transform="translate(13 4.5)">
+                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
+                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
+                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
+                    </g>
+                    <g transform="translate(37 8)">
+                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
+                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
+                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
+                    </g>
+                    <text x="-122" y="4">
+                      L2
+                    </text>
+                  </g>
+                  <g transform="translate(140 63)">
+                    <path class="hp-white" d="M-100 0L-36 -27 100 -7 36 20Z" />
+                    <path class="hp-tint" d="M-100 0L36 20 100 -7v5L36 25 -100 5Z" />
+                    <g transform="translate(-59 -6)">
+                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
+                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
+                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
+                    </g>
+                    <g transform="translate(-35 -2.5)">
+                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
+                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
+                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
+                    </g>
+                    <g transform="translate(-11 1)">
+                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
+                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
+                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
+                    </g>
+                    <g transform="translate(13 4.5)">
+                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
+                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
+                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
+                    </g>
+                    <text x="-122" y="4">
+                      L3
+                    </text>
+                  </g>
+                  <g transform="translate(140 38)">
+                    <path class="hp-tint" d="M-100 0L-36 -27 100 -7 36 20Z" />
+                    <path class="hp-tint" d="M-100 0L36 20 100 -7v5L36 25 -100 5Z" />
+                    <g transform="translate(-59 -6)">
+                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
+                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
+                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
+                    </g>
+                    <g transform="translate(-35 -2.5)">
+                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
+                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
+                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
+                    </g>
+                    <g transform="translate(-11 1)">
+                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
+                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
+                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
+                    </g>
+                    <g transform="translate(13 4.5)">
+                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
+                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
+                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
+                    </g>
+                    <g transform="translate(37 8)">
+                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
+                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
+                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
+                    </g>
+                    <text x="-122" y="4">
+                      L4
+                    </text>
+                  </g>
+                  <path class="hp-green hp-flow" d="M244 31H304V107H244M248 103l-5 4 5 4" />
+                  <circle cx="304" cy="69" r="7" class="hp-point" />
+                  <text x="272" y="62">
+                    Human
+                  </text>
+                  <text x="272" y="77">
+                    review
+                  </text>
+                  <path d="M33 42v16m-4 -4 4 4 4 -4M33 67v16m-4 -4 4 4 4 -4M33 92v16m-4 -4 4 4 4 -4" />
+                </g>
+              </svg>
+            )}
+
+            {card.id === 'ckan-mcp' && (
+              <svg class="hero-plate-svg absolute inset-0" viewBox="0 0 550 170">
+                <g transform="translate(98 1) scale(1.12)">
+                  <path class="hp-tint" d="M40 92L145 43 270 97 164 145Z" />
+                  <path d="M40 92l105 -49M40 92l124 53M55 98.4l105 -49M54 85.5l124 53M70 104.8l105 -49M68 79l124 53M85 111.2l105 -49M82 72.5l124 53M100 117.6l105 -49M96 66l124 53M115 124l105 -49M110 59.5l124 53M130 130.4l105 -49M124 53l124 53M145 136.8l105 -49M138 46.5l124 53" />
+                  <g transform="translate(90 71)">
+                    <path class="hp-white" d="M0 0l15 -7.5 15 7.5v15l-15 7.5 -15 -7.5Z" />
+                    <path class="hp-tint" d="M0 0l15 7.5 15 -7.5l-15 -7.5Z" />
+                    <path class="hp-solid" d="M15 7.5l15 -7.5v15l-15 7.5Z" />
+                  </g>
+                  <g transform="translate(123 48)">
+                    <path class="hp-white" d="M0 0l13 -6.5 13 6.5v25l-13 6.5 -13 -6.5Z" />
+                    <path class="hp-tint" d="M0 0l13 6.5 13 -6.5l-13 -6.5Z" />
+                    <path class="hp-solid" d="M13 6.5l13 -6.5v25l-13 6.5Z" />
+                  </g>
+                  <g transform="translate(180 50)">
+                    <path class="hp-white" d="M0 0l15 -7.5 15 7.5v32l-15 7.5 -15 -7.5Z" />
+                    <path class="hp-tint" d="M0 0l15 7.5 15 -7.5l-15 -7.5Z" />
+                    <path class="hp-solid" d="M15 7.5l15 -7.5v32l-15 7.5Z" />
+                  </g>
+                  <g transform="translate(199 69)">
+                    <path class="hp-white" d="M0 0l21 -10.5 21 10.5v17l-21 10.5 -21 -10.5Z" />
+                    <path class="hp-tint" d="M0 0l21 10.5 21 -10.5l-21 -10.5Z" />
+                    <path class="hp-solid" d="M21 10.5l21 -10.5v17l-21 10.5Z" />
+                  </g>
+                  <g transform="translate(174 82)">
+                    <path class="hp-white" d="M0 0l13 -6.5 13 6.5v20l-13 6.5 -13 -6.5Z" />
+                    <path class="hp-tint" d="M0 0l13 6.5 13 -6.5l-13 -6.5Z" />
+                    <path class="hp-solid" d="M13 6.5l13 -6.5v20l-13 6.5Z" />
+                  </g>
+                  <g transform="translate(114 87)">
+                    <path class="hp-white" d="M0 0l20 -10 20 10v14l-20 10 -20 -10Z" />
+                    <path class="hp-tint" d="M0 0l20 10 20 -10l-20 -10Z" />
+                    <path class="hp-solid" d="M20 10l20 -10v14l-20 10Z" />
+                  </g>
+                  <g transform="translate(150 103)">
+                    <path class="hp-white" d="M0 0l12 -6 12 6v9l-12 6 -12 -6Z" />
+                    <path class="hp-tint" d="M0 0l12 6 12 -6l-12 -6Z" />
+                    <path class="hp-solid" d="M12 6l12 -6v9l-12 6Z" />
+                  </g>
+                  <g transform="translate(157 98)">
+                    <path class="hp-white" d="M-9 0L-3 -55H3L9 0Z" />
+                    <path class="hp-solid" d="M0 0V-92M-10 -58H10L6 -51H-6Z" />
+                    <ellipse cy="-58" rx="10" ry="3" class="hp-white" />
+                  </g>
+                  <path
+                    class="hp-flow"
+                    d="M106 73Q68 28 22 56M192 46Q238 12 278 36M216 97Q254 134 286 114"
+                  />
+                  <circle cx="22" cy="56" r="3" class="hp-point" />
+                  <circle cx="278" cy="36" r="3" class="hp-point" />
+                  <circle cx="286" cy="114" r="3" class="hp-point" />
+                  <text x="12" y="59" class="hp-end">
+                    CKAN API
+                  </text>
+                  <text x="288" y="39" class="hp-start">
+                    8 tools
+                  </text>
+                  <text x="296" y="117" class="hp-start">
+                    BM25 + SSRF
+                  </text>
+                  <g transform="translate(76 103) scale(0.75)">
+                    <path
+                      class="hp-solid"
+                      d="M0 -20Q10 -14 18 -14V0Q17 14 0 23Q-17 14 -18 0V-14Q-10 -14 0 -20Z"
+                    />
+                    <path d="M-8 0l6 6 11 -13" stroke="var(--ink-on-accent)" stroke-width="2.6" />
+                  </g>
+                </g>
+              </svg>
+            )}
+
+            {card.id === 'interactive-labs' && (
+              <svg class="hero-plate-svg absolute inset-0" viewBox="0 0 550 170">
+                <path d="M45 58Q140 -32 235 58" />
+                <circle cx="45" cy="58" r="3" class="hp-point" />
+                <circle cx="235" cy="58" r="3" class="hp-point" />
+                <path d="M65 58Q140 -14 215 58" />
+                <circle cx="65" cy="58" r="3" class="hp-point" />
+                <circle cx="215" cy="58" r="3" class="hp-point" />
+                <path d="M85 58Q140 4 195 58" />
+                <circle cx="85" cy="58" r="3" class="hp-point" />
+                <circle cx="195" cy="58" r="3" class="hp-point" />
+                <path d="M105 58Q140 22 175 58" />
+                <circle cx="105" cy="58" r="3" class="hp-point" />
+                <circle cx="175" cy="58" r="3" class="hp-point" />
+                <path d="M125 58Q140 40 155 58" />
+                <circle cx="125" cy="58" r="3" class="hp-point" />
+                <circle cx="155" cy="58" r="3" class="hp-point" />
+                <path
+                  class="hp-white hp-gray"
+                  d="M22 118l40 -40 23 20 56 -53 52 48 19 -16 42 41Z"
+                />
+                <path class="hp-tint" d="M141 45l52 48 19 -16 42 41H141Z" />
+                <path class="hp-solid" d="M141 45l13 36 14 -5 25 17 19 -16 -10 22 52 19H141Z" />
+                <path class="hp-gray" d="M141 38V133M22 124H254M70 130H204" />
+                <text x="77" y="152">
+                  L*
+                </text>
+                <text x="200" y="152">
+                  LAB / WebGL2
+                </text>
+                <g transform="translate(296 99)">
+                  <path class="hp-white" d="M0 0l5 -2.5 5 2.5v16l-5 2.5 -5 -2.5Z" />
+                  <path class="hp-tint" d="M0 0l5 2.5 5 -2.5l-5 -2.5Z" />
+                  <path class="hp-solid" d="M5 2.5l5 -2.5v16l-5 2.5Z" />
+                </g>
+                <g transform="translate(305 86)">
+                  <path class="hp-white" d="M0 0l5 -2.5 5 2.5v29l-5 2.5 -5 -2.5Z" />
+                  <path class="hp-tint" d="M0 0l5 2.5 5 -2.5l-5 -2.5Z" />
+                  <path class="hp-solid" d="M5 2.5l5 -2.5v29l-5 2.5Z" />
+                </g>
+                <g transform="translate(314 83)">
+                  <path class="hp-white" d="M0 0l5 -2.5 5 2.5v32l-5 2.5 -5 -2.5Z" />
+                  <path class="hp-tint" d="M0 0l5 2.5 5 -2.5l-5 -2.5Z" />
+                  <path class="hp-solid" d="M5 2.5l5 -2.5v32l-5 2.5Z" />
+                </g>
+                <g transform="translate(323 92)">
+                  <path class="hp-white" d="M0 0l5 -2.5 5 2.5v23l-5 2.5 -5 -2.5Z" />
+                  <path class="hp-tint" d="M0 0l5 2.5 5 -2.5l-5 -2.5Z" />
+                  <path class="hp-solid" d="M5 2.5l5 -2.5v23l-5 2.5Z" />
+                </g>
+                <g transform="translate(332 75)">
+                  <path class="hp-white" d="M0 0l5 -2.5 5 2.5v40l-5 2.5 -5 -2.5Z" />
+                  <path class="hp-tint" d="M0 0l5 2.5 5 -2.5l-5 -2.5Z" />
+                  <path class="hp-solid" d="M5 2.5l5 -2.5v40l-5 2.5Z" />
+                </g>
+                <g transform="translate(341 66)">
+                  <path class="hp-white" d="M0 0l5 -2.5 5 2.5v49l-5 2.5 -5 -2.5Z" />
+                  <path class="hp-tint" d="M0 0l5 2.5 5 -2.5l-5 -2.5Z" />
+                  <path class="hp-solid" d="M5 2.5l5 -2.5v49l-5 2.5Z" />
+                </g>
+                <g transform="translate(350 78)">
+                  <path class="hp-white" d="M0 0l5 -2.5 5 2.5v37l-5 2.5 -5 -2.5Z" />
+                  <path class="hp-tint" d="M0 0l5 2.5 5 -2.5l-5 -2.5Z" />
+                  <path class="hp-solid" d="M5 2.5l5 -2.5v37l-5 2.5Z" />
+                </g>
+                <g transform="translate(359 71)">
+                  <path class="hp-white" d="M0 0l5 -2.5 5 2.5v44l-5 2.5 -5 -2.5Z" />
+                  <path class="hp-tint" d="M0 0l5 2.5 5 -2.5l-5 -2.5Z" />
+                  <path class="hp-solid" d="M5 2.5l5 -2.5v44l-5 2.5Z" />
+                </g>
+                <g transform="translate(368 58)">
+                  <path class="hp-white" d="M0 0l5 -2.5 5 2.5v57l-5 2.5 -5 -2.5Z" />
+                  <path class="hp-tint" d="M0 0l5 2.5 5 -2.5l-5 -2.5Z" />
+                  <path class="hp-solid" d="M5 2.5l5 -2.5v57l-5 2.5Z" />
+                </g>
+                <g transform="translate(377 53)">
+                  <path class="hp-white" d="M0 0l5 -2.5 5 2.5v62l-5 2.5 -5 -2.5Z" />
+                  <path class="hp-tint" d="M0 0l5 2.5 5 -2.5l-5 -2.5Z" />
+                  <path class="hp-solid" d="M5 2.5l5 -2.5v62l-5 2.5Z" />
+                </g>
+                <path class="hp-green" d="M294 77L317 54 328 60 347 37 361 46 387 20" />
+                <text x="343" y="152">
+                  Port freight
+                </text>
+                <path
+                  class="hp-green"
+                  d="M414 76v8M426 40v80M438 73v14M450 59v41M462 55v51M474 41v78M486 53v55M498 74v13M510 54v52M522 62v35"
+                />
+                <path d="M418 52v56M422 38v84M430 54v52M434 70v20M442 75v10M446 67v25M454 61v38M458 76v9M466 36v88M470 30v99M478 63v34M482 66v28M490 53v54M494 63v34M502 76v8M506 68v24M514 44v73M518 46v68M526 65v31" />
+                <text x="470" y="152">
+                  TTC audio
+                </text>
+              </svg>
+            )}
+          </div>
+
+          <div class="flex flex-1 flex-col px-4 py-4 sm:px-6 sm:py-5">
+            <h2 class="font-display text-[1.45rem] leading-tight font-medium tracking-[-0.025em] text-ink-primary sm:text-[1.65rem]">
+              {card.title}
+            </h2>
+
+            <dl class="my-3.5 grid grid-cols-3">
+              {card.metrics.map((metric, mIdx) => (
+                <div
+                  class:list={[
+                    'flex min-w-0 flex-col gap-1',
+                    mIdx > 0 && 'border-l border-border-hairline pl-2.5 sm:pl-4',
+                  ]}
+                >
+                  <dd class="font-mono text-sm leading-tight font-semibold tracking-[-0.04em] text-accent-primary tabular-nums sm:text-[1.35rem]">
+                    {metric.value}
+                  </dd>
+                  <dt class="text-[0.6875rem] leading-snug text-ink-muted sm:text-xs">
+                    {metric.label}
+                  </dt>
+                </div>
+              ))}
+            </dl>
+
+            <p class="mt-auto text-sm leading-relaxed text-ink-secondary">{card.summary}</p>
+          </div>
+
+          <div class="flex min-h-[3rem] items-center justify-between gap-3 border-t border-border-hairline px-4 sm:px-5">
+            <span class="hidden font-mono text-xs text-ink-muted sm:inline">{card.stackLabel}</span>
+            <a
+              href={card.href}
+              class="ml-auto inline-flex min-h-11 items-center gap-2 text-[0.8125rem] font-bold text-accent-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-deep hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus sm:ml-0"
+            >
+              <span>{card.ctaLabel}</span>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 12h16m-7 -7 7 7 -7 7"></path>
+              </svg>
+            </a>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+
+  <div class="mt-6 flex items-center gap-4">
+    <span
+      class="font-mono text-xs font-medium tracking-[0.04em] text-ink-muted tabular-nums"
+      aria-live="polite"
+    >
+      <strong class="font-semibold text-ink-primary" data-hero-count="">
+        01
+      </strong>{' '}
+      / 04
+    </span>
+
+    <div class="flex items-center gap-0.5" role="tablist" aria-label="Select specimen">
+      {HERO_SPECIMEN_CARDS.map((card, index) => (
+        <button
+          id={`hero-tab-${index}`}
+          type="button"
+          role="tab"
+          aria-selected={index === 0 ? 'true' : 'false'}
+          tabindex={index === 0 ? 0 : -1}
+          aria-controls={`hero-card-${index}`}
+          aria-label={`Specimen ${index + 1}: ${card.title}`}
+          data-hero-tab={index}
+          data-active={index === 0 ? 'true' : 'false'}
+          class="hero-deck-dot grid h-11 w-9 cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus lg:h-9 lg:w-7"
+        />
+      ))}
+    </div>
+
+    <div class="ml-auto flex items-center gap-2">
+      <button
+        type="button"
+        data-hero-prev=""
+        aria-label="Previous specimen"
+        class="grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-border-strong bg-bg-elevated text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:bg-accent-soft hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus lg:h-9 lg:w-9"
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M20 12H4m7 -7 -7 7 7 7"></path>
+        </svg>
+      </button>
+      <button
+        type="button"
+        data-hero-next=""
+        aria-label="Next specimen"
+        class="grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-border-strong bg-bg-elevated text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:bg-accent-soft hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus lg:h-9 lg:w-9"
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M4 12h16m-7 -7 7 7 -7 7"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const deck = document.querySelector<HTMLElement>('[data-hero-deck]');
+  const stack = deck?.querySelector<HTMLElement>('[data-hero-stack]');
+
+  if (deck && stack) {
+    const cards = Array.from(deck.querySelectorAll<HTMLElement>('[data-hero-card]'));
+    const tabs = Array.from(deck.querySelectorAll<HTMLButtonElement>('[data-hero-tab]'));
+    const prevBtn = deck.querySelector<HTMLButtonElement>('[data-hero-prev]');
+    const nextBtn = deck.querySelector<HTMLButtonElement>('[data-hero-next]');
+    const countEl = deck.querySelector<HTMLElement>('[data-hero-count]');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    let current = 0;
+    let drag: { id: number; x: number; y: number; t: number } | null = null;
+
+    const show = (index: number, direction = Math.sign(index - current)) => {
+      const next = (index + cards.length) % cards.length;
+      if (next === current) return;
+      const focusTab =
+        tabs.includes(document.activeElement as HTMLButtonElement) ||
+        stack.contains(document.activeElement);
+      current = next;
+      deck.dataset.activeIndex = String(current);
+      deck.dataset.transition = direction >= 0 ? 'next' : 'prev';
+
+      cards.forEach((card, i) => {
+        const active = i === current;
+        card.dataset.active = String(active);
+        card.setAttribute('aria-hidden', String(!active));
+        const tab = tabs[i];
+        if (tab) {
+          tab.setAttribute('aria-selected', String(active));
+          tab.dataset.active = String(active);
+          tab.tabIndex = active ? 0 : -1;
+        }
+      });
+
+      if (countEl) {
+        countEl.textContent = `0${current + 1}`;
+      }
+      if (focusTab) {
+        tabs[current]?.focus({ preventScroll: true });
+      }
+      const activeCard = cards[current];
+      if (!reduced.matches && activeCard && typeof activeCard.animate === 'function') {
+        const dir = direction || 1;
+        activeCard.animate(
+          [
+            { transform: `translateX(${dir * 22}px) rotate(${dir * 1.4}deg)`, opacity: 0.68 },
+            { transform: 'none', opacity: 1 },
+          ],
+          { duration: 300, easing: 'cubic-bezier(0.18, 0.8, 0.2, 1)' },
+        );
+      }
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => show(i));
+    });
+    prevBtn?.addEventListener('click', () => show(current - 1, -1));
+    nextBtn?.addEventListener('click', () => show(current + 1, 1));
+
+    deck.addEventListener('keydown', (event) => {
+      const map: Record<string, number> = {
+        ArrowLeft: current - 1,
+        ArrowRight: current + 1,
+        Home: 0,
+        End: cards.length - 1,
+      };
+      if (Object.hasOwn(map, event.key)) {
+        event.preventDefault();
+        const dir = event.key === 'ArrowLeft' || event.key === 'Home' ? -1 : 1;
+        show(map[event.key], dir);
+      }
+    });
+
+    const releaseDrag = () => {
+      drag = null;
+      delete stack.dataset.drag;
+    };
+
+    stack.addEventListener('pointerdown', (event) => {
+      if (!event.isPrimary || event.button !== 0) return;
+      if (event.target instanceof Element && event.target.closest('a, button')) return;
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, t: event.timeStamp };
+      stack.setPointerCapture(event.pointerId);
+    });
+
+    stack.addEventListener('pointermove', (event) => {
+      if (!drag || drag.id !== event.pointerId) return;
+      const dx = event.clientX - drag.x;
+      stack.dataset.drag = Math.abs(dx) < 10 ? 'none' : dx < 0 ? 'left' : 'right';
+    });
+
+    stack.addEventListener('lostpointercapture', releaseDrag);
+    stack.addEventListener('pointercancel', releaseDrag);
+    stack.addEventListener('pointerup', (event) => {
+      if (!drag || drag.id !== event.pointerId) return;
+      const dx = event.clientX - drag.x;
+      const dy = event.clientY - drag.y;
+      const dt = event.timeStamp - drag.t;
+      releaseDrag();
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > (dt < 200 ? 22 : 52)) {
+        const dir = dx < 0 ? 1 : -1;
+        show(current + dir, dir);
+      }
+    });
+  }
+</script>
