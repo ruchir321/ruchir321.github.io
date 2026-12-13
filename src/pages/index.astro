@@ -92,7 +92,7 @@ const homeChapters = [
   <section
     id="hero"
     aria-label="Introduction"
-    class="grid min-h-[min(37rem,calc(100svh-7.5rem))] scroll-mt-24 grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-12"
+    class="grid min-h-[min(37rem,calc(100svh-7.5rem))] scroll-mt-24 grid-cols-1 items-center gap-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-12"
   >
     <div class="min-w-0">
       <p class="inline-flex items-center gap-2.5 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.065em] text-status-positive-text">
@@ -162,9 +162,11 @@ const homeChapters = [
       <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
         <a
           href={`mailto:${SITE.email}`}
-          class="inline-flex min-h-11 items-center gap-1 text-ink-secondary underline decoration-border-strong underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary lg:min-h-8"
+          class="group inline-flex min-h-11 items-center gap-1 text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary lg:min-h-8"
         >
-          <span>Email</span>
+          <span class="underline decoration-border-strong underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial group-hover:decoration-accent-primary">
+            Email
+          </span>
           <svg
             width="13"
             height="13"
@@ -184,9 +186,11 @@ const homeChapters = [
             href={githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex min-h-11 items-center gap-1 text-ink-secondary underline decoration-border-strong underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary lg:min-h-8"
+            class="group inline-flex min-h-11 items-center gap-1 text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary lg:min-h-8"
           >
-            <span>GitHub</span>
+            <span class="underline decoration-border-strong underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial group-hover:decoration-accent-primary">
+              GitHub
+            </span>
             <svg
               width="13"
               height="13"
@@ -207,9 +211,11 @@ const homeChapters = [
             href={linkedInProfile.url}
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex min-h-11 items-center gap-1 text-ink-secondary underline decoration-border-strong underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary lg:min-h-8"
+            class="group inline-flex min-h-11 items-center gap-1 text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary lg:min-h-8"
           >
-            <span>LinkedIn</span>
+            <span class="underline decoration-border-strong underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial group-hover:decoration-accent-primary">
+              LinkedIn
+            </span>
             <svg
               width="13"
               height="13"

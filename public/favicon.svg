@@ -1,15 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#0F0F0E" />
-  <rect x="1.5" y="1.5" width="29" height="29" rx="5.5" fill="none" stroke="#2B2925" stroke-width="1" />
-  <text
-    x="16"
-    y="22"
-    text-anchor="middle"
-    fill="#D9935B"
-    font-family="Georgia, serif"
-    font-size="18"
-    font-weight="600"
-  >
-    R
-  </text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill-rule="evenodd"><style>@media (prefers-color-scheme: light){#base{fill:#F5F5F2}#frame{fill:#0E1015}#cap{fill:#0E1015}#lower{fill:#1E40AF}#led{fill:#059669}}</style><path id="base" fill="#0D1017" d="M0 0H64V64H0Z" /><path id="frame" fill="#F3F4F6" d="M13 4H1V60H13v-5H6V9h7Z M51 4H63V60H51v-5H58V9h-7Z" /><path id="cap" fill="#F3F4F6" d="M10 48V16H21Q32 16 32 26Q32 33 26.8 35L33 48H25L20 37H17V48ZM17 22V31H21Q25 31 25 26.5Q25 22 21 22Z" /><path id="lower" fill="#6B9BFF" d="M34 30Q35 23 44 23Q54 23 54 32V48H47V45Q45 48.5 40 48.5Q33 48.5 33 41Q33 34 42 33L47 32.5Q47 28.5 43.7 28.5Q41 28.5 40.5 31ZM47 37L43 37.5Q40 38 40 40.5Q40 43 43 43Q47 43 47 38.5Z" /><path id="led" fill="#34D399" d="M39 14a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z" /></svg>

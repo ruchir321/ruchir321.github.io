@@ -1173,6 +1173,178 @@ async function runMobileInteractiveChecks(browser, baseUrl) {
   return failures;
 }
 
+async function runMobileTouchSwipeCheck(browser, baseUrl) {
+  const failures = [];
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+
+  await context.addInitScript(() => {
+    window.__qaCspViolations = [];
+    document.addEventListener('securitypolicyviolation', (event) => {
+      window.__qaCspViolations.push({
+        directive: event.violatedDirective,
+        effectiveDirective: event.effectiveDirective,
+        blockedURI: event.blockedURI,
+      });
+    });
+  });
+
+  const page = await context.newPage();
+  const runtimeIssues = attachPageMonitors(page);
+
+  const dispatchTouchSwipe = async (cdp, fromX, fromY, toX, toY, steps = 10) => {
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: Math.round(fromX), y: Math.round(fromY), id: 1 }],
+    });
+    for (let i = 1; i <= steps; i += 1) {
+      const t = i / steps;
+      const x = Math.round(fromX + (toX - fromX) * t);
+      const y = Math.round(fromY + (toY - fromY) * t);
+      await cdp.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x, y, id: 1 }],
+      });
+      await page.waitForTimeout(16);
+    }
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchEnd',
+      touchPoints: [],
+    });
+  };
+
+  try {
+    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+
+    const heroDeck = page.locator('[data-hero-deck]');
+    const heroStack = page.locator('[data-hero-stack]');
+    await heroStack.scrollIntoViewIfNeeded();
+    await heroStack.waitFor({ state: 'visible', timeout: 5000 });
+
+    // Verify mobile enterprise-ml stacked SVG is visible and desktop variant is hidden
+    const svgCheck = await page.evaluate(() => {
+      const card0 = document.querySelector('#hero-card-0');
+      const svgs = Array.from(card0?.querySelectorAll('svg.hp-specimen') ?? []);
+      const visible = svgs.filter((svg) => {
+        const rect = svg.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0;
+      });
+      return {
+        visibleCount: visible.length,
+        viewBox: visible[0]?.getAttribute('viewBox') ?? '',
+      };
+    });
+    if (svgCheck.visibleCount !== 1 || svgCheck.viewBox !== '0 0 320 176') {
+      failures.push(
+        `mobile-touch/enterprise-svg: expected single 320x176 mobile SVG plate, got ${JSON.stringify(svgCheck)}`,
+      );
+    }
+
+    const box = await heroStack.boundingBox();
+    if (!box) {
+      failures.push('mobile-touch/hero-deck: boundingBox unavailable');
+    } else {
+      const cdp = await context.newCDPSession(page);
+      const initialIdx = await heroDeck.getAttribute('data-active-index');
+      const y = box.y + box.height * 0.48;
+
+      // Swipe left 160px: expect 0 -> 1
+      await dispatchTouchSwipe(
+        cdp,
+        box.x + box.width * 0.78,
+        y,
+        box.x + box.width * 0.78 - 160,
+        y + 6,
+        10,
+      );
+      await page.waitForFunction(
+        () => document.querySelector('[data-hero-deck]')?.getAttribute('data-active-index') === '1',
+        null,
+        { timeout: 5000 },
+      );
+      const afterLeftIdx = await heroDeck.getAttribute('data-active-index');
+      if (initialIdx !== '0' || afterLeftIdx !== '1') {
+        failures.push(
+          `mobile-touch/hero-deck: expected left swipe 0 -> 1, got ${initialIdx} -> ${afterLeftIdx}`,
+        );
+      }
+
+      // Wait for fly-out animation to settle before swiping back
+      await page.waitForTimeout(420);
+
+      // Swipe right 160px: expect 1 -> 0
+      await dispatchTouchSwipe(
+        cdp,
+        box.x + box.width * 0.22,
+        y,
+        box.x + box.width * 0.22 + 160,
+        y + 4,
+        10,
+      );
+      await page.waitForFunction(
+        () => document.querySelector('[data-hero-deck]')?.getAttribute('data-active-index') === '0',
+        null,
+        { timeout: 5000 },
+      );
+      const afterRightIdx = await heroDeck.getAttribute('data-active-index');
+      if (afterRightIdx !== '0') {
+        failures.push(`mobile-touch/hero-deck: expected right swipe 1 -> 0, got ${afterRightIdx}`);
+      }
+      await page.waitForTimeout(420);
+      await cdp.detach();
+    }
+
+    // Verify scrolled mobile header pins flush to top: 0 with zero top gap
+    await page.evaluate(() => window.scrollTo(0, 420));
+    await page.waitForFunction(
+      () => document.querySelector('[data-site-header]')?.getAttribute('data-scrolled') === 'true',
+      null,
+      { timeout: 5000 },
+    );
+    const headerState = await page.evaluate(() => {
+      const header = document.querySelector('[data-site-header]');
+      const bar = document.querySelector('[data-site-header-bar]');
+      const headerRect = header ? header.getBoundingClientRect() : { top: -1, width: 0 };
+      const barStyle = bar ? window.getComputedStyle(bar) : null;
+      return {
+        top: Math.round(headerRect.top),
+        width: Math.round(headerRect.width),
+        clientWidth: document.documentElement.clientWidth,
+        borderRadius: barStyle?.borderTopLeftRadius ?? '',
+      };
+    });
+    if (
+      headerState.top !== 0 ||
+      headerState.width < headerState.clientWidth - 1 ||
+      headerState.borderRadius !== '0px'
+    ) {
+      failures.push(
+        `mobile-touch/scrolled-header: expected flush full-width header at top=0, got ${JSON.stringify(headerState)}`,
+      );
+    }
+
+    const cspViolations = await collectCspViolations(page);
+    for (const csp of cspViolations) {
+      failures.push(
+        `mobile-touch: CSP violation (${csp.effectiveDirective || csp.directive}) blocked "${csp.blockedURI}"`,
+      );
+    }
+
+    for (const issue of runtimeIssues) {
+      failures.push(`mobile-touch: ${issue}`);
+    }
+  } catch (err) {
+    failures.push(`mobile-touch: ${err instanceof Error ? err.message : String(err)}`);
+  } finally {
+    await context.close();
+  }
+
+  return failures;
+}
+
 async function main() {
   const { screenshotsDir } = parseArgs(process.argv.slice(2));
 
@@ -1200,11 +1372,13 @@ async function main() {
     const matrix = await runAuditMatrix(browser, baseUrl, screenshotsDir);
     const interactiveFailures = await runInteractiveChecks(browser, baseUrl);
     const mobileInteractiveFailures = await runMobileInteractiveChecks(browser, baseUrl);
+    const mobileTouchFailures = await runMobileTouchSwipeCheck(browser, baseUrl);
     const allFailures = [
       ...perf.failures,
       ...matrix.failures,
       ...interactiveFailures,
       ...mobileInteractiveFailures,
+      ...mobileTouchFailures,
     ];
 
     if (perf.metrics) {

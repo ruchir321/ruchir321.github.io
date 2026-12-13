@@ -112,7 +112,7 @@ const projectsJsonLd = {
   <nav
     aria-label="Filter projects by category"
     data-project-filters=""
-    class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-1 border-b border-border-strong"
+    class="mt-7 flex flex-nowrap items-center gap-x-5 overflow-x-auto border-b border-border-strong sm:flex-wrap sm:gap-x-6 sm:gap-y-1 sm:overflow-visible"
   >
     {filters.map((filter, idx) => (
       <button

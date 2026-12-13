@@ -12,13 +12,13 @@
 
   --ink-primary: #f3f4f6;
   --ink-secondary: #c5cad4;
-  --ink-muted: #8e96a5;
+  --ink-muted: #9aa3b2;
 
   --border-hairline: #262d3d;
   --border-strong: #3c465e;
 
   --rule-hairline: #262d3d;
-  --rule-strong: #e5e7eb;
+  --rule-strong: #525e75;
   --rule-accent: #2f4c93;
   --rule-accent-soft: #1f315e;
 
@@ -36,7 +36,7 @@
   --viz-focal: #6b9bff;
   --viz-series-2: #34d399;
   --viz-series-3: #c4b5fd;
-  --viz-series-4: #8e96a5;
+  --viz-series-4: #9aa3b2;
   --viz-grid: #262d3d;
   --viz-amber: #e5a43e;
   --specimen-sun: #f5b942;

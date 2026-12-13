@@ -207,11 +207,13 @@
   animation: status-breathe 3s infinite;
 }
 
-/* Hero 4-card specimen stack */
+/* Hero 4-card specimen stack (Tinder-style cascading deck) */
 .hero-stack {
   display: grid;
   position: relative;
   isolation: isolate;
+  margin-bottom: 3.5rem;
+  perspective: 1200px;
   touch-action: pan-y pinch-zoom;
   cursor: grab;
   user-select: none;
@@ -232,42 +234,79 @@
 
 .hero-stack-plate-cobalt {
   background-color: var(--stack-plate-cobalt);
-  transform: translate3d(6px, 2px, 0) rotate(2.4deg);
+  opacity: 0.72;
+  transform: translate3d(8px, 50px, 0) scale(0.84) rotate(3deg);
   z-index: 0;
-}
-
-.hero-stack-plate-paper {
-  background-color: var(--stack-plate-paper);
-  border: 1px solid var(--border-strong);
-  transform: translate3d(-3px, 2px, 0) rotate(-1.8deg);
-  z-index: 1;
 }
 
 .hero-spec-card {
   grid-area: 1 / 1;
   position: relative;
-  z-index: 2;
-  visibility: hidden;
+  z-index: 1;
+  visibility: visible;
   pointer-events: none;
+  touch-action: pan-y pinch-zoom;
   will-change: transform, opacity;
   transform-origin: 50% 82%;
 }
 
-.hero-spec-card[data-peek='true'] {
-  z-index: 2;
-  visibility: visible;
-  pointer-events: none;
-}
-
-.hero-spec-card[data-active='true'] {
-  z-index: 3;
-  visibility: visible;
+.hero-spec-card[data-depth='0'] {
+  z-index: 4;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
   pointer-events: auto;
 }
 
+.hero-spec-card[data-depth='1'] {
+  z-index: 3;
+  opacity: 0.94;
+  transform: translate3d(7px, 15px, 0) scale(0.965) rotate(1.4deg);
+  pointer-events: none;
+}
+
+.hero-spec-card[data-depth='2'] {
+  z-index: 2;
+  opacity: 0.8;
+  transform: translate3d(-6px, 29px, 0) scale(0.93) rotate(-1.6deg);
+  pointer-events: none;
+}
+
+.hero-spec-card[data-depth='3'] {
+  z-index: 1;
+  opacity: 0.62;
+  transform: translate3d(6px, 42px, 0) scale(0.895) rotate(1.9deg);
+  pointer-events: none;
+}
+
+@media (max-width: 639px) {
+  .hero-stack {
+    margin-bottom: 3rem;
+  }
+
+  .hero-stack-plate-cobalt {
+    transform: translate3d(3px, 44px, 0) scale(0.85) rotate(1.8deg);
+  }
+
+  .hero-spec-card[data-depth='1'] {
+    transform: translate3d(3px, 13px, 0) scale(0.965) rotate(0.9deg);
+  }
+
+  .hero-spec-card[data-depth='2'] {
+    transform: translate3d(-3px, 25px, 0) scale(0.93) rotate(-1deg);
+  }
+
+  .hero-spec-card[data-depth='3'] {
+    transform: translate3d(3px, 36px, 0) scale(0.895) rotate(1.1deg);
+  }
+}
+
+.hero-spec-card[data-peek='true'] {
+  z-index: 3;
+  pointer-events: none;
+}
+
 .hero-spec-card[data-exiting='true'] {
-  z-index: 4;
-  visibility: visible;
+  z-index: 5;
   pointer-events: none;
 }
 
@@ -592,19 +631,31 @@
   backdrop-filter: blur(22px) saturate(175%);
 }
 
-/* Detached floating top navbar: integrated matte at top, frosted glass pill once scrolled */
+/* Theme-aware Live Isotope [ Ra ] navbar brand mark */
+.brand-mark-dark {
+  display: block;
+}
+
+.brand-mark-light {
+  display: none;
+}
+
+[data-theme='light'] .brand-mark-dark {
+  display: none;
+}
+
+[data-theme='light'] .brand-mark-light {
+  display: block;
+}
+
+/* Top navbar: integrated matte at top; full-width flush frosted bar on mobile/tablet, detached glass capsule on desktop */
 .site-header {
   background-color: var(--bg-canvas);
   border-bottom: 1px solid var(--rule-hairline);
   transition:
     background-color var(--duration-base) var(--ease-editorial),
-    border-color var(--duration-base) var(--ease-editorial);
-}
-
-.site-header[data-scrolled='true'] {
-  background-color: transparent;
-  border-bottom-color: transparent;
-  pointer-events: none;
+    border-color var(--duration-base) var(--ease-editorial),
+    box-shadow var(--duration-base) var(--ease-editorial);
 }
 
 .site-header-bar {
@@ -619,20 +670,45 @@
     box-shadow var(--duration-base) var(--ease-editorial);
 }
 
-.site-header[data-scrolled='true'] .site-header-bar {
-  pointer-events: auto;
-  transform: translateY(0.5rem);
-  padding-inline: 1.25rem;
-  background-color: var(--glass-surface);
-  border-color: var(--glass-border);
-  box-shadow: var(--glass-specular), var(--glass-shadow);
-  -webkit-backdrop-filter: blur(20px) saturate(170%);
-  backdrop-filter: blur(20px) saturate(170%);
+@media (max-width: 1023px) {
+  .site-header[data-scrolled='true'] {
+    padding-inline: 0;
+    background-color: var(--glass-surface);
+    border-bottom-color: var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    backdrop-filter: blur(20px) saturate(170%);
+    pointer-events: auto;
+  }
+
+  .site-header[data-scrolled='true'] .site-header-bar {
+    transform: translateY(0);
+    border-radius: 0;
+    border-color: transparent;
+    background-color: transparent;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    padding-inline: 1rem;
+  }
 }
 
-@media (min-width: 640px) {
+@media (min-width: 1024px) {
+  .site-header[data-scrolled='true'] {
+    background-color: transparent;
+    border-bottom-color: transparent;
+    pointer-events: none;
+  }
+
   .site-header[data-scrolled='true'] .site-header-bar {
+    pointer-events: auto;
+    transform: translateY(0.5rem);
     padding-inline: 1.75rem;
+    background-color: var(--glass-surface);
+    border-color: var(--glass-border);
+    box-shadow: var(--glass-specular), var(--glass-shadow);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    backdrop-filter: blur(20px) saturate(170%);
   }
 }
 
@@ -658,6 +734,16 @@
   .site-header[data-scrolled='true'] .site-header-bar {
     background-color: var(--bg-elevated);
   }
+
+  @media (max-width: 1023px) {
+    .site-header[data-scrolled='true'] {
+      background-color: var(--bg-elevated);
+    }
+
+    .site-header[data-scrolled='true'] .site-header-bar {
+      background-color: transparent;
+    }
+  }
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -667,6 +753,18 @@
     background-color: var(--bg-elevated);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+
+  @media (max-width: 1023px) {
+    .site-header[data-scrolled='true'] {
+      background-color: var(--bg-elevated);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .site-header[data-scrolled='true'] .site-header-bar {
+      background-color: transparent;
+    }
   }
 
   .editorial-dialog::backdrop {

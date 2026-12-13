@@ -88,7 +88,7 @@ const resumeJsonLd = {
       <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
         <a
           href={`mailto:${RESUME.basics.email}`}
-          class="inline-flex min-h-9 items-center text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover"
+          class="inline-flex min-h-11 items-center text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover sm:min-h-9"
         >
           {RESUME.basics.email}
         </a>
@@ -97,7 +97,7 @@ const resumeJsonLd = {
             href={profile.url}
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex min-h-9 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+            class="inline-flex min-h-11 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary sm:min-h-9"
           >
             {profile.network}
           </a>
@@ -119,25 +119,25 @@ const resumeJsonLd = {
     <span class="font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">Jump to</span>
     <a
       href="#experience-heading"
-      class="inline-flex min-h-9 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+      class="inline-flex min-h-11 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary sm:min-h-9"
     >
       01 Experience
     </a>
     <a
       href="#projects-heading"
-      class="inline-flex min-h-9 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+      class="inline-flex min-h-11 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary sm:min-h-9"
     >
       02 Selected projects
     </a>
     <a
       href="#skills-heading"
-      class="inline-flex min-h-9 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+      class="inline-flex min-h-11 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary sm:min-h-9"
     >
       03 Technical skills
     </a>
     <a
       href="#education-heading"
-      class="inline-flex min-h-9 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+      class="inline-flex min-h-11 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary sm:min-h-9"
     >
       04 Education
     </a>
@@ -245,7 +245,7 @@ const resumeJsonLd = {
 
     {earlierProjects.length > 0 && (
       <details class="group border-b border-rule-hairline pb-3">
-        <summary class="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 font-mono text-[0.8125rem] font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover">
+        <summary class="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 font-mono text-[0.8125rem] font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover sm:min-h-10">
           <span class="group-open:hidden">
             Show {earlierProjects.length} additional technical projects
           </span>

@@ -186,9 +186,9 @@ function shield(s: Plate, x: number, y: number, r: number) {
   s.path([at(-0.48, -0.04), at(-0.12, 0.32), at(0.51, -0.39)], 'hp-check');
 }
 
-function network(s: Plate, x: number, y: number) {
+function network(s: Plate, x: number, y: number, dx = 26, dy = 16) {
   const layers = [3, 4, 2].map((n, j) =>
-    seq<Point>(n, (i) => [x + 26 * (j - 1), y + 16 * (i - (n - 1) / 2)]),
+    seq<Point>(n, (i) => [x + dx * (j - 1), y + dy * (i - (n - 1) / 2)]),
   );
   layers
     .slice(1)
@@ -243,6 +243,63 @@ function enterprise(s: Plate) {
   s.line([12, 139], [150, 139], 'hp-rule');
   s.line([310, 139], [448, 139], 'hp-rule');
   s.label(230, 139, 'UBC SAUDER / MBAN 3.8', 10, 'hp-accent');
+}
+
+function enterpriseMobile(s: Plate) {
+  // Top row: ACCENTURE / NLP (viewBox 320x176)
+  s.label(160, 12.5, 'ACCENTURE / NLP', 10, 'hp-title');
+  for (let i = 2; i >= 0; i--) {
+    const p = iso(48, 34 + 7 * i, 18, 7.5);
+    s.poly([p(-1, 0), p(0, -1), p(1, 0), p(0, 1)], i ? 'hp-wash' : 'hp-paper');
+    if (!i) for (const u of [-0.28, 0, 0.28]) s.line(p(u, -0.42), p(u, 0.42), 'hp-stroke');
+  }
+  network(s, 160, 41, 24, 10);
+  shield(s, 272, 41, 14);
+  s.arrow([84, 41], [114, 41]);
+  s.arrow([206, 41], [238, 41]);
+  const topCaptions: [number, string][] = [
+    [48, 'Sources'],
+    [160, 'spaCy + BERT'],
+    [272, 'Governance'],
+  ];
+  topCaptions.forEach(([x, t]) => s.label(x, 69, t, 10));
+
+  s.line([12, 80], [308, 80], 'hp-rule');
+
+  // Bottom row: CIBC / CREDIT MODELS
+  s.label(160, 90, 'CIBC / CREDIT MODELS', 10, 'hp-title');
+  for (let j = 2; j >= 0; j--) {
+    const y = 105 + j * 9.5;
+    const x = 48;
+    const r = 16;
+    const h = 4;
+    const rim = (dy: number) =>
+      seq<Point>(33, (i) => [
+        x + r * Math.cos((i * Math.PI) / 32),
+        y + dy + h * Math.sin((i * Math.PI) / 32),
+      ]);
+    s.poly([...rim(0), ...rim(9).reverse()], 'hp-wash');
+    s.oval([x, y], r, h);
+    s.dot([x + 8.5, y + 7.5], 1.4, 'hp-mint');
+  }
+  network(s, 160, 118.5, 24, 10);
+  const baseline = 272;
+  s.line([baseline, 101], [baseline, 136]);
+  [22, -18, 15, -12, 10, 6, -5].forEach((v, i) =>
+    s.rect(baseline + Math.min(0, v), 102 + i * 5, Math.abs(v), 3, v > 0 ? 'hp-fill' : 'hp-mint'),
+  );
+  s.arrow([84, 118.5], [114, 118.5]);
+  s.arrow([206, 118.5], [238, 118.5]);
+  const bottomCaptions: [number, string][] = [
+    [48, '10+ tables'],
+    [160, '250+ inputs'],
+    [272, 'SHAP'],
+  ];
+  bottomCaptions.forEach(([x, t]) => s.label(x, 147, t, 10));
+
+  s.line([12, 163.5], [86, 163.5], 'hp-rule');
+  s.line([234, 163.5], [308, 163.5], 'hp-rule');
+  s.label(160, 163.5, 'UBC SAUDER / MBAN 3.8', 10, 'hp-accent');
 }
 
 function platform(s: Plate, hero = false) {
@@ -725,8 +782,21 @@ function render(id: Id) {
   return { svg, s, w, h, margin };
 }
 
+function renderMobileHero(id: HeroId) {
+  if (id !== 'enterprise-ml') return render(id);
+  const [w, h, margin] = [320, 176, 5] as const;
+  const s = new Plate();
+  enterpriseMobile(s);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="hp-specimen" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${id.replaceAll('-', ' ')}">${s.parts.join('')}</svg>`;
+  return { svg, s, w, h, margin };
+}
+
 export function buildHeroPlate(id: HeroId): string {
   return render(id).svg;
+}
+
+export function buildHeroPlateMobile(id: HeroId): string {
+  return renderMobileHero(id).svg;
 }
 
 export function buildProjectMotif(id: ProjectId): string {
@@ -738,13 +808,48 @@ export function verifySpecimenGeometry() {
   let arrows = 0;
   let primitives = 0;
   let labels = 0;
-  const ids = [...heroIds, ...publishedIds, ...draftIds];
-  for (const id of ids) {
-    const { svg, s, w, h, margin } = render(id);
+  type PlateEntry = {
+    id: string;
+    renderFn: () => { svg: string; s: Plate; w: number; h: number; margin: number };
+    expectedLinks: number;
+    networks?: Array<{ x: number; dx: number; yMin: number; yMax: number }>;
+  };
+  const entries: PlateEntry[] = [
+    ...[...heroIds, ...publishedIds, ...draftIds].map((id): PlateEntry => ({
+      id,
+      renderFn: () => render(id),
+      expectedLinks:
+        id === 'enterprise-ml'
+          ? 40
+          : id === 'kidney-paired-donation'
+            ? 15
+            : id === 'sec-10k-text-analytics'
+              ? 5
+              : 0,
+      networks:
+        id === 'enterprise-ml'
+          ? [
+              { x: 113, dx: 26, yMin: 0, yMax: 156 },
+              { x: 334, dx: 26, yMin: 0, yMax: 156 },
+            ]
+          : undefined,
+    })),
+    {
+      id: 'enterprise-ml-mobile',
+      renderFn: () => renderMobileHero('enterprise-ml'),
+      expectedLinks: 40,
+      networks: [
+        { x: 160, dx: 24, yMin: 0, yMax: 80 },
+        { x: 160, dx: 24, yMin: 80, yMax: 176 },
+      ],
+    },
+  ];
+  for (const { id, renderFn, expectedLinks, networks } of entries) {
+    const { svg, s, w, h, margin } = renderFn();
     const fail = (reason: string) => {
       throw Error(id + ' / ' + reason);
     };
-    if (/NaN|Infinity|undefined|#|style\s*=/.test(svg) || svg !== render(id).svg)
+    if (/NaN|Infinity|undefined|#|style\s*=/.test(svg) || svg !== renderFn().svg)
       fail('Invalid or unstable SVG');
     for (const box of [...s.marks, ...s.labels.map((l) => l.box)]) {
       const [l, t, r, b] = box;
@@ -760,19 +865,16 @@ export function verifySpecimenGeometry() {
       svg.matchAll(/<circle class="[^"]+" cx="([^"]+)" cy="([^"]+)" r="([^"]+)"/g),
       (m) => ({ center: [Number(m[1]), Number(m[2])] as Point, r: Number(m[3]) }),
     );
-    const expected =
-      id === 'enterprise-ml'
-        ? 40
-        : id === 'kidney-paired-donation'
-          ? 15
-          : id === 'sec-10k-text-analytics'
-            ? 5
-            : 0;
-    if (id === 'enterprise-ml') {
-      for (const x of [113, 334]) {
+    if (networks) {
+      for (const { x, dx, yMin, yMax } of networks) {
         const centers = (column: number) =>
-          circles.filter((n) => n.r === 3.6 && n.center[0] === column).map((n) => n.center);
-        const layers = [centers(x - 26), centers(x), centers(x + 26)];
+          circles
+            .filter(
+              (n) =>
+                n.r === 3.6 && n.center[0] === column && n.center[1] >= yMin && n.center[1] <= yMax,
+            )
+            .map((n) => n.center);
+        const layers = [centers(x - dx), centers(x), centers(x + dx)];
         if (layers.map((l) => l.length).join() !== '3,4,2') fail('Invalid network layers');
         layers.slice(1).forEach((layer, i) =>
           layers[i]!.forEach((a) =>
@@ -785,8 +887,8 @@ export function verifySpecimenGeometry() {
       }
     }
     if (
-      s.links.length !== expected ||
-      new Set(s.links.map((e) => [e.from, e.to].join('/'))).size !== expected
+      s.links.length !== expectedLinks ||
+      new Set(s.links.map((e) => [e.from, e.to].join('/'))).size !== expectedLinks
     )
       fail('Missing or repeated edge');
 
@@ -823,7 +925,7 @@ export function verifySpecimenGeometry() {
     labels += s.labels.length;
   }
   return {
-    plates: ids.length,
+    plates: entries.length,
     primitives,
     labels,
     edges,
