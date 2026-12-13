@@ -66,7 +66,7 @@ const VIEWPORTS = [
   { name: 'mobile', width: 375, height: 812 },
 ];
 
-const THEMES = ['light', 'dark'];
+const THEMES = ['dark', 'light'];
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -380,8 +380,8 @@ async function runAuditMatrix(browser, baseUrl, screenshotsDir) {
             lineNumber: event.lineNumber,
           });
         });
-        if (selectedTheme === 'dark') {
-          localStorage.setItem('theme', 'dark');
+        if (selectedTheme === 'light') {
+          localStorage.setItem('theme', 'light');
         } else {
           localStorage.removeItem('theme');
         }
@@ -537,34 +537,65 @@ async function runInteractiveChecks(browser, baseUrl) {
   const runtimeIssues = attachPageMonitors(page);
 
   try {
-    // 1. ThemeToggle persistence
+    // 1. ThemeToggle persistence (Obsidian Cobalt dark default -> light -> reload -> dark)
     await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
     const initialTheme = await page.evaluate(() => document.documentElement.dataset.theme);
-    if (initialTheme !== 'light') {
-      failures.push(`interactive/theme: expected initial light theme, got "${initialTheme}"`);
+    if (initialTheme !== 'dark') {
+      failures.push(`interactive/theme: expected initial dark theme, got "${initialTheme}"`);
     }
 
     const themeButton = page.locator('[data-header-utilities] [data-theme-toggle]');
     await themeButton.waitFor({ state: 'visible', timeout: 5000 });
     await themeButton.click();
 
-    await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark', null, {
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'light', null, {
       timeout: 5000,
     });
 
     await page.reload({ waitUntil: 'networkidle' });
     const persistedTheme = await page.evaluate(() => document.documentElement.dataset.theme);
-    if (persistedTheme !== 'dark') {
+    if (persistedTheme !== 'light') {
       failures.push(
-        `interactive/theme: dark theme did not persist across reload (got "${persistedTheme}")`,
+        `interactive/theme: light theme did not persist across reload (got "${persistedTheme}")`,
       );
     }
 
-    // Toggle back to light to keep checks balanced
+    // Toggle back to dark default
     await themeButton.click();
-    await page.waitForFunction(() => document.documentElement.dataset.theme === 'light', null, {
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark', null, {
       timeout: 5000,
     });
+
+    // 1a. HeroSpecimenDeck Tinder-style drag-and-flick physics (CSP-safe WAAPI)
+    const heroDeck = page.locator('[data-hero-deck]');
+    const heroStack = page.locator('[data-hero-stack]');
+    await heroStack.scrollIntoViewIfNeeded();
+    await heroStack.waitFor({ state: 'visible', timeout: 5000 });
+    const initialDeckIndex = await heroDeck.getAttribute('data-active-index');
+    const stackBox = await heroStack.boundingBox();
+    if (!stackBox) {
+      failures.push('interactive/hero-deck: boundingBox unavailable');
+    } else {
+      const startX = stackBox.x + stackBox.width * 0.72;
+      const startY = stackBox.y + stackBox.height * 0.45;
+      await page.mouse.move(startX, startY);
+      await page.mouse.down();
+      await page.mouse.move(startX - 160, startY + 8, { steps: 12 });
+      await page.mouse.up();
+      await page.waitForFunction(
+        () => document.querySelector('[data-hero-deck]')?.getAttribute('data-active-index') === '1',
+        null,
+        { timeout: 5000 },
+      );
+      const afterDragIndex = await heroDeck.getAttribute('data-active-index');
+      if (initialDeckIndex !== '0' || afterDragIndex !== '1') {
+        failures.push(
+          `interactive/hero-deck: expected drag to advance index 0 -> 1 (got ${initialDeckIndex} -> ${afterDragIndex})`,
+        );
+      }
+      // Wait for fly-out animation to complete cleanly
+      await page.waitForTimeout(380);
+    }
 
     // 1b. Floating Liquid-Glass scrolled navbar, ChapterPill reveal + axe, and unique view-transition-name check
     await page.evaluate(() => window.scrollTo(0, 520));
@@ -1179,7 +1210,7 @@ async function main() {
     if (perf.metrics) {
       const jsKb = (perf.metrics.jsDecodedBytes / 1024).toFixed(1);
       console.log(
-        `Lab performance (/ desktop light): FCP=${perf.metrics.fcpMs ?? 'n/a'}ms, LCP=${perf.metrics.lcpMs ?? 'n/a'}ms, CLS=${perf.metrics.cls}, DOMContentLoaded=${perf.metrics.domContentLoadedMs ?? 'n/a'}ms, JS=${jsKb} KB decoded (${perf.metrics.jsDecodedBytes} B), requests=${perf.metrics.requestCount} (${perf.metrics.externalOriginCount} external origins).`,
+        `Lab performance (/ desktop dark): FCP=${perf.metrics.fcpMs ?? 'n/a'}ms, LCP=${perf.metrics.lcpMs ?? 'n/a'}ms, CLS=${perf.metrics.cls}, DOMContentLoaded=${perf.metrics.domContentLoadedMs ?? 'n/a'}ms, JS=${jsKb} KB decoded (${perf.metrics.jsDecodedBytes} B), requests=${perf.metrics.requestCount} (${perf.metrics.externalOriginCount} external origins).`,
       );
     }
 

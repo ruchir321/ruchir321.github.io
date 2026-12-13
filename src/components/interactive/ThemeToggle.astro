@@ -12,7 +12,7 @@ const { showLabel = false, class: className = '' } = Astro.props;
   data-theme-toggle=""
   aria-label={showLabel ? undefined : 'Dark theme'}
   title={showLabel ? undefined : 'Dark theme'}
-  aria-pressed="false"
+  aria-pressed="true"
   class:list={[
     'inline-flex cursor-pointer items-center justify-center gap-2 rounded-sm border border-rule-hairline bg-transparent text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
     showLabel ? 'min-h-11 w-full justify-start px-3 py-2 text-sm' : 'h-11 w-11 lg:h-9 lg:w-9',
@@ -21,7 +21,6 @@ const { showLabel = false, class: className = '' } = Astro.props;
 >
   <svg
     data-theme-icon="sun"
-    class="hidden"
     width="15"
     height="15"
     viewBox="0 0 24 24"
@@ -44,6 +43,7 @@ const { showLabel = false, class: className = '' } = Astro.props;
   </svg>
   <svg
     data-theme-icon="moon"
+    class="hidden"
     width="15"
     height="15"
     viewBox="0 0 24 24"
@@ -60,7 +60,7 @@ const { showLabel = false, class: className = '' } = Astro.props;
     <>
       <span data-theme-label="">Dark theme</span>
       <span data-theme-state="" aria-hidden="true" class="ml-auto font-mono text-xs text-ink-muted">
-        Off
+        On
       </span>
     </>
   )}
@@ -70,12 +70,12 @@ const { showLabel = false, class: className = '' } = Astro.props;
   type Theme = 'dark' | 'light';
 
   const THEME_COLORS: Record<Theme, string> = {
-    light: '#F5F5F2',
     dark: '#0D1017',
+    light: '#F5F5F2',
   };
 
   function readTheme(): Theme {
-    return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+    return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
   }
 
   function syncThemeUI(theme: Theme): void {
@@ -133,7 +133,7 @@ const { showLabel = false, class: className = '' } = Astro.props;
 
     window.addEventListener('storage', (event) => {
       if (event.key === 'theme') {
-        const next: Theme = event.newValue === 'dark' ? 'dark' : 'light';
+        const next: Theme = event.newValue === 'light' ? 'light' : 'dark';
         document.documentElement.dataset.theme = next;
         syncThemeUI(next);
       }

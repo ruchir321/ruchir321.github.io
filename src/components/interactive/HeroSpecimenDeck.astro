@@ -1,5 +1,13 @@
 ---
-import { HERO_SPECIMEN_CARDS } from '../../data/hero-deck';
+import { HERO_SPECIMEN_CARDS, type HeroSpecimenCard } from '../../data/hero-deck';
+import { buildHeroPlate, type HeroId } from '../../utils/specimen-svgs';
+
+const HERO_PLATE_ID_MAP: Record<HeroSpecimenCard['id'], HeroId> = {
+  'enterprise-ml': 'enterprise-ml',
+  'agentic-platform': 'agentic-platform',
+  'ckan-mcp': 'ckan-mcp',
+  'interactive-labs': 'browser-labs',
+};
 ---
 
 <div
@@ -11,6 +19,16 @@ import { HERO_SPECIMEN_CARDS } from '../../data/hero-deck';
   data-active-index="0"
 >
   <div class="hero-stack" data-hero-stack="">
+    <div
+      class="hero-stack-plate hero-stack-plate-cobalt"
+      data-hero-plate="cobalt"
+      aria-hidden="true"
+    ></div>
+    <div
+      class="hero-stack-plate hero-stack-plate-paper"
+      data-hero-plate="paper"
+      aria-hidden="true"
+    ></div>
     {HERO_SPECIMEN_CARDS.map((card, index) => {
       const isFirst = index === 0;
       return (
@@ -23,6 +41,20 @@ import { HERO_SPECIMEN_CARDS } from '../../data/hero-deck';
           data-active={isFirst ? 'true' : 'false'}
           class="hero-spec-card specimen-card-shadow flex min-w-0 flex-col overflow-hidden rounded-[12px] border border-border-strong bg-bg-elevated"
         >
+          <span
+            class="hero-swipe-badge hero-swipe-badge-next"
+            data-swipe-badge="next"
+            aria-hidden="true"
+          >
+            NEXT &rarr;
+          </span>
+          <span
+            class="hero-swipe-badge hero-swipe-badge-prev"
+            data-swipe-badge="prev"
+            aria-hidden="true"
+          >
+            &larr; PREV
+          </span>
           <div class="flex min-h-[3.1rem] items-center justify-between gap-2 px-4 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.065em] text-ink-muted sm:px-5">
             <span>
               <strong class="font-semibold text-accent-primary">{card.indexLabel}</strong>
@@ -41,441 +73,10 @@ import { HERO_SPECIMEN_CARDS } from '../../data/hero-deck';
           </div>
 
           <div
-            class="specimen-dot-grid relative grid h-[9.75rem] shrink-0 place-items-center border-y border-border-hairline sm:h-[10.75rem]"
+            class="specimen-dot-grid relative grid h-[9.75rem] shrink-0 place-items-center overflow-hidden border-y border-border-hairline px-2 sm:h-[10.75rem]"
             aria-hidden="true"
           >
-            {card.id === 'enterprise-ml' && (
-              <svg class="hero-plate-svg absolute inset-0" viewBox="0 0 550 170">
-                <text x="136" y="21">
-                  ACCENTURE / NLP
-                </text>
-                <text x="415" y="21">
-                  CIBC / CREDIT MODELS
-                </text>
-                <path class="hp-gray hp-flow" d="M275 10V137M28 33H245M305 33H522" />
-                <path class="hp-flow" d="M52 83H231M334 83H502" />
-                <g transform="translate(20 95)">
-                  <path class="hp-solid" d="M0 0l33 -16 32 16 -33 16Z" />
-                  <path d="M14 -1L35 -11M21 2L42 -8M28 5L40 -1M35 8L53 -1" />
-                </g>
-                <g transform="translate(20 84)">
-                  <path class="hp-white" d="M0 0l33 -16 32 16 -33 16Z" />
-                  <path d="M14 -1L35 -11M21 2L42 -8M28 5L40 -1M35 8L53 -1" />
-                </g>
-                <g transform="translate(20 73)">
-                  <path class="hp-white" d="M0 0l33 -16 32 16 -33 16Z" />
-                  <path d="M14 -1L35 -11M21 2L42 -8M28 5L40 -1M35 8L53 -1" />
-                </g>
-                <g transform="translate(20 62)">
-                  <path class="hp-white" d="M0 0l33 -16 32 16 -33 16Z" />
-                  <path d="M14 -1L35 -11M21 2L42 -8M28 5L40 -1M35 8L53 -1" />
-                </g>
-                <path
-                  class="hp-gray"
-                  d="M110 60L136 50M110 60L136 72M110 60L136 94M110 60L136 116"
-                />
-                <path
-                  class="hp-gray"
-                  d="M110 83L136 50M110 83L136 72M110 83L136 94M110 83L136 116"
-                />
-                <path
-                  class="hp-gray"
-                  d="M110 106L136 50M110 106L136 72M110 106L136 94M110 106L136 116"
-                />
-                <path
-                  class="hp-gray"
-                  d="M136 60L162 50M136 60L162 72M136 60L162 94M136 60L162 116"
-                />
-                <path
-                  class="hp-gray"
-                  d="M136 83L162 50M136 83L162 72M136 83L162 94M136 83L162 116"
-                />
-                <path
-                  class="hp-gray"
-                  d="M136 106L162 50M136 106L162 72M136 106L162 94M136 106L162 116"
-                />
-                <circle cx="110" cy="60" r="4.6" class="hp-white" />
-                <circle cx="110" cy="83" r="4.6" class="hp-white" />
-                <circle cx="110" cy="106" r="4.6" class="hp-white" />
-                <circle cx="136" cy="50" r="4.6" class="hp-solid" />
-                <circle cx="136" cy="72" r="4.6" class="hp-solid" />
-                <circle cx="136" cy="94" r="4.6" class="hp-solid" />
-                <circle cx="136" cy="116" r="4.6" class="hp-solid" />
-                <circle cx="162" cy="60" r="4.6" class="hp-white" />
-                <circle cx="162" cy="83" r="4.6" class="hp-white" />
-                <circle cx="162" cy="106" r="4.6" class="hp-white" />
-                <g transform="translate(222 83)">
-                  <path
-                    class="hp-solid"
-                    d="M0 -20Q10 -14 18 -14V0Q17 14 0 23Q-17 14 -18 0V-14Q-10 -14 0 -20Z"
-                  />
-                  <path d="M-8 0l6 6 11 -13" stroke="var(--ink-on-accent)" stroke-width="2.6" />
-                </g>
-                <g transform="translate(332 94)">
-                  <path class="hp-tint" d="M-27 0v13a27 10 0 0 0 54 0V0" />
-                  <ellipse rx="27" ry="10" class="hp-white" />
-                  <circle cx="16" cy="14" r="2.5" class="hp-point" />
-                </g>
-                <g transform="translate(332 77)">
-                  <path class="hp-tint" d="M-27 0v13a27 10 0 0 0 54 0V0" />
-                  <ellipse rx="27" ry="10" class="hp-white" />
-                  <circle cx="16" cy="14" r="2.5" class="hp-point" />
-                </g>
-                <g transform="translate(332 60)">
-                  <path class="hp-tint" d="M-27 0v13a27 10 0 0 0 54 0V0" />
-                  <ellipse rx="27" ry="10" class="hp-white" />
-                  <circle cx="16" cy="14" r="2.5" class="hp-point" />
-                </g>
-                <path
-                  class="hp-gray"
-                  d="M390 83L416 53L440 83M390 83L416 65L440 83M390 83L416 77L440 83M390 83L416 89L440 83M390 83L416 101L440 83M390 83L416 113L440 83"
-                />
-                <circle cx="416" cy="53" r="3.2" class="hp-white" />
-                <circle cx="416" cy="65" r="3.2" class="hp-white" />
-                <circle cx="416" cy="77" r="3.2" class="hp-white" />
-                <circle cx="416" cy="89" r="3.2" class="hp-white" />
-                <circle cx="416" cy="101" r="3.2" class="hp-white" />
-                <circle cx="416" cy="113" r="3.2" class="hp-white" />
-                <path class="hp-gray" d="M494 45V120" />
-                <path class="hp-solid" d="M494 51h31v5H494Z" />
-                <path class="hp-green hp-tint" d="M494 61h-25v5H494Z" />
-                <path class="hp-solid" d="M494 71h20v5H494Z" />
-                <path class="hp-green hp-tint" d="M494 81h-18v5H494Z" />
-                <path class="hp-solid" d="M494 91h14v5H494Z" />
-                <path class="hp-green hp-tint" d="M494 101h8v5H494Z" />
-                <path class="hp-solid" d="M494 111h-7v5H494Z" />
-                <text x="52" y="133">
-                  Sources
-                </text>
-                <text x="136" y="133">
-                  spaCy + BERT
-                </text>
-                <text x="222" y="133">
-                  Governance
-                </text>
-                <text x="330" y="133">
-                  10+ tables
-                </text>
-                <text x="418" y="133">
-                  250+ inputs
-                </text>
-                <text x="498" y="133">
-                  SHAP
-                </text>
-                <path class="hp-gray" d="M26 154H182M368 154H524" />
-                <g transform="translate(198 154) scale(0.36)">
-                  <path
-                    class="hp-solid"
-                    d="M0 -20Q10 -14 18 -14V0Q17 14 0 23Q-17 14 -18 0V-14Q-10 -14 0 -20Z"
-                  />
-                  <path d="M-8 0l6 6 11 -13" stroke="var(--ink-on-accent)" stroke-width="2.6" />
-                </g>
-                <text x="288" y="158">
-                  UBC SAUDER / MBAN 3.8
-                </text>
-              </svg>
-            )}
-
-            {card.id === 'agentic-platform' && (
-              <svg class="hero-plate-svg absolute inset-0" viewBox="0 0 550 170">
-                <g transform="translate(84 0) scale(1.2)">
-                  <g transform="translate(140 113)">
-                    <path class="hp-white" d="M-100 0L-36 -27 100 -7 36 20Z" />
-                    <path class="hp-solid" d="M-100 0L36 20 100 -7v5L36 25 -100 5Z" />
-                    <g transform="translate(-59 -6)">
-                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
-                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
-                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
-                    </g>
-                    <g transform="translate(-35 -2.5)">
-                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
-                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
-                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
-                    </g>
-                    <g transform="translate(-11 1)">
-                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
-                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
-                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
-                    </g>
-                    <g transform="translate(13 4.5)">
-                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
-                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
-                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
-                    </g>
-                    <text x="-122" y="4">
-                      L1
-                    </text>
-                  </g>
-                  <g transform="translate(140 88)">
-                    <path class="hp-white" d="M-100 0L-36 -27 100 -7 36 20Z" />
-                    <path class="hp-tint" d="M-100 0L36 20 100 -7v5L36 25 -100 5Z" />
-                    <g transform="translate(-59 -6)">
-                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
-                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
-                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
-                    </g>
-                    <g transform="translate(-35 -2.5)">
-                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
-                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
-                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
-                    </g>
-                    <g transform="translate(-11 1)">
-                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
-                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
-                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
-                    </g>
-                    <g transform="translate(13 4.5)">
-                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
-                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
-                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
-                    </g>
-                    <g transform="translate(37 8)">
-                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
-                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
-                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
-                    </g>
-                    <text x="-122" y="4">
-                      L2
-                    </text>
-                  </g>
-                  <g transform="translate(140 63)">
-                    <path class="hp-white" d="M-100 0L-36 -27 100 -7 36 20Z" />
-                    <path class="hp-tint" d="M-100 0L36 20 100 -7v5L36 25 -100 5Z" />
-                    <g transform="translate(-59 -6)">
-                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
-                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
-                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
-                    </g>
-                    <g transform="translate(-35 -2.5)">
-                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
-                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
-                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
-                    </g>
-                    <g transform="translate(-11 1)">
-                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
-                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
-                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
-                    </g>
-                    <g transform="translate(13 4.5)">
-                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
-                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
-                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
-                    </g>
-                    <text x="-122" y="4">
-                      L3
-                    </text>
-                  </g>
-                  <g transform="translate(140 38)">
-                    <path class="hp-tint" d="M-100 0L-36 -27 100 -7 36 20Z" />
-                    <path class="hp-tint" d="M-100 0L36 20 100 -7v5L36 25 -100 5Z" />
-                    <g transform="translate(-59 -6)">
-                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
-                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
-                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
-                    </g>
-                    <g transform="translate(-35 -2.5)">
-                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
-                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
-                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
-                    </g>
-                    <g transform="translate(-11 1)">
-                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
-                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
-                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
-                    </g>
-                    <g transform="translate(13 4.5)">
-                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
-                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
-                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
-                    </g>
-                    <g transform="translate(37 8)">
-                      <path class="hp-white" d="M0 0l7 -3.5 7 3.5v5l-7 3.5 -7 -3.5Z" />
-                      <path class="hp-tint" d="M0 0l7 3.5 7 -3.5l-7 -3.5Z" />
-                      <path class="hp-solid" d="M7 3.5l7 -3.5v5l-7 3.5Z" />
-                    </g>
-                    <text x="-122" y="4">
-                      L4
-                    </text>
-                  </g>
-                  <path class="hp-green hp-flow" d="M244 31H304V107H244M248 103l-5 4 5 4" />
-                  <circle cx="304" cy="69" r="7" class="hp-point" />
-                  <text x="272" y="62">
-                    Human
-                  </text>
-                  <text x="272" y="77">
-                    review
-                  </text>
-                  <path d="M33 42v16m-4 -4 4 4 4 -4M33 67v16m-4 -4 4 4 4 -4M33 92v16m-4 -4 4 4 4 -4" />
-                </g>
-              </svg>
-            )}
-
-            {card.id === 'ckan-mcp' && (
-              <svg class="hero-plate-svg absolute inset-0" viewBox="0 0 550 170">
-                <g transform="translate(98 1) scale(1.12)">
-                  <path class="hp-tint" d="M40 92L145 43 270 97 164 145Z" />
-                  <path d="M40 92l105 -49M40 92l124 53M55 98.4l105 -49M54 85.5l124 53M70 104.8l105 -49M68 79l124 53M85 111.2l105 -49M82 72.5l124 53M100 117.6l105 -49M96 66l124 53M115 124l105 -49M110 59.5l124 53M130 130.4l105 -49M124 53l124 53M145 136.8l105 -49M138 46.5l124 53" />
-                  <g transform="translate(90 71)">
-                    <path class="hp-white" d="M0 0l15 -7.5 15 7.5v15l-15 7.5 -15 -7.5Z" />
-                    <path class="hp-tint" d="M0 0l15 7.5 15 -7.5l-15 -7.5Z" />
-                    <path class="hp-solid" d="M15 7.5l15 -7.5v15l-15 7.5Z" />
-                  </g>
-                  <g transform="translate(123 48)">
-                    <path class="hp-white" d="M0 0l13 -6.5 13 6.5v25l-13 6.5 -13 -6.5Z" />
-                    <path class="hp-tint" d="M0 0l13 6.5 13 -6.5l-13 -6.5Z" />
-                    <path class="hp-solid" d="M13 6.5l13 -6.5v25l-13 6.5Z" />
-                  </g>
-                  <g transform="translate(180 50)">
-                    <path class="hp-white" d="M0 0l15 -7.5 15 7.5v32l-15 7.5 -15 -7.5Z" />
-                    <path class="hp-tint" d="M0 0l15 7.5 15 -7.5l-15 -7.5Z" />
-                    <path class="hp-solid" d="M15 7.5l15 -7.5v32l-15 7.5Z" />
-                  </g>
-                  <g transform="translate(199 69)">
-                    <path class="hp-white" d="M0 0l21 -10.5 21 10.5v17l-21 10.5 -21 -10.5Z" />
-                    <path class="hp-tint" d="M0 0l21 10.5 21 -10.5l-21 -10.5Z" />
-                    <path class="hp-solid" d="M21 10.5l21 -10.5v17l-21 10.5Z" />
-                  </g>
-                  <g transform="translate(174 82)">
-                    <path class="hp-white" d="M0 0l13 -6.5 13 6.5v20l-13 6.5 -13 -6.5Z" />
-                    <path class="hp-tint" d="M0 0l13 6.5 13 -6.5l-13 -6.5Z" />
-                    <path class="hp-solid" d="M13 6.5l13 -6.5v20l-13 6.5Z" />
-                  </g>
-                  <g transform="translate(114 87)">
-                    <path class="hp-white" d="M0 0l20 -10 20 10v14l-20 10 -20 -10Z" />
-                    <path class="hp-tint" d="M0 0l20 10 20 -10l-20 -10Z" />
-                    <path class="hp-solid" d="M20 10l20 -10v14l-20 10Z" />
-                  </g>
-                  <g transform="translate(150 103)">
-                    <path class="hp-white" d="M0 0l12 -6 12 6v9l-12 6 -12 -6Z" />
-                    <path class="hp-tint" d="M0 0l12 6 12 -6l-12 -6Z" />
-                    <path class="hp-solid" d="M12 6l12 -6v9l-12 6Z" />
-                  </g>
-                  <g transform="translate(157 98)">
-                    <path class="hp-white" d="M-9 0L-3 -55H3L9 0Z" />
-                    <path class="hp-solid" d="M0 0V-92M-10 -58H10L6 -51H-6Z" />
-                    <ellipse cy="-58" rx="10" ry="3" class="hp-white" />
-                  </g>
-                  <path
-                    class="hp-flow"
-                    d="M106 73Q68 28 22 56M192 46Q238 12 278 36M216 97Q254 134 286 114"
-                  />
-                  <circle cx="22" cy="56" r="3" class="hp-point" />
-                  <circle cx="278" cy="36" r="3" class="hp-point" />
-                  <circle cx="286" cy="114" r="3" class="hp-point" />
-                  <text x="12" y="59" class="hp-end">
-                    CKAN API
-                  </text>
-                  <text x="288" y="39" class="hp-start">
-                    8 tools
-                  </text>
-                  <text x="296" y="117" class="hp-start">
-                    BM25 + SSRF
-                  </text>
-                  <g transform="translate(76 103) scale(0.75)">
-                    <path
-                      class="hp-solid"
-                      d="M0 -20Q10 -14 18 -14V0Q17 14 0 23Q-17 14 -18 0V-14Q-10 -14 0 -20Z"
-                    />
-                    <path d="M-8 0l6 6 11 -13" stroke="var(--ink-on-accent)" stroke-width="2.6" />
-                  </g>
-                </g>
-              </svg>
-            )}
-
-            {card.id === 'interactive-labs' && (
-              <svg class="hero-plate-svg absolute inset-0" viewBox="0 0 550 170">
-                <path d="M45 58Q140 -32 235 58" />
-                <circle cx="45" cy="58" r="3" class="hp-point" />
-                <circle cx="235" cy="58" r="3" class="hp-point" />
-                <path d="M65 58Q140 -14 215 58" />
-                <circle cx="65" cy="58" r="3" class="hp-point" />
-                <circle cx="215" cy="58" r="3" class="hp-point" />
-                <path d="M85 58Q140 4 195 58" />
-                <circle cx="85" cy="58" r="3" class="hp-point" />
-                <circle cx="195" cy="58" r="3" class="hp-point" />
-                <path d="M105 58Q140 22 175 58" />
-                <circle cx="105" cy="58" r="3" class="hp-point" />
-                <circle cx="175" cy="58" r="3" class="hp-point" />
-                <path d="M125 58Q140 40 155 58" />
-                <circle cx="125" cy="58" r="3" class="hp-point" />
-                <circle cx="155" cy="58" r="3" class="hp-point" />
-                <path
-                  class="hp-white hp-gray"
-                  d="M22 118l40 -40 23 20 56 -53 52 48 19 -16 42 41Z"
-                />
-                <path class="hp-tint" d="M141 45l52 48 19 -16 42 41H141Z" />
-                <path class="hp-solid" d="M141 45l13 36 14 -5 25 17 19 -16 -10 22 52 19H141Z" />
-                <path class="hp-gray" d="M141 38V133M22 124H254M70 130H204" />
-                <text x="77" y="152">
-                  L*
-                </text>
-                <text x="200" y="152">
-                  LAB / WebGL2
-                </text>
-                <g transform="translate(296 99)">
-                  <path class="hp-white" d="M0 0l5 -2.5 5 2.5v16l-5 2.5 -5 -2.5Z" />
-                  <path class="hp-tint" d="M0 0l5 2.5 5 -2.5l-5 -2.5Z" />
-                  <path class="hp-solid" d="M5 2.5l5 -2.5v16l-5 2.5Z" />
-                </g>
-                <g transform="translate(305 86)">
-                  <path class="hp-white" d="M0 0l5 -2.5 5 2.5v29l-5 2.5 -5 -2.5Z" />
-                  <path class="hp-tint" d="M0 0l5 2.5 5 -2.5l-5 -2.5Z" />
-                  <path class="hp-solid" d="M5 2.5l5 -2.5v29l-5 2.5Z" />
-                </g>
-                <g transform="translate(314 83)">
-                  <path class="hp-white" d="M0 0l5 -2.5 5 2.5v32l-5 2.5 -5 -2.5Z" />
-                  <path class="hp-tint" d="M0 0l5 2.5 5 -2.5l-5 -2.5Z" />
-                  <path class="hp-solid" d="M5 2.5l5 -2.5v32l-5 2.5Z" />
-                </g>
-                <g transform="translate(323 92)">
-                  <path class="hp-white" d="M0 0l5 -2.5 5 2.5v23l-5 2.5 -5 -2.5Z" />
-                  <path class="hp-tint" d="M0 0l5 2.5 5 -2.5l-5 -2.5Z" />
-                  <path class="hp-solid" d="M5 2.5l5 -2.5v23l-5 2.5Z" />
-                </g>
-                <g transform="translate(332 75)">
-                  <path class="hp-white" d="M0 0l5 -2.5 5 2.5v40l-5 2.5 -5 -2.5Z" />
-                  <path class="hp-tint" d="M0 0l5 2.5 5 -2.5l-5 -2.5Z" />
-                  <path class="hp-solid" d="M5 2.5l5 -2.5v40l-5 2.5Z" />
-                </g>
-                <g transform="translate(341 66)">
-                  <path class="hp-white" d="M0 0l5 -2.5 5 2.5v49l-5 2.5 -5 -2.5Z" />
-                  <path class="hp-tint" d="M0 0l5 2.5 5 -2.5l-5 -2.5Z" />
-                  <path class="hp-solid" d="M5 2.5l5 -2.5v49l-5 2.5Z" />
-                </g>
-                <g transform="translate(350 78)">
-                  <path class="hp-white" d="M0 0l5 -2.5 5 2.5v37l-5 2.5 -5 -2.5Z" />
-                  <path class="hp-tint" d="M0 0l5 2.5 5 -2.5l-5 -2.5Z" />
-                  <path class="hp-solid" d="M5 2.5l5 -2.5v37l-5 2.5Z" />
-                </g>
-                <g transform="translate(359 71)">
-                  <path class="hp-white" d="M0 0l5 -2.5 5 2.5v44l-5 2.5 -5 -2.5Z" />
-                  <path class="hp-tint" d="M0 0l5 2.5 5 -2.5l-5 -2.5Z" />
-                  <path class="hp-solid" d="M5 2.5l5 -2.5v44l-5 2.5Z" />
-                </g>
-                <g transform="translate(368 58)">
-                  <path class="hp-white" d="M0 0l5 -2.5 5 2.5v57l-5 2.5 -5 -2.5Z" />
-                  <path class="hp-tint" d="M0 0l5 2.5 5 -2.5l-5 -2.5Z" />
-                  <path class="hp-solid" d="M5 2.5l5 -2.5v57l-5 2.5Z" />
-                </g>
-                <g transform="translate(377 53)">
-                  <path class="hp-white" d="M0 0l5 -2.5 5 2.5v62l-5 2.5 -5 -2.5Z" />
-                  <path class="hp-tint" d="M0 0l5 2.5 5 -2.5l-5 -2.5Z" />
-                  <path class="hp-solid" d="M5 2.5l5 -2.5v62l-5 2.5Z" />
-                </g>
-                <path class="hp-green" d="M294 77L317 54 328 60 347 37 361 46 387 20" />
-                <text x="343" y="152">
-                  Port freight
-                </text>
-                <path
-                  class="hp-green"
-                  d="M414 76v8M426 40v80M438 73v14M450 59v41M462 55v51M474 41v78M486 53v55M498 74v13M510 54v52M522 62v35"
-                />
-                <path d="M418 52v56M422 38v84M430 54v52M434 70v20M442 75v10M446 67v25M454 61v38M458 76v9M466 36v88M470 30v99M478 63v34M482 66v28M490 53v54M494 63v34M502 76v8M506 68v24M514 44v73M518 46v68M526 65v31" />
-                <text x="470" y="152">
-                  TTC audio
-                </text>
-              </svg>
-            )}
+            <Fragment set:html={buildHeroPlate(HERO_PLATE_ID_MAP[card.id])} />
           </div>
 
           <div class="flex flex-1 flex-col px-4 py-4 sm:px-6 sm:py-5">
@@ -614,25 +215,176 @@ import { HERO_SPECIMEN_CARDS } from '../../data/hero-deck';
     const prevBtn = deck.querySelector<HTMLButtonElement>('[data-hero-prev]');
     const nextBtn = deck.querySelector<HTMLButtonElement>('[data-hero-next]');
     const countEl = deck.querySelector<HTMLElement>('[data-hero-count]');
+    const cobaltPlate = stack.querySelector<HTMLElement>('[data-hero-plate="cobalt"]');
+    const paperPlate = stack.querySelector<HTMLElement>('[data-hero-plate="paper"]');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    let current = 0;
-    let drag: { id: number; x: number; y: number; t: number } | null = null;
+    const COBALT_REST = 'translate3d(6px, 2px, 0) rotate(2.4deg) scale(1)';
+    const PAPER_REST = 'translate3d(-3px, 2px, 0) rotate(-1.8deg) scale(1)';
 
-    const show = (index: number, direction = Math.sign(index - current)) => {
+    const activeAnims = new WeakMap<Element, Animation>();
+
+    const runAnim = (
+      el: Element | null | undefined,
+      keyframes: Keyframe[],
+      options: KeyframeAnimationOptions,
+      onFinish?: () => void,
+    ): Animation | null => {
+      if (!el || typeof el.animate !== 'function') {
+        onFinish?.();
+        return null;
+      }
+      const prev = activeAnims.get(el);
+      if (prev) {
+        prev.onfinish = null;
+        prev.cancel();
+      }
+      const anim = el.animate(keyframes, options);
+      activeAnims.set(el, anim);
+      anim.onfinish = () => {
+        if (activeAnims.get(el) === anim) {
+          if (options.fill !== 'forwards') {
+            activeAnims.delete(el);
+          }
+          onFinish?.();
+        }
+      };
+      return anim;
+    };
+
+    const clearAnim = (el: Element | null | undefined) => {
+      if (!el) return;
+      const prev = activeAnims.get(el);
+      if (prev) {
+        prev.onfinish = null;
+        prev.cancel();
+        activeAnims.delete(el);
+      }
+    };
+
+    const getBadges = (card: HTMLElement) => ({
+      next: card.querySelector<HTMLElement>('[data-swipe-badge="next"]'),
+      prev: card.querySelector<HTMLElement>('[data-swipe-badge="prev"]'),
+    });
+
+    const clearBadges = (card: HTMLElement) => {
+      const { next, prev } = getBadges(card);
+      clearAnim(next);
+      clearAnim(prev);
+    };
+
+    const fadeOutBadges = (card: HTMLElement) => {
+      const { next, prev } = getBadges(card);
+      if (next) {
+        runAnim(next, [{ opacity: 0 }], { duration: 160, easing: 'ease-out' }, () =>
+          clearAnim(next),
+        );
+      }
+      if (prev) {
+        runAnim(prev, [{ opacity: 0 }], { duration: 160, easing: 'ease-out' }, () =>
+          clearAnim(prev),
+        );
+      }
+    };
+
+    const settlePlates = (fromCobalt?: string, fromPaper?: string) => {
+      if (reduced.matches) {
+        clearAnim(cobaltPlate);
+        clearAnim(paperPlate);
+        return;
+      }
+      if (cobaltPlate) {
+        runAnim(
+          cobaltPlate,
+          [{ transform: fromCobalt ?? COBALT_REST }, { transform: COBALT_REST }],
+          { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+          () => clearAnim(cobaltPlate),
+        );
+      }
+      if (paperPlate) {
+        runAnim(
+          paperPlate,
+          [{ transform: fromPaper ?? PAPER_REST }, { transform: PAPER_REST }],
+          { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+          () => clearAnim(paperPlate),
+        );
+      }
+    };
+
+    const clearTransientCards = () => {
+      cards.forEach((card) => {
+        if (card.dataset.exiting === 'true') {
+          delete card.dataset.exiting;
+          clearAnim(card);
+          clearBadges(card);
+        }
+        if (card.dataset.peek === 'true') {
+          delete card.dataset.peek;
+          clearAnim(card);
+        }
+      });
+    };
+
+    interface DragTransitionContext {
+      cardTransform: string;
+      peekTransform: string;
+      peekOpacity: number;
+      cobaltTransform: string;
+      paperTransform: string;
+      throwDir: number;
+    }
+
+    let current = 0;
+    let suppressClickUntil = 0;
+    let drag: {
+      id: number;
+      x: number;
+      y: number;
+      t: number;
+      lastX: number;
+      lastT: number;
+      vx: number;
+      active: boolean;
+      peekIndex: number;
+      lastDx: number;
+      lastDy: number;
+      lastRot: number;
+      lastCardTransform: string;
+      lastPeekTransform: string;
+      lastPeekOpacity: number;
+      lastCobaltTransform: string;
+      lastPaperTransform: string;
+    } | null = null;
+
+    const show = (
+      index: number,
+      direction = Math.sign(index - current),
+      fromDrag?: DragTransitionContext,
+    ) => {
       const next = (index + cards.length) % cards.length;
       if (next === current) return;
+
+      const prevIdx = current;
+      const oldCard = cards[prevIdx];
+      const newCard = cards[next];
+      const dir = direction >= 0 ? 1 : -1;
+      const throwDir = fromDrag ? fromDrag.throwDir : -dir;
+
       const focusTab =
         tabs.includes(document.activeElement as HTMLButtonElement) ||
         stack.contains(document.activeElement);
+
+      clearTransientCards();
+
       current = next;
       deck.dataset.activeIndex = String(current);
-      deck.dataset.transition = direction >= 0 ? 'next' : 'prev';
+      deck.dataset.transition = dir >= 0 ? 'next' : 'prev';
 
       cards.forEach((card, i) => {
         const active = i === current;
         card.dataset.active = String(active);
         card.setAttribute('aria-hidden', String(!active));
+        delete card.dataset.peek;
         const tab = tabs[i];
         if (tab) {
           tab.setAttribute('aria-selected', String(active));
@@ -644,19 +396,89 @@ import { HERO_SPECIMEN_CARDS } from '../../data/hero-deck';
       if (countEl) {
         countEl.textContent = `0${current + 1}`;
       }
-      if (focusTab) {
+      if (focusTab && !fromDrag) {
         tabs[current]?.focus({ preventScroll: true });
       }
-      const activeCard = cards[current];
-      if (!reduced.matches && activeCard && typeof activeCard.animate === 'function') {
-        const dir = direction || 1;
-        activeCard.animate(
+
+      if (reduced.matches) {
+        clearAnim(oldCard);
+        clearAnim(newCard);
+        if (oldCard) clearBadges(oldCard);
+        clearAnim(cobaltPlate);
+        clearAnim(paperPlate);
+        return;
+      }
+
+      if (oldCard) {
+        oldCard.dataset.exiting = 'true';
+        const startTransform = fromDrag?.cardTransform ?? 'translate3d(0, 0, 0) rotate(0deg)';
+        const endTransform = `translate3d(${throwDir * 540}px, 42px, 0) rotate(${throwDir * 24}deg)`;
+        runAnim(
+          oldCard,
           [
-            { transform: `translateX(${dir * 22}px) rotate(${dir * 1.4}deg)`, opacity: 0.68 },
-            { transform: 'none', opacity: 1 },
+            { transform: startTransform, opacity: 1 },
+            { transform: endTransform, opacity: 0 },
           ],
-          { duration: 300, easing: 'cubic-bezier(0.18, 0.8, 0.2, 1)' },
+          { duration: 320, easing: 'cubic-bezier(0.22, 0.85, 0.36, 1)', fill: 'forwards' },
+          () => {
+            delete oldCard.dataset.exiting;
+            clearAnim(oldCard);
+            clearBadges(oldCard);
+          },
         );
+      }
+
+      if (newCard) {
+        const startPeekTransform =
+          fromDrag?.peekTransform ??
+          `translate3d(0, 10px, 0) scale(0.95) rotate(${dir > 0 ? 2.2 : -2.2}deg)`;
+        const startPeekOpacity = fromDrag?.peekOpacity ?? 0.76;
+        runAnim(
+          newCard,
+          [
+            { transform: startPeekTransform, opacity: startPeekOpacity },
+            {
+              transform: 'translate3d(0, -2px, 0) scale(1.015) rotate(0deg)',
+              opacity: 1,
+              offset: 0.65,
+            },
+            { transform: 'translate3d(0, 0, 0) scale(1) rotate(0deg)', opacity: 1 },
+          ],
+          { duration: 340, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+          () => clearAnim(newCard),
+        );
+      }
+
+      if (fromDrag) {
+        settlePlates(fromDrag.cobaltTransform, fromDrag.paperTransform);
+      } else {
+        const kickSign = -throwDir;
+        const cobaltKick = `translate3d(${(6 + kickSign * 4).toFixed(1)}px, 0px, 0) rotate(${(2.4 + kickSign * 1.1).toFixed(2)}deg) scale(1.008)`;
+        const paperKick = `translate3d(${(-3 - kickSign * 3).toFixed(1)}px, 0px, 0) rotate(${(-1.8 - kickSign * 0.9).toFixed(2)}deg) scale(1.008)`;
+        if (cobaltPlate) {
+          runAnim(
+            cobaltPlate,
+            [
+              { transform: COBALT_REST },
+              { transform: cobaltKick, offset: 0.38 },
+              { transform: COBALT_REST },
+            ],
+            { duration: 340, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+            () => clearAnim(cobaltPlate),
+          );
+        }
+        if (paperPlate) {
+          runAnim(
+            paperPlate,
+            [
+              { transform: PAPER_REST },
+              { transform: paperKick, offset: 0.38 },
+              { transform: PAPER_REST },
+            ],
+            { duration: 340, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+            () => clearAnim(paperPlate),
+          );
+        }
       }
     };
 
@@ -680,36 +502,246 @@ import { HERO_SPECIMEN_CARDS } from '../../data/hero-deck';
       }
     });
 
-    const releaseDrag = () => {
-      drag = null;
-      delete stack.dataset.drag;
+    stack.addEventListener(
+      'click',
+      (event) => {
+        if (performance.now() < suppressClickUntil) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+      },
+      true,
+    );
+
+    const springBack = (state: NonNullable<typeof drag>) => {
+      const topCard = cards[current];
+      const peekCard = state.peekIndex >= 0 ? cards[state.peekIndex] : null;
+      const dx = state.lastDx;
+      const rot = state.lastRot;
+
+      if (reduced.matches) {
+        clearAnim(topCard);
+        if (topCard) clearBadges(topCard);
+        if (peekCard) {
+          delete peekCard.dataset.peek;
+          clearAnim(peekCard);
+        }
+        clearAnim(cobaltPlate);
+        clearAnim(paperPlate);
+        return;
+      }
+
+      if (topCard) {
+        const overshoot = `translate3d(${(-dx * 0.14).toFixed(1)}px, -4px, 0) rotate(${(-rot * 0.14).toFixed(2)}deg)`;
+        runAnim(
+          topCard,
+          [
+            { transform: state.lastCardTransform },
+            { transform: overshoot, offset: 0.62 },
+            { transform: 'translate3d(0, 0, 0) rotate(0deg)' },
+          ],
+          { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+          () => clearAnim(topCard),
+        );
+        fadeOutBadges(topCard);
+      }
+
+      if (peekCard) {
+        const dir = dx < 0 ? 1 : -1;
+        const restPeek = `translate3d(0, 10px, 0) scale(0.94) rotate(${dir > 0 ? 2.2 : -2.2}deg)`;
+        runAnim(
+          peekCard,
+          [
+            { transform: state.lastPeekTransform, opacity: state.lastPeekOpacity },
+            { transform: restPeek, opacity: 0 },
+          ],
+          { duration: 260, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+          () => {
+            delete peekCard.dataset.peek;
+            clearAnim(peekCard);
+          },
+        );
+      }
+
+      settlePlates(state.lastCobaltTransform, state.lastPaperTransform);
     };
 
     stack.addEventListener('pointerdown', (event) => {
       if (!event.isPrimary || event.button !== 0) return;
-      if (event.target instanceof Element && event.target.closest('a, button')) return;
-      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, t: event.timeStamp };
-      stack.setPointerCapture(event.pointerId);
+      if (event.target instanceof Element && event.target.closest('button')) return;
+      drag = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        t: event.timeStamp,
+        lastX: event.clientX,
+        lastT: event.timeStamp,
+        vx: 0,
+        active: false,
+        peekIndex: -1,
+        lastDx: 0,
+        lastDy: 0,
+        lastRot: 0,
+        lastCardTransform: 'translate3d(0, 0, 0) rotate(0deg)',
+        lastPeekTransform: 'translate3d(0, 10px, 0) scale(0.94) rotate(2.2deg)',
+        lastPeekOpacity: 0.72,
+        lastCobaltTransform: COBALT_REST,
+        lastPaperTransform: PAPER_REST,
+      };
     });
 
     stack.addEventListener('pointermove', (event) => {
       if (!drag || drag.id !== event.pointerId) return;
       const dx = event.clientX - drag.x;
-      stack.dataset.drag = Math.abs(dx) < 10 ? 'none' : dx < 0 ? 'left' : 'right';
-    });
-
-    stack.addEventListener('lostpointercapture', releaseDrag);
-    stack.addEventListener('pointercancel', releaseDrag);
-    stack.addEventListener('pointerup', (event) => {
-      if (!drag || drag.id !== event.pointerId) return;
-      const dx = event.clientX - drag.x;
       const dy = event.clientY - drag.y;
-      const dt = event.timeStamp - drag.t;
-      releaseDrag();
-      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > (dt < 200 ? 22 : 52)) {
-        const dir = dx < 0 ? 1 : -1;
-        show(current + dir, dir);
+
+      if (!drag.active) {
+        if (Math.abs(dx) <= 6) return;
+        if (Math.abs(dy) > Math.abs(dx) * 1.25) {
+          drag = null;
+          return;
+        }
+        drag.active = true;
+        stack.dataset.dragging = 'true';
+        clearTransientCards();
+        try {
+          stack.setPointerCapture(event.pointerId);
+        } catch {
+          // Synthetic pointer events may not support pointer capture.
+        }
+      }
+
+      const stepDt = event.timeStamp - drag.lastT;
+      if (stepDt > 0) {
+        drag.vx = (event.clientX - drag.lastX) / stepDt;
+        drag.lastX = event.clientX;
+        drag.lastT = event.timeStamp;
+      }
+
+      const p = Math.min(1, Math.abs(dx) / 140);
+      const rot = Math.max(-22, Math.min(22, dx * 0.055));
+      const ty = dy * 0.18 + Math.abs(dx) * 0.04;
+      const cardTransform = `translate3d(${dx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+
+      drag.lastDx = dx;
+      drag.lastDy = dy;
+      drag.lastRot = rot;
+      drag.lastCardTransform = cardTransform;
+
+      if (reduced.matches) return;
+
+      const topCard = cards[current];
+      if (topCard) {
+        runAnim(topCard, [{ transform: cardTransform }], { duration: 0, fill: 'forwards' });
+
+        const { next: nextBadge, prev: prevBadge } = getBadges(topCard);
+        const badgeOpacity = Math.abs(dx) > 28 ? Math.min(1, (Math.abs(dx) - 28) / 80) : 0;
+        const badgeScale = (0.9 + badgeOpacity * 0.1).toFixed(3);
+        if (nextBadge) {
+          runAnim(
+            nextBadge,
+            [
+              {
+                opacity: dx < 0 ? badgeOpacity : 0,
+                transform: `rotate(7deg) scale(${dx < 0 ? badgeScale : '0.9'})`,
+              },
+            ],
+            { duration: 0, fill: 'forwards' },
+          );
+        }
+        if (prevBadge) {
+          runAnim(
+            prevBadge,
+            [
+              {
+                opacity: dx > 0 ? badgeOpacity : 0,
+                transform: `rotate(-7deg) scale(${dx > 0 ? badgeScale : '0.9'})`,
+              },
+            ],
+            { duration: 0, fill: 'forwards' },
+          );
+        }
+      }
+
+      const dir = dx < 0 ? 1 : -1;
+      const peekIdx = (current + dir + cards.length) % cards.length;
+      if (drag.peekIndex !== peekIdx) {
+        if (drag.peekIndex >= 0 && cards[drag.peekIndex]) {
+          delete cards[drag.peekIndex].dataset.peek;
+          clearAnim(cards[drag.peekIndex]);
+        }
+        drag.peekIndex = peekIdx;
+        if (cards[peekIdx]) {
+          cards[peekIdx].dataset.peek = 'true';
+        }
+      }
+
+      const peekCard = cards[peekIdx];
+      const peekScale = 0.94 + p * 0.06;
+      const peekY = 10 * (1 - p);
+      const peekRot = 2.2 * (1 - p) * (dir > 0 ? 1 : -1);
+      const peekOpacity = 0.72 + p * 0.28;
+      const peekTransform = `translate3d(0, ${peekY.toFixed(1)}px, 0) scale(${peekScale.toFixed(4)}) rotate(${peekRot.toFixed(2)}deg)`;
+      drag.lastPeekTransform = peekTransform;
+      drag.lastPeekOpacity = peekOpacity;
+
+      if (peekCard) {
+        runAnim(peekCard, [{ transform: peekTransform, opacity: peekOpacity }], {
+          duration: 0,
+          fill: 'forwards',
+        });
+      }
+
+      const sign = Math.sign(dx);
+      const cobaltTransform = `translate3d(${(6 - sign * p * 5).toFixed(1)}px, ${(2 - p * 3).toFixed(1)}px, 0) rotate(${(2.4 - sign * p * 1.4).toFixed(2)}deg) scale(${(1 + p * 0.01).toFixed(4)})`;
+      const paperTransform = `translate3d(${(-3 + sign * p * 4).toFixed(1)}px, ${(2 - p * 2).toFixed(1)}px, 0) rotate(${(-1.8 + sign * p * 1.2).toFixed(2)}deg) scale(${(1 + p * 0.012).toFixed(4)})`;
+      drag.lastCobaltTransform = cobaltTransform;
+      drag.lastPaperTransform = paperTransform;
+
+      if (cobaltPlate) {
+        runAnim(cobaltPlate, [{ transform: cobaltTransform }], { duration: 0, fill: 'forwards' });
+      }
+      if (paperPlate) {
+        runAnim(paperPlate, [{ transform: paperTransform }], { duration: 0, fill: 'forwards' });
       }
     });
+
+    const finishDrag = (event: PointerEvent, allowFling: boolean) => {
+      if (!drag || drag.id !== event.pointerId) return;
+      const state = drag;
+      drag = null;
+      delete stack.dataset.dragging;
+
+      if (!state.active) return;
+
+      suppressClickUntil = performance.now() + 250;
+
+      const dx = event.clientX - state.x;
+      const dt = Math.max(1, event.timeStamp - state.t);
+      const avgVx = dx / dt;
+      const vx =
+        Math.sign(state.vx) === Math.sign(dx) && Math.abs(state.vx) > Math.abs(avgVx)
+          ? state.vx
+          : avgVx;
+
+      if (allowFling && (Math.abs(dx) >= 85 || Math.abs(vx) >= 0.45)) {
+        const dir = dx < 0 ? 1 : -1;
+        const throwDir = dx < 0 ? -1 : 1;
+        show(current + dir, dir, {
+          cardTransform: state.lastCardTransform,
+          peekTransform: state.lastPeekTransform,
+          peekOpacity: state.lastPeekOpacity,
+          cobaltTransform: state.lastCobaltTransform,
+          paperTransform: state.lastPaperTransform,
+          throwDir,
+        });
+      } else {
+        springBack(state);
+      }
+    };
+
+    stack.addEventListener('pointerup', (event) => finishDrag(event, true));
+    stack.addEventListener('pointercancel', (event) => finishDrag(event, false));
+    stack.addEventListener('lostpointercapture', (event) => finishDrag(event, false));
   }
 </script>

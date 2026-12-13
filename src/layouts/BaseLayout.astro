@@ -46,14 +46,14 @@ const canonicalUrl = new URL(Astro.url.pathname, SITE.url).toString();
 const ogImageUrl = new URL(ogImage, SITE.url).toString();
 
 const themeInitScript =
-  "(() => { try { if (window.localStorage.getItem('theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; const m = document.querySelector('meta[name=\"theme-color\"]'); if (m) m.setAttribute('content', '#0D1017'); } } catch {} })();";
+  "(() => { try { if (window.localStorage.getItem('theme') === 'light') { document.documentElement.dataset.theme = 'light'; const m = document.querySelector('meta[name=\"theme-color\"]'); if (m) m.setAttribute('content', '#F5F5F2'); } } catch {} })();";
 const themeInitHash =
   `sha256-${createHash('sha256').update(themeInitScript).digest('base64')}` as const;
 Astro.csp?.insertScriptHash(themeInitHash);
 ---
 
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
