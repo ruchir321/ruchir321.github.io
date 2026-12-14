@@ -398,7 +398,7 @@ const HERO_PLATE_ID_MAP: Record<HeroSpecimenCard['id'], HeroId> = {
     };
 
     const settleCobaltPlate = (fromTransform?: string) => {
-      if (!cobaltPlate || reduced.matches) {
+      if (!cobaltPlate) {
         clearAnim(cobaltPlate);
         return;
       }
@@ -406,7 +406,7 @@ const HERO_PLATE_ID_MAP: Record<HeroSpecimenCard['id'], HeroId> = {
       runAnim(
         cobaltPlate,
         [{ transform: fromTransform ?? rest }, { transform: rest }],
-        { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+        { duration: reduced.matches ? 220 : 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
         () => clearAnim(cobaltPlate),
       );
     };
@@ -469,50 +469,15 @@ const HERO_PLATE_ID_MAP: Record<HeroSpecimenCard['id'], HeroId> = {
         tabs[current]?.focus({ preventScroll: true });
       }
 
-      if (reduced.matches) {
-        cards.forEach((card, i) => {
-          clearBadges(card);
-          const targetSlot = slotFor(depthOf(i, current));
-          const startFrame = fromDrag?.cardFrames.get(i);
-          if (i === prevIdx) {
-            runAnim(
-              card,
-              [
-                {
-                  transform: startFrame?.transform ?? formatPose(slotFor(0)),
-                  opacity: startFrame?.opacity ?? 1,
-                },
-                { transform: formatPose(targetSlot), opacity: targetSlot.opacity },
-              ],
-              { duration: 160, easing: 'ease-out' },
-              () => clearAnim(card),
-            );
-          } else {
-            const fromSlot = slotFor(oldDepths[i]);
-            runAnim(
-              card,
-              [
-                {
-                  transform: startFrame?.transform ?? formatPose(fromSlot),
-                  opacity: startFrame?.opacity ?? fromSlot.opacity,
-                },
-                { transform: formatPose(targetSlot), opacity: targetSlot.opacity },
-              ],
-              { duration: 160, easing: 'ease-out' },
-              () => clearAnim(card),
-            );
-          }
-        });
-        clearAnim(cobaltPlate);
-        return;
-      }
+      const flingDuration = reduced.matches ? 260 : 340;
+      const cascadeDuration = reduced.matches ? 260 : 360;
 
-      // Fling the previous top card off-screen, then quietly tuck it into the back of the deck
+      // Fling the previous top card off-screen with a 3D fold-over gravity arc, then tuck it behind the deck
       if (oldCard) {
         oldCard.dataset.exiting = 'true';
         const startTransform =
           fromDrag?.cardFrames.get(prevIdx)?.transform ?? formatPose(slotFor(0));
-        const endTransform = `translate3d(${throwDir * 540}px, 44px, 0) rotate(${throwDir * 24}deg)`;
+        const endTransform = `perspective(1200px) translate3d(${throwDir * 560}px, 120px, 0) rotateZ(${throwDir * 30}deg) rotateY(${-throwDir * 16}deg)`;
         const backSlot = slotFor(depthOf(prevIdx, current));
         runAnim(
           oldCard,
@@ -520,7 +485,11 @@ const HERO_PLATE_ID_MAP: Record<HeroSpecimenCard['id'], HeroId> = {
             { transform: startTransform, opacity: 1 },
             { transform: endTransform, opacity: 0 },
           ],
-          { duration: 310, easing: 'cubic-bezier(0.22, 0.85, 0.36, 1)', fill: 'forwards' },
+          {
+            duration: flingDuration,
+            easing: 'cubic-bezier(0.22, 0.85, 0.36, 1)',
+            fill: 'forwards',
+          },
           () => {
             delete oldCard.dataset.exiting;
             clearBadges(oldCard);
@@ -553,13 +522,13 @@ const HERO_PLATE_ID_MAP: Record<HeroSpecimenCard['id'], HeroId> = {
             [
               { transform: startTransform, opacity: startOpacity },
               {
-                transform: 'translate3d(0, -2px, 0) scale(1.012) rotate(0deg)',
+                transform: 'translate3d(0, -3px, 0) scale(1.014) rotate(0deg)',
                 opacity: 1,
                 offset: 0.68,
               },
               { transform: formatPose(targetSlot), opacity: targetSlot.opacity },
             ],
-            { duration: 340, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+            { duration: cascadeDuration, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
             () => clearAnim(card),
           );
         } else {
@@ -569,7 +538,7 @@ const HERO_PLATE_ID_MAP: Record<HeroSpecimenCard['id'], HeroId> = {
               { transform: startTransform, opacity: startOpacity },
               { transform: formatPose(targetSlot), opacity: targetSlot.opacity },
             ],
-            { duration: 340, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+            { duration: cascadeDuration, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
             () => clearAnim(card),
           );
         }
@@ -631,34 +600,11 @@ const HERO_PLATE_ID_MAP: Record<HeroSpecimenCard['id'], HeroId> = {
       const topCard = cards[current];
       const dx = state.lastDx;
       const rot = state.lastRot;
-
-      if (reduced.matches) {
-        cards.forEach((card, i) => {
-          const restSlot = slotFor(depthOf(i, current));
-          const frame = state.cardFrames.get(i);
-          delete card.dataset.peek;
-          if (frame) {
-            runAnim(
-              card,
-              [
-                { transform: frame.transform, opacity: frame.opacity },
-                { transform: formatPose(restSlot), opacity: restSlot.opacity },
-              ],
-              { duration: 150, easing: 'ease-out' },
-              () => clearAnim(card),
-            );
-          } else {
-            clearAnim(card);
-          }
-          clearBadges(card);
-        });
-        clearAnim(cobaltPlate);
-        return;
-      }
+      const springDuration = reduced.matches ? 240 : 360;
 
       if (topCard) {
         const startTransform = state.cardFrames.get(current)?.transform ?? formatPose(slotFor(0));
-        const overshoot = `translate3d(${(-dx * 0.14).toFixed(1)}px, -4px, 0) rotate(${(-rot * 0.14).toFixed(2)}deg)`;
+        const overshoot = `perspective(1200px) translate3d(${(-dx * 0.14).toFixed(1)}px, -4px, 0) rotateZ(${(-rot * 0.14).toFixed(2)}deg) rotateY(0deg)`;
         runAnim(
           topCard,
           [
@@ -666,7 +612,7 @@ const HERO_PLATE_ID_MAP: Record<HeroSpecimenCard['id'], HeroId> = {
             { transform: overshoot, offset: 0.62 },
             { transform: formatPose(slotFor(0)) },
           ],
-          { duration: 360, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+          { duration: springDuration, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
           () => clearAnim(topCard),
         );
         fadeOutBadges(topCard);
@@ -728,11 +674,11 @@ const HERO_PLATE_ID_MAP: Record<HeroSpecimenCard['id'], HeroId> = {
       }
 
       const p = Math.min(1, Math.abs(dx) / 140);
-      const isReduced = reduced.matches;
-      const rot = isReduced ? 0 : Math.max(-22, Math.min(22, dx * 0.055));
-      const tx = isReduced ? dx * 0.55 : dx;
-      const ty = isReduced ? 0 : dy * 0.18 + Math.abs(dx) * 0.04;
-      const cardTransform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg)`;
+      const rot = Math.max(-28, Math.min(28, dx * 0.1));
+      const foldY = Math.max(-16, Math.min(16, -dx * 0.045));
+      const tx = dx;
+      const ty = dy * 0.45 + Math.pow(Math.abs(dx) / 140, 1.45) * 32;
+      const cardTransform = `perspective(1200px) translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotateZ(${rot.toFixed(2)}deg) rotateY(${foldY.toFixed(2)}deg)`;
 
       drag.lastDx = dx;
       drag.lastRot = rot;
@@ -770,8 +716,6 @@ const HERO_PLATE_ID_MAP: Record<HeroSpecimenCard['id'], HeroId> = {
           );
         }
       }
-
-      if (isReduced) return;
 
       const dir = dx < 0 ? 1 : -1;
       const prevPeekIdx = dir < 0 ? (current - 1 + cards.length) % cards.length : -1;
