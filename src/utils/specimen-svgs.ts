@@ -53,12 +53,21 @@ const seq = <T>(n: number, fn: (i: number) => T) => Array.from({ length: n }, (_
 const dist = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const shift = ([x, y]: Point, dx: number, dy: number): Point => [x + dx, y + dy];
 
+const signal = (paint: string, step: number) => `${paint} hp-signal hp-step-${step}`;
+
 function num(n: number) {
   if (!Number.isFinite(n)) throw Error('Non-finite coordinate');
   return +n.toFixed(3);
 }
 
 const point = (p: Point): Point => [num(p[0]), num(p[1])];
+
+// Normalize the moving stroke to the length of the existing plot or cursor.
+function trace(s: Plate | AstraPlate, points: Point[], paint = 'hp-stroke') {
+  s.parts.push(
+    `<polyline class="hp-trace ${paint}" points="${points.map(point).join(' ')}" pathLength="100"/>`,
+  );
+}
 
 function bounds(ps: readonly Point[], pad = 1): Box {
   const xs = ps.map((p) => p[0]);
@@ -347,7 +356,7 @@ function platform(s: Plate, hero = false) {
       const tile = (du: number, dv: number) => p(u + du, -u + dv, z);
       s.poly(
         [tile(-0.19, 0), tile(0, -0.19), tile(0.19, 0), tile(0, 0.19)],
-        k === i ? 'hp-mint' : 'hp-paper',
+        k === i ? signal('hp-mint', i) : 'hp-paper',
       );
     }
     s.label(hero ? 36 : 23, y, hero ? names[i]! : 'L' + (i + 1), hero ? 9 : 10, 'hp-title');
@@ -430,6 +439,7 @@ function city(s: Plate, hero = false) {
   s.line(tower(0, 43), tower(0, 68), 'hp-stroke hp-heavy');
   s.oval(tower(0, 44), 9 * k, 3 * k);
   s.oval(tower(0, 48), 5 * k, 1.6 * k, 'hp-fill');
+  s.dot(tower(0, 68), 1.5, 'hp-pulse-ring');
   shield(s, cx - rx * 0.67, cy, 12 * k);
   // Leaders stay in the empty wedges above and below the grid.
   const leader = (text: string, lx: number, ly: number, tip: Point, sign: number) => {
@@ -497,6 +507,7 @@ function freight(s: Plate, hero = false) {
   ]);
   s.poly([[x, y + h], ...series, [x + w, y + h]], 'hp-area');
   s.path(series);
+  trace(s, series);
   const peak = series[teu.indexOf(hi)]!;
   const strike = series[teu.indexOf(lo)]!;
   s.line(peak, shift(peak, 0, -6));
@@ -572,6 +583,7 @@ function mountains(s: Plate, x: number, y: number, w: number, h: number) {
     }
   }
   s.line(p(0.5, 0), p(0.5, 1), 'hp-split');
+  trace(s, [p(0.5, 0), p(0.5, 1)]);
   const arc = seq<Point>(49, (i) =>
     p(0.14 + (0.72 * i) / 48, -0.09 - 0.15 * Math.sin((Math.PI * i) / 48)),
   );
@@ -700,7 +712,7 @@ function beta(s: Plate) {
   s.label(234, 17, 'Empirical SML');
   for (let i = 0; i < 5; i++) {
     const p = at(0.13 + i * 0.19, true);
-    s.dot(p, 4);
+    s.dot(p, 4, signal('hp-fill', i));
     s.label(p[0], 106, 'Q' + (i + 1));
   }
   s.label(298, 106, 'β', 10);
@@ -710,6 +722,7 @@ function hr(s: Plate) {
   const data = turnover.map<Point>((v, i) => [15 + i * 8.4, 89 - (v - 4) * 16]);
   s.poly([[15, 91], ...data, [191.4, 91]], 'hp-area');
   s.path(data, 'hp-stroke hp-heavy');
+  trace(s, data);
   for (const i of [7, 19]) {
     const p = data[i]!;
     s.dot(p, 3, i === 7 ? 'hp-fill' : 'hp-mint');
@@ -741,6 +754,7 @@ function sec(s: Plate) {
   ]);
   satellites.forEach((p) => s.edge(center, p));
   satellites.forEach((p, i) => s.node(p, 5, i === 1 ? 'hp-mint' : 'hp-fill'));
+  s.dot(center, 11, 'hp-pulse-ring');
   s.node(center, 11, 'hp-wash');
   s.label(226, 106, 'SIC 59 · Word2Vec cosine');
 }
@@ -749,7 +763,7 @@ function social(s: Plate) {
   s.label(65, 18, 'TOP CATEGORIES');
   s.label(261, 18, 'RFM TIERS');
   scores.forEach((score, i) =>
-    s.rect(16, 32 + i * 16, (132 * score) / scores[0], 10, i ? 'hp-side' : 'hp-fill'),
+    s.rect(16, 32 + i * 16, (132 * score) / scores[0], 10, signal(i ? 'hp-side' : 'hp-fill', i)),
   );
   s.label(176, 37, '74,965', 9, 'hp-good');
   for (let i = 0; i < 9; i++)
@@ -1191,7 +1205,7 @@ function astraNetwork(s: AstraPlate, c: Point, dx: number) {
       layers[j]!.forEach((a) => layer.forEach((b) => s.line(a, b, 'hp-edge'))),
     );
   layers.forEach((layer, j) =>
-    layer.forEach((p) => s.dot(p, 4.5, ['hp-paper', 'hp-fill', 'hp-mint'][j])),
+    layer.forEach((p) => s.dot(p, 4.5, signal(['hp-paper', 'hp-fill', 'hp-mint'][j]!, j * 2))),
   );
 }
 
@@ -1233,7 +1247,12 @@ function astraShap(s: AstraPlate, c: Point, r: number) {
   s.line(astraMove(c, 0, -33), astraMove(c, 0, 33), 'hp-muted');
   [1, -0.86, 0.74, -0.61, 0.47, 0.32, -0.2].forEach((v, i) => {
     const width = v * r;
-    s.rect(astraMove(c, width / 2, 9 * (i - 3)), Math.abs(width), 5, v > 0 ? 'hp-fill' : 'hp-mint');
+    s.rect(
+      astraMove(c, width / 2, 9 * (i - 3)),
+      Math.abs(width),
+      5,
+      signal(v > 0 ? 'hp-fill' : 'hp-mint', i),
+    );
   });
 }
 
@@ -1343,20 +1362,23 @@ export function buildMotifCivicHeartbeat() {
     const y = 44 + i * 33;
     s.label([38, y], name, 10, 'hp-title');
     s.line([x(0), y], [x(168), y]);
-    const samples = Array.from(groups.join(''), (v, j) => ({
-      center: [x(j + 0.5), y] as Point,
-      amplitude: Number(v) * 1.5,
-    }));
-    for (const { center, amplitude } of samples) {
-      if (amplitude)
-        s.line(
-          astraMove(center, 0, -amplitude),
-          astraMove(center, 0, amplitude),
-          i === 1 ? 'hp-stroke' : 'hp-edge',
-        );
-    }
+    groups.forEach((hours, day) => {
+      s.parts.push(`<g class="${signal('hp-day', day)}">`);
+      for (const [hour, value] of [...hours].entries()) {
+        const amplitude = Number(value) * 1.5;
+        const t = x(day * 24 + hour + 0.5);
+        if (amplitude)
+          s.line([t, y - amplitude], [t, y + amplitude], i === 1 ? 'hp-stroke' : 'hp-edge');
+      }
+      s.parts.push('</g>');
+    });
   });
-  s.line([cursor, 26], [cursor, 130], 'hp-pos');
+  const playhead: Point[] = [
+    [cursor, 26],
+    [cursor, 130],
+  ];
+  s.path(playhead, 'hp-pos');
+  trace(s, playhead, 'hp-pos');
   for (const [y, d] of [
     [24, 1],
     [132, -1],
@@ -1393,7 +1415,7 @@ export function buildMotifGptFromScratch() {
   cells.forEach((row, i) =>
     row.forEach((p, j) => {
       if (j > i) s.rect(p, 7, 7, 'hp-rule');
-      else s.rect(p, 7, 7, j === i ? 'hp-mint' : 'hp-fill');
+      else s.rect(p, 7, 7, j === i ? signal('hp-mint', i) : 'hp-fill');
     }),
   );
   astraNetwork(s, params, 28);

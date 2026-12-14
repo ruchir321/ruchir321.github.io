@@ -282,4 +282,87 @@
   >
     Mkt -0.151 | SMB -0.085 | HML 0.009
   </text>
+
+  <g class="bab-flow" aria-hidden="true" pointer-events="none" fill="none">
+    <path
+      class="packet"
+      pathLength="100"
+      d="M206 104 Q211 104 211 110 V120 Q211 125 216 125 H238"
+    />
+    <path
+      class="packet factors"
+      pathLength="100"
+      d="M206 178 Q211 178 211 172 V130 Q211 125 216 125 H238"
+    />
+    <path class="packet sort" pathLength="100" d="M248 125 H258 V85 Q258 80 263 80 H270" />
+    <path
+      class="packet portfolio"
+      pathLength="100"
+      d="M270 90 H263 Q258 90 258 95 V130 Q258 135 263 135 H276"
+    />
+    <rect class="factor" x="280" y="122" width="174" height="23" rx="5" />
+    <path
+      class="packet tests"
+      pathLength="100"
+      d="M454 134 H470 Q476 134 476 128 Q476 125 482 125 H510"
+    />
+  </g>
 </svg>
+
+<style>
+  .bab-flow {
+    stroke: var(--accent-primary);
+    stroke-linecap: round;
+  }
+  .packet {
+    stroke-width: 3.5;
+    stroke-dasharray: 14 110;
+    animation: bab-packet 6s linear infinite;
+    opacity: 0;
+  }
+  .factors {
+    animation-delay: 0.45s;
+  }
+  .sort {
+    animation-delay: 1.35s;
+  }
+  .portfolio {
+    animation-delay: 2.35s;
+  }
+  .tests {
+    animation-delay: 4.25s;
+  }
+  .factor {
+    opacity: 0;
+    animation: bab-focus 6s ease-in-out infinite;
+  }
+  @keyframes bab-packet {
+    0% {
+      stroke-dashoffset: 14;
+      opacity: 0;
+    }
+    4%,
+    14% {
+      opacity: 1;
+    }
+    18%,
+    100% {
+      stroke-dashoffset: -100;
+      opacity: 0;
+    }
+  }
+  @keyframes bab-focus {
+    52%,
+    86% {
+      opacity: 0;
+    }
+    66% {
+      opacity: 0.8;
+    }
+  }
+  @media (prefers-reduced-motion: reduce), print {
+    .bab-flow {
+      display: none;
+    }
+  }
+</style>

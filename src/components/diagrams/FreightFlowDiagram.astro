@@ -32,6 +32,14 @@
     >
       <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--border-strong)"></path>
     </marker>
+    <radialGradient id="freight-glow">
+      <stop stop-color="var(--accent-primary)" stop-opacity="0.65" />
+      <stop offset="1" stop-color="var(--accent-primary)" stop-opacity="0" />
+    </radialGradient>
+    <g id="freight-packet">
+      <circle r="7" fill="url(#freight-glow)" />
+      <circle r="2.6" fill="var(--accent-primary)" stroke="var(--bg-elevated)" stroke-width="1" />
+    </g>
   </defs>
 
   <rect
@@ -96,16 +104,25 @@
     5 StatCan series (TEU + $)
   </text>
 
-  <line
-    x1="218"
-    y1="125"
-    x2="250"
-    y2="125"
+  <path
+    id="freight-input"
+    d="M 218 125 L 250 125"
     stroke="var(--accent-primary)"
     stroke-width="1.75"
     marker-end="url(#freight-arrow-accent)"
-  ></line>
+  ></path>
 
+  <rect
+    x="256"
+    y="34"
+    width="224"
+    height="182"
+    rx="10"
+    class="halo"
+    aria-hidden="true"
+    fill="none"
+    stroke="var(--accent-primary)"
+  ></rect>
   <rect
     x="256"
     y="34"
@@ -169,6 +186,8 @@
   </text>
 
   <line
+    class="secondary"
+    stroke-dasharray="4 3"
     x1="480"
     y1="94"
     x2="534"
@@ -177,15 +196,13 @@
     stroke-width="1.5"
     marker-end="url(#freight-arrow-muted)"
   ></line>
-  <line
-    x1="480"
-    y1="156"
-    x2="534"
-    y2="182"
+  <path
+    id="freight-output"
+    d="M 480 156 L 534 182"
     stroke="var(--accent-primary)"
     stroke-width="1.75"
     marker-end="url(#freight-arrow-accent)"
-  ></line>
+  ></path>
 
   <rect
     x="536"
@@ -270,4 +287,84 @@
   >
     generate_static_dashboard.py
   </text>
+
+  <g class="packets" aria-hidden="true" pointer-events="none">
+    <use href="#freight-packet" opacity="0">
+      <animateMotion
+        dur="5.6s"
+        repeatCount="indefinite"
+        calcMode="linear"
+        keyPoints="0;1;1"
+        keyTimes="0;0.32;1"
+      >
+        <mpath href="#freight-input" />
+      </animateMotion>
+      <animate
+        attributeName="opacity"
+        dur="5.6s"
+        repeatCount="indefinite"
+        values="0;1;1;0;0"
+        keyTimes="0;0.05;0.23;0.32;1"
+      />
+    </use>
+    <use href="#freight-packet" opacity="0">
+      <animateMotion
+        dur="5.6s"
+        repeatCount="indefinite"
+        calcMode="linear"
+        keyPoints="0;0;1;1"
+        keyTimes="0;0.42;0.86;1"
+      >
+        <mpath href="#freight-output" />
+      </animateMotion>
+      <animate
+        attributeName="opacity"
+        dur="5.6s"
+        repeatCount="indefinite"
+        values="0;0;1;1;0;0"
+        keyTimes="0;0.42;0.48;0.77;0.86;1"
+      />
+    </use>
+  </g>
 </svg>
+
+<style>
+  .halo {
+    animation: freight-breathe 5.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .secondary {
+    animation: freight-flow 2.8s linear infinite;
+  }
+
+  @keyframes freight-breathe {
+    0%,
+    75%,
+    100% {
+      stroke-width: 1;
+      stroke-opacity: 0;
+    }
+    36% {
+      stroke-width: 8;
+      stroke-opacity: 0.2;
+    }
+  }
+
+  @keyframes freight-flow {
+    to {
+      stroke-dashoffset: -21;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce), print {
+    .packets,
+    .halo {
+      display: none;
+    }
+    .halo,
+    .secondary {
+      animation: none;
+    }
+  }
+</style>

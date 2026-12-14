@@ -32,6 +32,14 @@
     >
       <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--border-strong)"></path>
     </marker>
+    <radialGradient id="ckan-glow">
+      <stop stop-color="var(--accent-primary)" stop-opacity="0.65" />
+      <stop offset="1" stop-color="var(--accent-primary)" stop-opacity="0" />
+    </radialGradient>
+    <g id="ckan-packet">
+      <circle r="7" fill="url(#ckan-glow)" />
+      <circle r="2.6" fill="var(--accent-primary)" stroke="var(--bg-elevated)" stroke-width="1" />
+    </g>
   </defs>
 
   <rect
@@ -128,16 +136,25 @@
     4. ground
   </text>
 
-  <line
-    x1="196"
-    y1="130"
-    x2="244"
-    y2="130"
+  <path
+    id="ckan-input"
+    d="M 196 130 L 244 130"
     stroke="var(--accent-primary)"
     stroke-width="1.75"
     marker-end="url(#ckan-arrow-accent)"
-  ></line>
+  ></path>
 
+  <rect
+    x="248"
+    y="18"
+    width="236"
+    height="224"
+    rx="10"
+    class="halo"
+    aria-hidden="true"
+    fill="none"
+    stroke="var(--accent-primary)"
+  ></rect>
   <rect
     x="248"
     y="18"
@@ -230,6 +247,7 @@
     rx="8"
     fill="var(--bg-canvas)"
     stroke="var(--border-hairline)"
+    class="secondary"
     stroke-dasharray="4 3"
     stroke-width="1.25"
   ></rect>
@@ -256,6 +274,8 @@
   </text>
 
   <line
+    class="secondary"
+    stroke-dasharray="4 3"
     x1="484"
     y1="88"
     x2="534"
@@ -264,15 +284,13 @@
     stroke-width="1.5"
     marker-end="url(#ckan-arrow-muted)"
   ></line>
-  <line
-    x1="484"
-    y1="154"
-    x2="534"
-    y2="178"
+  <path
+    id="ckan-output"
+    d="M 484 154 L 534 178"
     stroke="var(--accent-primary)"
     stroke-width="1.75"
     marker-end="url(#ckan-arrow-accent)"
-  ></line>
+  ></path>
 
   <rect
     x="540"
@@ -377,4 +395,84 @@
   >
     1,200-char chunks, zero numpy
   </text>
+
+  <g class="packets" aria-hidden="true" pointer-events="none">
+    <use href="#ckan-packet" opacity="0">
+      <animateMotion
+        dur="5.6s"
+        repeatCount="indefinite"
+        calcMode="linear"
+        keyPoints="0;1;1"
+        keyTimes="0;0.32;1"
+      >
+        <mpath href="#ckan-input" />
+      </animateMotion>
+      <animate
+        attributeName="opacity"
+        dur="5.6s"
+        repeatCount="indefinite"
+        values="0;1;1;0;0"
+        keyTimes="0;0.05;0.23;0.32;1"
+      />
+    </use>
+    <use href="#ckan-packet" opacity="0">
+      <animateMotion
+        dur="5.6s"
+        repeatCount="indefinite"
+        calcMode="linear"
+        keyPoints="0;0;1;1"
+        keyTimes="0;0.42;0.86;1"
+      >
+        <mpath href="#ckan-output" />
+      </animateMotion>
+      <animate
+        attributeName="opacity"
+        dur="5.6s"
+        repeatCount="indefinite"
+        values="0;0;1;1;0;0"
+        keyTimes="0;0.42;0.48;0.77;0.86;1"
+      />
+    </use>
+  </g>
 </svg>
+
+<style>
+  .halo {
+    animation: ckan-breathe 5.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .secondary {
+    animation: ckan-flow 2.8s linear infinite;
+  }
+
+  @keyframes ckan-breathe {
+    0%,
+    75%,
+    100% {
+      stroke-width: 1;
+      stroke-opacity: 0;
+    }
+    36% {
+      stroke-width: 8;
+      stroke-opacity: 0.2;
+    }
+  }
+
+  @keyframes ckan-flow {
+    to {
+      stroke-dashoffset: -21;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce), print {
+    .packets,
+    .halo {
+      display: none;
+    }
+    .halo,
+    .secondary {
+      animation: none;
+    }
+  }
+</style>

@@ -49,5 +49,45 @@ const svg = config.build().replace(/(<svg\b[^>]*>)/, `$1<title>${escapedTitle}</
 ---
 
 <DiagramZoom title={resolvedTitle} caption={caption ?? config.caption}>
-  <Fragment set:html={svg} />
+  <div class="workflow" data-workflow={variant} set:html={svg} />
 </DiagramZoom>
+
+<style>
+  .workflow {
+    display: contents;
+  }
+  /* AstraPlate draws each arrowhead immediately after its shaft. */
+  .workflow :global(polyline:has(+ polygon:is(.hp-fill, .hp-mint))) {
+    stroke-dasharray: 10 3;
+    animation: workflow-trace 2.6s linear infinite;
+  }
+  [data-workflow='lane-collapse'] :global(circle.hp-mint:where([r='3'])),
+  [data-workflow='release-safeguards'] :global(circle.hp-mint:where([r='3.5'])) {
+    stroke: var(--status-positive);
+    animation: workflow-arrival 5.2s ease-in-out infinite;
+  }
+  @keyframes workflow-trace {
+    to {
+      stroke-dashoffset: -26;
+    }
+  }
+  @keyframes workflow-arrival {
+    0%,
+    55%,
+    100% {
+      stroke-width: 0;
+      stroke-opacity: 0;
+    }
+    70% {
+      stroke-width: 5;
+      stroke-opacity: 0.32;
+    }
+  }
+  @media (prefers-reduced-motion: reduce), print {
+    .workflow :global(polyline:has(+ polygon:is(.hp-fill, .hp-mint))),
+    .workflow :global(circle.hp-mint) {
+      animation: none;
+      stroke-dasharray: none;
+    }
+  }
+</style>

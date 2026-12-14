@@ -334,4 +334,88 @@
   >
     matches
   </text>
+
+  <g class="matching" aria-hidden="true" pointer-events="none" fill="none">
+    <g stroke="var(--border-strong)" stroke-width="1">
+      <path d="M60 184 L92 200 M92 184 L60 200 M92 184 L124 200 M124 184 L124 200 M60 184 V200" />
+      {[60, 92, 124].map((x) => (
+        <g fill="var(--bg-elevated)">
+          <circle cx={x} cy="184" r="3" />
+          <circle cx={x} cy="200" r="3" />
+        </g>
+      ))}
+      <rect x="482" y="186" width="52" height="16" rx="8" />
+    </g>
+    <path class="signal" pathLength="100" d="M63 185.5 L89 198.5" />
+    <path class="signal pair" pathLength="100" d="M89 185.5 L63 198.5" />
+    <path class="signal pair" pathLength="100" d="M124 187 V197" />
+    <path class="signal matrix" pathLength="100" d="M175 120 H192" />
+    <path class="signal solve" pathLength="100" d="M391 120 H408" />
+    <rect class="cycle" x="482" y="186" width="52" height="16" rx="8" pathLength="100" />
+    <path class="signal result" pathLength="100" d="M597 120 H614" />
+  </g>
 </svg>
+
+<style>
+  .signal,
+  .cycle {
+    stroke: var(--accent-primary);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 18 110;
+    opacity: 0;
+    animation: kpd-match 6s linear infinite;
+  }
+  .pair {
+    animation-delay: 0.32s;
+  }
+  .matrix {
+    animation-delay: 1.12s;
+  }
+  .solve {
+    animation-delay: 2s;
+  }
+  .cycle {
+    stroke-dasharray: 16 84;
+    animation: kpd-cycle 6s linear infinite;
+  }
+  .result {
+    stroke: var(--status-positive);
+    animation-delay: 4.85s;
+  }
+  @keyframes kpd-match {
+    0% {
+      stroke-dashoffset: 18;
+      opacity: 0;
+    }
+    3%,
+    11% {
+      opacity: 1;
+    }
+    14%,
+    100% {
+      stroke-dashoffset: -100;
+      opacity: 0;
+    }
+  }
+  @keyframes kpd-cycle {
+    46% {
+      stroke-dashoffset: 0;
+      opacity: 0;
+    }
+    51%,
+    76% {
+      opacity: 1;
+    }
+    82%,
+    100% {
+      stroke-dashoffset: -100;
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce), print {
+    .matching {
+      display: none;
+    }
+  }
+</style>

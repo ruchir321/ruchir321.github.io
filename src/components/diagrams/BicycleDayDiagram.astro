@@ -32,6 +32,14 @@
     >
       <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--border-strong)"></path>
     </marker>
+    <radialGradient id="bike-glow">
+      <stop stop-color="var(--accent-primary)" stop-opacity="0.65" />
+      <stop offset="1" stop-color="var(--accent-primary)" stop-opacity="0" />
+    </radialGradient>
+    <g id="bike-packet">
+      <circle r="7" fill="url(#bike-glow)" />
+      <circle r="2.6" fill="var(--accent-primary)" stroke="var(--bg-elevated)" stroke-width="1" />
+    </g>
   </defs>
 
   <rect
@@ -180,16 +188,16 @@
     real-time dock counts
   </text>
 
-  <line
-    x1="226"
-    y1="58"
-    x2="270"
-    y2="58"
+  <path
+    id="bike-input"
+    d="M 226 58 L 270 58"
     stroke="var(--accent-primary)"
     stroke-width="1.75"
     marker-end="url(#bike-arrow-accent)"
-  ></line>
+  ></path>
   <line
+    class="secondary"
+    stroke-dasharray="4 3"
     x1="226"
     y1="142"
     x2="270"
@@ -199,6 +207,17 @@
     marker-end="url(#bike-arrow-muted)"
   ></line>
 
+  <rect
+    x="276"
+    y="14"
+    width="224"
+    height="158"
+    rx="10"
+    class="halo"
+    aria-hidden="true"
+    fill="none"
+    stroke="var(--accent-primary)"
+  ></rect>
   <rect
     x="276"
     y="14"
@@ -271,25 +290,21 @@
     zero GIS binary dependencies
   </text>
 
-  <line
-    x1="500"
-    y1="93"
-    x2="548"
-    y2="93"
+  <path
+    id="bike-output"
+    d="M 500 93 L 548 93"
     stroke="var(--border-strong)"
     stroke-width="1.5"
     marker-end="url(#bike-arrow-muted)"
-  ></line>
+  ></path>
 
-  <line
-    x1="226"
-    y1="224"
-    x2="548"
-    y2="224"
+  <path
+    id="bike-live"
+    d="M 226 224 L 548 224"
     stroke="var(--accent-primary)"
     stroke-width="1.5"
     marker-end="url(#bike-arrow-accent)"
-  ></line>
+  ></path>
   <text
     x="388"
     y="214"
@@ -385,4 +400,102 @@
   >
     Naive Bayes Risk Scorer
   </text>
+
+  <g class="packets" aria-hidden="true" pointer-events="none">
+    <use href="#bike-packet" opacity="0">
+      <animateMotion
+        dur="5.6s"
+        repeatCount="indefinite"
+        calcMode="linear"
+        keyPoints="0;1;1"
+        keyTimes="0;0.32;1"
+      >
+        <mpath href="#bike-input" />
+      </animateMotion>
+      <animate
+        attributeName="opacity"
+        dur="5.6s"
+        repeatCount="indefinite"
+        values="0;1;1;0;0"
+        keyTimes="0;0.05;0.23;0.32;1"
+      />
+    </use>
+    <use href="#bike-packet" opacity="0">
+      <animateMotion
+        dur="5.6s"
+        repeatCount="indefinite"
+        calcMode="linear"
+        keyPoints="0;0;1;1"
+        keyTimes="0;0.42;0.86;1"
+      >
+        <mpath href="#bike-output" />
+      </animateMotion>
+      <animate
+        attributeName="opacity"
+        dur="5.6s"
+        repeatCount="indefinite"
+        values="0;0;1;1;0;0"
+        keyTimes="0;0.42;0.48;0.77;0.86;1"
+      />
+    </use>
+    <use href="#bike-packet" opacity="0">
+      <animateMotion
+        dur="5.6s"
+        repeatCount="indefinite"
+        calcMode="linear"
+        keyPoints="0;1"
+        keyTimes="0;1"
+      >
+        <mpath href="#bike-live" />
+      </animateMotion>
+      <animate
+        attributeName="opacity"
+        dur="5.6s"
+        repeatCount="indefinite"
+        values="0;1;1;0"
+        keyTimes="0;0.04;0.94;1"
+      />
+    </use>
+  </g>
 </svg>
+
+<style>
+  .halo {
+    animation: bike-breathe 5.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  .secondary {
+    animation: bike-flow 2.8s linear infinite;
+  }
+
+  @keyframes bike-breathe {
+    0%,
+    75%,
+    100% {
+      stroke-width: 1;
+      stroke-opacity: 0;
+    }
+    36% {
+      stroke-width: 8;
+      stroke-opacity: 0.2;
+    }
+  }
+
+  @keyframes bike-flow {
+    to {
+      stroke-dashoffset: -21;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce), print {
+    .packets,
+    .halo {
+      display: none;
+    }
+    .halo,
+    .secondary {
+      animation: none;
+    }
+  }
+</style>

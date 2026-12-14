@@ -623,6 +623,18 @@ const STAGES: readonly StageSpec[] = [
           L_G = L_cGAN + 100 * L_L1
         </text>
       </g>
+
+      <g class="activations" aria-hidden="true" pointer-events="none" fill="none">
+        <path class="tensor" pathLength="100" d="M135 140 H148" />
+        <path class="tensor encode" pathLength="100" d="M358 94 V182" />
+        {[182, 158, 138, 118, 98].map((y) => (
+          <path class="tensor skip" pathLength="100" d={`M368 ${y} H395`} />
+        ))}
+        <path class="tensor decode" pathLength="100" d="M416 182 V98" />
+        <path class="tensor predict" pathLength="100" d="M651 140 H671" />
+        <path class="tensor bypass" pathLength="100" d="M585 25 H775 V69" />
+        <rect class="lab" x="685" y="83" width="180" height="114" rx="4" />
+      </g>
     </svg>
   </DiagramZoom>
 
@@ -740,3 +752,79 @@ const STAGES: readonly StageSpec[] = [
     }
   }
 </script>
+
+<style>
+  .activations {
+    stroke: var(--accent-primary);
+    stroke-linecap: round;
+  }
+  .tensor {
+    stroke-width: 3.5;
+    stroke-dasharray: 18 110;
+    opacity: 0;
+    animation: tensor-pass 7s linear infinite;
+  }
+  .encode {
+    animation-delay: 0.75s;
+  }
+  .skip {
+    animation-delay: 1.5s;
+  }
+  .skip:nth-child(4) {
+    animation-delay: 1.85s;
+  }
+  .skip:nth-child(5) {
+    animation-delay: 2.2s;
+  }
+  .skip:nth-child(6) {
+    animation-delay: 2.55s;
+  }
+  .skip:nth-child(7) {
+    animation-delay: 2.9s;
+  }
+  .decode {
+    animation-delay: 3.2s;
+  }
+  .predict {
+    animation-delay: 4.15s;
+  }
+  .bypass {
+    stroke: var(--viz-series-2);
+    stroke-width: 2.5;
+    animation-delay: 4s;
+  }
+  .lab {
+    opacity: 0;
+    stroke-width: 2;
+    animation: lab-breathe 7s ease-in-out infinite;
+  }
+  @keyframes tensor-pass {
+    0% {
+      stroke-dashoffset: 18;
+      opacity: 0;
+    }
+    3%,
+    10% {
+      opacity: 1;
+    }
+    14%,
+    100% {
+      stroke-dashoffset: -100;
+      opacity: 0;
+    }
+  }
+  @keyframes lab-breathe {
+    69%,
+    99% {
+      opacity: 0;
+    }
+    81% {
+      opacity: 0.68;
+    }
+  }
+  @media (prefers-reduced-motion: reduce), print {
+    .activations {
+      display: none;
+    }
+  }
+</style>
