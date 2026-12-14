@@ -25,7 +25,7 @@
     "@astrojs/rss": "4.0.19",
     "@astrojs/sitemap": "3.7.6",
     "@fontsource-variable/jetbrains-mono": "5.3.0",
-    "@fontsource-variable/newsreader": "5.3.0",
+    "@fontsource-variable/newsreader": "5.3.1",
     "@fontsource-variable/plus-jakarta-sans": "5.3.0",
     "@tailwindcss/vite": "4.3.5",
     "@tensorflow/tfjs-backend-cpu": "4.22.0",
