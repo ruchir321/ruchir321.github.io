@@ -74,6 +74,70 @@ export const BAB_SAMPLE_META = {
   babFormula: '2 * Portfolio_1_2 - Portfolio_2_2',
 } as const;
 
+/**
+ * Live monthly AQR + Kenneth French extension snapshot from Betting-Against-Beta/docs/data/bab-live.json
+ * (kept distinct from the frozen 1930-2023 BAFI-508 CRSP classroom replication above).
+ */
+export const BAB_LIVE_SNAPSHOT = {
+  refreshedAt: '2026-12-14T04:29:22Z',
+  oosCutoff: '2023-12',
+  oosStart: '2024-01',
+  latestMonth: '2026-10',
+  oosMonths: 34,
+  aqrUsa: {
+    startMonth: '1930-12',
+    endMonth: '2026-10',
+    nMonths: 1151,
+    fullSample: {
+      annReturnPct: 7.79,
+      capmAlphaAnnPct: 8.51,
+      capmAlphaTStat: 7.49,
+      ff3AlphaAnnPct: 8.54,
+      sharpeAnnual: 0.7,
+      betaMkt: -0.085,
+    },
+    post2023: {
+      annReturnPct: 2.32,
+      capmAlphaAnnPct: 6.62,
+      sharpeAnnual: 0.27,
+      latestMonthReturnPct: 3.01,
+    },
+  },
+  aqrCan: {
+    startMonth: '1987-02',
+    endMonth: '2026-10',
+    nMonths: 477,
+    fullSample: {
+      annReturnPct: 20.28,
+      capmAlphaAnnPct: 17.92,
+      sharpeAnnual: 1.3,
+    },
+    post2023: {
+      annReturnPct: 19.98,
+      capmAlphaAnnPct: 16.56,
+      sharpeAnnual: 1.85,
+      latestMonthReturnPct: 4.89,
+    },
+  },
+  aqrGlobal: {
+    startMonth: '1987-02',
+    endMonth: '2026-10',
+    nMonths: 477,
+    post2023AnnReturnPct: 4.28,
+    post2023SharpeAnnual: 0.67,
+  },
+  kenFrenchBeta: {
+    startMonth: '1963-07',
+    endMonth: '2026-10',
+    nMonths: 760,
+    vwLo20CapmAlphaAnnPct: 1.77,
+    vwHi20CapmAlphaAnnPct: -1.15,
+    vwSpreadCapmAlphaAnnPct: 2.92,
+    ewSpreadCapmAlphaAnnPct: 3.73,
+    ewPost2023AnnReturnPct: 1.59,
+  },
+} as const;
+
 export const BAB_FACTOR_MOMENTS = {
   mktRf: { mean: 0.006527, std: 0.053366, min: -0.2913, max: 0.3885 },
   smb: { mean: 0.002276, std: 0.031837, min: -0.172, max: 0.3656 },

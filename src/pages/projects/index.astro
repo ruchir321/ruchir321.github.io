@@ -1,35 +1,46 @@
 ---
 import { getCollection } from 'astro:content';
 import ProjectSpecimenCard from '../../components/primitives/ProjectSpecimenCard.astro';
-import { INTERACTIVE_LAB_IDS, PROJECTS_PAGE } from '../../data/home';
+import { PROJECTS_PAGE } from '../../data/home';
 import { SITE } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { compareProjectPeriodsDesc } from '../../utils/period';
 
-const allProjects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
-  (a, b) => a.data.order - b.data.order,
-);
+const allProjects = (await getCollection('projects', ({ data }) => !data.draft)).sort((a, b) => {
+  if (a.data.featured !== b.data.featured) {
+    return a.data.featured ? -1 : 1;
+  }
+  if (a.data.featured && b.data.featured) {
+    return a.data.order - b.data.order;
+  }
+  return compareProjectPeriodsDesc(a.data, b.data);
+});
 
 function getCategoryKeys(entry: (typeof allProjects)[number]): string[] {
   const keys = new Set<string>(['all']);
   if (entry.data.featured) {
     keys.add('featured');
   }
-  if (INTERACTIVE_LAB_IDS.has(entry.id)) {
-    keys.add('interactive');
-  }
   const blob = `${entry.data.domains.join(' ')} ${entry.data.stack.join(' ')}`.toLowerCase();
-  if (/(agent|llm|mcp|rag|nlp|text)/.test(blob)) {
+  if (/(agent|llm|mcp|rag|nlp|text|transformer|pytorch|gpt)/.test(blob)) {
     keys.add('ai');
   }
-  if (/(civic|open data|geospatial|maritime|supply chain|trade|dashboard)/.test(blob)) {
+  if (
+    /(civic|open data|geospatial|maritime|supply chain|trade|dashboard|energy|transit|sonification)/.test(
+      blob,
+    )
+  ) {
     keys.add('civic');
   }
   if (
-    /(finance|operations|optimization|vision|deep learning|generative|marketing|people|analytics)/.test(
+    /(vision|deep learning|generative|optimization|operations research|econometrics|asset pricing|quantitative finance|forecasting|time series|transformer|bigquery ml)/.test(
       blob,
     )
   ) {
     keys.add('ml');
+  }
+  if (/(analytics|marketing|people|retail|ecommerce|supply chain|finance|bi|looker)/.test(blob)) {
+    keys.add('analytics');
   }
   return Array.from(keys);
 }
@@ -40,21 +51,14 @@ const enrichedProjects = allProjects.map((project, idx) => ({
   categories: getCategoryKeys(project),
 }));
 
-const interactiveLabCount = enrichedProjects.filter((p) =>
-  p.categories.includes('interactive'),
-).length;
+const featuredCount = enrichedProjects.filter((p) => p.categories.includes('featured')).length;
 
 const filters = [
   { id: 'all', label: 'All', count: enrichedProjects.length },
   {
     id: 'featured',
     label: 'Featured',
-    count: enrichedProjects.filter((p) => p.categories.includes('featured')).length,
-  },
-  {
-    id: 'interactive',
-    label: 'Interactive Labs',
-    count: interactiveLabCount,
+    count: featuredCount,
   },
   {
     id: 'ai',
@@ -70,6 +74,11 @@ const filters = [
     id: 'ml',
     label: 'ML & Research',
     count: enrichedProjects.filter((p) => p.categories.includes('ml')).length,
+  },
+  {
+    id: 'analytics',
+    label: 'Analytics',
+    count: enrichedProjects.filter((p) => p.categories.includes('analytics')).length,
   },
 ];
 
@@ -103,8 +112,7 @@ const projectsJsonLd = {
     <p class="shrink-0 font-mono text-xs text-ink-muted tabular-nums lg:pb-1">
       <strong class="font-semibold text-accent-primary">{enrichedProjects.length}</strong> published
       case studies <span aria-hidden="true">&middot;</span>{' '}
-      <strong class="font-semibold text-accent-primary">{interactiveLabCount}</strong> interactive
-      browser labs
+      <strong class="font-semibold text-accent-primary">{featuredCount}</strong> featured builds
     </p>
   </header>
 

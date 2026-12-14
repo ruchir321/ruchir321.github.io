@@ -1,6 +1,6 @@
 ---
 title: 'SocialBuzz Content & Reaction Analytics'
-summary: 'Joins up to six social media event tables for SocialBuzz to identify the top five content categories by popularity. Scores influencer activity with RFM rankings and groups user engagement behavior with k-means clustering.'
+summary: 'Joins six social media event tables for SocialBuzz to identify the top five content categories by popularity. Scores influencer activity with RFM rankings and groups user engagement behavior with k-means clustering.'
 tier: 'lab'
 featured: false
 order: 9
@@ -27,7 +27,7 @@ metrics:
     value: '400'
     context: 'Synthetic creator accounts scored on recency, frequency, and monetary tiers (21 RFM-333)'
 repoUrl: 'https://github.com/ruchir321/bama-517-capstone'
-draft: true
+draft: false
 ---
 
 import AnalyticsLabChart from '../../components/interactive/AnalyticsLabChart.astro';
@@ -40,5 +40,5 @@ Built for the UBC BAMA-517 marketing analytics capstone, this project analyzes S
 
 ## Data modeling and analysis
 
-- Merges up to 6 relational CSVs (`Content`, `Reactions`, `ReactionTypes`, `User`, `Profile`, and `Session`, excluding `Location.csv`) in `code/kmeans_reactions_script.ipynb`, alongside a pre-consolidated `Datasets/Consolidated_data.csv` table.
+- Merges six relational CSVs (`Content`, `Reactions`, `ReactionTypes`, `User`, `Profile`, and `Session`, excluding `Location.csv`) in `code/kmeans_reactions_script.ipynb`, alongside a pre-consolidated `Datasets/Consolidated_data.csv` table.
 - Computes category popularity scores, produces a static Jupyter HTML export of RFM influencer rankings (`code/influencer_metrics.html`), and segments user engagement patterns with k-means clustering (`code/kmeans_reactions_script.ipynb`).

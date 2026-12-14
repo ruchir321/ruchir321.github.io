@@ -1,6 +1,6 @@
-// Programmatic geometric SVG plates for HeroSpecimenDeck and ProjectMotif.
-// Render buildHeroPlate(id) or buildProjectMotif(id) with Astro set:html.
-export const heroIds = ['enterprise-ml', 'agentic-platform', 'ckan-mcp', 'browser-labs'] as const;
+// Programmatic geometric SVG plates for HeroSpecimenDeck, ProjectMotif, and Writing diagrams.
+// Render buildHeroPlate(id), buildProjectMotif(id), or buildWriting*() with Astro set:html.
+export const heroIds = ['accenture-ml', 'cibc-ds', 'agentic-platform', 'ckan-mcp'] as const;
 export const publishedIds = [
   'ckan-mcp-server',
   'agentic-job-search-platform',
@@ -9,19 +9,40 @@ export const publishedIds = [
   'image-colorization-gan',
   'kidney-paired-donation',
   'betting-against-beta',
-] as const;
-export const draftIds = [
+  'civic-heartbeat-ttc',
   'hr-analytics-canada-retail',
   'sec-10k-text-analytics',
   'socialbuzz-marketing-capstone',
+  'gpt-from-scratch',
+  'canada-renewable-energy',
+  'google-hackathon-thelook',
 ] as const;
+export const draftIds = [] as const;
 
 export type HeroId = (typeof heroIds)[number];
 export type ProjectId = (typeof publishedIds)[number] | (typeof draftIds)[number];
-type Id = HeroId | ProjectId;
+type LegacyHeroId = 'enterprise-ml' | 'agentic-platform' | 'ckan-mcp' | 'browser-labs';
+type LegacyProjectId =
+  | 'ckan-mcp-server'
+  | 'agentic-job-search-platform'
+  | 'world-bicycle-day'
+  | 'freight-flow'
+  | 'image-colorization-gan'
+  | 'kidney-paired-donation'
+  | 'betting-against-beta'
+  | 'hr-analytics-canada-retail'
+  | 'sec-10k-text-analytics'
+  | 'socialbuzz-marketing-capstone';
+type LegacyId = LegacyHeroId | LegacyProjectId;
 type Point = readonly [number, number];
 type Box = readonly [number, number, number, number];
 
+const legacyHeroIdSet: ReadonlySet<string> = new Set<string>([
+  'enterprise-ml',
+  'agentic-platform',
+  'ckan-mcp',
+  'browser-labs',
+]);
 const projectIdSet: ReadonlySet<string> = new Set<string>([...publishedIds, ...draftIds]);
 
 export function isProjectId(id: string): id is ProjectId {
@@ -751,7 +772,7 @@ function social(s: Plate) {
     );
 }
 
-const draw: Record<Id, (s: Plate) => void> = {
+const draw: Record<LegacyId, (s: Plate) => void> = {
   'enterprise-ml': enterprise,
   'agentic-platform': (s) => platform(s, true),
   'ckan-mcp': (s) => city(s, true),
@@ -773,8 +794,8 @@ const draw: Record<Id, (s: Plate) => void> = {
   'socialbuzz-marketing-capstone': social,
 };
 
-function render(id: Id) {
-  const hero = heroIds.some((k) => k === id);
+function render(id: LegacyId) {
+  const hero = legacyHeroIdSet.has(id);
   const [w, h, margin] = hero ? ([460, 156, 5] as const) : ([320, 124, 10] as const);
   const s = new Plate();
   draw[id](s);
@@ -782,25 +803,791 @@ function render(id: Id) {
   return { svg, s, w, h, margin };
 }
 
-function renderMobileHero(id: HeroId) {
-  if (id !== 'enterprise-ml') return render(id);
+function renderMobileEnterpriseHero() {
   const [w, h, margin] = [320, 176, 5] as const;
   const s = new Plate();
   enterpriseMobile(s);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="hp-specimen" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${id.replaceAll('-', ' ')}">${s.parts.join('')}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="hp-specimen" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="enterprise ml">${s.parts.join('')}</svg>`;
   return { svg, s, w, h, margin };
 }
 
+// --- GPT-6.3 Astra SVG Plate Generators (12 plates) ---
+
+const astraMove = ([x, y]: Point, dx: number, dy: number): Point => [x + dx, y + dy];
+const astraPolar = (center: Point, r: number, angle: number) =>
+  astraMove(center, r * Math.cos(angle), r * Math.sin(angle));
+const astraXml = (s: string) =>
+  s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
+
+class AstraPlate {
+  parts: string[] = [];
+
+  svg(w: number, h: number, description: string) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" class="hp-specimen" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${astraXml(description)}">${this.parts.join('')}</svg>`;
+  }
+
+  shape(tag: string, cls: string, attrs: string) {
+    this.parts.push(`<${tag} class="${cls}" ${attrs}/>`);
+  }
+
+  path(points: Point[], cls = 'hp-stroke', closed = false) {
+    const pairs = points.map(([x, y]) => [num(x), num(y)]).join(' ');
+    this.shape(closed ? 'polygon' : 'polyline', cls, `points="${pairs}"`);
+  }
+
+  line(a: Point, b: Point, cls = 'hp-rule') {
+    this.path([a, b], cls);
+  }
+
+  // All centered marks and their connection ports share the same origin.
+  rect([x, y]: Point, w: number, h: number, cls = 'hp-fill') {
+    this.shape(
+      'rect',
+      cls,
+      `x="${num(x - w / 2)}" y="${num(y - h / 2)}" width="${num(w)}" height="${num(h)}"`,
+    );
+  }
+
+  dot([x, y]: Point, r = 3, cls = 'hp-fill') {
+    this.shape('circle', cls, `cx="${num(x)}" cy="${num(y)}" r="${num(r)}"`);
+  }
+
+  label([x, y]: Point, text: string, size = 10, tone = '') {
+    const width = num(text.length * size * 0.61);
+    this.parts.push(
+      `<text class="hp-label${tone ? ' ' + tone : ''}" x="${num(x)}" y="${num(y + size * 0.34)}" font-size="${size}" textLength="${width}" lengthAdjust="spacingAndGlyphs">${astraXml(text)}</text>`,
+    );
+  }
+
+  arrow(route: Point[], green = false, size = 5) {
+    const tip = route.at(-1)!;
+    const [x, y] = route.at(-2)!;
+    const d = Math.hypot(tip[0] - x, tip[1] - y);
+    if (d <= size) throw Error('Short arrow');
+    const dx = (size * (tip[0] - x)) / d,
+      dy = (size * (tip[1] - y)) / d;
+    const base = astraMove(tip, -dx, -dy);
+    this.path(
+      [...route.slice(0, -1), astraMove(tip, -dx * 0.75, -dy * 0.75)],
+      green ? 'hp-pos' : 'hp-stroke',
+    );
+    this.path(
+      [tip, astraMove(base, -dy * 0.55, dx * 0.55), astraMove(base, dy * 0.55, -dx * 0.55)],
+      green ? 'hp-mint' : 'hp-fill',
+      true,
+    );
+  }
+
+  check(p: Point, r: number) {
+    this.dot(p, r, 'hp-mint');
+    this.path(
+      [
+        astraMove(p, -r * 0.48, 0),
+        astraMove(p, -r * 0.11, r * 0.35),
+        astraMove(p, r * 0.5, -r * 0.36),
+      ],
+      'hp-check',
+    );
+  }
+}
+
+function astraHeadings(s: AstraPlate, columns: [number, number, string][]) {
+  for (const [left, right, text] of columns) {
+    s.label([(left + right) / 2, 23], text, 12, 'hp-title');
+    s.line([left, 43], [right, 43]);
+  }
+}
+
+export function buildWritingLaneCollapse() {
+  const s = new AstraPlate();
+  astraHeadings(s, [
+    [18, 216, '9 TANGLED LANES'],
+    [242, 402, 'AST IMPORT ANALYSIS'],
+    [428, 742, '4 DISJOINT LANES'],
+  ]);
+  const center: Point = [117, 151];
+  const nodes = seq(9, (i) => astraPolar(center, 82, -Math.PI / 2 + (i * 2 * Math.PI) / 9));
+  const nodeRadius = 13;
+  nodes.forEach((a, i) => {
+    for (const hop of [2, 3, 4]) {
+      const b = nodes[(i + hop) % nodes.length]!;
+      const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      s.line(
+        astraPolar(a, nodeRadius, angle),
+        astraPolar(b, -nodeRadius, angle),
+        hop === 3 ? 'hp-stroke' : 'hp-edge',
+      );
+    }
+  });
+  nodes.forEach((p, i) => {
+    s.dot(p, nodeRadius, 'hp-paper');
+    s.label(p, `0${i + 1}`, 11, 'hp-accent');
+  });
+
+  const gate: Point = [322, 151];
+  s.rect(gate, 120, 120, 'hp-wash');
+  const levels = [1, 2, 4].map((count, level) =>
+    seq(count, (i) => astraMove(gate, 96 * ((i + 0.5) / count - 0.5), 32 * (level - 1))),
+  );
+  levels.slice(1).forEach((level, j) =>
+    level.forEach((p, i) => {
+      const parent = levels[j]![Math.floor(i / 2)]!;
+      const mid = (parent[1] + p[1]) / 2;
+      s.path([parent, [parent[0], mid], [p[0], mid], p], 'hp-edge');
+    }),
+  );
+  levels.forEach((level, j) =>
+    level.forEach((p) => s.rect(p, 12, 12, j === 2 ? 'hp-paper' : 'hp-fill')),
+  );
+  const entry = astraMove(gate, -60, 0);
+  s.arrow([[center[0] + 101, center[1]], entry]);
+  const split = astraMove(gate, 90, 0);
+  s.line(astraMove(gate, 60, 0), split, 'hp-stroke');
+  const rows = ['L1 Intake', 'L2 Scoring', 'L3 Synthesis', 'L4 Ops'].map((name, i) => ({
+    name,
+    start: astraMove(split, 0, (i - 1.5) * 46),
+  }));
+  const queue: Point = [585, 268];
+  const bus = astraMove(split, 306, 0);
+  s.line(rows[0]!.start, rows.at(-1)!.start, 'hp-stroke');
+  s.arrow(
+    [
+      [bus[0], rows[0]!.start[1]],
+      [bus[0], queue[1] - 31],
+    ],
+    true,
+  );
+  rows.forEach(({ name, start }) => {
+    const file = astraMove(start, 43, 0),
+      test = astraMove(start, 248, 0),
+      join = astraMove(start, 306, 0);
+    s.arrow([start, astraMove(file, -10, 0)]);
+    s.rect(file, 20, 24, 'hp-paper');
+    for (const dy of [-5, 0, 5])
+      s.line(astraMove(file, -5, dy), astraMove(file, dy === 5 ? 1 : 5, dy), 'hp-edge');
+    s.label(astraMove(file, 73, 0), name, 12, 'hp-title');
+    s.arrow([astraMove(file, 136, 0), astraMove(test, -10, 0)]);
+    s.check(test, 10);
+    s.line(astraMove(test, 10, 0), join, 'hp-pos');
+    s.dot(join, 3, 'hp-mint');
+    s.dot(start, 2.5);
+  });
+  s.rect(queue, 314, 62, 'hp-pos');
+  s.label(astraMove(queue, 0, -11), 'MERGE QUEUE', 13, 'hp-mint');
+  s.label(astraMove(queue, 0, 11), '129 merges · 21/21 single-lane', 12, 'hp-title');
+  for (const [left, right, caption] of [
+    [18, 216, '1,163 tracked files'],
+    [242, 402, '557 path rules'],
+  ] as const) {
+    s.line([left, 258], [right, 258]);
+    s.label([(left + right) / 2, 280], caption, 11);
+  }
+  return s.svg(
+    760,
+    320,
+    'AST import analysis separates nine tangled lanes into four disjoint lanes. 129 merges, the final 21 all single-lane.',
+  );
+}
+
+export function buildWritingAuthorityBoundary() {
+  const s = new AstraPlate();
+  astraHeadings(s, [
+    [18, 412, 'HOST · CONTROL & VERIFY'],
+    [448, 742, 'DOCKER · EGRESS-ISOLATED'],
+  ]);
+  s.line([430, 12], [430, 307], 'hp-muted hp-dash');
+  s.label([106, 63], 'ANTIGRAVITY', 11, 'hp-accent');
+  s.label([318, 63], 'CLAUDE CODE', 11, 'hp-accent');
+  s.label([628, 63], 'CLAUDE CODE', 11, 'hp-accent');
+  const cells = ['Lead Conductor', 'Test', 'Review', 'Graders', 'Integrator'].map((name, i) => ({
+    name,
+    p: [106, 92 + i * 37] as Point,
+  }));
+  const integrator = cells.at(-1)!.p;
+  const main = astraMove(integrator, 0, 54);
+  const verify: Point = [318, 159];
+  const ops: Point = [318, 92];
+  const branches: Point = [502, verify[1]];
+  const lanes = seq(4, (i) => astraMove(branches, 126, (i - 1.5) * 42));
+  const backX = 734,
+    backY = 284;
+  const cell = (p: Point, w: number, name: string, cls = 'hp-paper') => {
+    s.rect(p, w, 28, cls);
+    s.label(p, name, 12, 'hp-title');
+  };
+  cells.forEach(({ name, p }) => cell(p, 176, name, p === integrator ? 'hp-wash' : 'hp-paper'));
+  cell(ops, 148, 'Live Ops');
+  cell(verify, 148, 'Host Verify', 'hp-wash');
+  s.arrow(
+    [
+      astraMove(verify, -74, 0),
+      [215, verify[1]],
+      [215, integrator[1]],
+      astraMove(integrator, 88, 0),
+    ],
+    true,
+  );
+  s.label([242, 211], 'PASS', 10);
+  s.arrow([astraMove(integrator, 0, 14), astraMove(main, 0, -14)], true);
+  cell(main, 104, 'main', 'hp-pos');
+  s.label(astraMove(main, 93, 0), 'SOLE WRITER', 10);
+  s.line([branches[0], lanes[0]![1]], [branches[0], lanes.at(-1)![1]], 'hp-stroke');
+  s.arrow([branches, astraMove(verify, 74, 0)]);
+  s.label([504, 261], 'PUSH BRANCH', 10, 'hp-accent');
+  s.line([branches[0], lanes.at(-1)![1]], [branches[0], 248], 'hp-edge hp-dash');
+  const fail = astraMove(verify, 0, 14);
+  const returnPort: Point = [backX, backY];
+  s.arrow([fail, [fail[0], backY], returnPort]);
+  s.line(returnPort, [backX, lanes[0]![1]], 'hp-stroke');
+  s.label([590, 302], 'FAILED CHECKS · RETURN TO OWNING LANE', 11, 'hp-accent');
+  lanes.forEach((p, i) => {
+    const out: Point = [branches[0], p[1]],
+      retry: Point = [backX, p[1]];
+    s.arrow([astraMove(p, -76, 0), out]);
+    s.arrow([retry, astraMove(p, 76, 0)]);
+    s.dot(retry, 2.5);
+    s.rect(p, 152, 30, 'hp-wash');
+    for (const offset of [-57, -51, -45, 45, 51, 57])
+      s.line(astraMove(p, offset, -8), astraMove(p, offset, 8), 'hp-edge');
+    s.label(p, `Lane ${i + 1}`, 12, 'hp-title');
+  });
+  return s.svg(
+    760,
+    320,
+    'Four isolated Claude Code builders return branches to Host Verify. Failures go back to their owner. Only the Integrator writes to main.',
+  );
+}
+
+function astraReleaseIcon(s: AstraPlate, center: Point, i: number) {
+  const p = (x: number, y: number) => astraMove(center, x, y);
+  switch (i) {
+    case 0: {
+      const a = p(-11, -17),
+        b = p(11, -17),
+        root = p(-11, 18);
+      s.line(a, root, 'hp-stroke');
+      s.path([b, p(11, -6), p(-11, 6)]);
+      for (const node of [a, b, root]) s.dot(node, 5, 'hp-paper');
+      s.check(p(11, 13), 9);
+      break;
+    }
+    case 1:
+      s.path([p(-22, -20), p(-3, -20), p(22, 5), p(5, 22), p(-22, -5)], 'hp-wash', true);
+      s.dot(p(-12, -11), 3.5, 'hp-paper');
+      for (const d of [0, 5, 10]) s.line(p(-6 + d, -1 + d), p(0 + d, -7 + d), 'hp-stroke');
+      break;
+    case 2:
+      for (const dy of [-15, 0, 15]) {
+        s.rect(p(0, dy), 48, 12, 'hp-paper');
+        s.dot(p(-16, dy), 2, 'hp-mint');
+        for (const dx of [6, 11, 16]) s.line(p(dx, dy - 2), p(dx, dy + 2), 'hp-edge');
+      }
+      break;
+    case 3: {
+      const rim = (sign: number) =>
+        seq(17, (j) =>
+          astraPolar(p(14 * sign, 0), 13, Math.PI * (j / 16 - 0.5) + (sign === 1 ? 0 : Math.PI)),
+        );
+      s.path([...rim(1), ...rim(-1)], 'hp-wash', true);
+      s.dot(p(-14, 0), 9, 'hp-paper');
+      s.line(p(6, 0), p(18, 0), 'hp-muted');
+      break;
+    }
+    case 4: {
+      const detectors = seq(4, (j) => astraPolar(center, 23, (j * Math.PI) / 2));
+      s.dot(center, 23, 'hp-edge');
+      detectors.forEach((node) => s.dot(node, 4, 'hp-paper'));
+      s.path([p(-15, 1), p(-8, 1), p(-4, -9), p(3, 10), p(7, 1), p(15, 1)], 'hp-pos');
+      break;
+    }
+    case 5: {
+      const arc = seq(41, (j) => astraPolar(center, 22, Math.PI * (1.08 - (1.64 * j) / 40)));
+      s.arrow([...arc, astraMove(arc.at(-1)!, -10, 4)], true, 7);
+      s.rect(center, 15, 15);
+    }
+  }
+}
+
+export function buildWritingReleaseSafeguards() {
+  const s = new AstraPlate();
+  const stages = [
+    ['Merge Gate'],
+    ['Immutable Tag'],
+    ['Read-Only', 'Live Server'],
+    ['0% Staged', 'Flag'],
+    ['5-Min', '4-Detector Loop'],
+    ['Auto-Rollback', '/ Halt'],
+  ];
+  const centers = stages.map((_, i): Point => [70 + 124 * i, 66]);
+  const notes = [
+    ['01  READ-ONLY', 'Detached tag', 'Code edits blocked'],
+    ['02  STAGED FLAGS', 'Start at 0%', '5+ runs per step'],
+    ['03  HEALTH CHECKS', 'Canary · throughput', 'Outcomes · jobs'],
+    ['04  ONE-SHOT', 'Revert once', 'Then halt on failure'],
+  ];
+  const anchors = notes.map((_, i): Point => [101 + 186 * i, 220]);
+  centers.forEach((c, i) => {
+    astraReleaseIcon(s, c, i);
+    if (i) s.arrow([astraMove(centers[i - 1]!, 41, 0), astraMove(c, -41, 0)]);
+    const lines = stages[i]!;
+    lines.forEach((t, k) =>
+      s.label(astraMove(c, 0, lines.length === 1 ? 56 : 47 + 18 * k), t, 11.5, 'hp-title'),
+    );
+  });
+  s.label([132, 158], 'DAY-0 SAFEGUARDS', 13, 'hp-accent');
+  s.line([18, 158], [55, 158]);
+  s.line([209, 158], [246, 158]);
+  anchors.forEach((p, i) => {
+    const from = astraMove(centers[i + 2]!, 0, 85);
+    const elbow = 178 + 10 * i;
+    s.path([from, [from[0], elbow], [p[0], elbow], p], 'hp-edge');
+    s.dot(from, 3, 'hp-paper');
+    s.line(astraMove(p, -83, 0), astraMove(p, 83, 0));
+    s.dot(p, 3.5, 'hp-mint');
+    notes[i]!.forEach((text, j) =>
+      s.label(astraMove(p, 0, 22 + j * 22), text, j ? 11 : 12, j ? '' : 'hp-title'),
+    );
+  });
+  return s.svg(
+    760,
+    320,
+    'Merge Gate to Immutable Tag to Read-Only Live Server to 0% Staged Flag to 5-Min 4-Detector Loop to Auto-Rollback / Halt. Four Day-0 safeguards.',
+  );
+}
+
+// Draw the back layers first so each exposed edge belongs to exactly one plate.
+function astraStack(
+  s: AstraPlate,
+  center: Point,
+  w: number,
+  h: number,
+  count: number,
+  gap: number,
+) {
+  for (let i = count - 1; i >= 0; i--) {
+    const c = astraMove(center, 0, gap * (i - (count - 1) / 2));
+    const project = (u: number, v: number) => astraMove(c, (w * (u - v)) / 2, (h * (u + v)) / 2);
+    s.path(
+      [project(-1, -1), project(1, -1), project(1, 1), project(-1, 1)],
+      i ? 'hp-wash' : 'hp-paper',
+      true,
+    );
+    if (i === 0) {
+      for (const u of [-0.42, 0, 0.42]) s.line(project(u, -0.55), project(u, 0.55), 'hp-stroke');
+    } else {
+      const light = project(0.7, 1);
+      s.dot(light, 1.6, 'hp-mint');
+    }
+  }
+}
+
+function astraNetwork(s: AstraPlate, c: Point, dx: number) {
+  const layers = [3, 4, 2].map((n, j) =>
+    seq(n, (i) => astraMove(c, (j - 1) * dx, 18 * (i - (n - 1) / 2))),
+  );
+  layers
+    .slice(1)
+    .forEach((layer, j) =>
+      layers[j]!.forEach((a) => layer.forEach((b) => s.line(a, b, 'hp-edge'))),
+    );
+  layers.forEach((layer, j) =>
+    layer.forEach((p) => s.dot(p, 4.5, ['hp-paper', 'hp-fill', 'hp-mint'][j])),
+  );
+}
+
+function astraShield(s: AstraPlate, c: Point, r: number) {
+  const at = (x: number, y: number) => astraMove(c, r * x, r * y);
+  const curve = (side: number) => seq(17, (i) => at(side * (1 - (i / 16) ** 2), (1.2 * i) / 16));
+  s.path(
+    [at(0, -1.1), at(1, -0.74), ...curve(1), ...curve(-1).reverse().slice(1), at(-1, -0.74)],
+    'hp-mint',
+    true,
+  );
+  s.path([at(-0.48, -0.04), at(-0.12, 0.32), at(0.51, -0.39)], 'hp-check');
+}
+
+function astraTables(s: AstraPlate, c: Point, r: number) {
+  for (let i = 2; i >= 0; i--) {
+    const top = astraMove(c, 0, i * 17 - 24);
+    const rim = (dy: number) =>
+      seq(33, (j) =>
+        astraMove(top, r * Math.cos((j * Math.PI) / 32), dy + 6 * Math.sin((j * Math.PI) / 32)),
+      );
+    s.path([...rim(0), ...rim(15).reverse()], 'hp-wash', true);
+    s.shape('ellipse', 'hp-paper', `cx="${num(top[0])}" cy="${num(top[1])}" rx="${num(r)}" ry="6"`);
+    s.dot(astraMove(top, r * 0.64, 11), 2, 'hp-mint');
+  }
+}
+
+function astraTransformGrid(s: AstraPlate, c: Point, step: number) {
+  const cells = seq(5, (row) => seq(5, (col) => astraMove(c, (col - 2) * step, (row - 2) * step)));
+  cells.forEach((row, i) =>
+    row.forEach((p, j) => {
+      const cls = i === j ? 'hp-mint' : (i + j * 2) % 3 === 0 ? 'hp-fill' : 'hp-wash';
+      s.rect(p, step - 3, step - 3, cls);
+    }),
+  );
+}
+
+function astraShap(s: AstraPlate, c: Point, r: number) {
+  s.line(astraMove(c, 0, -33), astraMove(c, 0, 33), 'hp-muted');
+  [1, -0.86, 0.74, -0.61, 0.47, 0.32, -0.2].forEach((v, i) => {
+    const width = v * r;
+    s.rect(astraMove(c, width / 2, 9 * (i - 3)), Math.abs(width), 5, v > 0 ? 'hp-fill' : 'hp-mint');
+  });
+}
+
+function astraHero(company: 'Accenture' | 'CIBC', width: 320 | 460) {
+  const s = new AstraPlate();
+  const small = width === 320;
+  const ml = company === 'Accenture';
+  const caption = ml
+    ? 'ACCENTURE · PRODUCTION ML · +60% NLP · ~$3K/MO SAVED'
+    : 'CIBC DATA SCIENCE · UBC SAUDER MBAN 3.8';
+  const labels = ml
+    ? ['10+ Sources', 'spaCy + BERT NLP', 'Governance']
+    : ['10+ CIW Tables / 14M', '250+ Features', 'SHAP'];
+  const middle: Point = [width / 2, 53];
+  const left = astraMove(middle, small ? -103 : -150, 0),
+    right = astraMove(middle, small ? 103 : 150, 0);
+  const span = small ? 26 : 35;
+  if (ml) {
+    astraStack(s, left, span + 3, 16, 3, 12);
+    astraNetwork(s, middle, span);
+    astraShield(s, right, small ? 24 : 28);
+  } else {
+    astraTables(s, left, span);
+    astraTransformGrid(s, middle, small ? 11 : 13);
+    astraShap(s, right, span);
+  }
+  const columns = [left, middle, right];
+  columns.forEach((p, i) => {
+    if (i) s.arrow([astraMove(columns[i - 1]!, span + 12, 0), astraMove(p, -span - 12, 0)]);
+    s.label(
+      astraMove(p, 0, 53),
+      labels[i]!,
+      small ? (i === 0 && !ml ? 8.25 : 9.5) : 11,
+      'hp-title',
+    );
+  });
+  s.line([12, 124], [width - 12, 124]);
+  s.label([width / 2, 140], caption, small ? 9 : 11, 'hp-accent');
+  return s.svg(width, 156, `${caption}. ${labels.join(' to ')}.`);
+}
+
+export function buildHeroAccentureMl() {
+  return astraHero('Accenture', 460);
+}
+export function buildHeroAccentureMlMobile() {
+  return astraHero('Accenture', 320);
+}
+export function buildHeroCibcDs() {
+  return astraHero('CIBC', 460);
+}
+export function buildHeroCibcDsMobile() {
+  return astraHero('CIBC', 320);
+}
+
+// issue-01-ttc.json tracks[mode].norm, quantized to nine steps per track.
+// Each group is a day of hourly operational delay counts, Monday first.
+const astraPulses = [
+  [
+    'SUBWAY',
+    [
+      '120005845432223433323222',
+      '210004854333333446323322',
+      '220004855423223345322232',
+      '220005655323223454332322',
+      '210005643222334334422322',
+      '210003622223222332222222',
+      '220000029233222232222221',
+    ],
+  ],
+  [
+    'BUS',
+    [
+      '211115665554567767744322',
+      '211116876665578777754322',
+      '211115865665568889744422',
+      '211116767676668888754433',
+      '311116775565578988754433',
+      '211112434455567667655433',
+      '211111135443444545434332',
+    ],
+  ],
+  [
+    'STREETCAR',
+    [
+      '444445546765668767575644',
+      '433455455556556777655646',
+      '443354556564467655655655',
+      '434465545565667765655555',
+      '544346655765468786767655',
+      '544475444567669897787777',
+      '454334544665678767675555',
+    ],
+  ],
+] as const;
+
+export function buildMotifCivicHeartbeat() {
+  const s = new AstraPlate();
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const x = (hour: number) => 76 + (370 * hour) / 168;
+  const cursor = x(2 * 24 + 17.5);
+  s.label([77, 13], '189,335 TTC RECORDS', 11, 'hp-title');
+  s.line([155, 13], [353, 13]);
+  s.label([404, 13], 'WED · 17:00', 10, 'hp-accent');
+  seq(8, (i) => x(24 * i)).forEach((tick) => s.line([tick, 27], [tick, 128], 'hp-muted'));
+  days.forEach((day, i) => s.label([x(24 * i + 12), 142], day, 10));
+  astraPulses.forEach(([name, groups], i) => {
+    const y = 44 + i * 33;
+    s.label([38, y], name, 10, 'hp-title');
+    s.line([x(0), y], [x(168), y]);
+    const samples = Array.from(groups.join(''), (v, j) => ({
+      center: [x(j + 0.5), y] as Point,
+      amplitude: Number(v) * 1.5,
+    }));
+    for (const { center, amplitude } of samples) {
+      if (amplitude)
+        s.line(
+          astraMove(center, 0, -amplitude),
+          astraMove(center, 0, amplitude),
+          i === 1 ? 'hp-stroke' : 'hp-edge',
+        );
+    }
+  });
+  s.line([cursor, 26], [cursor, 130], 'hp-pos');
+  for (const [y, d] of [
+    [24, 1],
+    [132, -1],
+  ] as const)
+    s.path(
+      [
+        [cursor - 4, y],
+        [cursor + 4, y],
+        [cursor, y + d * 6],
+      ],
+      'hp-mint',
+      true,
+    );
+  return s.svg(
+    460,
+    156,
+    '189,335 TTC records. Hourly subway, bus and streetcar delay patterns, scaled per track from Monday to Sunday. Cursor at Wednesday 17:00.',
+  );
+}
+
+export function buildMotifGptFromScratch() {
+  const s = new AstraPlate();
+  const bpe: Point = [48, 60],
+    blocks: Point = [165, 60],
+    mask: Point = [276, 60],
+    params: Point = [401, 60];
+  const tokens = ['to', 'ken', 's'].map((v, i) => ({ v, p: astraMove(bpe, 0, (i - 1) * 24) }));
+  tokens.forEach(({ v, p }, i) => {
+    s.rect(p, 38, 19, i === 1 ? 'hp-wash' : 'hp-paper');
+    s.label(p, v, 11, 'hp-title');
+  });
+  astraStack(s, blocks, 35, 14, 6, 10);
+  const cells = seq(7, (i) => seq(7, (j) => astraMove(mask, (j - 3) * 10, (i - 3) * 10)));
+  cells.forEach((row, i) =>
+    row.forEach((p, j) => {
+      if (j > i) s.rect(p, 7, 7, 'hp-rule');
+      else s.rect(p, 7, 7, j === i ? 'hp-mint' : 'hp-fill');
+    }),
+  );
+  astraNetwork(s, params, 28);
+  s.arrow([astraMove(bpe, 28, 0), astraMove(blocks, -46, 0)]);
+  s.arrow([astraMove(blocks, 43, 0), astraMove(mask, -42, 0)]);
+  s.arrow([astraMove(mask, 44, 0), astraMove(params, -42, 0)]);
+  s.line([12, 113], [448, 113]);
+  for (const [p, text] of [
+    [bpe, 'BPE 30K'],
+    [blocks, '6x CAUSAL BLOCKS'],
+    [mask, 'T x T'],
+    [params, '33.81M PARAMS'],
+  ] as const)
+    s.label(astraMove(p, 0, 74), text, 10.5, p === params ? 'hp-accent' : 'hp-title');
+  return s.svg(
+    460,
+    156,
+    'BPE 30K tokens pass through six causal blocks with a lower-triangular T x T attention mask. 33.81M parameters.',
+  );
+}
+
+export function buildMotifCanadaRenewable() {
+  const s = new AstraPlate();
+  const x = (year: number) => 26 + (year - 2015) * 23;
+  const split = x(2024);
+  const series = [
+    { name: 'Solar +170%', change: 1.7, stroke: 'hp-pos', marker: 'hp-mint' },
+    { name: 'Wind +56%', change: 0.56, stroke: 'hp-stroke', marker: 'hp-fill' },
+    { name: 'Coal -62%', change: -0.62, stroke: 'hp-muted', marker: 'hp-muted' },
+  ];
+  s.label([91, 15], '109.5 GW RENEWABLE', 13, 'hp-title');
+  s.label([split + 48, 15], '2024 FORECAST', 10, 'hp-accent');
+  s.line([split, 9], [split, 128], 'hp-muted hp-dash');
+  for (const y of [35, 65, 95, 125]) s.line([x(2015), y], [x(2029), y]);
+  seq(15, (i) => 2015 + i).forEach((year) => {
+    const tick = x(year);
+    s.line([tick, 125], [tick, 130], 'hp-muted');
+    if ([2015, 2018, 2021, 2024, 2029].includes(year)) s.label([tick, 142], String(year), 10);
+  });
+  // Only the deltas are given. Interpolate a schematic, without annual observations.
+  series.forEach(({ name, change, stroke, marker }) => {
+    const points = seq(15, (i) => [x(2015 + i), 94 - 37 * ((1 + change) ** (i / 14) - 1)] as Point);
+    s.path(points.slice(0, 10), stroke);
+    s.path(points.slice(9), stroke + ' hp-dash');
+    const end = points.at(-1)!;
+    s.dot(points[9]!, 3, 'hp-paper');
+    s.dot(end, 3.5, marker);
+    s.label(astraMove(end, 54, 0), name, 11, 'hp-title');
+  });
+  s.label([400, 142], 'SCHEMATIC', 9);
+  return s.svg(
+    460,
+    156,
+    'Canada renewable capacity, 109.5 GW. Illustrative change from 2015 to 2029 with a 2024 forecast split. Wind +56%, Solar +170%, Coal -62%.',
+  );
+}
+
+export function buildMotifGoogleHackathon() {
+  const s = new AstraPlate();
+  // Positions are schematic. Five background hubs have no specified city or load.
+  const neutral: Point[] = [
+    [23, 35],
+    [41, 102],
+    [93, 65],
+    [139, 28],
+    [250, 39],
+  ];
+  const chi: Point = [185, 41],
+    mem: Point = [172, 81],
+    hou: Point = [142, 119];
+  const sav: Point = [241, 98],
+    msy: Point = [196, 126];
+  const links: [Point, Point][] = [
+    [neutral[0]!, neutral[1]!],
+    [neutral[0]!, neutral[2]!],
+    [neutral[0]!, neutral[3]!],
+    [neutral[1]!, neutral[2]!],
+    [neutral[1]!, hou],
+    [neutral[2]!, neutral[3]!],
+    [neutral[2]!, mem],
+    [neutral[2]!, hou],
+    [neutral[3]!, chi],
+    [neutral[4]!, chi],
+    [neutral[4]!, sav],
+    [chi, mem],
+    [mem, hou],
+    [msy, sav],
+  ];
+  links.forEach(([a, b]) => s.line(a, b));
+  const routes: [Point, Point][] = [
+    [chi, sav],
+    [mem, sav],
+    [mem, msy],
+    [hou, msy],
+  ];
+  routes.forEach(([a, b]) => {
+    const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    s.arrow([astraPolar(a, 8, angle), astraPolar(b, -9, angle)], true, 6);
+  });
+  neutral.forEach((p) => s.dot(p, 4.5, 'hp-paper'));
+  for (const p of [chi, mem, hou, sav, msy]) {
+    const excess = p === chi || p === mem || p === hou;
+    s.dot(p, 8, excess ? 'hp-fill' : 'hp-mint');
+    s.line(astraMove(p, -3, 0), astraMove(p, 3, 0), 'hp-check');
+    if (excess) s.line(astraMove(p, 0, -3), astraMove(p, 0, 3), 'hp-check');
+  }
+  for (const [p, name, dx, dy] of [
+    [chi, 'CHI', 0, -20],
+    [mem, 'MEM', -24, 9],
+    [hou, 'HOU', -4, 20],
+    [sav, 'SAV', 20, 0],
+    [msy, 'MSY', 24, 10],
+  ] as const)
+    s.label(astraMove(p, dx, dy), name, 10, 'hp-title');
+  s.line([281, 12], [281, 144]);
+  s.label([368, 21], '10 US HUBS', 12, 'hp-title');
+  s.label([368, 53], 'CHI/MEM/HOU +35%', 11, 'hp-accent');
+  s.arrow(
+    [
+      [368, 66],
+      [368, 80],
+    ],
+    true,
+  );
+  s.label([368, 95], 'SAV/MSY -35%', 11, 'hp-title');
+  s.rect([368, 130], 148, 27, 'hp-wash');
+  s.label([368, 130], 'BQML ARIMA_PLUS', 11, 'hp-title');
+  return s.svg(
+    460,
+    156,
+    'Load balancing across ten US distribution hubs. CHI, MEM and HOU at +35% send load to SAV and MSY at -35%. BQML ARIMA_PLUS.',
+  );
+}
+
+export function buildHomeWritingStrip() {
+  const s = new AstraPlate();
+  const segments: [number, string][] = [
+    [32, '9 LANES'],
+    [113, 'AST COLLAPSE'],
+    [221, '4 DISJOINT LANES'],
+    [372, '46H · 111 EDITS · 129 MERGES'],
+  ];
+  const positions = segments.map(([x, text], i) => ({
+    p: [x, 32] as Point,
+    text,
+    size: i === 3 ? 9.25 : 10,
+  }));
+  const half = ({ text, size }: (typeof positions)[number]) => (text.length * size * 0.61) / 2;
+  positions.forEach((item, i) => {
+    const prev = positions[i - 1];
+    if (prev)
+      s.arrow(
+        [astraMove(prev.p, half(prev) + 5, 0), astraMove(item.p, -half(item) - 5, 0)],
+        i === 3,
+        4,
+      );
+    s.label(item.p, item.text, item.size, i === 3 ? 'hp-accent' : 'hp-title');
+  });
+  for (const y of [10, 54]) {
+    s.line([12, y], [448, y]);
+    for (const [x] of segments) s.line([x, y - 2], [x, y + 2], 'hp-muted');
+  }
+  return s.svg(
+    460,
+    64,
+    '9 lanes, AST collapse, 4 disjoint lanes. 46 hours, 111 edits and 129 merges.',
+  );
+}
+
 export function buildHeroPlate(id: HeroId): string {
+  if (id === 'accenture-ml') return buildHeroAccentureMl();
+  if (id === 'cibc-ds') return buildHeroCibcDs();
   return render(id).svg;
 }
 
 export function buildHeroPlateMobile(id: HeroId): string {
-  return renderMobileHero(id).svg;
+  if (id === 'accenture-ml') return buildHeroAccentureMlMobile();
+  if (id === 'cibc-ds') return buildHeroCibcDsMobile();
+  return render(id).svg;
 }
 
 export function buildProjectMotif(id: ProjectId): string {
-  return render(id).svg;
+  switch (id) {
+    case 'civic-heartbeat-ttc':
+      return buildMotifCivicHeartbeat();
+    case 'gpt-from-scratch':
+      return buildMotifGptFromScratch();
+    case 'canada-renewable-energy':
+      return buildMotifCanadaRenewable();
+    case 'google-hackathon-thelook':
+      return buildMotifGoogleHackathon();
+    default:
+      return render(id).svg;
+  }
 }
 
 export function verifySpecimenGeometry() {
@@ -814,8 +1601,24 @@ export function verifySpecimenGeometry() {
     expectedLinks: number;
     networks?: Array<{ x: number; dx: number; yMin: number; yMax: number }>;
   };
+  const legacyIds: readonly LegacyId[] = [
+    'enterprise-ml',
+    'agentic-platform',
+    'ckan-mcp',
+    'browser-labs',
+    'ckan-mcp-server',
+    'agentic-job-search-platform',
+    'world-bicycle-day',
+    'freight-flow',
+    'image-colorization-gan',
+    'kidney-paired-donation',
+    'betting-against-beta',
+    'hr-analytics-canada-retail',
+    'sec-10k-text-analytics',
+    'socialbuzz-marketing-capstone',
+  ];
   const entries: PlateEntry[] = [
-    ...[...heroIds, ...publishedIds, ...draftIds].map((id): PlateEntry => ({
+    ...legacyIds.map((id): PlateEntry => ({
       id,
       renderFn: () => render(id),
       expectedLinks:
@@ -836,7 +1639,7 @@ export function verifySpecimenGeometry() {
     })),
     {
       id: 'enterprise-ml-mobile',
-      renderFn: () => renderMobileHero('enterprise-ml'),
+      renderFn: () => renderMobileEnterpriseHero(),
       expectedLinks: 40,
       networks: [
         { x: 160, dx: 24, yMin: 0, yMax: 80 },
@@ -924,8 +1727,30 @@ export function verifySpecimenGeometry() {
     primitives += s.parts.length;
     labels += s.labels.length;
   }
+
+  const astraBuilders: [string, () => string][] = [
+    ['writing-lane-collapse', buildWritingLaneCollapse],
+    ['writing-authority-boundary', buildWritingAuthorityBoundary],
+    ['writing-release-safeguards', buildWritingReleaseSafeguards],
+    ['hero-accenture-ml', buildHeroAccentureMl],
+    ['hero-accenture-ml-mobile', buildHeroAccentureMlMobile],
+    ['hero-cibc-ds', buildHeroCibcDs],
+    ['hero-cibc-ds-mobile', buildHeroCibcDsMobile],
+    ['motif-civic-heartbeat', buildMotifCivicHeartbeat],
+    ['motif-gpt-from-scratch', buildMotifGptFromScratch],
+    ['motif-canada-renewable', buildMotifCanadaRenewable],
+    ['motif-google-hackathon', buildMotifGoogleHackathon],
+    ['home-writing-strip', buildHomeWritingStrip],
+  ];
+  for (const [id, fn] of astraBuilders) {
+    const svg = fn();
+    if (/NaN|Infinity|undefined|#|style\s*=/.test(svg) || svg !== fn()) {
+      throw Error(id + ' / Invalid or unstable SVG');
+    }
+  }
+
   return {
-    plates: entries.length,
+    plates: entries.length + astraBuilders.length,
     primitives,
     labels,
     edges,

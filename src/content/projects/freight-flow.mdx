@@ -1,38 +1,39 @@
 ---
 title: 'Canadian Marine Freight Flow Analytics'
-summary: 'Tracks 93 months of Canadian port container TEUs and marine trade from StatCan, separating seasonal cycles from 2020-2024 port disruptions.'
-impact: 'Supply chain analysts and trade planners tracking Canadian maritime capacity need recurring shipping cycles separated from sudden port disruptions. This analytics pipeline processes 93 monthly observations (2017-01 to 2024-09; 51,237.9k cumulative TEUs across Halifax, Montreal, Prince Rupert, and Vancouver) from Statistics Canada Table 23-10-0269-01. It isolates seasonal swings (+35.1k TEUs in October vs -68.1k in February) from shocks including the October 2020 peak (681.8k TEUs) and the July 2023 BC port strike trough (419.4k TEUs), pairs a 6-month Holt-Winters forecast (4.82% MAPE) with 4x12 marine corridor seasonality, and contrasts Rest of World marine dominance (49.3%) against US road share (57.4%).'
-byline: 'Dashboard & Static Publisher Co-author · Live interactive web dashboard and local Streamlit explorer'
+summary: 'Live monthly StatCan WDS pipeline tracking 118 months of Canadian marine trade (2017-01 to 2026-10), 117 months of rail intermodal TEUs, and 93 archival months of 4-port container throughput.'
+impact: 'Supply chain analysts and trade planners tracking Canadian maritime capacity need recurring shipping cycles separated from sudden port disruptions and current trade shifts. A zero-auth Statistics Canada Web Data Service (WDS) pipeline refreshes monthly via GitHub Actions, combining 118 months of customs-based marine trade (Table 12-10-0177-01, 2017-01 to 2026-10, +13.95% YTD YoY at $331.6B vs $291.0B) with 117 months of railway carloadings intermodal TEUs (Table 23-10-0216-01 through 2026-09, 353.4k TEUs, 4.73% MAPE Holt-Winters forecast) and the archival 93-month 4-port container series (Table 23-10-0269-01, 51,237.9k cumulative TEUs across Halifax, Montreal, Prince Rupert, and Vancouver).'
+byline: 'Dashboard & Live Pipeline Author · Automated StatCan WDS GitHub Actions refresh and interactive web dashboard'
 tier: 'flagship'
 featured: false
 order: 4
 periodStart: '2025-10'
-periodEnd: '2025-10'
+periodEnd: 'Present'
 publishedAt: 2025-10-28
-role: 'Dashboard & Static Publisher Co-author'
+role: 'Dashboard & Live Pipeline Author'
 stack:
   - 'Python'
-  - 'Streamlit'
-  - 'Plotly'
+  - 'StatCan WDS API'
   - 'statsmodels'
+  - 'GitHub Actions'
+  - 'Streamlit'
   - 'GitHub Pages'
 domains:
   - 'Supply Chain Analytics'
   - 'Time Series'
   - 'Data Visualization'
 metrics:
-  - label: 'Coverage'
-    value: '93 months'
-    context: '465 monthly records across 5 series (2017-01 to 2024-09) from 3,441 raw StatCan rows'
-  - label: 'StatCan Series'
-    value: '5 series'
-    context: '1 aggregate container TEU series across 4 major ports plus 4 marine trade-value series in Dollars'
-  - label: 'Static Exports'
-    value: '5 figures'
-    context: 'Standalone Plotly HTML views in docs/index.html alongside a local Streamlit app'
+  - label: 'Live YTD Marine Trade'
+    value: '+13.95%'
+    context: 'Jan-Oct 2026 vs Jan-Oct 2025 across 118 months of StatCan Table 12-10-0177-01 ($331.6B vs $291.0B CAD)'
+  - label: 'Intermodal MAPE'
+    value: '4.73%'
+    context: 'Holt-Winters 6-month forecast on 117 months of StatCan Table 23-10-0216-01 rail TEUs (353.4k in 2026-09)'
+  - label: 'Live StatCan WDS'
+    value: '2017–2026'
+    context: 'Monthly GitHub Actions refresh across live trade (118 mo), rail intermodal (117 mo), and archival 4-port TEUs (93 mo)'
 repoUrl: 'https://github.com/ruchir321/freight-flow'
 demoUrl: 'https://ruchir321.github.io/freight-flow/'
-architectureSummary: 'Python pipeline processing Statistics Canada Table 23-10-0269-01 with statsmodels seasonal decomposition on aggregate TEUs, a local Streamlit explorer (app.py), and 5 standalone Plotly HTML figures embedded in docs/index.html.'
+architectureSummary: 'Zero-auth Statistics Canada WDS JSON pipeline refreshed monthly by GitHub Actions, unifying live Tables 12-10-0177-01 (merchandise trade by mode) and 23-10-0216-01 (rail intermodal TEUs) with archival Table 23-10-0269-01 (4-port container TEUs) into a static JSON payload for GitHub Pages and a local Streamlit explorer.'
 draft: false
 ---
 
@@ -40,25 +41,27 @@ import FreightFlowDiagram from '../../components/diagrams/FreightFlowDiagram.ast
 import DiagramZoom from '../../components/interactive/DiagramZoom.astro';
 import FreightFlowLab from '../../components/interactive/FreightFlowLab.astro';
 
-## Scope and dataset
+## Scope and live Statistics Canada dataset
 
-Maritime container throughput and marine trade values track Canadian port volume and cross-border shipping activity. This project filters 3,441 raw rows from Statistics Canada Table `23-10-0269-01` into **93 months (465 monthly records across 5 StatCan series) from 2017-01 through 2024-09**:
+Maritime container throughput, rail intermodal carloadings, and customs-based merchandise trade track Canadian port capacity and cross-border shipping activity. A monthly GitHub Actions workflow queries the zero-auth Statistics Canada Web Data Service (WDS) REST API and publishes a verified JSON snapshot (`docs/data/freight-data.json`) across three tables:
 
-- Aggregate international container TEUs across four major Canadian ports
-- `From United States` and `To United States` (marine trade value in Dollars)
-- `From Rest Of World` and `To Rest Of World` (marine trade value in Dollars)
+- **Live merchandise trade by mode (`12-10-0177-01`):** 118 monthly observations from `2017-01` through `2026-10`, totalling `$2,908.2B` CAD in cumulative marine trade (`$2,484.7B` Rest of World vs `$423.5B` United States, a `5.87x` ratio). Marine trade reached `$36.2B` in `2026-10`, putting Jan-Oct 2026 YTD volume `+13.95%` ahead of Jan-Oct 2025 (`$331.6B` vs `$291.0B`).
+- **Live railway intermodal TEUs (`23-10-0216-01`):** 117 monthly observations from `2017-01` through `2026-09`, totalling `40,384.8k` rail COFC TEUs (`345.2k` monthly mean; `353.4k` in `2026-09`, `+1.90%` Jan-Sep YTD YoY). Western rail accounts for `57.9%` of volume versus `42.1%` Eastern, and a damped-trend Holt-Winters 6-month forecast runs at `4.73%` MAPE.
+- **Archival 4-port container TEUs (`23-10-0269-01`):** 93 monthly observations from `2017-01` through `2024-09` (`51,237.9k` cumulative TEUs across Halifax, Montreal, Prince Rupert, and Vancouver; checked via WDS on every refresh and auto-ingested if StatCan resumes publication).
 
 <FreightFlowLab />
 
 <DiagramZoom
-  title="Canadian Marine Freight Flow analytics and publishing architecture"
-  caption="Statistics Canada Table 23-10-0269-01 (3,441 raw rows condensed to 465 monthly records across 5 series) feeds statsmodels seasonal decomposition on aggregate TEUs, a local Streamlit explorer (app.py), and 5 static Plotly HTML figures on GitHub Pages."
+  title="Canadian Marine Freight Flow analytics and live publishing architecture"
+  caption="Monthly GitHub Actions queries StatCan WDS tables 12-10-0177-01 (live marine trade), 23-10-0216-01 (live rail intermodal TEUs), and 23-10-0269-01 (archival 4-port TEUs), runs statsmodels decomposition and Holt-Winters forecasts, and publishes docs/data/freight-data.json to GitHub Pages alongside a local Streamlit explorer."
 >
   <FreightFlowDiagram />
 </DiagramZoom>
 
 ## Seasonal decomposition and publishing targets
 
-Container volumes follow recurring annual shipping cycles alongside disruptions across 2020 through 2024. Applying `statsmodels` `seasonal_decompose` (`period=12`) to the aggregate container TEU series separates trend, seasonal swings, and residual shocks.
+Container volumes follow recurring annual shipping cycles alongside major shocks including the October 2020 restocking peak (`681.8k` port TEUs), the November 2021 BC rail and highway washouts, the July 2023 BC port strike trough (`419.4k` port TEUs, `-74.03k` residual), and the 2024 rail and port labor stoppages. Applying `statsmodels` `seasonal_decompose` (`period=12`) and Holt-Winters damped additive-trend, multiplicative-seasonality forecasting isolates recurring cycles (`+35.1k` port TEUs in October vs `-68.1k` in February; `+28.9k` vs `-45.5k` on rail intermodal) from residual shocks.
 
-The repository publishes through two separate Python entry points. For local exploration, `app.py` serves a Streamlit explorer with a `Mode` selector (`Marine` or `TEU`) and a `Show Destination Analysis` toggle. For static web hosting, `generate_static_dashboard.py` and `next-steps.ipynb` export 5 standalone Plotly HTML figures embedded in `docs/index.html` on GitHub Pages.
+Multimodal customs trade across all 118 months (`2017-01` to `2026-10`) confirms two distinct trade geometries: Marine carries `58.17%` of Canada's Rest of World merchandise value (`$2,484.7B` of `$4,271.5B`), while Road carries `60.29%` of United States trade (`$5,497.1B` of `$9,117.7B`, with Marine at `4.64%`).
+
+The repository publishes through two paths. On GitHub Pages, the monthly workflow updates `docs/data/freight-data.json` so both the [standalone Freight Flow dashboard](https://ruchir321.github.io/freight-flow/) and the embedded lab above hydrate current StatCan releases without manual notebook exports. For local exploration, `app.py` serves a Streamlit explorer over the same dataset.

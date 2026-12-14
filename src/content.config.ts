@@ -18,6 +18,7 @@ const projects = defineCollection({
     tier: z.enum(['flagship', 'lab']),
     featured: z.boolean().default(false),
     order: z.number().int().default(100),
+    category: z.string().optional(),
     periodStart: z.string().regex(/^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/),
     periodEnd: z
       .union([z.string().regex(/^\d{4}(?:-(?:0[1-9]|1[0-2]))?$/), z.literal('Present')])
@@ -48,25 +49,7 @@ const writing = defineCollection({
   }),
 });
 
-const civicHeartbeat = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/civic-heartbeat' }),
-  schema: z.object({
-    issueNumber: z.number().int().positive(),
-    title: z.string(),
-    description: z.string(),
-    publishedAt: z.coerce.date(),
-    updatedAt: z.coerce.date().optional(),
-    draft: z.boolean().default(false),
-    tags: z.array(z.string()).default([]),
-    readingTime: z.string().optional(),
-    dataWindow: z.string().optional(),
-    dataJsonUrl: z.string().optional(),
-    instrument: z.enum(['ttc-heartbeat', 'none']).default('none'),
-  }),
-});
-
 export const collections = {
   projects,
   writing,
-  civicHeartbeat,
 };

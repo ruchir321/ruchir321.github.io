@@ -10,6 +10,8 @@ tags:
   - 'Production Reliability'
 ---
 
+import WritingDiagrams from '../../components/diagrams/WritingDiagrams.astro';
+
 ## The trap of assuming more agents means faster shipping
 
 When you maintain a large codebase alone, the promise of running multiple AI coding agents in parallel is hard to resist. In most demos, it looks effortless because every agent starts inside an empty folder with greenfield boilerplate, no shared fixtures, no coupled test suites, and no live production workload running while branches merge.
@@ -36,6 +38,8 @@ On kickoff night (December 3), I almost made the exact same mistake at a bigger 
 1. **21:40 EST (initial 9-lane draft):** The first ownership layout split 1,163 tracked kickoff files across 9 lanes using 571 path rules. Checking cross-file imports revealed dense coupling across adjacent subsystems and shared test helpers, which meant nine parallel builders would have collided repeatedly from the first hour.
 2. **22:04 EST (written role contract):** Before anyone touched application code, we separated orchestration, independent testing, code review, and merge gating from implementation in Build Week Contract Draft 5. Antigravity took the host Lead Conductor and its specialized test, review, grading, and merge-gate cells, while Claude Code took the isolated containerized build lanes plus host Verification and Live Ops.
 3. **23:01 EST (collapsing to 4 disjoint lanes):** Combining a full git file inventory with Python abstract syntax tree (AST) test-import analysis showed which production modules and test suites genuinely moved together. Collapsing 9 tangled lanes into 4 cohesive, disjoint build lanes (`L1` through `L4`) plus an explicit shared/ops bucket produced 557 path rules covering all 1,163 tracked kickoff files with zero unmapped files.
+
+<WritingDiagrams variant="lane-collapse" />
 
 Spending 80 minutes shrinking from nine lanes down to four felt slow at 10:30 PM on kickoff night, yet it solved the root problem. Each lane owned a complete vertical slice from source modules down to its unit tests, and every builder edited files strictly inside its assigned paths. At commit time, a commit-message admission hook validated `Fix-class:` trailers and warned if vendor-specific literals entered generic source modules.
 
@@ -64,6 +68,8 @@ When a lane branch fails the 10,146-test merge gate or a protected-test hash che
 
 The fix was a plain boundary codified in Contract Draft 5: separate who builds from who approves, with zero exceptions. Every responsibility split cleanly between Antigravity on the host and Claude Code in containers and host operations.
 
+<WritingDiagrams variant="authority-boundary" />
+
 ### Antigravity on the host (5 specialized cells)
 
 | Cell                                  | Contract responsibility                                                                                                                                        | Hard restriction                                                                                     |
@@ -91,6 +97,8 @@ Host Verification and Live Ops sat behind an equivalent boundary. Verification r
 ## Struggle 3: Keeping a live server safe when unit tests miss real-world failures
 
 Passing 10,146 local tests feels reassuring, yet live employer portals, scheduled jobs, and third-party APIs still fail in ways unit suites cannot fully model. Shipping 129 merges across 46 hours to a live server meant assuming something would eventually break in production and putting four safeguards in place before the first branch landed.
+
+<WritingDiagrams variant="release-safeguards" />
 
 ### Read-only live server
 

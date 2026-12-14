@@ -1,36 +1,39 @@
 ---
 title: 'Betting Against Beta & Factor Replication'
-summary: 'Replicates Betting Against Beta across 2,981,527 U.S. stock-months (1930-2023), delivering 0.50% mean monthly excess return and 0.0059 Fama-French 3-factor alpha.'
+summary: 'Pairs a frozen 1930-2023 CRSP replication (2,981,527 stock-months, 0.50% monthly mean, 0.0059 FF3 alpha) with a live monthly AQR and Kenneth French out-of-sample monitor through 2026-10.'
 tier: 'lab'
 featured: false
 order: 7
 periodStart: '2024-02'
-periodEnd: '2024-02'
+periodEnd: 'Present'
 publishedAt: 2024-04-06
-role: 'Co-author (UBC Sauder BAFI-508 Group 7)'
+role: 'Co-author (UBC Sauder BAFI-508 Group 7) & Live Dashboard Maintainer'
 stack:
   - 'Python'
   - 'statsmodels'
   - 'pandas'
   - 'NumPy'
   - 'SciPy'
+  - 'GitHub Actions'
+  - 'GitHub Pages'
 domains:
   - 'Quantitative Finance'
   - 'Empirical Asset Pricing'
   - 'Econometrics'
 metrics:
-  - label: 'Monthly Mean'
-    value: '0.50%'
-    context: 'Equal-weighted BAB excess return over 1,123 months (t = 4.128, p < 0.001, SD 0.039, Sharpe 0.123)'
-  - label: 'CAPM Alpha'
-    value: '0.006'
-    context: 'Single-factor OLS alpha (t = 5.160) with -0.167 market beta (t = -7.852)'
-  - label: 'FF3 Alpha'
-    value: '0.0059'
-    context: 'Fama-French 3-factor OLS alpha (0.005946, t = 5.208, p < 0.001)'
+  - label: 'Frozen BAFI-508 FF3 Alpha'
+    value: '0.0059/mo'
+    context: 'Frozen 1930-2023 CRSP replication (t = 5.208, p < 0.001, 0.50% monthly excess mean across 1,123 months)'
+  - label: 'Live AQR USA CAPM Alpha'
+    value: '+8.51%/yr'
+    context: 'Full-sample 1930-12 to 2026-10 (1,151 months, t = 7.49, 0.70 annualized Sharpe)'
+  - label: 'Post-2023 OOS (2024-2026)'
+    value: '+2.32% US / +19.98% CA'
+    context: 'Live 34-month out-of-sample window (2024-01 to 2026-10) updated monthly via GitHub Actions'
 repoUrl: 'https://github.com/ruchir321/Betting-Against-Beta'
-architectureSummary: 'Python econometric pipeline estimating 60-month rolling betas per CRSP permno (ret vs. vwretd), constructing equal-weighted 5-quintile and 2-bucket BAB portfolios, and running CAPM and Fama-French 3-factor OLS in statsmodels.'
-agentEvalNotes: 'Executed in BAFI508_Group7_BettingAgainstBeta.ipynb over 2,981,527 post-filter CRSP stock-month rows and 1,123 monthly portfolio observations (1930-06 to 2023-12).'
+demoUrl: 'https://ruchir321.github.io/Betting-Against-Beta/'
+architectureSummary: 'Dual-track asset-pricing pipeline: a frozen BAFI-508 CRSP econometric notebook (60-month rolling betas, equal-weighted quintiles, CAPM and FF3 OLS) paired with a monthly GitHub Actions refresh ingesting AQR BAB factors and Kenneth French beta quintiles into docs/data/bab-live.json for GitHub Pages.'
+agentEvalNotes: 'Frozen classroom baseline executed in BAFI508_Group7_BettingAgainstBeta.ipynb over 2,981,527 post-filter CRSP stock-month rows (1930-06 to 2023-12); live AQR and Kenneth French extension refreshes monthly through 2026-10.'
 draft: false
 ---
 
@@ -42,11 +45,14 @@ import DiagramZoom from '../../components/interactive/DiagramZoom.astro';
 
 Under standard CAPM assumptions, investors hold the tangency portfolio and scale risk with borrowed funds. Frazzini and Pedersen (2014) showed that leverage-constrained investors bid up high-beta equities, flattening the security market line so a Betting Against Beta (BAB) portfolio (long low-beta stocks, short high-beta stocks) produces positive risk-adjusted alpha.
 
-Completed as UBC Sauder BAFI-508 Group 7 (`BAFI508_Group7_BettingAgainstBeta.ipynb`), this empirical replication tests the BAB hypothesis on 2,981,527 post-filter CRSP U.S. stock-month observations and evaluates 1,123 monthly portfolio returns spanning `1930-06` to `2023-12`.
+This project maintains two strictly separated empirical tracks:
+
+1. **Frozen BAFI-508 classroom replication (`1930-06` to `2023-12`):** Completed as UBC Sauder BAFI-508 Group 7 (`BAFI508_Group7_BettingAgainstBeta.ipynb`), testing the BAB hypothesis on 2,981,527 post-filter CRSP U.S. stock-month observations across 1,123 monthly portfolio returns.
+2. **Live monthly out-of-sample monitor (`1930-12` to `2026-10`):** A monthly GitHub Actions pipeline pulls the AQR Betting Against Beta equity factors and Kenneth French beta-sorted quintile and 3-factor datasets, runs CAPM and Fama-French 3-factor OLS across full-sample and post-2023 out-of-sample windows (`2024-01` to `2026-10`), and publishes `docs/data/bab-live.json` to the [standalone Betting Against Beta dashboard](https://ruchir321.github.io/Betting-Against-Beta/).
 
 <DiagramZoom
-  title="CRSP Betting Against Beta and OLS evaluation pipeline"
-  caption="Monthly CRSP stock returns (ret vs. vwretd) and Fama-French factors flow through 60-month rolling beta estimation, equal-weighted 5-quintile and 2-bucket BAB portfolio construction, and CAPM / FF3 OLS regressions."
+  title="CRSP Betting Against Beta and live AQR / Kenneth French pipeline"
+  caption="Frozen CRSP stock returns (1930-2023) flow through 60-month rolling beta estimation, 5-quintile and 2-bucket BAB construction, and CAPM / FF3 OLS, paired with a monthly GitHub Actions refresh of AQR BAB factors and Kenneth French beta quintiles."
 >
   <BettingAgainstBetaDiagram />
 </DiagramZoom>
@@ -57,11 +63,13 @@ Completed as UBC Sauder BAFI-508 Group 7 (`BAFI508_Group7_BettingAgainstBeta.ipy
 
 The analysis pipeline runs in Python with `pandas`, `numpy`, `scipy`, and `statsmodels`:
 
-1. **Rolling beta estimation**: Compute 60-month rolling betas per CRSP `permno` using raw monthly stock returns (`ret`) against the CRSP value-weighted market return (`vwretd`) across 2,981,527 post-filter stock-month rows.
-2. **Portfolio sorting**: Construct equal-weighted 5-quintile beta portfolios (`Portfolio_1_5` through `Portfolio_5_5`) and an equal-weighted 2-bucket BAB portfolio (`bab = 2 * Portfolio_1_2 - Portfolio_2_2`) across 1,123 monthly observations (`1930-06` to `2023-12`).
-3. **Factor regressions**: Evaluate BAB monthly excess returns with CAPM single-factor and Fama-French 3-factor OLS (`Mkt-RF`, `SMB`, `HML`, `RF`) in `statsmodels` to estimate alpha and factor loadings.
+1. **Frozen CRSP rolling beta estimation (`1930-06` to `2023-12`):** Compute 60-month rolling betas per CRSP `permno` using raw monthly stock returns (`ret`) against the CRSP value-weighted market return (`vwretd`) across 2,981,527 post-filter stock-month rows.
+2. **Classroom portfolio sorting:** Construct equal-weighted 5-quintile beta portfolios (`Portfolio_1_5` through `Portfolio_5_5`) and an equal-weighted 2-bucket BAB portfolio (`bab = 2 * Portfolio_1_2 - Portfolio_2_2`) across 1,123 monthly observations.
+3. **Live AQR and Kenneth French extension (monthly GitHub Actions):** Download AQR monthly BAB factors across six regions (USA, Canada, Global, Global ex-USA, Europe, Pacific) plus Kenneth French `Portfolios_Formed_on_BETA` (760 months, `1963-07` to `2026-10`) and `F-F_Research_Data_Factors` (`1926-07` to `2026-10`), separating the post-2023 out-of-sample window (`2024-01` onward) from the frozen classroom sample.
 
 ## Empirical outcomes
+
+### Frozen BAFI-508 CRSP replication (1930-06 to 2023-12)
 
 | Model / Summary           | Headline Estimate                                       | Statistics & Factor Loadings                                       |
 | ------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------ |
@@ -69,4 +77,13 @@ The analysis pipeline runs in Python with `pandas`, `numpy`, `scipy`, and `stats
 | CAPM OLS                  | `Alpha = 0.006` (`t = 5.160`)                           | `Beta = -0.167` (`t = -7.852`)                                     |
 | Fama-French 3-Factor OLS  | `Alpha = 0.0059` (`0.005946`, `t = 5.208`, `p < 0.001`) | `Beta Mkt = -0.151`, `Beta SMB = -0.085`, `Beta HML = 0.009`       |
 
-Across the `1930-06` to `2023-12` sample, the equal-weighted 2-bucket BAB portfolio produces a `0.50%` mean monthly excess return and positive alpha under both CAPM (`0.006`) and Fama-French 3-factor (`0.0059`) regressions alongside negative market beta exposure.
+### Live AQR & Kenneth French extension (through 2026-10)
+
+| Series / Window                                 | Annualized Return / Alpha                  | Risk-Adjusted & Factor Context                                                          |
+| ----------------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------- |
+| AQR USA BAB Full Sample (`1930-12`–`2026-10`)   | `+8.51%` CAPM alpha (`+7.79%` mean)        | `1,151` months, `0.70` Sharpe, `t = 7.49`, FF3 alpha `+8.54%`, `beta = -0.085`          |
+| AQR USA Post-2023 OOS (`2024-01`–`2026-10`)     | `+2.32%` ann. return                       | `34` OOS months, `+6.62%` CAPM alpha (`t = 1.35`), `0.27` Sharpe                        |
+| AQR Canada Post-2023 OOS (`2024-01`–`2026-10`)  | `+19.98%` ann. return                      | `34` OOS months, `+16.56%` CAPM alpha (`t = 2.47`), `1.85` Sharpe                       |
+| Ken French Beta Quintiles (`1963-07`–`2026-10`) | `+2.92%` VW / `+3.73%` EW Lo-Hi CAPM alpha | `760` months; VW Lo 20 `+1.77%` alpha (`beta = 0.66`) vs Hi 20 `-1.15%` (`beta = 1.50`) |
+
+Keeping the frozen 1930-2023 classroom baseline beside the live monthly AQR and Kenneth French feeds lets readers verify the original UBC Sauder replication and track how Betting Against Beta behaves out of sample across U.S., Canadian, and global markets.

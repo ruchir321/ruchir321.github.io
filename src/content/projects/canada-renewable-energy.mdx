@@ -1,0 +1,57 @@
+---
+title: 'Canada Renewable Energy Forecasts'
+summary: 'Reproducible Python pipeline and SARIMAX(1,1,1) forecasting suite projecting 5-year Canadian electricity capacity from 10 years of IRENA data (2015–2024), capturing +169.7% solar PV growth and -62.1% coal decline.'
+tier: 'lab'
+featured: false
+order: 7
+periodStart: '2025-10'
+periodEnd: '2025-10'
+publishedAt: 2025-10-21
+role: 'Author'
+stack:
+  - 'Python'
+  - 'statsmodels'
+  - 'pandas'
+  - 'Jupyter'
+  - 'SARIMAX'
+domains:
+  - 'Energy Analytics'
+  - 'Time Series'
+  - 'Forecasting'
+  - 'Civic Open Data'
+metrics:
+  - label: 'Solar PV (2015–2024)'
+    value: '+169.7%'
+    context: 'Expanded from 2,141 MW in 2015 to 5,773.4 MW in 2024; projected to 11,602.2 MW by 2029'
+  - label: 'Renewable Capacity (2024)'
+    value: '109.5 GW'
+    context: '109,504.5 MW total renewable capacity (+15.1% from 95,160 MW in 2015)'
+  - label: 'Coal Capacity'
+    value: '-62.1%'
+    context: 'Dropped from 9,791 MW in 2015 to 3,714.0 MW in 2024; projected to 1,351.0 MW by 2029'
+repoUrl: 'https://github.com/ruchir321/clean-energy'
+architectureSummary: 'Reproducible Python ingestion and statsmodels SARIMAX(1,1,1) forecasting pipeline over IRENA Canada Electricity Statistics (16 capacity series across 2015-2024 and 15 generation series across 2015-2023).'
+draft: false
+---
+
+import RenewableEnergyLab from '../../components/interactive/RenewableEnergyLab.astro';
+
+## Dataset and capacity trends
+
+This pipeline ingests IRENA Canada Electricity Statistics (`ELEC-C_20251021-194145.csv`), covering 10-year installed capacity (`2015–2024`, 16 technology series) and 9-year electricity generation (`2015–2023`, 15 series). Over the 10-year window, wind and solar expanded rapidly while coal retired sharply and hydro remained the primary base of Canadian capacity.
+
+<RenewableEnergyLab />
+
+| Technology           | 2015 Actual (MW) | 2024 Actual (MW) | 10-Year Change | 2029 Forecast (MW) |
+| -------------------- | ---------------- | ---------------- | -------------- | ------------------ |
+| Total renewable      | `95,160.0`       | `109,504.5`      | `+15.1%`       | `115,832.9`        |
+| Renewable hydropower | `79,231.0`       | `83,498.0`       | `+5.4%`        | `83,523.6`         |
+| Onshore wind         | `11,214.0`       | `17,523.9`       | `+56.3%`       | `27,375.0`         |
+| Solar PV             | `2,141.0`        | `5,773.4`        | `+169.7%`      | `11,602.2`         |
+| Coal & peat          | `9,791.0`        | `3,714.0`        | `-62.1%`       | `1,351.0`          |
+
+## Modeling notes and limitations
+
+During environment setup, `pmdarima` failed with a NumPy binary ABI mismatch. To avoid pinning an outdated NumPy stack, the forecasting notebook switched directly to `statsmodels` `SARIMAX(1,1,1)` with `enforce_stationarity=False` across all capacity and generation series.
+
+Installed capacity series are smooth and monotonic enough that `SARIMAX(1,1,1)` produces stable 5-year projections through 2029. On the generation side, however, the 9-point annual hydro generation series exhibits non-stationary oscillation under `enforce_stationarity=False`. That instability is documented as a direct limitation of fitting an unconstrained ARMA(1,1) filter to a 9-observation annual series.

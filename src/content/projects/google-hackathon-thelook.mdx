@@ -1,0 +1,63 @@
+---
+title: 'Google Cloud Hackathon: eCommerce Operations & Forecasting'
+summary: 'UBC Sauder MBAN Google Cloud Hackathon (Team 3) analyzing 179,976 eCommerce order items across 10 US distribution hubs with BigQuery ML ARIMA_PLUS demand forecasts, Looker Studio maps, and ML.GENERATE_TEXT retention workflows.'
+tier: 'lab'
+featured: false
+order: 11
+periodStart: '2024-02'
+periodEnd: '2024-02'
+publishedAt: 2024-02-22
+role: 'Team 3 Co-author (UBC Sauder MBAN Google Cloud Hackathon)'
+stack:
+  - 'BigQuery'
+  - 'BigQuery ML'
+  - 'ARIMA_PLUS'
+  - 'Looker Studio'
+  - 'SQL'
+  - 'Vertex AI'
+domains:
+  - 'eCommerce Analytics'
+  - 'Supply Chain Analytics'
+  - 'Forecasting'
+  - 'Cloud BI'
+metrics:
+  - label: 'Order Items Analyzed'
+    value: '179,976'
+    context: 'thelook_ecommerce dataset covering 100,000 users and 29,120 products across 2,757 brands'
+  - label: 'US Distribution Hubs'
+    value: '10'
+    context: 'Load-balancing audit from Chicago (+34.9% SKUs) down to Savannah (-35.4% SKUs)'
+  - label: 'BigQuery ML'
+    value: 'ARIMA_PLUS'
+    context: 'auto_arima=true 12-month demand forecasts flagging excess inventory on top 5 trending brands'
+architectureSummary: 'End-to-end Google Cloud analytics workflow on BigQuery public dataset thelook_ecommerce combining SQL funnel diagnostics, BigQuery ML ARIMA_PLUS demand forecasting, Looker Studio origin-destination mapping, and ML.GENERATE_TEXT locale-aware customer retention emails.'
+draft: false
+---
+
+## Dataset and funnel diagnostics
+
+Built for the UBC Sauder MBAN Google Cloud Hackathon (Feb 22, 2024, Team 3) on the `thelook_ecommerce` public BigQuery dataset, this analysis covers `100,000` users, `29,120` products across `2,757` brands and `26` categories, `179,976` order items, and `10` US distribution centers.
+
+SQL funnel queries measured conversion drop-off and fulfillment friction end to end:
+
+- **Conversion funnel**: `100%` product impressions -> `63%` cart additions -> `26%` completed purchases.
+- **Order attrition**: `14.9%` of orders were cancelled and `10.1%` were returned.
+- **Fulfillment speed**: Average order processing time stood at `~72h`.
+
+## Inventory forecasting with BigQuery ML
+
+Using BigQuery ML `ARIMA_PLUS` (`auto_arima=true`), the team generated 12-month demand forecasts across the top five trending brands and compared projected unit sales against on-hand inventory. The comparison flagged substantial overstocking on high-volume labels:
+
+| Brand        | 12-Month Forecast Demand | On-Hand Inventory |
+| ------------ | ------------------------ | ----------------- |
+| Allegra K    | `6,706`                  | `10,438`          |
+| Calvin Klein | `3,070`                  | `5,455`           |
+
+## Distribution center load balancing and outreach
+
+Auditing SKU allocation across the `10` US distribution centers exposed severe regional imbalance between overutilized hubs and underutilized coastal facilities:
+
+- **Overutilized hubs**: Chicago (`+34.9%` SKUs above average), Memphis (`+33.6%`), and Houston (`+25.9%`).
+- **Underutilized hubs**: Savannah (`-35.4%` SKUs below average) and New Orleans (`-27.5%`).
+
+To turn those diagnostics into operational tools, the team delivered a Looker Studio origin-destination map tracking hub-to-customer flows alongside BigQuery ML `ML.GENERATE_TEXT` pipelines generating locale-aware retention emails for at-risk customer segments.

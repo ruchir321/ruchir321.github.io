@@ -1,15 +1,46 @@
 ---
-issueNumber: 1
-title: "Three Pulses, One Commute: Why Toronto's Surface Transit Absorbs the Wait"
-description: 'An interactive 3-track Monday to Sunday audio-visual breakdown of 189,335 TTC delay records from January 2025 through October 2026, separating zero-minute logs, trauma exclusions, and route diversions.'
+title: 'Toronto Civic Heartbeat: Three Pulses, One Commute'
+summary: 'Interactive 3-track Monday to Sunday audio-visual breakdown of 189,335 TTC delay records (2025-01 to 2026-10), separating zero-minute logs, trauma exclusions, and route diversions.'
+impact: 'Toronto riders and transit planners hear most about subway holds, yet 65.9% of TTC subway delay rows log zero minutes. This interactive Web Audio and canvas instrument folds 22 months of City of Toronto Open Data (189,335 raw rows across subways, streetcars, and buses from 2025-01 to 2026-10) into a 168-hour weekly loop, separating 53,735 zero-minute logs, 21,320 excluded trauma and emergency rows, and 10,400 route diversions from 103,880 standard operational delays totalling 1,562,087 minutes.'
+byline: 'Creator & Researcher · Interactive Web Audio instrument and open-data pipeline'
+tier: 'flagship'
+featured: false
+order: 5
+category: 'Civic & Data'
+periodStart: '2026-12'
+periodEnd: '2026-12'
 publishedAt: 2026-12-12
+role: 'Creator & Data Journalist'
+stack:
+  - 'TypeScript'
+  - 'Web Audio API'
+  - 'HTML5 Canvas'
+  - 'Python'
+  - 'CKAN Open Data'
+  - 'Astro'
+domains:
+  - 'Civic Open Data'
+  - 'Transit Analytics'
+  - 'Data Sonification'
+metrics:
+  - label: 'TTC Delay Records'
+    value: '189,335'
+    context: 'Raw subway, streetcar, and bus rows filtered to 103,880 standard operational delays'
+  - label: 'Web Audio Tracks'
+    value: '3'
+    context: 'Deterministic browser-synthesized Subway, Streetcar, and Bus 168-hour weekly tracks'
+  - label: 'Coverage'
+    value: '22 months'
+    context: '2025-01 to 2026-10 (zero extrapolation; paired with GTFS schedule scale context)'
+architectureSummary: 'Reproducible Python pipeline ingesting 7 City of Toronto Open Data CKAN resources (TTC subway, streetcar, and bus delay CSVs plus GTFS schedule) into a static JSON payload driving a muted-by-default Web Audio API and Canvas 168-hour polyrhythm instrument.'
 draft: false
-tags: ['ttc', 'toronto', 'transit', 'open-data', 'sonification']
-readingTime: '6 min read'
-dataWindow: '2025-01-01 to 2026-10-31 (22 months)'
-dataJsonUrl: '/data/civic-heartbeat/issue-01-ttc.json'
-instrument: 'ttc-heartbeat'
 ---
+
+import CivicHeartbeatPlayer from '../../components/interactive/CivicHeartbeatPlayer.astro';
+
+<div id="heartbeat-lab">
+  <CivicHeartbeatPlayer dataUrl="/data/civic-heartbeat/issue-01-ttc.json" />
+</div>
 
 ## Opening signal
 

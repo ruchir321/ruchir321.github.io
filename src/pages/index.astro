@@ -3,27 +3,24 @@ import { getCollection } from 'astro:content';
 import ChapterPill from '../components/interactive/ChapterPill.astro';
 import HeroSpecimenDeck from '../components/interactive/HeroSpecimenDeck.astro';
 import Button from '../components/primitives/Button.astro';
-import EditorialRow from '../components/primitives/EditorialRow.astro';
-import ProjectSpecimenCard from '../components/primitives/ProjectSpecimenCard.astro';
-import SectionHeader from '../components/primitives/SectionHeader.astro';
-import { HOME_BACKGROUND, HOME_CTA, HOME_HERO, HOME_SELECTED_WORK } from '../data/home';
+import { HOME_HERO } from '../data/home';
 import { RESUME } from '../data/resume';
 import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { buildHomeWritingStrip } from '../utils/specimen-svgs';
 import { formatWritingDate } from '../utils/writing';
 
 const allProjects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
   (a, b) => a.data.order - b.data.order,
 );
-const featuredProjects = allProjects.filter((project) => project.data.featured).slice(0, 3);
 
 const latestWriting = (await getCollection('writing', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
 )[0];
 
-const latestCivic = (await getCollection('civicHeartbeat', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
-)[0];
+const writingTitleParts = latestWriting?.data.title.split(': ') ?? [];
+const writingTitleLead = writingTitleParts[0] ?? '';
+const writingTitleSub = writingTitleParts.length > 1 ? writingTitleParts.slice(1).join(': ') : null;
 
 const linkedInProfile = RESUME.basics.profiles.find((p) => p.network === 'LinkedIn');
 const githubUrl =
@@ -77,7 +74,7 @@ const homeChapters = [
   { id: 'hero', label: 'Intro' },
   { id: 'selected-work', label: 'Selected work' },
   { id: 'background', label: 'Background' },
-  { id: 'dispatches', label: 'Dispatches' },
+  { id: 'dispatches', label: 'Field notes' },
   { id: 'contact', label: 'Contact' },
 ];
 ---
@@ -237,232 +234,746 @@ const homeChapters = [
     <HeroSpecimenDeck />
   </section>
 
-  {/* 01 Selected Work: 3-column specimen card grid */}
-  <section
-    id="selected-work"
-    class="scroll-reveal mt-16 scroll-mt-24 space-y-6 border-t-2 border-rule-strong pt-7 sm:mt-20"
-    aria-labelledby="selected-work-heading"
-  >
-    <SectionHeader
-      id="selected-work-heading"
-      eyebrow={HOME_SELECTED_WORK.eyebrow}
-      title={HOME_SELECTED_WORK.title}
-      description={HOME_SELECTED_WORK.intro}
-      actionLabel={`All ${allProjects.length} projects`}
-      actionHref="/projects/"
-    />
+  {/* Below-the-Fold Tactile Editorial Specimen Sections */}
+  <div class="bf-home mt-16 mb-8 sm:mt-20">
+    <svg class="bf-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <symbol id="bf-arrow" viewBox="0 0 24 24">
+          <path d="M3 12h18m-7-7 7 7-7 7"></path>
+        </symbol>
+        <symbol id="bf-out" viewBox="0 0 24 24">
+          <path d="M5 19 19 5M6 5h13v13"></path>
+        </symbol>
+        <symbol id="bf-layer" viewBox="0 0 24 24">
+          <path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"></path>
+        </symbol>
+        <symbol id="bf-lab" viewBox="0 0 24 24">
+          <path d="M8 3h8m-6 0v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8"></path>
+          <path d="M11 17h.5"></path>
+        </symbol>
+        <symbol id="bf-cap" viewBox="0 0 24 24">
+          <path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"></path>
+        </symbol>
+        <symbol id="bf-page" viewBox="0 0 24 24">
+          <path d="M5 2h10l4 4v16H5zM14 2v5h5M9 11h6m-6 4h6m-6 4h3"></path>
+        </symbol>
+        <symbol id="bf-mail" viewBox="0 0 24 24">
+          <rect x="2" y="4.5" width="20" height="15" rx="2"></rect>
+          <path d="m3 6 9 7 9-7"></path>
+        </symbol>
+      </defs>
+    </svg>
 
-    <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
-      {featuredProjects.map((project, idx) => (
-        <ProjectSpecimenCard
-          project={project}
-          figureNumber={`FIG. 0${idx + 1}`}
-          headingLevel="h3"
-          showStack={false}
-          showLabLink={true}
-        />
-      ))}
-    </div>
-  </section>
+    {/* 01 Selected Work */}
+    <section id="selected-work" class="scroll-reveal" aria-labelledby="selected-work-heading">
+      <header class="bf-head">
+        <h2 class="bf-kicker" id="selected-work-heading">
+          <span>01 &middot;</span> Selected work
+        </h2>
+        <span class="bf-scale" aria-hidden="true"></span>
+        <a class="bf-action" href="/projects/">
+          All {allProjects.length} projects
+          <svg class="bf-icon" aria-hidden="true">
+            <use href="#bf-arrow"></use>
+          </svg>
+        </a>
+      </header>
 
-  {/* 02 Experience & Education */}
-  <section
-    id="background"
-    class="scroll-reveal mt-16 scroll-mt-24 space-y-6 border-t-2 border-rule-strong pt-7 sm:mt-20"
-    aria-labelledby="background-heading"
-  >
-    <SectionHeader
-      id="background-heading"
-      eyebrow={HOME_BACKGROUND.eyebrow}
-      title={HOME_BACKGROUND.title}
-      description={HOME_BACKGROUND.intro}
-      actionLabel="Full resume"
-      actionHref="/resume/"
-    />
-
-    <div class="space-y-8">
-      <div class="space-y-2">
-        <h3 class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink-muted">
-          Experience
-        </h3>
-        <ul
-          aria-label="Work experience"
-          class="m-0 list-none border-t-2 border-rule-strong border-b border-b-rule-hairline p-0"
+      <article class="bf-plate bf-flagship">
+        <figure
+          class="bf-well"
+          aria-label="Four layers of the platform, from core contracts through intake and agents to human review"
         >
-          {HOME_BACKGROUND.experience.map((item) => (
-            <EditorialRow
-              dense={true}
-              title={`${item.role}, ${item.organization}`}
-              titleAs="h4"
-              description={item.summary}
-              trailing={item.location}
+          <span class="bf-figure">Fig. 01</span>
+          <svg class="bf-art" viewBox="0 0 480 342" aria-hidden="true">
+            <defs>
+              <linearGradient id="bf-board" x1="0%" y1="0%" x2="98%" y2="80%">
+                <stop class="bf-light-stop" stop-opacity=".54"></stop>
+                <stop offset=".52" class="bf-face-stop"></stop>
+                <stop offset="1" class="bf-dark-stop" stop-opacity=".78"></stop>
+              </linearGradient>
+              <linearGradient id="bf-core" x2="25%" y2="100%">
+                <stop class="bf-light-stop"></stop>
+                <stop offset="1" class="bf-dark-stop"></stop>
+              </linearGradient>
+              <pattern id="bf-matrix" width="24" height="12" patternUnits="userSpaceOnUse">
+                <path
+                  class="bf-wire"
+                  opacity=".24"
+                  d="M0 0 24 12M0 12 24 0"
+                  stroke-width=".7"
+                ></path>
+              </pattern>
+              <g id="bf-slab">
+                <path
+                  class="bf-side bf-wire"
+                  d="M-148 0v10q0 3 6 6L-7 82q7 3 14 0l135-66q6-3 6-6V0Z"
+                ></path>
+                <path class="bf-bevel" d="M0 72v11q4 0 7-1l135-66q5-3 5-6V0Z"></path>
+                <path
+                  class="bf-wash"
+                  d="M-144-4-8-71q8-4 16 0L144-4q9 4 0 8L8 71q-8 4-16 0L-144 4q-9-4 0-8Z"
+                ></path>
+                <path
+                  class="bf-wire"
+                  fill="url(#bf-board)"
+                  d="M-144-4-8-71q8-4 16 0L144-4q9 4 0 8L8 71q-8 4-16 0L-144 4q-9-4 0-8Z"
+                ></path>
+                <path fill="url(#bf-matrix)" d="M-140 0 0-70 140 0 0 70Z"></path>
+                <path class="bf-trace" opacity=".7" d="M-132 0 0-65 132 0 0 65Z"></path>
+                <path class="bf-trace" stroke-dasharray="2 5" d="m-123 21 52 26"></path>
+                <path class="bf-side" d="m18 66 40-20v5L18 71Z"></path>
+                <path class="bf-trace" d="M-46 59l9 4.5m5 2.5 9 4.5"></path>
+                <ellipse class="bf-signal" cx="-16" cy="74" rx="2" ry="2.5"></ellipse>
+                <g class="bf-paper bf-wire">
+                  <ellipse cx="-119" rx="5" ry="2.5"></ellipse>
+                  <ellipse cx="119" rx="5" ry="2.5"></ellipse>
+                  <ellipse cy="58" rx="5" ry="2.5"></ellipse>
+                  <ellipse cy="-58" rx="5" ry="2.5"></ellipse>
+                </g>
+              </g>
+              <g id="bf-pinbank" class="bf-trace">
+                <path d="m-45 13-14 7m20-4-14 7m20-4-14 7m20-4-14 7m20-4-14 7m20-4-14 7m20-4-14 7"></path>
+              </g>
+              <g id="bf-ports" class="bf-wire">
+                <path d="M-32-14-70-33H-92M-42-9-72-24H-101M-49-4-61-10H-95L-111-2M-52 2H-87L-103 10M-47 10H-70L-93 21M-27 21-50 33H-68M-15 23-44 38V47M-4 22-25 33V46"></path>
+                <g class="bf-paper">
+                  <ellipse cx="-92" cy="-33" rx="3" ry="2"></ellipse>
+                  <ellipse cx="-101" cy="-24" rx="3" ry="2"></ellipse>
+                  <ellipse cx="-111" cy="-2" rx="3" ry="2"></ellipse>
+                  <ellipse cx="-103" cy="10" rx="3" ry="2"></ellipse>
+                  <ellipse cx="-93" cy="21" rx="3" ry="2"></ellipse>
+                  <ellipse cx="-68" cy="33" rx="3" ry="2"></ellipse>
+                  <ellipse cx="-44" cy="47" rx="3" ry="2"></ellipse>
+                  <ellipse cx="-25" cy="46" rx="3" ry="2"></ellipse>
+                </g>
+              </g>
+              <g id="bf-callout">
+                <path class="bf-wire" d="M0 0h25l21-21h29"></path>
+                <circle class="bf-paper bf-wire" r="3.2"></circle>
+                <circle cx="75" cy="-21" r="2.5" class="bf-fill"></circle>
+              </g>
+            </defs>
+            <path
+              class="bf-guide"
+              d="M8 85 195 178 356 98M13 249l175 87 175-87M188 3v330M40 64v211M336 64v211M11 100l177-89 167 84M16 234l172-86 168 84"
+            ></path>
+            <path
+              class="bf-fine"
+              d="M19 93v153M14 93h10m-10 51h10m-10 51h10m-10 51h10"
+              opacity=".7"
+            ></path>
+            <g transform="translate(188 93)">
+              <path class="bf-solid" opacity=".22" d="M-148 176 0 103 148 176 0 249Z"></path>
+              <use href="#bf-slab" y="153"></use>
+              <use href="#bf-slab" y="102"></use>
+              <use href="#bf-slab" y="51"></use>
+              <use href="#bf-slab"></use>
+              <use href="#bf-ports"></use>
+              <use href="#bf-ports" transform="scale(-1 1)"></use>
+              <path
+                class="bf-trace"
+                d="M-26-13v-7l-20-10v-8m33 21v-13l-15-8v-9m28 27v-29m13 32v-13l15-8v-9m-2 34v-7l20-10v-8"
+              ></path>
+              <use href="#bf-pinbank"></use>
+              <use href="#bf-pinbank" transform="scale(-1 1)"></use>
+              <path class="bf-side bf-wire" d="M-58-8v14L0 35 58 6V-8Z"></path>
+              <path class="bf-wire" fill="url(#bf-core)" d="M-58-8 0-37 58-8 0 21Z"></path>
+              <path class="bf-snow" opacity=".65" d="M-49-8 0-32 49-8 0 16Z"></path>
+              <g class="bf-snow" stroke-width="2">
+                <path d="M-22-7 0-18 22-7 0 4ZM-22-7H22M0-18V4"></path>
+                <g class="bf-solid">
+                  <ellipse cx="-22" cy="-7" rx="5" ry="3"></ellipse>
+                  <ellipse cx="22" cy="-7" rx="5" ry="3"></ellipse>
+                  <ellipse cy="-18" rx="5" ry="3"></ellipse>
+                  <ellipse cy="4" rx="5" ry="3"></ellipse>
+                  <ellipse cy="-7" rx="6" ry="4"></ellipse>
+                </g>
+              </g>
+              <path class="bf-trace" stroke-dasharray="2 4" d="M-46 6-5 26M46 6 5 26"></path>
+              <path class="bf-guide" d="M-119 0v166M119 0v166M0 84v155"></path>
+            </g>
+            <g transform="translate(293 119)">
+              <use href="#bf-callout"></use>
+              <use href="#bf-callout" y="51"></use>
+              <use href="#bf-callout" y="102"></use>
+              <use href="#bf-callout" y="153"></use>
+              <text x="84" y="-23" class="bf-legend">
+                L4
+              </text>
+              <text x="84" y="-7">
+                Review
+              </text>
+              <text x="84" y="28" class="bf-legend">
+                L3
+              </text>
+              <text x="84" y="44">
+                Agents
+              </text>
+              <text x="84" y="79" class="bf-legend">
+                L2
+              </text>
+              <text x="84" y="95">
+                Intake
+              </text>
+              <text x="84" y="130" class="bf-legend">
+                L1
+              </text>
+              <text x="84" y="146">
+                Contracts
+              </text>
+            </g>
+          </svg>
+          <span class="bf-figure bf-corner">Package DAG</span>
+        </figure>
+        <div class="bf-details">
+          <p class="bf-meta">
+            <svg class="bf-icon" aria-hidden="true">
+              <use href="#bf-layer"></use>
+            </svg>{' '}
+            Specimen &middot; Flagship-01
+          </p>
+          <h3 class="bf-title" data-vt-title="agentic-job-search-platform">
+            <a href="/projects/agentic-job-search-platform/">
+              Agentic Job-Search &amp; Resume Platform
+            </a>
+          </h3>
+          <ul class="bf-metrics" aria-label="Platform metrics">
+            <li>
+              <strong data-vt-metric="agentic-job-search-platform">
+                9,400+{' '}
+                <svg class="bf-icon" aria-hidden="true">
+                  <use href="#bf-arrow"></use>
+                </svg>
+                860+
+              </strong>
+              Postings to roles
+            </li>
+            <li>
+              <strong>18</strong>packages
+            </li>
+            <li>
+              <strong>2,000+</strong>evals
+            </li>
+          </ul>
+          <p class="bf-copy">
+            Agents screen job postings and draft resume edits from verified records. I review
+            uncertain matches in Telegram.
+          </p>
+          <p class="bf-stack" aria-label="Technology stack">
+            <span>Python</span>
+            <span>FastAPI</span>
+            <span>Pydantic</span>
+            <span>SQLite</span>
+            <span>Docker</span>
+          </p>
+          <footer class="bf-row bf-footer">
+            <a
+              class="bf-action"
+              aria-label="Case study for the job-search platform"
+              href="/projects/agentic-job-search-platform/"
             >
-              <Fragment slot="meta">{item.period}</Fragment>
-            </EditorialRow>
-          ))}
-        </ul>
-      </div>
-
-      <div class="space-y-2">
-        <h3 class="font-mono text-xs font-medium uppercase tracking-[0.12em] text-ink-muted">
-          Education
-        </h3>
-        <ul
-          aria-label="Education"
-          class="m-0 list-none border-t border-rule-strong border-b-2 border-b-rule-strong p-0"
-        >
-          {HOME_BACKGROUND.education.map((item) => (
-            <EditorialRow
-              dense={true}
-              title={item.degree}
-              titleAs="h4"
-              subtitle={`${item.institution} · GPA ${item.gpa}`}
-              description={item.summary}
-              trailing={item.location}
+              Case study
+              <svg class="bf-icon" aria-hidden="true">
+                <use href="#bf-arrow"></use>
+              </svg>
+            </a>
+            <a
+              class="bf-button bf-lab"
+              aria-label="Live Lab for the job-search platform"
+              href="/projects/agentic-job-search-platform/#lab"
             >
-              <Fragment slot="meta">{item.period}</Fragment>
-            </EditorialRow>
-          ))}
-        </ul>
+              <svg class="bf-icon" aria-hidden="true">
+                <use href="#bf-lab"></use>
+              </svg>{' '}
+              Live Lab
+            </a>
+          </footer>
+        </div>
+      </article>
+
+      <div class="bf-pair">
+        <article class="bf-plate bf-project">
+          <header class="bf-row">
+            <p class="bf-meta">
+              <svg class="bf-icon" aria-hidden="true">
+                <use href="#bf-layer"></use>
+              </svg>{' '}
+              Specimen &middot; 02
+            </p>
+            <span class="bf-tag bf-muted">Open data</span>
+          </header>
+          <figure
+            class="bf-well"
+            aria-label="A terminal connects to civic datasets through the MCP server"
+          >
+            <span class="bf-figure">Fig. 02</span>
+            <svg class="bf-art" viewBox="0 0 460 180" aria-hidden="true">
+              <defs>
+                <linearGradient id="bf-cylinder">
+                  <stop class="bf-dark-stop"></stop>
+                  <stop offset=".45" class="bf-light-stop"></stop>
+                  <stop offset="1" class="bf-dark-stop"></stop>
+                </linearGradient>
+                <g id="bf-disk" class="bf-wire">
+                  <path fill="url(#bf-cylinder)" d="M-36-6v19a36 12 0 0 0 72 0V-6Z"></path>
+                  <ellipse class="bf-wash" cy="-6" rx="36" ry="12"></ellipse>
+                  <ellipse class="bf-bevel" cy="-6" rx="28" ry="8"></ellipse>
+                  <path class="bf-snow" d="M-26 14l7 2M-14 17l4 .6"></path>
+                  <circle class="bf-signal" stroke="none" cx="23" cy="15" r="2.4"></circle>
+                </g>
+                <g id="bf-rack" class="bf-wire">
+                  <path class="bf-side" d="M-46 0 0 20 46 0v12L0 32-46 12Z"></path>
+                  <path class="bf-bevel" d="M0 20 46 0v12L0 32Z"></path>
+                  <path class="bf-wash" d="M-46 0 0-20 46 0 0 20Z"></path>
+                  <path class="bf-trace" d="m-39 8 15 6.5"></path>
+                  <circle class="bf-signal" stroke="none" cx="-10" cy="21" r="2.3"></circle>
+                  <path class="bf-fine" stroke-dasharray="1 3" d="m9 22 30-13"></path>
+                </g>
+              </defs>
+              <path
+                class="bf-guide"
+                d="M29 123H423M100 32v122M230 10v158M359 30v127M30 64h400M30 94h400"
+              ></path>
+              <path
+                class="bf-wire"
+                d="M130 91h50l29 15M132 77h34l29-29h34M132 105h30l31 31h38M265 48h17l29 29h25M265 136h18l31-31h22M255 103l27-12h57"
+              ></path>
+              <g class="bf-fill">
+                <circle cx="162" cy="77" r="3"></circle>
+                <circle cx="179" cy="122" r="3"></circle>
+                <circle cx="299" cy="65" r="3"></circle>
+                <circle cx="300" cy="119" r="3"></circle>
+              </g>
+              <g class="bf-paper bf-wire">
+                <circle cx="154" cy="91" r="3.5"></circle>
+                <circle cx="307" cy="91" r="3.5"></circle>
+              </g>
+              <g transform="translate(230 45)">
+                <use href="#bf-rack" y="64"></use>
+                <use href="#bf-rack" y="44"></use>
+                <use href="#bf-rack" y="24"></use>
+                <use href="#bf-rack" y="4"></use>
+                <g class="bf-fill" transform="translate(0 4) scale(1 .46) rotate(45)">
+                  <rect x="-17" y="-17" width="14" height="14" rx="2"></rect>
+                  <rect x="3" y="-17" width="14" height="14" rx="2"></rect>
+                  <rect x="-17" y="3" width="14" height="14" rx="2"></rect>
+                  <rect x="3" y="3" width="14" height="14" rx="2"></rect>
+                </g>
+              </g>
+              <g class="bf-wire" transform="translate(51 58)">
+                <rect class="bf-side" x="4" y="5" width="88" height="64" rx="6"></rect>
+                <rect class="bf-paper" width="88" height="64" rx="6"></rect>
+                <path d="M0 15H88"></path>
+                <g class="bf-fill" stroke="none">
+                  <circle cx="9" cy="8" r="2"></circle>
+                  <circle cx="16" cy="8" r="2"></circle>
+                  <circle cx="23" cy="8" r="2"></circle>
+                </g>
+                <path d="m24 29 12 10-12 10m20 0h17" stroke-width="3"></path>
+              </g>
+              <g transform="translate(363 66)">
+                <use href="#bf-disk" y="42"></use>
+                <use href="#bf-disk" y="21"></use>
+                <use href="#bf-disk"></use>
+              </g>
+              <path class="bf-fine" d="M49 141h92m174 0h92M47 138v6m96-6v6m172-6v6m92-6v6"></path>
+              <g text-anchor="middle">
+                <text x="95" y="157">
+                  Query
+                </text>
+                <text class="bf-legend" x="230" y="157">
+                  MCP
+                </text>
+                <text x="362" y="157">
+                  CKAN
+                </text>
+              </g>
+            </svg>
+          </figure>
+          <h3 class="bf-title" data-vt-title="ckan-mcp-server">
+            <a href="/projects/ckan-mcp-server/">CKAN MCP Server</a>
+          </h3>
+          <p class="bf-kpi">
+            <strong data-vt-metric="ckan-mcp-server">8</strong>
+            <span class="bf-tag bf-muted">Read-only tools</span>
+          </p>
+          <p class="bf-copy">
+            Ask questions about city data in plain language and search source PDFs. Honorable
+            Mention at the Toronto Open Data Awards.
+          </p>
+          <footer class="bf-row bf-footer">
+            <a
+              class="bf-action"
+              aria-label="Case study for CKAN MCP Server"
+              href="/projects/ckan-mcp-server/"
+            >
+              Case study
+              <svg class="bf-icon" aria-hidden="true">
+                <use href="#bf-arrow"></use>
+              </svg>
+            </a>
+            <a
+              class="bf-button bf-lab"
+              aria-label="Live Lab for CKAN MCP Server"
+              href="/projects/ckan-mcp-server/#ckan-lab"
+            >
+              <svg class="bf-icon" aria-hidden="true">
+                <use href="#bf-lab"></use>
+              </svg>{' '}
+              Live Lab
+            </a>
+          </footer>
+        </article>
+
+        <article class="bf-plate bf-project">
+          <header class="bf-row">
+            <p class="bf-meta">
+              <svg class="bf-icon" aria-hidden="true">
+                <use href="#bf-layer"></use>
+              </svg>{' '}
+              Specimen &middot; 03
+            </p>
+            <span class="bf-tag bf-muted">Geospatial</span>
+          </header>
+          <figure
+            class="bf-well"
+            aria-label="A bicycle and a schematic route along Toronto's waterfront"
+          >
+            <span class="bf-figure">Fig. 03</span>
+            <svg class="bf-art" viewBox="0 0 460 180" aria-hidden="true">
+              <defs>
+                <pattern id="bf-windows" width="7" height="8" patternUnits="userSpaceOnUse">
+                  <path class="bf-wire" opacity=".6" d="M2 2v2"></path>
+                </pattern>
+                <g id="bf-wheel">
+                  <circle class="bf-paper bf-wire" r="25" stroke-width="2"></circle>
+                  <circle class="bf-fine" r="21.5"></circle>
+                  <path
+                    class="bf-fine"
+                    opacity=".7"
+                    d="M-21 0h42M0-21v42M-15-15l30 30M-15 15l30-30M-8-20 8 20M-20-8 20 8M-20 8 20-8M-8 20 8-20"
+                  ></path>
+                  <circle class="bf-fill" r="3"></circle>
+                </g>
+              </defs>
+              <path
+                class="bf-guide"
+                d="M18 114H441M18 72H441M102 29v119M206 15v147M376 39v107"
+              ></path>
+              <g class="bf-wire">
+                <path
+                  class="bf-wash"
+                  d="M23 117v-15h16V86h14v16h9V79h14v19h11V62h15V50h15v31h12V70h12v33h13V91h14v28M227 119V77h10V58h15v26h11V48h16v39h7V59h17v29h16V72h11v29h15v17M365 116V86h15v15h7V79h9V69h15v34h19v13"
+                ></path>
+                <path
+                  fill="url(#bf-windows)"
+                  d="M87 116V62h15V50h15v66ZM237 114V58h15v56ZM263 115V48h16v67ZM286 116V59h17v57ZM396 114V69h15v45Z"
+                ></path>
+                <path class="bf-bevel" d="m182 117 17-55 3-24h7l4 25 15 54Z"></path>
+                <path class="bf-paper" d="M202 117l3-55h2l3 55Z"></path>
+                <path class="bf-side" d="M191 51h29l-7 11h-14Z"></path>
+                <path class="bf-wash" d="m190 51 3-6 12-2 13 2 3 6Z"></path>
+                <path d="M205.5 43V9m-2 29V25h4v13M193 55h24"></path>
+                <path
+                  class="bf-paper"
+                  d="M124 117a40 24 0 1 1 80 0ZM131 117q34-41 66 0M164 93v24"
+                ></path>
+                <path
+                  class="bf-wash"
+                  d="M22 117h416l-29 13h-44l-28-5-46 6H172l-30 5-58-1-24-8Z"
+                ></path>
+                <path
+                  opacity=".6"
+                  d="M138 147h73m-17 7h48m-3-12h40m-10 7h49m27-10h35M92 143h28m210 9h10"
+                ></path>
+              </g>
+              <path
+                class="bf-trace"
+                stroke-width="2.5"
+                d="m48 84 19-17h34l32 27h28l17 14h48l38-35h43l23-19h47l23-22"
+              ></path>
+              <g class="bf-paper bf-wire">
+                <circle cx="48" cy="84" r="4"></circle>
+                <circle cx="101" cy="67" r="4"></circle>
+                <circle cx="161" cy="94" r="4"></circle>
+                <circle cx="264" cy="73" r="4"></circle>
+                <circle cx="330" cy="54" r="4"></circle>
+              </g>
+              <path class="bf-fill" d="M400 44q-13-15-13-22a13 13 0 0 1 26 0q0 7-13 22Z"></path>
+              <circle class="bf-paper" cx="400" cy="22" r="5"></circle>
+              <g transform="translate(283 116)">
+                <use href="#bf-wheel"></use>
+                <use href="#bf-wheel" x="77"></use>
+                <path
+                  class="bf-paper bf-outline"
+                  stroke-width="6"
+                  d="M0 0h35l26-34H23ZM35 0 17-47M77 0 57-46h13M9-47h17"
+                ></path>
+                <path
+                  class="bf-wire"
+                  d="M0 0h35l26-34H23ZM35 0 17-47M77 0 57-46h13M9-47h17"
+                  stroke-width="3.5"
+                ></path>
+                <circle class="bf-wash bf-wire" cx="35" r="6"></circle>
+                <path class="bf-trace" d="m35 0 6 9h6"></path>
+              </g>
+            </svg>
+          </figure>
+          <h3 class="bf-title" data-vt-title="world-bicycle-day">
+            <a href="/projects/world-bicycle-day/">Toronto on Two Wheels</a>
+          </h3>
+          <p class="bf-kpi">
+            <strong data-vt-metric="world-bicycle-day">39,969</strong>
+            <span class="bf-tag bf-muted">Theft records</span>
+          </p>
+          <p class="bf-copy">
+            Explore Toronto bike thefts alongside 17,137 parking assets and live Bike Share
+            stations. See the ridership forecast through 2028.
+          </p>
+          <footer class="bf-row bf-footer">
+            <a
+              class="bf-action"
+              aria-label="Case study for Toronto on Two Wheels"
+              href="/projects/world-bicycle-day/"
+            >
+              Case study
+              <svg class="bf-icon" aria-hidden="true">
+                <use href="#bf-arrow"></use>
+              </svg>
+            </a>
+            <a
+              class="bf-button bf-lab"
+              aria-label="Live Lab for Toronto on Two Wheels"
+              href="/projects/world-bicycle-day/#cycling-lab"
+            >
+              <svg class="bf-icon" aria-hidden="true">
+                <use href="#bf-lab"></use>
+              </svg>{' '}
+              Live Lab
+            </a>
+          </footer>
+        </article>
       </div>
-    </div>
-  </section>
+    </section>
 
-  {/* 03 Dispatches: Recent Writing & Civic Heartbeat */}
-  {(latestWriting || latestCivic) && (
-    <section
-      id="dispatches"
-      class="scroll-reveal mt-16 scroll-mt-24 space-y-6 border-t-2 border-rule-strong pt-7 sm:mt-20"
-      aria-labelledby="dispatches-heading"
-    >
-      <SectionHeader
-        id="dispatches-heading"
-        eyebrow="03 · Dispatches"
-        title="Recent writing and civic data"
-        description="Engineering field notes and reproducible Toronto open-data journalism."
-      />
+    {/* 02 Experience & Education */}
+    <section id="background" class="scroll-reveal" aria-labelledby="background-heading">
+      <header class="bf-head">
+        <h2 class="bf-kicker" id="background-heading">
+          <span>02 &middot;</span> How I got here
+        </h2>
+        <span class="bf-scale" aria-hidden="true"></span>
+        <a class="bf-action" href="/resume/">
+          Full resume
+          <svg class="bf-icon" aria-hidden="true">
+            <use href="#bf-arrow"></use>
+          </svg>
+        </a>
+      </header>
+      <ol class="bf-track" aria-label="Experience, most recent first">
+        <li class="bf-plate bf-job">
+          <div>
+            <h3>
+              <span class="bf-blue">CIBC</span> &middot; Data Science
+            </h3>
+            <p class="bf-date">Sep 2024 to Dec 2024 &middot; Toronto, ON</p>
+            <p class="bf-copy">
+              I built credit acquisition and retention models and used SHAP to explain which factors
+              drove each prediction.
+            </p>
+          </div>
+          <ul class="bf-telemetry" aria-label="CIBC metrics">
+            <li>
+              <strong>14M</strong>records
+            </li>
+            <li>
+              <strong>250+</strong>features
+            </li>
+            <li>
+              <strong>SHAP</strong>explanations
+            </li>
+          </ul>
+        </li>
+        <li class="bf-plate bf-job">
+          <div>
+            <h3>
+              <span class="bf-blue">Accenture</span> &middot; Production ML Engineering
+            </h3>
+            <p class="bf-date">Jul 2021 to Jul 2023 &middot; Bengaluru, India</p>
+            <p class="bf-copy">
+              I used spaCy and BERT to improve sensitive data detection, cut AWS costs, and helped
+              an eight-person team ship faster.
+            </p>
+          </div>
+          <ul class="bf-telemetry" aria-label="Accenture metrics">
+            <li>
+              <strong>+60%</strong>NLP accuracy
+            </li>
+            <li>
+              <strong>
+                ~$3K<small>/mo</small>
+              </strong>
+              AWS savings
+            </li>
+            <li>
+              <strong>+50%</strong>velocity
+            </li>
+          </ul>
+        </li>
+      </ol>
+      <div class="bf-degrees" role="group" aria-label="Education">
+        <article class="bf-plate bf-credential">
+          <div class="bf-row">
+            <p class="bf-meta">
+              <svg class="bf-icon" aria-hidden="true">
+                <use href="#bf-cap"></use>
+              </svg>{' '}
+              MBAN &middot; 2024
+            </p>
+            <span class="bf-stamp">GPA 3.8/4.0</span>
+          </div>
+          <h3 class="bf-title">UBC Sauder School of Business</h3>
+          <p class="bf-copy">Master of Business Analytics</p>
+        </article>
+        <article class="bf-plate bf-credential">
+          <div class="bf-row">
+            <p class="bf-meta">
+              <svg class="bf-icon" aria-hidden="true">
+                <use href="#bf-cap"></use>
+              </svg>{' '}
+              BTech &middot; 2021
+            </p>
+            <span class="bf-stamp">GPA 8.45/10</span>
+          </div>
+          <h3 class="bf-title">University of Mumbai</h3>
+          <p class="bf-copy">BTech Electronics &amp; Telecom</p>
+        </article>
+      </div>
+    </section>
 
-      <div class="grid grid-cols-1 gap-8 border-y border-rule-hairline py-6 md:grid-cols-2 md:gap-12">
-        {latestWriting && (
-          <article class="flex min-w-0 flex-col">
-            <div class="flex items-center justify-between gap-3 font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
-              <span>Writing</span>
+    {/* 03 Field Notes */}
+    {latestWriting && (
+      <section id="dispatches" class="scroll-reveal" aria-labelledby="dispatches-heading">
+        <header class="bf-head">
+          <h2 class="bf-kicker" id="dispatches-heading">
+            <span>03 &middot;</span> Field notes
+          </h2>
+          <span class="bf-scale" aria-hidden="true"></span>
+          <a class="bf-action" href="/writing/">
+            All writing
+            <svg class="bf-icon" aria-hidden="true">
+              <use href="#bf-arrow"></use>
+            </svg>
+          </a>
+        </header>
+        <article class="bf-plate bf-note">
+          <header class="bf-row">
+            <p class="bf-meta">
+              <svg class="bf-icon" aria-hidden="true">
+                <use href="#bf-page"></use>
+              </svg>{' '}
+              Field note &middot;{' '}
               <time datetime={latestWriting.data.publishedAt.toISOString()}>
                 {formatWritingDate(latestWriting.data.publishedAt)}
               </time>
-            </div>
-            <h3 class="mt-3 max-w-[28ch] font-display text-2xl leading-snug font-medium tracking-[-0.02em] text-ink-primary">
-              <a
-                href={`/writing/${latestWriting.id}/`}
-                class="transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary"
-              >
-                {latestWriting.data.title}
-              </a>
-            </h3>
-            <p class="mt-2.5 text-sm leading-relaxed text-ink-secondary">
-              {latestWriting.data.description}
             </p>
-            <a
-              href={`/writing/${latestWriting.id}/`}
-              class="mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-deep hover:underline hover:underline-offset-4 lg:min-h-8"
-            >
-              <span>Read essay</span>
-              <span aria-hidden="true">&rarr;</span>
+            <span class="bf-tag bf-muted">{latestWriting.data.readingTime ?? '11 min read'}</span>
+          </header>
+          <h3 class="bf-title">
+            <a href={`/writing/${latestWriting.id}/`}>
+              {writingTitleSub ? (
+                <>
+                  {writingTitleLead}: <span>{writingTitleSub}</span>
+                </>
+              ) : (
+                latestWriting.data.title
+              )}
             </a>
-          </article>
-        )}
+          </h3>
+          <figure
+            class="bf-well bf-strip"
+            aria-label="AST import analysis collapsed nine proposed lanes into four disjoint lanes across 46 hours, 111 edits, and 129 merges"
+          >
+            <Fragment set:html={buildHomeWritingStrip()} />
+          </figure>
+          <footer class="bf-row">
+            <ul class="bf-chips" aria-label="Takeaways">
+              <li>
+                <b>01</b> Map shared imports
+              </li>
+              <li>
+                <b>02</b> Separate builds from merges
+              </li>
+              <li>
+                <b>03</b> Plan for rollback
+              </li>
+            </ul>
+            <a class="bf-action" href={`/writing/${latestWriting.id}/`}>
+              Read essay
+              <svg class="bf-icon" aria-hidden="true">
+                <use href="#bf-arrow"></use>
+              </svg>
+            </a>
+          </footer>
+        </article>
+      </section>
+    )}
 
-        {latestCivic && (
-          <article class="flex min-w-0 flex-col border-t border-rule-hairline pt-6 md:border-t-0 md:border-l md:pt-0 md:pl-12">
-            <div class="flex items-center justify-between gap-3 font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
-              <span>
-                Civic Heartbeat &middot; Issue{' '}
-                {String(latestCivic.data.issueNumber).padStart(2, '0')}
-              </span>
-              <time datetime={latestCivic.data.publishedAt.toISOString()}>
-                {formatWritingDate(latestCivic.data.publishedAt)}
-              </time>
-            </div>
-            <h3 class="mt-3 max-w-[28ch] font-display text-2xl leading-snug font-medium tracking-[-0.02em] text-ink-primary">
-              <a
-                href={`/civic-heartbeat/${latestCivic.id}/`}
-                class="transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary"
-              >
-                {latestCivic.data.title}
-              </a>
+    {/* 04 Routing Slip CTA */}
+    <section class="bf-end scroll-reveal" id="contact" aria-labelledby="contact-cta-heading">
+      <header class="bf-head">
+        <h2 class="bf-kicker" id="contact-cta-heading">
+          <span>04 &middot;</span> Routing slip
+        </h2>
+        <span class="bf-scale" aria-hidden="true"></span>
+      </header>
+      <div class="bf-plate bf-slip">
+        <span class="bf-reg" aria-hidden="true"></span>
+        <header class="bf-row">
+          <p class="bf-meta">Open to opportunities &middot; Canada</p>
+          <span class="bf-status">Status: Active</span>
+        </header>
+        <div class="bf-row bf-route">
+          <div>
+            <h3 class="bf-title">
+              Let's work together<span class="bf-blue">.</span>
             </h3>
-            <p class="mt-2.5 text-sm leading-relaxed text-ink-secondary">
-              {latestCivic.data.description}
-            </p>
-            <a
-              href={`/civic-heartbeat/${latestCivic.id}/`}
-              class="mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-deep hover:underline hover:underline-offset-4 lg:min-h-8"
-            >
-              <span>Listen and read</span>
-              <span aria-hidden="true">&rarr;</span>
+            <ul class="bf-chips" aria-label="Roles of interest">
+              <li>Applied ML</li>
+              <li>AI Engineering</li>
+              <li>Retrieval &amp; Agents</li>
+            </ul>
+          </div>
+          <div class="bf-links">
+            <a class="bf-button" href={`mailto:${SITE.email}`}>
+              <svg class="bf-icon" aria-hidden="true">
+                <use href="#bf-mail"></use>
+              </svg>{' '}
+              Email Ruchir
             </a>
-          </article>
-        )}
+            {linkedInProfile && (
+              <a href={linkedInProfile.url} target="_blank" rel="noopener noreferrer">
+                LinkedIn
+                <svg class="bf-icon" aria-hidden="true">
+                  <use href="#bf-out"></use>
+                </svg>
+              </a>
+            )}
+            {githubUrl && (
+              <a href={githubUrl} target="_blank" rel="noopener noreferrer">
+                GitHub
+                <svg class="bf-icon" aria-hidden="true">
+                  <use href="#bf-out"></use>
+                </svg>
+              </a>
+            )}
+          </div>
+        </div>
+        <span class="bf-reg" aria-hidden="true"></span>
       </div>
     </section>
-  )}
-
-  {/* Closing Contact CTA */}
-  <section
-    id="contact"
-    aria-labelledby="contact-cta-heading"
-    class="scroll-reveal mt-16 mb-8 scroll-mt-24 border-l-[3px] border-l-accent-primary bg-accent-soft px-5 py-6 sm:mt-20 sm:px-8 sm:py-8"
-  >
-    <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
-      <div class="space-y-2">
-        <p class="inline-flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.1em] text-status-positive-text">
-          <span
-            class="inline-block h-1.5 w-1.5 rounded-full bg-status-positive"
-            aria-hidden="true"
-          ></span>
-          <span>{HOME_CTA.eyebrow}</span>
-        </p>
-        <h2
-          id="contact-cta-heading"
-          class="font-display text-2xl leading-snug font-medium tracking-[-0.02em] text-ink-primary sm:text-[1.75rem]"
-        >
-          {HOME_CTA.title}
-        </h2>
-        <p class="max-w-2xl text-sm leading-relaxed text-ink-secondary">{HOME_CTA.description}</p>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium lg:shrink-0 lg:justify-end">
-        <Button
-          href={`mailto:${SITE.email}`}
-          variant="primary"
-          size="md"
-          class="min-h-11 rounded-[7px]"
-        >
-          Email Ruchir
-        </Button>
-        {linkedInProfile && (
-          <a
-            href={linkedInProfile.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex min-h-11 items-center text-ink-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-          >
-            LinkedIn
-          </a>
-        )}
-        {githubUrl && (
-          <a
-            href={githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex min-h-11 items-center text-ink-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-          >
-            GitHub
-          </a>
-        )}
-      </div>
-    </div>
-  </section>
+  </div>
 
   <ChapterPill chapters={homeChapters} />
 </BaseLayout>

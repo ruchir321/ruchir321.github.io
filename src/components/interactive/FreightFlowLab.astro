@@ -108,7 +108,7 @@ const HM_PAD_R = 14;
 const HM_TOP = 30;
 const HM_ROW_H = 42;
 const HM_COL_W = (HM_W - HM_LABEL_W - HM_PAD_R) / 12;
-const HM_MAX_DOLLARS = 12679.4;
+const HM_MAX_DOLLARS = 13422.9;
 
 function dollarOpacity(val: number): string {
   const ratio = Math.max(0, Math.min(1, val / HM_MAX_DOLLARS));
@@ -131,24 +131,66 @@ function formatCompactDollars(valM: number): string {
   <div class="flex flex-col gap-3 border-b border-rule-hairline pb-5 sm:flex-row sm:items-end sm:justify-between">
     <div class="space-y-1.5">
       <div class="font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
-        Interactive maritime time-series lab · Statistics Canada Table 23-10-0269-01
+        Interactive maritime time-series lab · StatCan WDS 12-10-0177-01, 23-10-0216-01 &amp;
+        23-10-0269-01
       </div>
       <h3
         id="freight-lab-heading"
         class="!m-0 font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary"
       >
-        Port TEU decomposition, shock scrubber &amp; marine corridor seasonality
+        Port TEU decomposition, shock scrubber &amp; live marine corridor seasonality
       </h3>
       <div class="text-sm leading-relaxed text-ink-secondary">
-        Inspect 93 monthly container observations across Halifax, Montreal, Prince Rupert, and
-        Vancouver, toggle additive decomposition layers and the 6-month Holt-Winters forecast, and
-        compare marine corridor seasonality against multimodal trade shares.
+        Inspect 118 months of live Canadian marine trade ({FREIGHT_META.tradeDateStart} to{' '}
+        {FREIGHT_META.tradeDateEnd}), 117 months of rail intermodal TEUs (
+        {FREIGHT_META.intermodalDateStart} to {FREIGHT_META.intermodalDateEnd}), and 93 archival
+        4-port container months across Halifax, Montreal, Prince Rupert, and Vancouver.
       </div>
     </div>
-    <div class="font-mono text-xs text-ink-muted tabular-nums">
-      {FREIGHT_META.monthsCount} months ({FREIGHT_META.dateStart} to {FREIGHT_META.dateEnd})
+    <div data-freight-live-range="" class="shrink-0 font-mono text-xs text-ink-muted tabular-nums">
+      Live WDS through {FREIGHT_META.tradeDateEnd} ({FREIGHT_META.tradeMonthsCount} mo)
     </div>
   </div>
+
+  {/* Live StatCan WDS Snapshot Strip (hydrated on ruchir321.github.io; SSR fallback locally) */}
+  <dl class="grid grid-cols-1 gap-3 border-b border-rule-hairline py-4 sm:grid-cols-3">
+    <div class="border-l-2 border-accent-primary pl-3">
+      <dt class="font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-ink-muted">
+        Live Marine Trade (12-10-0177-01)
+      </dt>
+      <dd
+        data-freight-live-trade=""
+        class="mt-0.5 font-mono text-sm font-semibold text-ink-primary tabular-nums"
+      >
+        +{FREIGHT_META.tradeYtdYoyPct.toFixed(2)}% YTD YoY · $
+        {(FREIGHT_META.latestMarineValueM / 1000).toFixed(1)}B ({FREIGHT_META.latestMarineDate})
+      </dd>
+    </div>
+    <div class="border-l-2 border-rule-strong pl-3">
+      <dt class="font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-ink-muted">
+        Live Rail Intermodal (23-10-0216-01)
+      </dt>
+      <dd
+        data-freight-live-intermodal=""
+        class="mt-0.5 font-mono text-sm font-semibold text-ink-primary tabular-nums"
+      >
+        {FREIGHT_META.intermodalLatestTeuK.toFixed(1)}k TEUs ({FREIGHT_META.intermodalDateEnd}) ·{' '}
+        {FREIGHT_META.intermodalForecastMape.toFixed(2)}% MAPE
+      </dd>
+    </div>
+    <div class="border-l-2 border-rule-hairline pl-3">
+      <dt class="font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-ink-muted">
+        Archival 4-Port TEUs (23-10-0269-01)
+      </dt>
+      <dd
+        data-freight-live-archival=""
+        class="mt-0.5 font-mono text-sm font-semibold text-ink-primary tabular-nums"
+      >
+        {FREIGHT_META.monthsCount} mo ({FREIGHT_META.dateStart} to {FREIGHT_META.dateEnd}) ·{' '}
+        {FREIGHT_META.forecastMape.toFixed(2)}% MAPE
+      </dd>
+    </div>
+  </dl>
 
   {/* WAI-ARIA Tablist */}
   <div
@@ -641,8 +683,12 @@ function formatCompactDollars(valM: number): string {
   >
     <div class="flex flex-col gap-3 border-b border-rule-hairline pb-4 sm:flex-row sm:items-end sm:justify-between">
       <div class="space-y-1">
-        <span class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
-          4x12 Marine trade seasonality matrix (monthly average, 2017-2024)
+        <span
+          data-freight-live-matrix-label=""
+          class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted"
+        >
+          4x12 Marine trade seasonality matrix (monthly average, {FREIGHT_META.tradeDateStart} to{' '}
+          {FREIGHT_META.tradeDateEnd})
         </span>
         <div class="text-xs text-ink-secondary">
           Switch between absolute monthly dollars ($M CAD) and row-normalized seasonal index (% vs
@@ -759,9 +805,9 @@ function formatCompactDollars(valM: number): string {
       class="flex flex-wrap items-baseline justify-between gap-2 border-l-[3px] border-accent-primary bg-accent-soft px-3.5 py-2.5 text-xs text-ink-primary"
     >
       <span data-freight-cell-detail="" class="font-medium">
-        From Rest Of World · Aug: $12,679.4M CAD monthly mean (+10.80% vs $11,443.8M corridor mean)
+        From Rest Of World · Aug: $13,422.9M CAD monthly mean (+9.63% vs $12,243.8M corridor mean)
       </span>
-      <span class="font-mono text-ink-secondary tabular-nums">
+      <span data-freight-live-ratio="" class="font-mono text-ink-secondary tabular-nums">
         RoW / US marine ratio: {FREIGHT_META.marineRowUsRatio}x
       </span>
     </div>
@@ -769,11 +815,15 @@ function formatCompactDollars(valM: number): string {
     {/* US vs RoW Multimodal Mode Share Comparison */}
     <div class="space-y-3 border-t border-rule-hairline pt-4">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <span class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
-          Multimodal freight value share (Jan 2017 to Sep 2024, CAD)
+        <span
+          data-freight-live-multimodal-label=""
+          class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted"
+        >
+          Multimodal freight value share ({FREIGHT_META.tradeDateStart} to{' '}
+          {FREIGHT_META.tradeDateEnd}, CAD)
         </span>
         <span class="font-mono text-xs text-ink-secondary tabular-nums">
-          Marine leads RoW at 49.3% · Road leads US at 57.4%
+          Marine leads RoW at 58.2% · Road leads US at 60.3%
         </span>
       </div>
 
@@ -875,7 +925,7 @@ function formatCompactDollars(valM: number): string {
   const TEU_MIN = 340;
   const TEU_MAX = 700;
   const TOTAL_SLOTS = FREIGHT_DATES.length + FREIGHT_FORECAST.length;
-  const HM_MAX_DOLLARS = 12679.4;
+  const HM_MAX_DOLLARS = 13422.9;
 
   const SHOCK_NOTES: Record<string, string> = {
     '2020-05':
@@ -1242,6 +1292,100 @@ function formatCompactDollars(valM: number): string {
 
     renderScrubber(currentIdx, defaultPreset.detail);
     renderHeatmap();
+
+    void hydrateLiveFreight(root);
+  }
+
+  interface LiveFreightPayload {
+    meta?: {
+      dateRange?: { start?: string; end?: string; months?: number };
+    };
+    kpis?: {
+      tradeMonthsCount?: number;
+      marineRowUsRatio?: number;
+      latestMarineMonth?: { date?: string; valueM?: number };
+      ytdYoy?: { trade?: { pct?: number } };
+    };
+    intermodal?: {
+      dateRange?: { end?: string; months?: number };
+      kpis?: {
+        latestTeu?: { date?: string; value?: number };
+        forecastMape?: number;
+      };
+    };
+  }
+
+  async function hydrateLiveFreight(root: HTMLElement): Promise<void> {
+    const host = window.location.hostname;
+    const isLocalHost =
+      host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || host === '[::1]';
+    if (isLocalHost) return;
+
+    try {
+      const response = await fetch('/freight-flow/data/freight-data.json', {
+        cache: 'no-store',
+        credentials: 'same-origin',
+      });
+      if (!response.ok) return;
+      const payload = (await response.json()) as LiveFreightPayload;
+
+      const tradeStart = payload.meta?.dateRange?.start;
+      const tradeEnd = payload.meta?.dateRange?.end;
+      const tradeMonths = payload.kpis?.tradeMonthsCount ?? payload.meta?.dateRange?.months;
+      const tradeYoy = payload.kpis?.ytdYoy?.trade?.pct;
+      const latestMarineDate = payload.kpis?.latestMarineMonth?.date;
+      const latestMarineValueM = payload.kpis?.latestMarineMonth?.valueM;
+      const ratio = payload.kpis?.marineRowUsRatio;
+      const intermodalDate =
+        payload.intermodal?.kpis?.latestTeu?.date ?? payload.intermodal?.dateRange?.end;
+      const intermodalVal = payload.intermodal?.kpis?.latestTeu?.value;
+      const intermodalMape = payload.intermodal?.kpis?.forecastMape;
+
+      const rangeEl = root.querySelector<HTMLElement>('[data-freight-live-range]');
+      if (rangeEl && tradeEnd && typeof tradeMonths === 'number') {
+        rangeEl.textContent = `Live WDS through ${tradeEnd} (${tradeMonths} mo)`;
+      }
+
+      const tradeEl = root.querySelector<HTMLElement>('[data-freight-live-trade]');
+      if (
+        tradeEl &&
+        typeof tradeYoy === 'number' &&
+        typeof latestMarineValueM === 'number' &&
+        latestMarineDate
+      ) {
+        const sign = tradeYoy >= 0 ? '+' : '';
+        tradeEl.textContent = `${sign}${tradeYoy.toFixed(2)}% YTD YoY · $${(latestMarineValueM / 1000).toFixed(1)}B (${latestMarineDate})`;
+      }
+
+      const intermodalEl = root.querySelector<HTMLElement>('[data-freight-live-intermodal]');
+      if (
+        intermodalEl &&
+        typeof intermodalVal === 'number' &&
+        intermodalDate &&
+        typeof intermodalMape === 'number'
+      ) {
+        intermodalEl.textContent = `${intermodalVal.toFixed(1)}k TEUs (${intermodalDate}) · ${intermodalMape.toFixed(2)}% MAPE`;
+      }
+
+      const ratioEl = root.querySelector<HTMLElement>('[data-freight-live-ratio]');
+      if (ratioEl && typeof ratio === 'number') {
+        ratioEl.textContent = `RoW / US marine ratio: ${ratio.toFixed(2)}x`;
+      }
+
+      const matrixLabelEl = root.querySelector<HTMLElement>('[data-freight-live-matrix-label]');
+      if (matrixLabelEl && tradeStart && tradeEnd) {
+        matrixLabelEl.textContent = `4x12 Marine trade seasonality matrix (monthly average, ${tradeStart} to ${tradeEnd})`;
+      }
+
+      const multimodalLabelEl = root.querySelector<HTMLElement>(
+        '[data-freight-live-multimodal-label]',
+      );
+      if (multimodalLabelEl && tradeStart && tradeEnd) {
+        multimodalLabelEl.textContent = `Multimodal freight value share (${tradeStart} to ${tradeEnd}, CAD)`;
+      }
+    } catch {
+      // Silently fall back to SSR snapshot when live JSON is unavailable.
+    }
   }
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-freight-lab]')) {

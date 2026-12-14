@@ -6,14 +6,17 @@ const DIST_DIR = resolve(process.cwd(), 'dist');
 const SITE_ORIGIN = 'https://ruchir321.github.io';
 
 // Sibling GitHub Pages project sites hosted under the same origin from separate repositories.
-const SIBLING_GH_PAGES_PREFIXES = ['/world-bicycle-day/', '/freight-flow/'];
+const SIBLING_GH_PAGES_PREFIXES = [
+  '/world-bicycle-day/',
+  '/freight-flow/',
+  '/Betting-Against-Beta/',
+];
 
 const REQUIRED_FILES = [
   'llms.txt',
   'llms-full.txt',
   'resume.md',
   'rss.xml',
-  'civic-heartbeat/rss.xml',
   'sitemap-index.xml',
   'sitemap-0.xml',
   'site.webmanifest',

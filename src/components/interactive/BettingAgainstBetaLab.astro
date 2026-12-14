@@ -1,6 +1,7 @@
 ---
 import {
   BAB_FACTOR_MOMENTS,
+  BAB_LIVE_SNAPSHOT,
   BAB_PORTFOLIOS,
   BAB_REGIMES,
   BAB_SAMPLE_META,
@@ -24,9 +25,9 @@ const neutralWeight = (
   <div class="flex flex-col gap-3 border-b border-rule-hairline pb-5 sm:flex-row sm:items-end sm:justify-between">
     <div class="space-y-1.5">
       <div class="font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
-        Interactive empirical asset-pricing lab ·{' '}
-        {BAB_SAMPLE_META.portfolioMonths.toLocaleString('en-US')} monthly observations (
-        {BAB_SAMPLE_META.startMonth} to {BAB_SAMPLE_META.endMonth})
+        Interactive empirical asset-pricing lab · Frozen BAFI-508 ({BAB_SAMPLE_META.startMonth} to{' '}
+        {BAB_SAMPLE_META.endMonth}) + Live AQR &amp; Ken French through{' '}
+        <span data-bab-live-date="">{BAB_LIVE_SNAPSHOT.latestMonth}</span>
       </div>
       <h3
         id="bab-lab-heading"
@@ -35,13 +36,59 @@ const neutralWeight = (
         Security Market Line, FF3 factor attribution &amp; leverage-constraint workbench
       </h3>
       <div class="text-sm leading-relaxed text-ink-secondary">
-        Inspect verified CRSP quintile and BAB regressions (
-        {BAB_SAMPLE_META.crspStockMonths.toLocaleString('en-US')} stock-months), decompose returns
-        across the 1930-2023 Kenneth French series, and simulate Frazzini-Pedersen SML flattening.
+        Inspect the frozen CRSP quintile and BAB classroom replication (
+        {BAB_SAMPLE_META.crspStockMonths.toLocaleString('en-US')} stock-months,{' '}
+        {BAB_SAMPLE_META.startMonth} to {BAB_SAMPLE_META.endMonth}) alongside the live monthly AQR
+        and Kenneth French out-of-sample monitor through {BAB_LIVE_SNAPSHOT.latestMonth}.
       </div>
     </div>
-    <div class="font-mono text-xs text-ink-muted tabular-nums">Mkt-RF mean: {mktMeanPct}%/mo</div>
+    <div class="shrink-0 font-mono text-xs text-ink-muted tabular-nums">
+      Mkt-RF mean: {mktMeanPct}%/mo
+    </div>
   </div>
+
+  {/* Live Monthly AQR + Ken French Extension Strip (hydrated on ruchir321.github.io; SSR fallback locally) */}
+  <dl class="grid grid-cols-1 gap-3 border-b border-rule-hairline py-4 sm:grid-cols-3">
+    <div class="border-l-2 border-accent-primary pl-3">
+      <dt class="font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-ink-muted">
+        Live AQR USA Full Sample ({BAB_LIVE_SNAPSHOT.aqrUsa.startMonth} to{' '}
+        {BAB_LIVE_SNAPSHOT.latestMonth})
+      </dt>
+      <dd
+        data-bab-live-usa-full=""
+        class="mt-0.5 font-mono text-sm font-semibold text-ink-primary tabular-nums"
+      >
+        +{BAB_LIVE_SNAPSHOT.aqrUsa.fullSample.capmAlphaAnnPct.toFixed(2)}% CAPM alpha ·{' '}
+        {BAB_LIVE_SNAPSHOT.aqrUsa.fullSample.sharpeAnnual.toFixed(2)} Sharpe
+      </dd>
+    </div>
+    <div class="border-l-2 border-rule-strong pl-3">
+      <dt class="font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-ink-muted">
+        Post-2023 OOS ({BAB_LIVE_SNAPSHOT.oosStart} to {BAB_LIVE_SNAPSHOT.latestMonth})
+      </dt>
+      <dd
+        data-bab-live-oos=""
+        class="mt-0.5 font-mono text-sm font-semibold text-ink-primary tabular-nums"
+      >
+        +{BAB_LIVE_SNAPSHOT.aqrUsa.post2023.annReturnPct.toFixed(2)}% USA · +
+        {BAB_LIVE_SNAPSHOT.aqrCan.post2023.annReturnPct.toFixed(2)}% Canada
+      </dd>
+    </div>
+    <div class="border-l-2 border-rule-hairline pl-3">
+      <dt class="font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-ink-muted">
+        Ken French Beta Quintiles ({BAB_LIVE_SNAPSHOT.kenFrenchBeta.startMonth} to{' '}
+        {BAB_LIVE_SNAPSHOT.kenFrenchBeta.endMonth})
+      </dt>
+      <dd
+        data-bab-live-kf=""
+        class="mt-0.5 font-mono text-sm font-semibold text-ink-primary tabular-nums"
+      >
+        {BAB_LIVE_SNAPSHOT.kenFrenchBeta.nMonths} mo · +
+        {BAB_LIVE_SNAPSHOT.kenFrenchBeta.vwSpreadCapmAlphaAnnPct.toFixed(2)}% VW / +
+        {BAB_LIVE_SNAPSHOT.kenFrenchBeta.ewSpreadCapmAlphaAnnPct.toFixed(2)}% EW Lo-Hi alpha
+      </dd>
+    </div>
+  </dl>
 
   {/* Top-level WAI-ARIA tab bar */}
   <div
@@ -1975,6 +2022,103 @@ const neutralWeight = (
     renderAttributionSvg();
     updateScrubReadout();
     renderSimulator();
+
+    void hydrateLiveBab(root);
+  }
+
+  interface LiveBabPayload {
+    meta?: {
+      sources?: {
+        aqr_bab?: { latestMonth?: string };
+        kf_beta?: { startMonth?: string; latestMonth?: string; months?: number };
+      };
+    };
+    aqrRegions?: {
+      USA?: {
+        fullSample?: {
+          capm?: { alphaAnnual?: number };
+          moments?: { sharpeAnnual?: number };
+        };
+        post2023?: {
+          moments?: { annReturn?: number };
+        };
+      };
+      CAN?: {
+        post2023?: {
+          moments?: { annReturn?: number };
+        };
+      };
+    };
+    kenFrenchBeta?: {
+      nMonths?: number;
+      valueWeighted?: {
+        quintiles?: Array<{ name?: string; fullSample?: { capm?: { alphaAnnual?: number } } }>;
+      };
+      equalWeighted?: {
+        quintiles?: Array<{ name?: string; fullSample?: { capm?: { alphaAnnual?: number } } }>;
+      };
+    };
+  }
+
+  async function hydrateLiveBab(root: HTMLElement): Promise<void> {
+    const host = window.location.hostname;
+    const isLocalHost =
+      host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || host === '[::1]';
+    if (isLocalHost) return;
+
+    try {
+      const response = await fetch('/Betting-Against-Beta/data/bab-live.json', {
+        cache: 'no-store',
+        credentials: 'same-origin',
+      });
+      if (!response.ok) return;
+      const payload = (await response.json()) as LiveBabPayload;
+
+      const latestMonth = payload.meta?.sources?.aqr_bab?.latestMonth;
+      const usaAlpha = payload.aqrRegions?.USA?.fullSample?.capm?.alphaAnnual;
+      const usaSharpe = payload.aqrRegions?.USA?.fullSample?.moments?.sharpeAnnual;
+      const usaOos = payload.aqrRegions?.USA?.post2023?.moments?.annReturn;
+      const canOos = payload.aqrRegions?.CAN?.post2023?.moments?.annReturn;
+
+      const dateEl = root.querySelector<HTMLElement>('[data-bab-live-date]');
+      if (dateEl && latestMonth) {
+        dateEl.textContent = latestMonth;
+      }
+
+      const usaFullEl = root.querySelector<HTMLElement>('[data-bab-live-usa-full]');
+      if (usaFullEl && typeof usaAlpha === 'number' && typeof usaSharpe === 'number') {
+        const sign = usaAlpha >= 0 ? '+' : '';
+        usaFullEl.textContent = `${sign}${(usaAlpha * 100).toFixed(2)}% CAPM alpha · ${usaSharpe.toFixed(2)} Sharpe`;
+      }
+
+      const oosEl = root.querySelector<HTMLElement>('[data-bab-live-oos]');
+      if (oosEl && typeof usaOos === 'number' && typeof canOos === 'number') {
+        const usaSign = usaOos >= 0 ? '+' : '';
+        const canSign = canOos >= 0 ? '+' : '';
+        oosEl.textContent = `${usaSign}${(usaOos * 100).toFixed(2)}% USA · ${canSign}${(canOos * 100).toFixed(2)}% Canada`;
+      }
+
+      const kfEl = root.querySelector<HTMLElement>('[data-bab-live-kf]');
+      const kfMonths = payload.kenFrenchBeta?.nMonths ?? payload.meta?.sources?.kf_beta?.months;
+      const vwSpread = payload.kenFrenchBeta?.valueWeighted?.quintiles?.find(
+        (q) => q.name === 'Lo 20 - Hi 20',
+      )?.fullSample?.capm?.alphaAnnual;
+      const ewSpread = payload.kenFrenchBeta?.equalWeighted?.quintiles?.find(
+        (q) => q.name === 'Lo 20 - Hi 20',
+      )?.fullSample?.capm?.alphaAnnual;
+      if (
+        kfEl &&
+        typeof kfMonths === 'number' &&
+        typeof vwSpread === 'number' &&
+        typeof ewSpread === 'number'
+      ) {
+        const vwSign = vwSpread >= 0 ? '+' : '';
+        const ewSign = ewSpread >= 0 ? '+' : '';
+        kfEl.textContent = `${kfMonths} mo · ${vwSign}${(vwSpread * 100).toFixed(2)}% VW / ${ewSign}${(ewSpread * 100).toFixed(2)}% EW Lo-Hi alpha`;
+      }
+    } catch {
+      // Silently fall back to SSR snapshot when live JSON is unavailable.
+    }
   }
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-bab-lab]')) {

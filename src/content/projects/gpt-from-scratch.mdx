@@ -1,0 +1,65 @@
+---
+title: 'GPT From Scratch (transformer-101)'
+summary: 'Decoder-only causal Transformer (33.81M parameters) built from scratch in PyTorch with a custom 30,000-token BPE tokenizer, trained on streaming WikiHow, and published as a Hugging Face PreTrainedModel.'
+impact: 'Implementing a decoder-only language model from raw PyTorch modules exposes every architectural constraint hidden behind high-level training libraries. This project builds a 6-layer, 6-head, 384-dimensional causal Transformer (33,808,944 exact parameters) with a custom 30,000-token BPE tokenizer, trains it on streaming WikiHow articles, and packages the weights as a standard Hugging Face PreTrainedModel at ruchir99/transformer-101.'
+byline: 'Author & Maintainer · PyTorch implementation and Hugging Face Hub release'
+tier: 'flagship'
+featured: false
+order: 6
+periodStart: '2025-09'
+periodEnd: '2025-09'
+publishedAt: 2025-09-15
+role: 'Author & Maintainer'
+stack:
+  - 'Python'
+  - 'PyTorch'
+  - 'Hugging Face Transformers'
+  - 'Hugging Face Tokenizers'
+  - 'BPE'
+domains:
+  - 'LLMs'
+  - 'Deep Learning'
+  - 'NLP'
+  - 'Model Architecture'
+metrics:
+  - label: 'Parameters'
+    value: '33.81M'
+    context: '33,808,944 exact parameters with untied token embeddings and language-model head'
+  - label: 'Architecture'
+    value: '6L · 6H · 384d'
+    context: '6 decoder layers, 6 causal attention heads, 384 embedding dim, 1,536 FFN inner dim'
+  - label: 'BPE Vocab'
+    value: '30,000'
+    context: 'Custom Hugging Face tokenizers BPE with Whitespace pre-tokenizer and 4 special tokens'
+repoUrl: 'https://github.com/ruchir321/transformer'
+demoUrl: 'https://huggingface.co/ruchir99/transformer-101'
+architectureSummary: 'Pre-norm decoder-only causal Transformer in PyTorch (src/model.py) with block_size=256, 6 layers, 6 heads, 384 embedding dim, 1,536 ReLU FFN inner dim, dropout=0.2, and untied embeddings wrapped as a Hugging Face PreTrainedModel (transformer_101).'
+draft: false
+---
+
+## Architecture and implementation
+
+`src/model.py` implements a decoder-only causal Transformer from scratch in PyTorch without calling prebuilt attention or decoder blocks, then wraps the module as a Hugging Face `PreTrainedModel` (`transformer_101`) so checkpoints load through standard `AutoModel` tooling.
+
+Each decoder block applies pre-norm `LayerNorm` ahead of causal multi-head self-attention and ahead of the position-wise feed-forward network. Token embeddings and the final language-model head are kept untied, bringing the exact parameter count to `33,808,944`.
+
+| Hyperparameter                 | Value                                  |
+| ------------------------------ | -------------------------------------- |
+| Decoder layers                 | `6`                                    |
+| Attention heads                | `6`                                    |
+| Embedding dimension (`n_embd`) | `384`                                  |
+| Feed-forward inner dimension   | `1,536` (`ReLU`)                       |
+| Context window (`block_size`)  | `256`                                  |
+| Normalization                  | Pre-norm `LayerNorm`                   |
+| Dropout                        | `0.2`                                  |
+| Embeddings and LM head         | Untied (`33,808,944` total parameters) |
+
+## Tokenizer and training loop
+
+A custom Byte-Pair Encoding (BPE) tokenizer was trained with Hugging Face `tokenizers` using a `Whitespace` pre-tokenizer, a `30,000`-token vocabulary, and four special tokens: `["[UNK]", "[PAD]", "[SOS]", "[EOS]"]`.
+
+Training streams articles from `ajibawa-2023/WikiHow` without materializing the full corpus on disk, reserving `2,000` held-out articles for validation. Optimization uses `AdamW` at `lr=3e-4` with `batch_size=64` for `max_iters=50,000`.
+
+## Packaging and release
+
+Wrapping the PyTorch implementation in a custom Hugging Face `PreTrainedModel` (`transformer_101`) separates model configuration, weight serialization, and tokenizer artifacts from the training script. The trained checkpoint and tokenizer are published on the Hugging Face Hub at `ruchir99/transformer-101`.

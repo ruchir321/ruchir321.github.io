@@ -1,0 +1,53 @@
+---
+import {
+  buildWritingAuthorityBoundary,
+  buildWritingLaneCollapse,
+  buildWritingReleaseSafeguards,
+} from '../../utils/specimen-svgs';
+import DiagramZoom from '../interactive/DiagramZoom.astro';
+
+type WritingDiagramVariant = 'lane-collapse' | 'authority-boundary' | 'release-safeguards';
+
+interface Props {
+  variant: WritingDiagramVariant;
+  title?: string;
+  caption?: string;
+}
+
+const DIAGRAM_CONFIG: Record<
+  WritingDiagramVariant,
+  { title: string; caption: string; build: () => string }
+> = {
+  'lane-collapse': {
+    title: 'From nine tangled lanes to four disjoint build lanes',
+    caption:
+      'An 80-minute git inventory and Python AST test-import audit collapsed 9 overlapping lanes (571 path rules) into 4 disjoint vertical slices (L1-L4) plus Shared/Ops (557 rules covering 1,163 tracked files), yielding 129 merges and 21/21 single-lane day-two merges.',
+    build: buildWritingLaneCollapse,
+  },
+  'authority-boundary': {
+    title: 'Host approval authority vs. containerized build lanes',
+    caption:
+      'Contract Draft 5 separates who builds from who approves: 5 Antigravity host cells own briefs, hashed tests, independent review, merge gating to main, and grading, while 4 egress-isolated Docker containers build on lane branches.',
+    build: buildWritingAuthorityBoundary,
+  },
+  'release-safeguards': {
+    title: 'Four Day-0 production release safeguards',
+    caption:
+      'Every merge ships behind a read-only live server checking out immutable release tags, staged feature flags starting at 0% exposure, 5-minute automated health detectors, and a one-shot auto-rollback guard.',
+    build: buildWritingReleaseSafeguards,
+  },
+};
+
+const { variant, title, caption } = Astro.props;
+const config = DIAGRAM_CONFIG[variant];
+const resolvedTitle = title ?? config.title;
+const escapedTitle = resolvedTitle
+  .replaceAll('&', '&amp;')
+  .replaceAll('<', '&lt;')
+  .replaceAll('>', '&gt;');
+const svg = config.build().replace(/(<svg\b[^>]*>)/, `$1<title>${escapedTitle}</title>`);
+---
+
+<DiagramZoom title={resolvedTitle} caption={caption ?? config.caption}>
+  <Fragment set:html={svg} />
+</DiagramZoom>

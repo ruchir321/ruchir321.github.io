@@ -80,6 +80,11 @@ export const INTERACTIVE_LAB_IDS = new Set<string>([
   'betting-against-beta',
   'freight-flow',
   'world-bicycle-day',
+  'civic-heartbeat-ttc',
+  'canada-renewable-energy',
+  'hr-analytics-canada-retail',
+  'sec-10k-text-analytics',
+  'socialbuzz-marketing-capstone',
 ]);
 
 export const PROJECT_LAB_ANCHORS: Record<string, string> = {
@@ -90,6 +95,8 @@ export const PROJECT_LAB_ANCHORS: Record<string, string> = {
   'image-colorization-gan': 'colorization-lab',
   'kidney-paired-donation': 'kpd-lab',
   'betting-against-beta': 'bab-lab',
+  'civic-heartbeat-ttc': 'heartbeat-lab',
+  'canada-renewable-energy': 'energy-lab',
   'hr-analytics-canada-retail': 'hr-analytics-lab',
   'sec-10k-text-analytics': 'sec10k-analytics-lab',
   'socialbuzz-marketing-capstone': 'socialbuzz-analytics-lab',

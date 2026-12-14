@@ -277,35 +277,37 @@ export const RESUME: ResumeData = {
     {
       name: 'Canada Renewable Energy Forecasts',
       summary:
-        'Reproducible Python pipeline and ARIMA/SARIMAX forecasting suite projecting 5-year Canadian renewable energy capacity and generation from 10 years of IRENA data.',
+        'Reproducible Python pipeline and SARIMAX(1,1,1) forecasting suite projecting 5-year Canadian renewable energy capacity and generation from 10 years of IRENA data.',
       highlights: [
-        'Engineered a reproducible end-to-end data pipeline to ingest, clean, and standardize 10 years of IRENA renewable energy data for Canada.',
-        'Developed ARIMA and SARIMAX time-series models to project capacity and generation trends over a 5-year horizon with confidence intervals for decision-making.',
+        'Engineered a reproducible end-to-end data pipeline to ingest, clean, and standardize 10 years of IRENA renewable energy data for Canada (109.5 GW renewable capacity in 2024, +169.7% solar PV, -62.1% coal).',
+        'Developed statsmodels SARIMAX(1,1,1) time-series models to project capacity and generation trends over a 5-year horizon through 2029.',
       ],
       startDate: '2025-10',
       endDate: '2025-10',
+      url: '/projects/canada-renewable-energy/',
     },
     {
       name: 'GPT From Scratch',
-      summary: 'Decoder-only transformer implemented from first principles in PyTorch.',
+      summary:
+        '33.81M-parameter decoder-only causal Transformer (6L, 6H, 384d) implemented from scratch in PyTorch with a custom 30,000-token BPE tokenizer and published to Hugging Face (ruchir99/transformer-101).',
       highlights: [
-        'Constructed a decoder-only transformer model from first principles in PyTorch to validate attention mechanisms and LLM architecture behavior.',
+        'Constructed a 33.81M-parameter decoder-only Transformer from scratch in PyTorch, wrapped as a Hugging Face PreTrainedModel, trained on streaming WikiHow, and published at ruchir99/transformer-101.',
       ],
       startDate: '2025-09',
       endDate: '2025-09',
-      url: 'https://huggingface.co/ruchir99/transformer-101',
+      url: '/projects/gpt-from-scratch/',
     },
     {
       name: 'Google Hackathon',
       summary:
-        'Looker Studio BI dashboard, GCP AutoML ARIMA inventory forecasting, and Vertex AI prompt-engineered marketing workflows.',
+        'Looker Studio origin-destination map, BigQuery ML ARIMA_PLUS demand forecasting across 179,976 order items and 10 US distribution hubs, and ML.GENERATE_TEXT retention outreach.',
       highlights: [
-        'Developed a Business Pulse Dashboard in Looker Studio to monitor sales, products, and customer performance.',
-        'Identified supply-chain reorganization needs from a 50% excess inventory forecast for top-selling brands using ARIMA models in GCP AutoML.',
-        'Integrated marketing personalization workflows in Vertex AI using prompt engineering to automate and tailor customer outreach.',
+        'Audited 179,976 eCommerce order items across 10 US distribution hubs and built a Looker Studio origin-destination dashboard tracking conversion funnel and hub utilization.',
+        'Flagged excess inventory across top-selling brands using BigQuery ML ARIMA_PLUS 12-month demand forecasts and built locale-aware retention emails with ML.GENERATE_TEXT.',
       ],
       startDate: '2024-02',
       endDate: '2024-02',
+      url: '/projects/google-hackathon-thelook/',
     },
     {
       name: 'Colorization of Black and White Images',

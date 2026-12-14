@@ -1,0 +1,578 @@
+---
+interface EnergySeries {
+  id: string;
+  label: string;
+  shortLabel: string;
+  change1524: string;
+  note: string;
+  actuals: number[]; // 2015..2024 (10 values, MW)
+  forecasts: number[]; // 2025..2029 (5 values, MW)
+}
+
+const ACTUAL_YEARS = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024];
+const FORECAST_YEARS = [2025, 2026, 2027, 2028, 2029];
+const ALL_YEARS = [...ACTUAL_YEARS, ...FORECAST_YEARS];
+
+const SERIES: EnergySeries[] = [
+  {
+    id: 'total-renewable',
+    label: 'Total renewable',
+    shortLabel: 'Total renewable',
+    change1524: '+15.1%',
+    note: 'Hydro dominates base capacity while wind and solar drive net additions through 2029.',
+    actuals: [
+      95160.0, 96997.5, 98149.0, 99591.5, 99987.5, 100390.0, 103330.0, 105781.7, 107672.2, 109504.5,
+    ],
+    forecasts: [111105.0, 112517.2, 113763.2, 114862.7, 115832.9],
+  },
+  {
+    id: 'onshore-wind',
+    label: 'Onshore wind',
+    shortLabel: 'Onshore wind',
+    change1524: '+56.3%',
+    note: 'Installed capacity accelerated after 2021, with SARIMAX(1,1,1) projecting 27.4 GW by 2029.',
+    actuals: [
+      11214.0, 11973.0, 12250.0, 12816.0, 13220.0, 13532.0, 13878.0, 15237.0, 16137.0, 17523.9,
+    ],
+    forecasts: [18973.3, 20646.0, 22576.4, 24804.1, 27375.0],
+  },
+  {
+    id: 'solar-pv',
+    label: 'Solar PV',
+    shortLabel: 'Solar PV',
+    change1524: '+169.7%',
+    note: 'Fastest-growing technology in the IRENA Canada dataset, more than doubling from 2015 to 2024.',
+    actuals: [2141.0, 2265.0, 2493.0, 2631.0, 2828.0, 3068.0, 3854.0, 4323.0, 5328.0, 5773.4],
+    forecasts: [6609.2, 7584.6, 8723.1, 10051.7, 11602.2],
+  },
+  {
+    id: 'coal-peat',
+    label: 'Coal & peat',
+    shortLabel: 'Coal & peat',
+    change1524: '-62.1%',
+    note: 'Steep post-2020 retirements cut capacity by 62.1% over ten years, trending toward 1.35 GW by 2029.',
+    actuals: [9791.0, 9641.0, 9636.0, 9689.0, 9689.0, 9247.0, 7996.0, 5748.0, 4594.0, 3714.0],
+    forecasts: [2971.8, 2398.7, 1956.3, 1614.7, 1351.0],
+  },
+  {
+    id: 'natural-gas',
+    label: 'Natural gas',
+    shortLabel: 'Natural gas',
+    change1524: '+26.1%',
+    note: 'Capacity rose through 2024 before SARIMAX(1,1,1) projects mild mean-reversion toward 19.6 GW.',
+    actuals: [
+      16873.0, 17553.0, 17241.0, 17472.0, 17634.0, 19802.0, 17592.0, 18500.0, 21170.0, 21284.0,
+    ],
+    forecasts: [20219.8, 19803.7, 19641.0, 19577.4, 19552.6],
+  },
+];
+
+// Initial SSR geometry for Total renewable
+const W = 740;
+const H = 268;
+const L = 74;
+const R = 32;
+const T = 30;
+const B = 224;
+const PLOT_W = W - L - R;
+const PLOT_H = B - T;
+
+function computeBounds(series: EnergySeries) {
+  const all = [...series.actuals, ...series.forecasts];
+  const minRaw = Math.min(...all);
+  const maxRaw = Math.max(...all);
+  const span = Math.max(maxRaw - minRaw, maxRaw * 0.1, 1);
+  const padMin = Math.max(0, minRaw - span * 0.14);
+  const padMax = maxRaw + span * 0.14;
+  return { yMin: padMin, yMax: padMax };
+}
+
+function fmtMw(val: number): string {
+  return `${val.toLocaleString('en-US', { maximumFractionDigits: 1 })} MW`;
+}
+
+function fmtTick(val: number): string {
+  if (val >= 10000) return `${(val / 1000).toFixed(0)}k`;
+  if (val >= 1000) return `${(val / 1000).toFixed(1)}k`;
+  return `${Math.round(val)}`;
+}
+
+const init = SERIES[0];
+const initBounds = computeBounds(init);
+const xAt = (idx: number) => L + (idx / (ALL_YEARS.length - 1)) * PLOT_W;
+const yAt = (val: number, min: number, max: number) => B - ((val - min) / (max - min)) * PLOT_H;
+
+const initActualPoints = init.actuals
+  .map((v, i) => `${xAt(i).toFixed(1)},${yAt(v, initBounds.yMin, initBounds.yMax).toFixed(1)}`)
+  .join(' ');
+const initForecastPoints = [init.actuals[init.actuals.length - 1], ...init.forecasts]
+  .map(
+    (v, i) =>
+      `${xAt(ACTUAL_YEARS.length - 1 + i).toFixed(1)},${yAt(v, initBounds.yMin, initBounds.yMax).toFixed(1)}`,
+  )
+  .join(' ');
+
+const initTicks = [0, 0.25, 0.5, 0.75, 1].map((t) => {
+  const value = initBounds.yMin + t * (initBounds.yMax - initBounds.yMin);
+  return {
+    value,
+    label: fmtTick(value),
+    y: yAt(value, initBounds.yMin, initBounds.yMax),
+  };
+});
+
+const splitX = (xAt(9) + xAt(10)) / 2;
+const xTickIndices = [0, 3, 6, 9, 12, 14];
+---
+
+<div id="energy-lab" data-energy-lab="" data-pagefind-ignore="">
+  <section
+    aria-labelledby="energy-lab-heading"
+    class="my-8 border-t-2 border-b-2 border-rule-strong py-6 text-ink-primary"
+  >
+    <div class="flex flex-col gap-3 border-b border-rule-hairline pb-4 sm:flex-row sm:items-end sm:justify-between">
+      <div class="space-y-1">
+        <div class="font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
+          Interactive capacity explorer · IRENA Canada (2015–2029)
+        </div>
+        <h3
+          id="energy-lab-heading"
+          class="!m-0 font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary"
+        >
+          Installed capacity actuals vs. SARIMAX(1,1,1) forecasts
+        </h3>
+      </div>
+      <div class="font-mono text-xs text-ink-muted tabular-nums">
+        Actuals 2015–2024 · Forecast 2025–2029 (MW)
+      </div>
+    </div>
+
+    <div
+      role="tablist"
+      aria-label="Select electricity capacity technology"
+      data-energy-tablist=""
+      class="flex flex-wrap gap-1 border-b border-rule-strong pt-3"
+    >
+      {SERIES.map((series, idx) => (
+        <button
+          type="button"
+          role="tab"
+          id={`energy-tab-${series.id}`}
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          aria-controls="energy-chart-panel"
+          tabindex={idx === 0 ? 0 : -1}
+          data-energy-tab={series.id}
+          class:list={[
+            'min-h-11 cursor-pointer border-b-2 px-3 py-2 font-mono text-xs uppercase tracking-[0.06em] transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
+            idx === 0
+              ? 'border-accent-primary font-medium text-ink-primary'
+              : 'border-transparent text-ink-muted hover:text-ink-primary',
+          ]}
+        >
+          {series.shortLabel}
+        </button>
+      ))}
+    </div>
+
+    <div
+      id="energy-chart-panel"
+      role="tabpanel"
+      aria-labelledby={`energy-tab-${init.id}`}
+      class="space-y-4 pt-5"
+    >
+      <div class="flex flex-wrap items-baseline justify-between gap-2 font-mono text-xs text-ink-muted">
+        <span data-energy-subtitle="">
+          {init.label} installed capacity (MW) · 2015–2024 actuals and 2025–2029 SARIMAX(1,1,1)
+          forecast
+        </span>
+        <span class="flex items-center gap-4 tabular-nums">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="inline-block h-0.5 w-4 bg-viz-focal" aria-hidden="true"></span>
+            Actuals
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span
+              class="inline-block h-0.5 w-4 border-t-2 border-dashed border-viz-series-2"
+              aria-hidden="true"
+            ></span>
+            Forecast
+          </span>
+        </span>
+      </div>
+
+      <svg
+        data-energy-svg=""
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label={`${init.label} capacity from ${fmtMw(init.actuals[0])} in 2015 to ${fmtMw(init.actuals[9])} in 2024, forecast to ${fmtMw(init.forecasts[4])} by 2029`}
+        class="h-auto w-full select-none border-t border-b border-rule-hairline bg-bg-canvas"
+      >
+        <title data-energy-svg-title="">
+          Canada {init.label} installed capacity actuals (2015–2024) and SARIMAX(1,1,1) forecast (2025–2029)
+        </title>
+
+        {/* Forecast shaded region */}
+        <rect
+          x={splitX.toFixed(1)}
+          y={T}
+          width={(W - R - splitX).toFixed(1)}
+          height={PLOT_H}
+          fill="var(--bg-surface)"
+          opacity="0.7"
+        />
+
+        {/* Grid lines and Y ticks */}
+        <g data-energy-grid="">
+          {initTicks.map((tick) => (
+            <g>
+              <line
+                x1={L}
+                y1={tick.y.toFixed(1)}
+                x2={W - R}
+                y2={tick.y.toFixed(1)}
+                stroke="var(--viz-grid)"
+                stroke-width="1"
+              />
+              <text
+                x={L - 10}
+                y={(tick.y + 4).toFixed(1)}
+                text-anchor="end"
+                fill="var(--ink-muted)"
+                font-family="var(--font-mono)"
+                font-size="11"
+              >
+                {tick.label}
+              </text>
+            </g>
+          ))}
+        </g>
+
+        {/* Forecast split line */}
+        <line
+          x1={splitX.toFixed(1)}
+          y1={T}
+          x2={splitX.toFixed(1)}
+          y2={B}
+          stroke="var(--rule-strong)"
+          stroke-width="1"
+          stroke-dasharray="4 4"
+        />
+        <text
+          x={(splitX + 8).toFixed(1)}
+          y={T + 13}
+          fill="var(--ink-muted)"
+          font-family="var(--font-mono)"
+          font-size="10"
+        >
+          SARIMAX(1,1,1)
+        </text>
+
+        {/* Actuals and forecast polylines */}
+        <polyline
+          data-energy-actual-line=""
+          fill="none"
+          stroke="var(--viz-focal)"
+          stroke-width="2.5"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+          points={initActualPoints}
+        />
+        <polyline
+          data-energy-forecast-line=""
+          fill="none"
+          stroke="var(--viz-series-2)"
+          stroke-width="2.5"
+          stroke-dasharray="6 4"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+          points={initForecastPoints}
+        />
+
+        {/* Data points */}
+        <g data-energy-points="">
+          {init.actuals.map((v, i) => (
+            <circle
+              cx={xAt(i).toFixed(1)}
+              cy={yAt(v, initBounds.yMin, initBounds.yMax).toFixed(1)}
+              r="3.2"
+              fill="var(--viz-focal)"
+            />
+          ))}
+          {init.forecasts.map((v, i) => (
+            <circle
+              cx={xAt(ACTUAL_YEARS.length + i).toFixed(1)}
+              cy={yAt(v, initBounds.yMin, initBounds.yMax).toFixed(1)}
+              r="3.4"
+              fill="var(--bg-canvas)"
+              stroke="var(--viz-series-2)"
+              stroke-width="2"
+            />
+          ))}
+        </g>
+
+        {/* X axis year labels */}
+        <g>
+          {xTickIndices.map((idx) => (
+            <text
+              x={xAt(idx).toFixed(1)}
+              y={B + 22}
+              text-anchor="middle"
+              fill="var(--ink-muted)"
+              font-family="var(--font-mono)"
+              font-size="11"
+            >
+              {ALL_YEARS[idx]}
+            </text>
+          ))}
+        </g>
+      </svg>
+
+      <dl class="grid grid-cols-1 gap-4 border-b border-rule-hairline pb-4 sm:grid-cols-3">
+        <div class="space-y-1">
+          <dt class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">2015 Actual</dt>
+          <dd
+            data-energy-stat-2015=""
+            class="font-mono text-lg font-medium text-ink-primary tabular-nums"
+          >
+            {fmtMw(init.actuals[0])}
+          </dd>
+        </div>
+        <div class="space-y-1">
+          <dt class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+            2024 Actual (10-yr)
+          </dt>
+          <dd
+            data-energy-stat-2024=""
+            class="font-mono text-lg font-medium text-ink-primary tabular-nums"
+          >
+            {fmtMw(init.actuals[9])} ({init.change1524})
+          </dd>
+        </div>
+        <div class="space-y-1">
+          <dt class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+            2029 Forecast
+          </dt>
+          <dd
+            data-energy-stat-2029=""
+            class="font-mono text-lg font-medium text-accent-primary tabular-nums"
+          >
+            {fmtMw(init.forecasts[4])}
+          </dd>
+        </div>
+      </dl>
+
+      <p
+        data-energy-note=""
+        role="status"
+        aria-live="polite"
+        class="!m-0 text-sm text-ink-secondary"
+      >
+        {init.note}
+      </p>
+    </div>
+  </section>
+
+  <script
+    type="application/json"
+    data-energy-payload=""
+    set:html={JSON.stringify({ series: SERIES, actualYears: ACTUAL_YEARS, allYears: ALL_YEARS })}
+  />
+</div>
+
+<script>
+  interface EnergySeriesPayload {
+    id: string;
+    label: string;
+    shortLabel: string;
+    change1524: string;
+    note: string;
+    actuals: number[];
+    forecasts: number[];
+  }
+
+  interface EnergyPayload {
+    series: EnergySeriesPayload[];
+    actualYears: number[];
+    allYears: number[];
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-energy-lab]');
+  const payloadEl = root?.querySelector<HTMLScriptElement>('[data-energy-payload]');
+
+  if (root && payloadEl?.textContent) {
+    const payload = JSON.parse(payloadEl.textContent) as EnergyPayload;
+    const seriesById = new Map(payload.series.map((s) => [s.id, s]));
+    const tablist = root.querySelector<HTMLElement>('[data-energy-tablist]');
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-energy-tab]'));
+    const panel = root.querySelector<HTMLElement>('#energy-chart-panel');
+    const svg = root.querySelector<SVGSVGElement>('[data-energy-svg]');
+    const svgTitle = root.querySelector<SVGTitleElement>('[data-energy-svg-title]');
+    const gridGroup = root.querySelector<SVGGElement>('[data-energy-grid]');
+    const actualLine = root.querySelector<SVGPolylineElement>('[data-energy-actual-line]');
+    const forecastLine = root.querySelector<SVGPolylineElement>('[data-energy-forecast-line]');
+    const pointsGroup = root.querySelector<SVGGElement>('[data-energy-points]');
+    const subtitleEl = root.querySelector<HTMLElement>('[data-energy-subtitle]');
+    const stat2015 = root.querySelector<HTMLElement>('[data-energy-stat-2015]');
+    const stat2024 = root.querySelector<HTMLElement>('[data-energy-stat-2024]');
+    const stat2029 = root.querySelector<HTMLElement>('[data-energy-stat-2029]');
+    const noteEl = root.querySelector<HTMLElement>('[data-energy-note]');
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const W = 740;
+    const L = 74;
+    const R = 32;
+    const T = 30;
+    const B = 224;
+    const PLOT_W = W - L - R;
+    const PLOT_H = B - T;
+    const totalPoints = payload.allYears.length;
+    const actualCount = payload.actualYears.length;
+
+    const xAt = (idx: number) => L + (idx / (totalPoints - 1)) * PLOT_W;
+    const yAt = (val: number, min: number, max: number) => B - ((val - min) / (max - min)) * PLOT_H;
+
+    const fmtMw = (val: number) =>
+      `${val.toLocaleString('en-US', { maximumFractionDigits: 1 })} MW`;
+    const fmtTick = (val: number) => {
+      if (val >= 10000) return `${(val / 1000).toFixed(0)}k`;
+      if (val >= 1000) return `${(val / 1000).toFixed(1)}k`;
+      return `${Math.round(val)}`;
+    };
+
+    const renderSeries = (id: string) => {
+      const series = seriesById.get(id);
+      if (!series) return;
+
+      for (const tab of tabs) {
+        const active = tab.dataset.energyTab === id;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        tab.classList.toggle('border-accent-primary', active);
+        tab.classList.toggle('font-medium', active);
+        tab.classList.toggle('text-ink-primary', active);
+        tab.classList.toggle('border-transparent', !active);
+        tab.classList.toggle('text-ink-muted', !active);
+      }
+
+      panel?.setAttribute('aria-labelledby', `energy-tab-${series.id}`);
+
+      const allVals = [...series.actuals, ...series.forecasts];
+      const minRaw = Math.min(...allVals);
+      const maxRaw = Math.max(...allVals);
+      const span = Math.max(maxRaw - minRaw, maxRaw * 0.1, 1);
+      const yMin = Math.max(0, minRaw - span * 0.14);
+      const yMax = maxRaw + span * 0.14;
+
+      if (gridGroup) {
+        gridGroup.replaceChildren();
+        for (const frac of [0, 0.25, 0.5, 0.75, 1]) {
+          const val = yMin + frac * (yMax - yMin);
+          const y = yAt(val, yMin, yMax);
+          const g = document.createElementNS(SVG_NS, 'g');
+
+          const line = document.createElementNS(SVG_NS, 'line');
+          line.setAttribute('x1', String(L));
+          line.setAttribute('y1', y.toFixed(1));
+          line.setAttribute('x2', String(W - R));
+          line.setAttribute('y2', y.toFixed(1));
+          line.setAttribute('stroke', 'var(--viz-grid)');
+          line.setAttribute('stroke-width', '1');
+          g.appendChild(line);
+
+          const text = document.createElementNS(SVG_NS, 'text');
+          text.setAttribute('x', String(L - 10));
+          text.setAttribute('y', (y + 4).toFixed(1));
+          text.setAttribute('text-anchor', 'end');
+          text.setAttribute('fill', 'var(--ink-muted)');
+          text.setAttribute('font-family', 'var(--font-mono)');
+          text.setAttribute('font-size', '11');
+          text.textContent = fmtTick(val);
+          g.appendChild(text);
+
+          gridGroup.appendChild(g);
+        }
+      }
+
+      const actualPts = series.actuals
+        .map((v, i) => `${xAt(i).toFixed(1)},${yAt(v, yMin, yMax).toFixed(1)}`)
+        .join(' ');
+      const forecastPts = [series.actuals[series.actuals.length - 1], ...series.forecasts]
+        .map((v, i) => `${xAt(actualCount - 1 + i).toFixed(1)},${yAt(v, yMin, yMax).toFixed(1)}`)
+        .join(' ');
+
+      actualLine?.setAttribute('points', actualPts);
+      forecastLine?.setAttribute('points', forecastPts);
+
+      if (pointsGroup) {
+        pointsGroup.replaceChildren();
+        series.actuals.forEach((v, i) => {
+          const c = document.createElementNS(SVG_NS, 'circle');
+          c.setAttribute('cx', xAt(i).toFixed(1));
+          c.setAttribute('cy', yAt(v, yMin, yMax).toFixed(1));
+          c.setAttribute('r', '3.2');
+          c.setAttribute('fill', 'var(--viz-focal)');
+          pointsGroup.appendChild(c);
+        });
+        series.forecasts.forEach((v, i) => {
+          const c = document.createElementNS(SVG_NS, 'circle');
+          c.setAttribute('cx', xAt(actualCount + i).toFixed(1));
+          c.setAttribute('cy', yAt(v, yMin, yMax).toFixed(1));
+          c.setAttribute('r', '3.4');
+          c.setAttribute('fill', 'var(--bg-canvas)');
+          c.setAttribute('stroke', 'var(--viz-series-2)');
+          c.setAttribute('stroke-width', '2');
+          pointsGroup.appendChild(c);
+        });
+      }
+
+      const v2015 = series.actuals[0];
+      const v2024 = series.actuals[series.actuals.length - 1];
+      const v2029 = series.forecasts[series.forecasts.length - 1];
+
+      svg?.setAttribute(
+        'aria-label',
+        `${series.label} capacity from ${fmtMw(v2015)} in 2015 to ${fmtMw(v2024)} in 2024, forecast to ${fmtMw(v2029)} by 2029`,
+      );
+      if (svgTitle) {
+        svgTitle.textContent = `Canada ${series.label} installed capacity actuals (2015–2024) and SARIMAX(1,1,1) forecast (2025–2029)`;
+      }
+      if (subtitleEl) {
+        subtitleEl.textContent = `${series.label} installed capacity (MW) · 2015–2024 actuals and 2025–2029 SARIMAX(1,1,1) forecast`;
+      }
+      if (stat2015) stat2015.textContent = fmtMw(v2015);
+      if (stat2024) stat2024.textContent = `${fmtMw(v2024)} (${series.change1524})`;
+      if (stat2029) stat2029.textContent = fmtMw(v2029);
+      if (noteEl) noteEl.textContent = series.note;
+    };
+
+    tablist?.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const btn = target.closest<HTMLButtonElement>('[data-energy-tab]');
+      const id = btn?.dataset.energyTab;
+      if (id) renderSeries(id);
+    });
+
+    tablist?.addEventListener('keydown', (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLButtonElement)) return;
+      const idx = tabs.indexOf(target);
+      if (idx === -1) return;
+      const nextMap: Record<string, number> = {
+        ArrowRight: (idx + 1) % tabs.length,
+        ArrowLeft: (idx + tabs.length - 1) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1,
+      };
+      if (Object.hasOwn(nextMap, event.key)) {
+        event.preventDefault();
+        const nextBtn = tabs[nextMap[event.key]];
+        const id = nextBtn?.dataset.energyTab;
+        if (nextBtn && id) {
+          nextBtn.focus();
+          renderSeries(id);
+        }
+      }
+    });
+  }
+</script>

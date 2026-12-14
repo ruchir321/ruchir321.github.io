@@ -4,7 +4,7 @@ export interface HeroDeckMetric {
 }
 
 export interface HeroSpecimenCard {
-  id: 'enterprise-ml' | 'agentic-platform' | 'ckan-mcp' | 'interactive-labs';
+  id: 'accenture-ml' | 'cibc-ds' | 'agentic-platform' | 'ckan-mcp';
   indexLabel: string;
   domain: string;
   badge: string;
@@ -19,26 +19,44 @@ export interface HeroSpecimenCard {
 
 export const HERO_SPECIMEN_CARDS: HeroSpecimenCard[] = [
   {
-    id: 'enterprise-ml',
+    id: 'accenture-ml',
     indexLabel: 'Specimen 01 / 04',
-    domain: 'Enterprise ML',
-    badge: 'Production',
+    domain: 'Production ML',
+    badge: 'Accenture · 2021–2023',
     badgeVariant: 'cobalt',
-    title: 'Production ML at Accenture & CIBC',
+    title: 'Production ML Engineering at Accenture',
     metrics: [
       { value: '+60%', label: 'NLP accuracy' },
       { value: '~$3K/mo', label: 'AWS savings' },
-      { value: '14M', label: 'Client records' },
+      { value: '+50%', label: 'Team velocity' },
     ],
     summary:
-      'Combined spaCy and BERT with matching rules to detect sensitive data at Accenture and used SHAP to explain credit models at CIBC.',
-    stackLabel: 'Python · AWS · SAS · SQL',
+      'Combined spaCy and BERT with matching rules for sensitive-data detection across 10+ enterprise data connectors, cut AWS spend, and delivered with an 8-person Scrum team.',
+    stackLabel: 'Python · spaCy · BERT · AWS',
+    ctaLabel: 'Full resume',
+    href: '/resume/',
+  },
+  {
+    id: 'cibc-ds',
+    indexLabel: 'Specimen 02 / 04',
+    domain: 'Data Science',
+    badge: 'CIBC · 2024',
+    badgeVariant: 'cobalt',
+    title: 'Credit & Customer Analytics at CIBC',
+    metrics: [
+      { value: '14M', label: 'Client records' },
+      { value: '250+', label: 'Features' },
+      { value: 'SHAP', label: 'Explainability' },
+    ],
+    summary:
+      'Built SAS SQL joins across 10+ CIW tables during my UBC Sauder MBAN (3.8 GPA) and trained SHAP-explainable scikit-learn credit acquisition and retention models.',
+    stackLabel: 'Python · SAS · SQL · SHAP',
     ctaLabel: 'Full resume',
     href: '/resume/',
   },
   {
     id: 'agentic-platform',
-    indexLabel: 'Specimen 02 / 04',
+    indexLabel: 'Specimen 03 / 04',
     domain: 'Multi-agent systems',
     badge: 'Self-hosted',
     badgeVariant: 'cobalt',
@@ -56,38 +74,20 @@ export const HERO_SPECIMEN_CARDS: HeroSpecimenCard[] = [
   },
   {
     id: 'ckan-mcp',
-    indexLabel: 'Specimen 03 / 04',
+    indexLabel: 'Specimen 04 / 04',
     domain: 'Civic infrastructure',
     badge: 'Honorable Mention',
     badgeVariant: 'positive',
     title: 'CKAN MCP Server',
     metrics: [
       { value: '8', label: 'Default tools' },
-      { value: '16', label: 'Tools with opt-in' },
+      { value: '16', label: 'Opt-in tools' },
       { value: '78', label: 'Offline tests' },
     ],
     summary:
       'Built a read-only FastMCP interface to municipal open-data portals with SSRF protection and BM25 grounding, demoed to the City of Toronto Open Data Team.',
     stackLabel: 'FastMCP · BM25',
-    ctaLabel: 'Explore MCP lab',
+    ctaLabel: 'Explore MCP Lab',
     href: '/projects/ckan-mcp-server/#ckan-lab',
-  },
-  {
-    id: 'interactive-labs',
-    indexLabel: 'Specimen 04 / 04',
-    domain: 'Interactive labs',
-    badge: 'WebGL2',
-    badgeVariant: 'cobalt',
-    title: 'Browser ML, Port Analytics & Civic Audio',
-    metrics: [
-      { value: '26.87 dB', label: 'Image PSNR' },
-      { value: '4.82%', label: 'Freight MAPE' },
-      { value: '189,335', label: 'TTC delay rows' },
-    ],
-    summary:
-      'Browser-native labs colorize landscapes via TensorFlow.js WebGL2, forecast 93 months of Canadian container traffic, and sonify Toronto transit delays.',
-    stackLabel: 'TensorFlow.js · Web Audio',
-    ctaLabel: 'Civic Heartbeat',
-    href: '/civic-heartbeat/',
   },
 ];

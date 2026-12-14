@@ -3,10 +3,10 @@ import { HERO_SPECIMEN_CARDS, type HeroSpecimenCard } from '../../data/hero-deck
 import { buildHeroPlate, buildHeroPlateMobile, type HeroId } from '../../utils/specimen-svgs';
 
 const HERO_PLATE_ID_MAP: Record<HeroSpecimenCard['id'], HeroId> = {
-  'enterprise-ml': 'enterprise-ml',
+  'accenture-ml': 'accenture-ml',
+  'cibc-ds': 'cibc-ds',
   'agentic-platform': 'agentic-platform',
   'ckan-mcp': 'ckan-mcp',
-  'interactive-labs': 'browser-labs',
 };
 ---
 
@@ -73,13 +73,14 @@ const HERO_PLATE_ID_MAP: Record<HeroSpecimenCard['id'], HeroId> = {
             class="specimen-dot-grid relative grid h-[11.25rem] shrink-0 place-items-center overflow-hidden border-y border-border-hairline px-2 sm:h-[10.75rem]"
             aria-hidden="true"
           >
-            {HERO_PLATE_ID_MAP[card.id] === 'enterprise-ml' ? (
+            {HERO_PLATE_ID_MAP[card.id] === 'accenture-ml' ||
+            HERO_PLATE_ID_MAP[card.id] === 'cibc-ds' ? (
               <>
                 <div class="h-full w-full sm:hidden">
-                  <Fragment set:html={buildHeroPlateMobile('enterprise-ml')} />
+                  <Fragment set:html={buildHeroPlateMobile(HERO_PLATE_ID_MAP[card.id])} />
                 </div>
                 <div class="hidden h-full w-full sm:block">
-                  <Fragment set:html={buildHeroPlate('enterprise-ml')} />
+                  <Fragment set:html={buildHeroPlate(HERO_PLATE_ID_MAP[card.id])} />
                 </div>
               </>
             ) : (
