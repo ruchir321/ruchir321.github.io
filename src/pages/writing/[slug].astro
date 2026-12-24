@@ -132,6 +132,44 @@ const articleJsonLd = [
       <Content />
     </div>
 
+    <aside
+      aria-label="Next steps"
+      data-print-hide=""
+      class="space-y-3 border-t border-rule-hairline pt-6"
+    >
+      <p class="font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
+        Continue exploring
+      </p>
+      <nav aria-label="Article conversion links" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+        <a
+          href="/projects/"
+          class="font-medium text-ink-primary underline decoration-rule-strong underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+        >
+          Interactive Labs
+        </a>
+        <a
+          href="/resume/"
+          class="font-medium text-ink-primary underline decoration-rule-strong underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+        >
+          Background &amp; Resume
+        </a>
+        <a
+          href="https://www.linkedin.com/in/ruchirattri/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-medium text-ink-primary underline decoration-rule-strong underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+        >
+          Discuss on LinkedIn
+        </a>
+        <a
+          href="/rss.xml"
+          class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+        >
+          RSS Feed
+        </a>
+      </nav>
+    </aside>
+
     {(prevPost || nextPost) && (
       <nav
         aria-label="Adjacent articles"
