@@ -1,0 +1,79 @@
+---
+title: 'Deleting 46% of an AI-Written Codebase (and 62% of Its Tests) in 3 Days'
+description: 'How rapid AI coding velocity created 212K lines of Python and 259K lines of tests on a live production platform, and how an untouched AST architecture gate and 1,806 core behavior tests made cutting nearly half the repo safe.'
+publishedAt: 2026-12-24
+draft: false
+tags:
+  - 'AI Systems'
+  - 'Python'
+  - 'Software Architecture'
+  - 'Production Reliability'
+---
+
+## The hidden cost of cheap code generation
+
+AI coding tools change the economics of adding lines to a repository. Over nine months of building my [Agentic Job-Search & Resume Platform](/projects/agentic-job-search-platform/), agent-assisted development took the repository past 3,318 commits by December 5, 2026, and to 4,021 commits by December 15 (3,791 carrying agent sign-off trailers across Codex, Antigravity, and Claude Code).
+
+That velocity shipped features fast, and it also left behind something easy to miss when every test passes: structural bloat.
+
+By December 5, the repository had grown to:
+
+- **Production Python:** 212,626 lines across 423 modules, 18 top-level packages, and 9 command-line interface (CLI) entrypoints.
+- **Automated tests:** 259,694 lines across 618 Python test files (10,146 test functions) plus 25 JavaScript test files.
+- **Tracked files:** 1,384 total files, with a test-to-production line ratio of 1.22x.
+
+When a single engineer maintains a live platform, extra code is never free. Dead compatibility shims, duplicated helpers, superseded workflow branches, and redundant mock-heavy unit tests slow down both human reviews and coding-agent context windows. Every new task has to wade through code that no longer serves live production traffic.
+
+## The Dec 12-14 shrink by the numbers
+
+Between December 12 and December 14, 2026, I ran a deliberate deletion pass across the live codebase and test suite. Nothing was rewritten from scratch and production stayed live throughout the cut.
+
+| Surface | Dec 5 Baseline | Dec 15 Audited State | Change |
+| --- | ---: | ---: | ---: |
+| Production Python (`src/`) | 212,626 lines (423 modules) | 114,104 lines (383 modules) | **-46.3%** (-98,522 lines) |
+| Automated Python tests (`tests/`) | 259,694 lines (618 files) | 99,304 lines (264 files) | **-61.8%** (-160,390 lines) |
+| Python test functions (`def test_`) | 10,146 | 1,806 | **-82.2%** |
+| JavaScript test files | 25 | 16 | **-36.0%** |
+| Total tracked repository files | 1,384 | 922 | **-33.4%** (-462 files) |
+| Test-to-production LOC ratio | 1.22x | 0.87x | Inverted below 1.0x |
+
+The repository still runs the same 18 top-level packages and 9 CLI entrypoints. Removing 258,912 combined lines of production and test code left the live feature surface intact while cutting maintenance drag in half.
+
+## Why deleting 62% of the test suite made releases safer
+
+Deleting 160,390 lines of tests sounds reckless until you inspect what AI coding agents write when asked to add coverage quickly.
+
+Under rapid multi-agent iteration, test suites accumulate three forms of low-signal drag:
+
+1. **Implementation-coupled unit tests:** Tests that assert internal helper call counts or mock private methods, breaking whenever dead code is cleaned up even though external behavior is unchanged.
+2. **Duplicate regression files:** Separate test modules generated across different sprints covering the same validation edge case with slightly different fixtures.
+3. **Tests for retired pathways:** Hundreds of assertions guarding older workflow branches and observability adapters that had already been replaced.
+
+Pruning the suite down to 1,806 focused test functions across 264 Python test files (plus 16 JavaScript test files) shifted the test-to-production ratio from 1.22x to 0.87x. Test runs became faster to execute and far easier to trust: when a remaining check fails, it points to a real behavioral regression.
+
+## Two mechanical guardrails that made a 3-day cut safe
+
+Large deletions fail when teams rely on manual code review alone to spot broken boundaries. Two automated controls carried the risk during the shrink:
+
+### 1. A permanent abstract syntax tree (AST) architecture gate
+
+On November 29-30, I landed a static architecture test that parses every Python module's abstract syntax tree (AST) on every test run and enforces four invariants:
+
+- Exact 18 top-level packages arranged across 4 downward dependency layers.
+- Zero circular imports (checked via Tarjan strongly connected components).
+- Zero imports from helper scripts back into core production packages.
+- Exact 4 permitted SQLite database connection owners.
+
+That architecture gate required **zero edits** across all 703 commits between December 5 and December 15, including the entire 46.3% production deletion. Whenever removing a module left an accidental upward import or leaked database ownership across layers, the test suite failed locally before a commit could merge.
+
+### 2. Core behavior tests paired with 5-minute alert-only production alarms
+
+With low-signal mock tests removed, the surviving 1,806 test functions anchored real contract boundaries across job discovery, tailored resume curation, hybrid applicant tracking system (ATS) form filling, and human-in-the-loop checkpoints (240-second inline Q&A and bounded 5-to-10-minute attended live browser handoffs for CAPTCHA and 2FA).
+
+On the production server, read-only detached release tags (486 local release tags by December 15) paired with alert-only safety monitors running every 5 minutes (2-attempt post-release canary checks, 48-hour throughput guards, unclassified-outcome alerts, and 18 scheduled-job checks) ensured any live regression surfaced immediately.
+
+## The takeaway for teams adopting AI coding tools
+
+Measuring AI coding productivity by lines added or pull requests merged rewards sprawl. Over a multi-month horizon, the harder engineering skill is keeping a fast-moving codebase small enough that both engineers and agents can reason about it accurately.
+
+Put mechanical boundary checks in place early, treat redundant tests as maintenance debt once core behavior is covered, and schedule explicit deletion passes as a normal part of operating AI-built software.
