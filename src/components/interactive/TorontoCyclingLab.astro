@@ -93,28 +93,26 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
   data-cycling-lab=""
   data-pagefind-ignore=""
   aria-labelledby="cycling-lab-heading"
-  class="my-8 border-t-2 border-b-2 border-rule-strong py-6 text-ink-primary"
+  class="not-prose my-7 border-t-2 border-b border-rule-strong py-5 text-ink-primary"
 >
-  <div class="flex flex-col gap-3 border-b border-rule-hairline pb-5 sm:flex-row sm:items-end sm:justify-between">
-    <div class="space-y-1.5">
-      <div class="font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
-        Interactive civic analytics lab · Toronto Open Data snapshot ({BICYCLE_META.snapshotDate})
-      </div>
+  <div class="flex flex-col gap-2 border-b border-rule-hairline pb-4 sm:flex-row sm:items-end sm:justify-between">
+    <div class="space-y-1">
       <h3
         id="cycling-lab-heading"
         class="!m-0 font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary"
       >
         Theft risk attribution, 25-ward parking gap &amp; 2028 ridership forecast
       </h3>
-      <div class="text-sm leading-relaxed text-ink-secondary">
+      <div class="max-w-[44rem] text-sm leading-relaxed text-ink-secondary">
         Score relative theft risk with the Laplace-smoothed Naive Bayes model across 17 police
         divisions, scrub all 25 wards for theft-to-parking imbalance, and inspect Bike Share Toronto
         growth through 2028.
       </div>
     </div>
-    <div class="font-mono text-xs text-ink-muted tabular-nums">
+    <div class="shrink-0 font-mono text-xs text-ink-muted tabular-nums">
       {BICYCLE_META.totalThefts.toLocaleString('en-US')} thefts ·{' '}
-      {BICYCLE_META.totalParking.toLocaleString('en-US')} parking assets
+      {BICYCLE_META.totalParking.toLocaleString('en-US')} parking assets ·{' '}
+      {BICYCLE_META.snapshotDate}
     </div>
   </div>
 
@@ -123,7 +121,7 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
     role="tablist"
     aria-label="Toronto cycling interactive lab sections"
     data-cycling-tablist=""
-    class="flex flex-wrap gap-1 border-b border-rule-strong pt-3"
+    class="flex flex-wrap gap-1.5 border-b border-rule-hairline py-3.5"
   >
     <button
       type="button"
@@ -133,7 +131,7 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
       aria-controls="cycling-panel-risk"
       tabindex="0"
       data-cycling-tab="risk"
-      class="min-h-11 cursor-pointer whitespace-nowrap border-b-2 border-accent-primary px-3 py-2 font-mono text-xs font-medium uppercase tracking-[0.06em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      class="min-h-10 cursor-pointer whitespace-nowrap border border-ink-primary bg-ink-primary px-3 py-2 font-mono text-xs font-medium text-bg-canvas transition-colors duration-[var(--duration-fast)] ease-editorial aria-[selected=false]:hover:border-ink-primary aria-[selected=false]:hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
     >
       1. Naive Bayes Risk Explorer
     </button>
@@ -145,7 +143,7 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
       aria-controls="cycling-panel-wards"
       tabindex="-1"
       data-cycling-tab="wards"
-      class="min-h-11 cursor-pointer whitespace-nowrap border-b-2 border-transparent px-3 py-2 font-mono text-xs uppercase tracking-[0.06em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      class="min-h-10 cursor-pointer whitespace-nowrap border border-rule-hairline bg-transparent px-3 py-2 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial aria-[selected=false]:hover:border-ink-primary aria-[selected=false]:hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
     >
       2. 25-Ward Infrastructure Gap
     </button>
@@ -157,7 +155,7 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
       aria-controls="cycling-panel-ridership"
       tabindex="-1"
       data-cycling-tab="ridership"
-      class="min-h-11 cursor-pointer whitespace-nowrap border-b-2 border-transparent px-3 py-2 font-mono text-xs uppercase tracking-[0.06em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      class="min-h-10 cursor-pointer whitespace-nowrap border border-rule-hairline bg-transparent px-3 py-2 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial aria-[selected=false]:hover:border-ink-primary aria-[selected=false]:hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
     >
       3. 2015-2028 Forecast &amp; Brands
     </button>
@@ -173,16 +171,13 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
   >
     <div class="grid grid-cols-1 gap-4 border-b border-rule-hairline pb-5 md:grid-cols-3">
       <div class="space-y-1.5">
-        <label
-          for="cycling-division-select"
-          class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted"
-        >
+        <label for="cycling-division-select" class="block font-mono text-xs text-ink-muted">
           Police division (17 named corridors)
         </label>
         <select
           id="cycling-division-select"
           data-cycling-division=""
-          class="min-h-11 w-full cursor-pointer border border-rule-strong bg-bg-canvas px-3 py-2 font-mono text-xs text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          class="min-h-10 w-full cursor-pointer border border-rule-hairline bg-bg-canvas px-3 py-2 font-mono text-xs text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
         >
           {POLICE_DIVISIONS.map((div) => (
             <option value={div.code} selected={div.code === 'D14'}>
@@ -199,7 +194,7 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
         <div class="flex items-baseline justify-between gap-2">
           <label
             for="cycling-hour-slider"
-            class="whitespace-nowrap font-mono text-xs uppercase tracking-[0.08em] text-ink-muted"
+            class="whitespace-nowrap font-mono text-xs text-ink-muted"
           >
             Hour of day
           </label>
@@ -230,16 +225,13 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
       </div>
 
       <div class="space-y-1.5">
-        <label
-          for="cycling-premises-select"
-          class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted"
-        >
+        <label for="cycling-premises-select" class="block font-mono text-xs text-ink-muted">
           Premises type (7 TPS categories)
         </label>
         <select
           id="cycling-premises-select"
           data-cycling-premises=""
-          class="min-h-11 w-full cursor-pointer border border-rule-strong bg-bg-canvas px-3 py-2 font-mono text-xs text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          class="min-h-10 w-full cursor-pointer border border-rule-hairline bg-bg-canvas px-3 py-2 font-mono text-xs text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
         >
           {THEFTS_BY_PREMISES.map((prem) => (
             <option value={prem.name} selected={prem.name === 'Outside'}>
@@ -257,13 +249,11 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
     <div
       role="status"
       aria-live="polite"
-      class="flex flex-col gap-4 border-l-[3px] border-accent-primary bg-accent-soft px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between"
+      class="flex flex-col gap-4 border-l-2 border-viz-focal bg-bg-surface px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between"
     >
       <div class="flex flex-wrap items-baseline gap-x-6 gap-y-2">
         <div>
-          <span class="block font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-ink-secondary">
-            Relative risk score
-          </span>
+          <span class="block font-mono text-xs text-ink-muted">Relative risk score</span>
           <span
             data-cycling-score=""
             class="font-display text-3xl font-medium text-ink-primary tabular-nums"
@@ -272,17 +262,13 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
           </span>
         </div>
         <div>
-          <span class="block font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-ink-secondary">
-            Classification
-          </span>
-          <span data-cycling-tier="" class="font-mono text-sm font-semibold text-accent-primary">
+          <span class="block font-mono text-xs text-ink-muted">Classification</span>
+          <span data-cycling-tier="" class="font-mono text-sm font-semibold text-viz-focal">
             High Risk
           </span>
         </div>
         <div>
-          <span class="block font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-ink-secondary">
-            Baseline multiplier
-          </span>
+          <span class="block font-mono text-xs text-ink-muted">Baseline multiplier</span>
           <span
             data-cycling-ratio=""
             class="font-mono text-sm font-semibold text-ink-primary tabular-nums"
@@ -295,7 +281,7 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
       <button
         type="button"
         data-cycling-safer-btn=""
-        class="min-h-10 cursor-pointer border border-rule-strong bg-bg-canvas px-3.5 py-2 font-mono text-xs font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+        class="min-h-10 cursor-pointer border border-ink-primary bg-bg-canvas px-3.5 py-2 font-mono text-xs font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:bg-ink-primary hover:text-bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
       >
         Compare safer option
       </button>
@@ -445,10 +431,10 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
       role="status"
       aria-live="polite"
       hidden
-      class="flex flex-col gap-3 border-t border-b border-rule-strong bg-bg-surface px-4 py-3 text-xs text-ink-primary sm:flex-row sm:items-center sm:justify-between"
+      class="flex flex-col gap-3 border-t border-b border-rule-hairline bg-bg-surface px-4 py-3 text-xs text-ink-primary sm:flex-row sm:items-center sm:justify-between"
     >
       <div class="space-y-1">
-        <div class="font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-ink-muted">
+        <div class="font-mono text-xs text-ink-muted">
           Lowest-risk actionable combination in same police division
         </div>
         <div data-cycling-safer-text="" class="text-sm text-ink-primary"></div>
@@ -456,7 +442,7 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
       <button
         type="button"
         data-cycling-apply-safer=""
-        class="min-h-10 shrink-0 cursor-pointer border border-accent-primary bg-accent-soft px-3 py-1.5 font-mono text-xs font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:bg-bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+        class="min-h-10 shrink-0 cursor-pointer border border-ink-primary bg-ink-primary px-3 py-1.5 font-mono text-xs font-medium text-bg-canvas transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:bg-accent-primary hover:text-ink-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
       >
         Apply safer settings
       </button>
@@ -474,7 +460,7 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
   >
     <div class="flex flex-col gap-3 border-b border-rule-hairline pb-4 sm:flex-row sm:items-end sm:justify-between">
       <div class="space-y-1">
-        <span class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+        <span class="block font-mono text-xs text-ink-muted">
           All 25 Toronto wards · 39,593 mapped thefts vs 17,128 mapped parking assets
         </span>
         <div class="text-xs text-ink-secondary">
@@ -489,7 +475,7 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
           type="button"
           data-cycling-ward-mode="gap"
           aria-pressed="true"
-          class="min-h-10 cursor-pointer border border-accent-primary bg-accent-soft px-3 py-1.5 font-mono text-xs font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          class="min-h-10 cursor-pointer border border-ink-primary bg-ink-primary px-3 py-1.5 font-mono text-xs font-medium text-bg-canvas transition-colors duration-[var(--duration-fast)] ease-editorial aria-[pressed=false]:hover:border-ink-primary aria-[pressed=false]:hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
         >
           Worst Infrastructure Gap
         </button>
@@ -497,7 +483,7 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
           type="button"
           data-cycling-ward-mode="volume"
           aria-pressed="false"
-          class="min-h-10 cursor-pointer border border-rule-hairline bg-transparent px-3 py-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          class="min-h-10 cursor-pointer border border-rule-hairline bg-transparent px-3 py-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial aria-[pressed=false]:hover:border-ink-primary aria-[pressed=false]:hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
         >
           Highest Volume Core Wards
         </button>
@@ -508,20 +494,16 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
     <div
       role="status"
       aria-live="polite"
-      class="grid grid-cols-2 gap-x-4 gap-y-2 border-l-[3px] border-accent-primary bg-accent-soft px-4 py-3 text-ink-primary sm:grid-cols-5"
+      class="grid grid-cols-2 gap-x-4 gap-y-2 border-l-2 border-viz-focal bg-bg-surface px-4 py-3 text-ink-primary sm:grid-cols-5"
     >
       <div class="col-span-2 sm:col-span-1">
-        <span class="block font-mono text-[0.6875rem] uppercase tracking-[0.07em] text-ink-secondary">
-          Selected ward
-        </span>
+        <span class="block font-mono text-xs text-ink-muted">Selected ward</span>
         <span data-cycling-ward-readout="name" class="font-mono text-xs font-semibold">
           W24 · Scarborough-Guildwood
         </span>
       </div>
       <div>
-        <span class="block font-mono text-[0.6875rem] uppercase tracking-[0.07em] text-ink-secondary">
-          Mapped thefts
-        </span>
+        <span class="block font-mono text-xs text-ink-muted">Mapped thefts</span>
         <span
           data-cycling-ward-readout="thefts"
           class="font-mono text-sm font-semibold tabular-nums"
@@ -530,9 +512,7 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
         </span>
       </div>
       <div>
-        <span class="block font-mono text-[0.6875rem] uppercase tracking-[0.07em] text-ink-secondary">
-          Municipal racks
-        </span>
+        <span class="block font-mono text-xs text-ink-muted">Municipal racks</span>
         <span
           data-cycling-ward-readout="racks"
           class="font-mono text-sm font-semibold tabular-nums"
@@ -541,9 +521,7 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
         </span>
       </div>
       <div>
-        <span class="block font-mono text-[0.6875rem] uppercase tracking-[0.07em] text-ink-secondary">
-          Thefts per rack
-        </span>
+        <span class="block font-mono text-xs text-ink-muted">Thefts per rack</span>
         <span
           data-cycling-ward-readout="ratio"
           class="font-mono text-sm font-semibold tabular-nums"
@@ -552,9 +530,7 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
         </span>
       </div>
       <div>
-        <span class="block font-mono text-[0.6875rem] uppercase tracking-[0.07em] text-ink-secondary">
-          Gap score
-        </span>
+        <span class="block font-mono text-xs text-ink-muted">Gap score</span>
         <span data-cycling-ward-readout="gap" class="font-mono text-sm font-semibold tabular-nums">
           -5.00
         </span>
@@ -688,7 +664,7 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
     {/* Ridership Line + Holt 80% CI Fan */}
     <div class="space-y-3 border-b border-rule-hairline pb-5">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <span class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+        <span class="font-mono text-xs text-ink-muted">
           Bike Share Toronto annual ridership (2015-2025 TPA observed + 2026-2028 Holt forecast)
         </span>
         <span class="font-mono text-xs text-ink-secondary tabular-nums">
@@ -800,10 +776,7 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
       {/* Year scrubber */}
       <div class="space-y-2">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <label
-            for="cycling-year-scrubber"
-            class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted"
-          >
+          <label for="cycling-year-scrubber" class="font-mono text-xs text-ink-muted">
             Ridership year scrubber (2015 to 2028)
           </label>
           <span
@@ -831,7 +804,7 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
     {/* Cleaned Top 10 Named Stolen Brands */}
     <div class="space-y-2.5">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <span class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+        <span class="font-mono text-xs text-ink-muted">
           Top 10 named stolen bicycle brands (1975-2026)
         </span>
         <span class="font-mono text-xs text-ink-secondary tabular-nums">
@@ -1026,11 +999,13 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
         const isActive = tab.dataset.cyclingTab === targetId;
         tab.setAttribute('aria-selected', String(isActive));
         tab.tabIndex = isActive ? 0 : -1;
-        tab.classList.toggle('border-accent-primary', isActive);
-        tab.classList.toggle('border-transparent', !isActive);
-        tab.classList.toggle('text-ink-primary', isActive);
+        tab.classList.toggle('border-ink-primary', isActive);
+        tab.classList.toggle('bg-ink-primary', isActive);
+        tab.classList.toggle('text-bg-canvas', isActive);
         tab.classList.toggle('font-medium', isActive);
-        tab.classList.toggle('text-ink-muted', !isActive);
+        tab.classList.toggle('border-rule-hairline', !isActive);
+        tab.classList.toggle('bg-transparent', !isActive);
+        tab.classList.toggle('text-ink-secondary', !isActive);
         if (isActive && focusTab) tab.focus();
       }
       for (const panel of panels) {
@@ -1176,10 +1151,10 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
       for (const btn of wardModeBtns) {
         const on = btn.dataset.cyclingWardMode === wardMode;
         btn.setAttribute('aria-pressed', String(on));
-        btn.classList.toggle('border-accent-primary', on);
-        btn.classList.toggle('bg-accent-soft', on);
+        btn.classList.toggle('border-ink-primary', on);
+        btn.classList.toggle('bg-ink-primary', on);
         btn.classList.toggle('font-medium', on);
-        btn.classList.toggle('text-ink-primary', on);
+        btn.classList.toggle('text-bg-canvas', on);
         btn.classList.toggle('border-rule-hairline', !on);
         btn.classList.toggle('bg-transparent', !on);
         btn.classList.toggle('text-ink-secondary', !on);

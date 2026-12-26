@@ -1,9 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
 import CopyMarkdownControl from '../../components/interactive/CopyMarkdownControl.astro';
-import Button from '../../components/primitives/Button.astro';
-import Callout from '../../components/primitives/Callout.astro';
-import Divider from '../../components/primitives/Divider.astro';
 import MetricStrip from '../../components/primitives/MetricStrip.astro';
 import { INTERACTIVE_LAB_IDS, PROJECT_LAB_ANCHORS } from '../../data/home';
 import { SITE } from '../../data/site';
@@ -29,7 +26,12 @@ const { Content, headings } = await render(entry);
 const tocHeadings = headings.filter((h) => h.depth === 2);
 
 const periodLabel = formatProjectPeriod(entry.data.periodStart, entry.data.periodEnd);
-const metadataLine = [periodLabel, entry.data.role, entry.data.stack.join(', ')]
+const metadataLine = [
+  periodLabel,
+  entry.data.category,
+  entry.data.role,
+  entry.data.stack.join(', '),
+]
   .filter(Boolean)
   .join(' · ');
 
@@ -38,6 +40,45 @@ const hasInteractiveLab = INTERACTIVE_LAB_IDS.has(entry.id);
 const labAnchor = PROJECT_LAB_ANCHORS[entry.id];
 const labJumpLabel =
   entry.id === 'agentic-job-search-platform' ? 'Explore DAG Lab' : 'Explore Interactive Lab';
+
+interface PrimaryAction {
+  href: string;
+  label: string;
+  external: boolean;
+}
+
+const primaryActions: PrimaryAction[] = [];
+if (entry.data.demoUrl && !isPdfDemo) {
+  primaryActions.push({
+    href: entry.data.demoUrl,
+    label: 'Open live demo',
+    external: true,
+  });
+}
+if (entry.data.repoUrl) {
+  primaryActions.push({
+    href: entry.data.repoUrl,
+    label: 'View repository',
+    external: true,
+  });
+}
+if (entry.data.demoUrl && isPdfDemo && primaryActions.length < 2) {
+  primaryActions.push({
+    href: entry.data.demoUrl,
+    label: 'Read paper (PDF)',
+    external: true,
+  });
+}
+if (hasInteractiveLab && labAnchor && primaryActions.length < 2) {
+  primaryActions.push({
+    href: `#${labAnchor}`,
+    label: labJumpLabel,
+    external: false,
+  });
+}
+
+const visibleActions = primaryActions.slice(0, 2);
+const hasTechnicalNotes = Boolean(entry.data.architectureSummary || entry.data.agentEvalNotes);
 
 const projectUrl = `${SITE.url}/projects/${entry.id}/`;
 const publishedIso = entry.data.publishedAt.toISOString();
@@ -80,59 +121,48 @@ const projectJsonLd = [
   publishedTime={publishedIso}
   ogImage={`/og/projects/${entry.id}.png`}
 >
-  <article class="space-y-7">
-    <header class="space-y-4">
+  <article class="space-y-4">
+    <header class="space-y-2">
       <a
         href="/projects/"
-        class="inline-flex min-h-9 items-center gap-1.5 font-mono text-[0.8125rem] uppercase tracking-[0.08em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary"
+        class="inline-flex min-h-11 items-center gap-1.5 font-mono text-xs text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary sm:min-h-0"
       >
         <span aria-hidden="true">&larr;</span>
-        <span>Back to projects</span>
+        <span>Projects</span>
       </a>
 
       <h1
         data-vt-title={entry.id}
-        class="font-display text-3xl leading-tight font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl"
+        class="font-display text-3xl leading-[1.12] font-medium tracking-[-0.02em] text-ink-primary sm:text-[2.25rem]"
       >
         {entry.data.title}
       </h1>
 
-      <p class="font-mono text-[0.8125rem] leading-relaxed text-ink-muted tabular-nums">
-        {metadataLine}
-      </p>
+      <p class="text-xs leading-snug text-ink-muted tabular-nums">{metadataLine}</p>
 
-      <p class="max-w-[65ch] text-base leading-relaxed text-ink-secondary sm:text-lg">
+      <p class="max-w-[46rem] text-[0.9375rem] leading-[1.55] text-ink-secondary sm:text-base">
         {entry.data.summary}
       </p>
 
-      <div class="flex flex-wrap items-center gap-2.5 pt-1">
-        {hasInteractiveLab && labAnchor && !entry.data.repoUrl && (
-          <Button href={`#${labAnchor}`} variant="primary" size="md">
-            {labJumpLabel}
-          </Button>
-        )}
-        {entry.data.repoUrl && (
-          <Button href={entry.data.repoUrl} target="_blank" variant="primary" size="md">
-            View repository
-          </Button>
-        )}
-        {entry.data.demoUrl && (
-          <Button
-            href={entry.data.demoUrl}
-            target="_blank"
-            variant={entry.data.repoUrl ? 'secondary' : 'primary'}
-            size="md"
-          >
-            {isPdfDemo ? 'Read paper (PDF)' : 'Open live demo'}
-          </Button>
-        )}
-        {hasInteractiveLab && labAnchor && entry.data.repoUrl && (
-          <Button href={`#${labAnchor}`} variant="secondary" size="md">
-            {labJumpLabel}
-          </Button>
-        )}
-        <CopyMarkdownControl mdHref={`/projects/${entry.id}.md`} />
-      </div>
+      {visibleActions.length > 0 && (
+        <div class="flex flex-wrap items-center gap-2 pt-1" data-project-actions="">
+          {visibleActions.map((action, idx) => (
+            <a
+              href={action.href}
+              target={action.external ? '_blank' : undefined}
+              rel={action.external ? 'noopener noreferrer' : undefined}
+              class:list={[
+                'inline-flex min-h-10 items-center justify-center border px-3.5 py-1.5 font-mono text-xs font-medium whitespace-nowrap transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus sm:min-h-8',
+                idx === 0
+                  ? 'border-ink-primary bg-ink-primary text-bg-canvas hover:border-accent-primary hover:bg-accent-primary hover:text-ink-on-accent'
+                  : 'border-rule-hairline bg-transparent text-ink-primary hover:border-ink-primary',
+              ]}
+            >
+              {action.label}
+            </a>
+          ))}
+        </div>
+      )}
     </header>
 
     {tocHeadings.length >= 2 && (
@@ -140,17 +170,17 @@ const projectJsonLd = [
         aria-label="On this page"
         data-print-hide=""
         data-toc-nav=""
-        class="flex flex-wrap items-baseline gap-x-4 gap-y-1.5 border-t border-b border-rule-hairline bg-bg-canvas py-2.5 text-sm md:sticky md:top-16 md:z-30 md:pt-4 md:pb-2.5"
+        class="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t border-b border-rule-hairline py-2 text-xs"
       >
-        <span class="font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">Jump to</span>
+        <span class="shrink-0 font-mono text-[0.6875rem] text-ink-muted">Sections</span>
         {tocHeadings.map((heading, idx) => (
           <a
             href={`#${heading.slug}`}
             data-toc-link={heading.slug}
             class:list={[
-              'border-b-2 pb-0.5 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary',
+              'shrink-0 border-b pb-0.5 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary',
               idx === 0
-                ? 'border-accent-primary font-semibold text-accent-primary'
+                ? 'border-ink-primary font-medium text-ink-primary'
                 : 'border-transparent text-ink-secondary',
             ]}
           >
@@ -160,68 +190,94 @@ const projectJsonLd = [
       </nav>
     )}
 
+    <div class="prose-editorial pt-1">
+      <Content />
+    </div>
+
     {entry.data.metrics.length > 0 && (
-      <section aria-label="Project metrics">
+      <section aria-label="Project metrics" class="pt-4">
         <MetricStrip items={entry.data.metrics} vtMetricId={entry.id} />
       </section>
     )}
 
-    {entry.data.architectureSummary && (
-      <Callout variant="note" title="Architecture summary">
-        {entry.data.architectureSummary}
-      </Callout>
-    )}
-
-    {entry.data.agentEvalNotes && (
-      <Callout variant="metric" title="Evaluation notes">
-        {entry.data.agentEvalNotes}
-      </Callout>
-    )}
-
-    <Divider />
-
-    <div class="prose-editorial">
-      <Content />
-    </div>
-
-    {(prevProject || nextProject) && (
-      <nav
-        aria-label="Adjacent projects"
-        data-print-hide=""
-        class="grid grid-cols-1 gap-4 border-t-2 border-rule-strong pt-6 sm:grid-cols-2"
+    {hasTechnicalNotes && (
+      <section
+        aria-label="Architecture and evaluation notes"
+        class="divide-y divide-rule-hairline border-t border-b border-rule-hairline"
       >
-        <div>
-          {prevProject && (
-            <a
-              href={`/projects/${prevProject.id}/`}
-              class="group inline-flex flex-col gap-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-            >
-              <span class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
-                &larr; Newer project
+        {entry.data.architectureSummary && (
+          <details class="group">
+            <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-2.5 text-sm font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary sm:min-h-0">
+              <span>Architecture summary</span>
+              <span
+                aria-hidden="true"
+                class="font-mono text-xs text-ink-muted transition-transform duration-[var(--duration-fast)] ease-editorial group-open:rotate-45"
+              >
+                +
               </span>
-              <span class="font-display text-lg font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial group-hover:text-accent-primary">
-                {prevProject.data.title}
+            </summary>
+            <p class="max-w-[40rem] pb-3.5 text-sm leading-relaxed text-ink-secondary">
+              {entry.data.architectureSummary}
+            </p>
+          </details>
+        )}
+
+        {entry.data.agentEvalNotes && (
+          <details class="group">
+            <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-2.5 text-sm font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary sm:min-h-0">
+              <span>Evaluation notes</span>
+              <span
+                aria-hidden="true"
+                class="font-mono text-xs text-ink-muted transition-transform duration-[var(--duration-fast)] ease-editorial group-open:rotate-45"
+              >
+                +
               </span>
-            </a>
-          )}
-        </div>
-        <div class="sm:text-right">
-          {nextProject && (
-            <a
-              href={`/projects/${nextProject.id}/`}
-              class="group inline-flex flex-col gap-1 sm:items-end focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-            >
-              <span class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
-                Earlier project &rarr;
-              </span>
-              <span class="font-display text-lg font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial group-hover:text-accent-primary">
-                {nextProject.data.title}
-              </span>
-            </a>
-          )}
-        </div>
-      </nav>
+            </summary>
+            <p class="max-w-[40rem] pb-3.5 text-sm leading-relaxed text-ink-secondary">
+              {entry.data.agentEvalNotes}
+            </p>
+          </details>
+        )}
+      </section>
     )}
+
+    <footer data-print-hide="" class="space-y-5 border-t-2 border-rule-strong pt-6">
+      {(prevProject || nextProject) && (
+        <nav aria-label="Adjacent projects" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            {prevProject && (
+              <a
+                href={`/projects/${prevProject.id}/`}
+                class="group inline-flex flex-col gap-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+              >
+                <span class="font-mono text-xs text-ink-muted">&larr; Newer project</span>
+                <span class="font-display text-lg font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial group-hover:text-accent-primary">
+                  {prevProject.data.title}
+                </span>
+              </a>
+            )}
+          </div>
+          <div class="sm:text-right">
+            {nextProject && (
+              <a
+                href={`/projects/${nextProject.id}/`}
+                class="group inline-flex flex-col gap-1 sm:items-end focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+              >
+                <span class="font-mono text-xs text-ink-muted">Earlier project &rarr;</span>
+                <span class="font-display text-lg font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial group-hover:text-accent-primary">
+                  {nextProject.data.title}
+                </span>
+              </a>
+            )}
+          </div>
+        </nav>
+      )}
+
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-rule-hairline pt-4">
+        <span class="font-mono text-xs text-ink-muted">Plain-text &amp; LLM endpoints</span>
+        <CopyMarkdownControl mdHref={`/projects/${entry.id}.md`} />
+      </div>
+    </footer>
   </article>
 </BaseLayout>
 
@@ -240,9 +296,9 @@ const projectJsonLd = [
       const setActive = (slug: string) => {
         for (const link of links) {
           const active = link.dataset.tocLink === slug;
-          link.classList.toggle('border-accent-primary', active);
-          link.classList.toggle('font-semibold', active);
-          link.classList.toggle('text-accent-primary', active);
+          link.classList.toggle('border-ink-primary', active);
+          link.classList.toggle('font-medium', active);
+          link.classList.toggle('text-ink-primary', active);
           link.classList.toggle('border-transparent', !active);
           link.classList.toggle('text-ink-secondary', !active);
           if (active) {

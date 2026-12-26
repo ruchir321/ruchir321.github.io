@@ -11,17 +11,15 @@ const uid = `diagram-${Math.random().toString(36).slice(2, 9)}`;
 
 <figure
   data-diagram-zoom=""
-  class:list={['my-8 border-t-2 border-rule-strong border-b border-b-rule-hairline', className]}
+  class:list={['my-7 border-t border-b border-rule-hairline', className]}
 >
   <div class="flex flex-wrap items-center justify-between gap-2 border-b border-rule-hairline py-2.5">
-    <span class="font-mono text-xs font-medium uppercase tracking-[0.1em] text-ink-muted">
-      {title}
-    </span>
+    <span class="font-mono text-xs font-medium text-ink-secondary">{title}</span>
     <button
       type="button"
       data-diagram-expand=""
       data-print-hide=""
-      class="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-sm border border-rule-hairline bg-transparent px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      class="inline-flex min-h-8 cursor-pointer items-center gap-1.5 border border-rule-hairline bg-transparent px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-ink-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
     >
       <svg
         width="13"
@@ -64,7 +62,7 @@ const uid = `diagram-${Math.random().toString(36).slice(2, 9)}`;
     role="dialog"
     aria-labelledby={`${uid}-title`}
     aria-describedby={`${uid}-desc`}
-    class="editorial-dialog liquid-glass-strong fixed top-1/2 left-1/2 m-0 max-h-[90vh] w-[min(94vw,68rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl p-0 text-ink-primary open:flex"
+    class="editorial-dialog liquid-glass-strong fixed top-1/2 left-1/2 m-0 max-h-[90vh] w-[min(94vw,68rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[2px] p-0 text-ink-primary open:flex"
   >
     <div class="flex flex-wrap items-start justify-between gap-4 border-b border-rule-hairline px-5 py-4">
       <div class="min-w-0 flex-1 space-y-1">
@@ -95,7 +93,7 @@ const uid = `diagram-${Math.random().toString(36).slice(2, 9)}`;
             data-diagram-zoom-out=""
             aria-label="Zoom out diagram"
             disabled
-            class="inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center rounded-sm border border-rule-hairline bg-transparent px-2 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-45"
+            class="inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center border border-rule-hairline bg-transparent px-2 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-ink-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-45"
           >
             &minus;
           </button>
@@ -110,7 +108,7 @@ const uid = `diagram-${Math.random().toString(36).slice(2, 9)}`;
             type="button"
             data-diagram-zoom-in=""
             aria-label="Zoom in diagram"
-            class="inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center rounded-sm border border-rule-hairline bg-transparent px-2 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-45"
+            class="inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center border border-rule-hairline bg-transparent px-2 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-ink-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-45"
           >
             +
           </button>
@@ -119,7 +117,7 @@ const uid = `diagram-${Math.random().toString(36).slice(2, 9)}`;
             data-diagram-zoom-reset=""
             aria-label="Reset diagram zoom"
             disabled
-            class="inline-flex min-h-8 cursor-pointer items-center rounded-sm border border-rule-hairline bg-transparent px-2.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-45"
+            class="inline-flex min-h-8 cursor-pointer items-center border border-rule-hairline bg-transparent px-2.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-ink-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-45"
           >
             Reset
           </button>
@@ -129,7 +127,7 @@ const uid = `diagram-${Math.random().toString(36).slice(2, 9)}`;
           type="button"
           data-diagram-close=""
           aria-label="Close expanded diagram"
-          class="min-h-8 shrink-0 cursor-pointer rounded-sm border border-rule-hairline bg-transparent px-3 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          class="min-h-8 shrink-0 cursor-pointer border border-ink-primary bg-ink-primary px-3 py-1 font-mono text-xs text-bg-canvas transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:bg-accent-primary hover:text-ink-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
         >
           Close
         </button>
