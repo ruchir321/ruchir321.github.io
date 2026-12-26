@@ -311,6 +311,14 @@ const renderDialog = mode === 'full' || mode === 'dialog-only';
           run: () => navigate('/projects/'),
         },
         {
+          id: 'nav-about',
+          group: 'Navigation',
+          label: 'About',
+          hint: '/about/',
+          keywords: 'bio background narrative philosophy toronto',
+          run: () => navigate('/about/'),
+        },
+        {
           id: 'nav-writing',
           group: 'Navigation',
           label: 'Writing',
@@ -364,7 +372,7 @@ const renderDialog = mode === 'full' || mode === 'dialog-only';
           group: 'Actions',
           label: 'Toggle theme',
           hint: 'Light / Dark',
-          keywords: 'color mode appearance light dark bone charcoal',
+          keywords: 'color mode appearance light dark obsidian daylight',
           run: () => {
             window.dispatchEvent(new CustomEvent('portfolio:toggle-theme'));
             const next = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';

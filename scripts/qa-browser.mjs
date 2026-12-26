@@ -38,6 +38,7 @@ const ROUTES = Array.from(
   new Set([
     '/',
     '/projects/',
+    '/about/',
     ...DIAGRAM_ROUTES,
     '/projects/image-colorization-gan/',
     '/projects/civic-heartbeat-ttc/',
@@ -69,6 +70,11 @@ const MIME_TYPES = {
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
   '.avif': 'image/avif',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.glb': 'model/gltf-binary',
+  '.ktx2': 'image/ktx2',
+  '.exr': 'image/x-exr',
   '.woff2': 'font/woff2',
   '.json': 'application/json; charset=utf-8',
   '.webmanifest': 'application/manifest+json; charset=utf-8',
@@ -167,8 +173,61 @@ function startStaticServer() {
 
     const ext = extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] ?? 'application/octet-stream';
-    res.writeHead(200, { 'Content-Type': contentType });
-    res.end(readFileSync(filePath));
+    const fileBuf = readFileSync(filePath);
+    const rangeHeader = req.headers.range;
+    if (rangeHeader) {
+      const match = rangeHeader.match(/^bytes=(\d*)-(\d*)$/);
+      if (match) {
+        const total = fileBuf.length;
+        const startStr = match[1];
+        const endStr = match[2];
+        let start = -1;
+        let end = -1;
+
+        if (startStr === '' && endStr !== '') {
+          // RFC 9110 suffix-byte-range-spec: last N bytes
+          const suffixLength = Number.parseInt(endStr, 10);
+          if (Number.isFinite(suffixLength) && suffixLength > 0 && total > 0) {
+            start = Math.max(0, total - suffixLength);
+            end = total - 1;
+          }
+        } else if (startStr !== '') {
+          const parsedStart = Number.parseInt(startStr, 10);
+          const parsedEnd = endStr !== '' ? Number.parseInt(endStr, 10) : total - 1;
+          if (
+            Number.isFinite(parsedStart) &&
+            Number.isFinite(parsedEnd) &&
+            parsedStart >= 0 &&
+            parsedStart < total &&
+            parsedStart <= parsedEnd
+          ) {
+            start = parsedStart;
+            end = Math.min(parsedEnd, total - 1);
+          }
+        }
+
+        if (start >= 0 && end >= start && end < total) {
+          const chunk = fileBuf.subarray(start, end + 1);
+          res.writeHead(206, {
+            'Content-Type': contentType,
+            'Content-Range': `bytes ${start}-${end}/${total}`,
+            'Accept-Ranges': 'bytes',
+            'Content-Length': String(chunk.length),
+          });
+          res.end(chunk);
+          return;
+        }
+        res.writeHead(416, { 'Content-Range': `bytes */${total}` });
+        res.end();
+        return;
+      }
+    }
+    res.writeHead(200, {
+      'Content-Type': contentType,
+      'Accept-Ranges': 'bytes',
+      'Content-Length': String(fileBuf.length),
+    });
+    res.end(fileBuf);
   });
 
   return new Promise((resolvePromise, rejectPromise) => {
@@ -322,9 +381,9 @@ async function measureHomeLabPerformance(browser, baseUrl) {
       );
     }
 
-    if (metrics.jsDecodedBytes > 25 * 1024) {
+    if (metrics.jsDecodedBytes > 45 * 1024) {
       failures.push(
-        `perf/home: decoded JS budget exceeded (${metrics.jsDecodedBytes} B > 25600 B)`,
+        `perf/home: decoded JS budget exceeded (${metrics.jsDecodedBytes} B > 46080 B)`,
       );
     }
 
@@ -370,8 +429,8 @@ async function runAuditMatrix(browser, baseUrl, screenshotsDir) {
             lineNumber: event.lineNumber,
           });
         });
-        if (selectedTheme === 'dark') {
-          localStorage.setItem('theme', 'dark');
+        if (selectedTheme === 'light') {
+          localStorage.setItem('theme', 'light');
         } else {
           localStorage.removeItem('theme');
         }
@@ -591,34 +650,227 @@ async function runInteractiveChecks(browser, baseUrl) {
   const runtimeIssues = attachPageMonitors(page);
 
   try {
-    // 1. ThemeToggle persistence (Bone Ochre light default -> dark -> reload -> light)
+    // 1. ThemeToggle persistence (Studio Obsidian dark default -> light -> reload -> dark)
     await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
     const initialTheme = await page.evaluate(() => document.documentElement.dataset.theme);
-    if (initialTheme !== 'light') {
-      failures.push(`interactive/theme: expected initial light theme, got "${initialTheme}"`);
+    if (initialTheme !== 'dark') {
+      failures.push(`interactive/theme: expected initial dark theme, got "${initialTheme}"`);
     }
 
     const themeButton = page.locator('[data-header-utilities] [data-theme-toggle]');
     await themeButton.waitFor({ state: 'visible', timeout: 5000 });
     await themeButton.click();
 
-    await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark', null, {
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'light', null, {
       timeout: 5000,
     });
 
     await page.reload({ waitUntil: 'networkidle' });
     const persistedTheme = await page.evaluate(() => document.documentElement.dataset.theme);
-    if (persistedTheme !== 'dark') {
+    if (persistedTheme !== 'light') {
       failures.push(
-        `interactive/theme: dark theme did not persist across reload (got "${persistedTheme}")`,
+        `interactive/theme: light theme did not persist across reload (got "${persistedTheme}")`,
       );
     }
 
-    // Toggle back to light default
+    // Toggle back to dark default
     await themeButton.click();
-    await page.waitForFunction(() => document.documentElement.dataset.theme === 'light', null, {
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark', null, {
       timeout: 5000,
     });
+
+    // 1b. Custom WebGL2/Canvas 3D Toronto Civic Transit Pulse Hero + mode switching + WCAG Pause/Play
+    const pulseHeroState = await page.evaluate(() => {
+      const hero = document.querySelector('[data-toronto-pulse-hero]');
+      const canvas = document.querySelector('[data-pulse-canvas]');
+      const rect = canvas ? canvas.getBoundingClientRect() : { width: 0, height: 0 };
+      return {
+        found: Boolean(hero),
+        renderer: hero?.getAttribute('data-pulse-renderer') ?? '',
+        width: Math.round(rect.width),
+        height: Math.round(rect.height),
+      };
+    });
+    if (
+      !pulseHeroState.found ||
+      (pulseHeroState.renderer !== 'webgl2' && pulseHeroState.renderer !== 'canvas2d') ||
+      pulseHeroState.width < 800 ||
+      pulseHeroState.height < 400
+    ) {
+      failures.push(
+        `interactive/toronto-pulse-hero: invalid hero canvas state (${JSON.stringify(pulseHeroState)})`,
+      );
+    }
+
+    await page.locator('[data-pulse-mode="subway"]').click();
+    const subwayStat = await page.locator('[data-pulse-stat]').textContent();
+    if (!subwayStat || !subwayStat.includes('TTC Subway')) {
+      failures.push(
+        `interactive/toronto-pulse-hero: subway mode switch did not update telemetry (got "${subwayStat}")`,
+      );
+    }
+    await page.locator('[data-pulse-mode="all"]').click();
+
+    const motionBtn = page.locator('[data-pulse-motion-toggle]');
+    const beforeMotionText = (await motionBtn.textContent())?.trim() ?? '';
+    const roleBeforePause = await page.evaluate(() => {
+      const host = document.querySelector('[data-kinetic-role]');
+      const textEl = document.querySelector('[data-kinetic-role-text]');
+      const line = document.querySelector('.hero-role-line');
+      return {
+        found: Boolean(host && textEl),
+        phase: host?.getAttribute('data-phase') ?? '',
+        text: textEl?.textContent?.trim() ?? '',
+        height: line ? Math.round(line.getBoundingClientRect().height) : 0,
+      };
+    });
+    await motionBtn.click();
+    const afterMotionText = (await motionBtn.textContent())?.trim() ?? '';
+    const rolePaused = await page.evaluate(() => {
+      const host = document.querySelector('[data-kinetic-role]');
+      const textEl = document.querySelector('[data-kinetic-role-text]');
+      const line = document.querySelector('.hero-role-line');
+      return {
+        phase: host?.getAttribute('data-phase') ?? '',
+        text: textEl?.textContent?.trim() ?? '',
+        height: line ? Math.round(line.getBoundingClientRect().height) : 0,
+      };
+    });
+    if (beforeMotionText === afterMotionText) {
+      failures.push(
+        `interactive/toronto-pulse-hero: motion toggle did not flip state ("${beforeMotionText}" -> "${afterMotionText}")`,
+      );
+    }
+    const verifiedTitles = new Set([
+      'AI, ML & Data Systems Engineer',
+      'Applied ML Engineer',
+      'Multi-Agent Systems Architect',
+      'Civic Data Engineer',
+    ]);
+    if (
+      !roleBeforePause.found ||
+      rolePaused.phase !== 'paused' ||
+      !verifiedTitles.has(rolePaused.text) ||
+      rolePaused.height !== roleBeforePause.height
+    ) {
+      failures.push(
+        `interactive/toronto-pulse-hero: invalid kinetic role pause state (before=${JSON.stringify(roleBeforePause)}, paused=${JSON.stringify(rolePaused)})`,
+      );
+    }
+    await motionBtn.click();
+    const roleResumedPhase = await page.evaluate(
+      () => document.querySelector('[data-kinetic-role]')?.getAttribute('data-phase') ?? '',
+    );
+    if (roleResumedPhase !== 'hold') {
+      failures.push(
+        `interactive/toronto-pulse-hero: expected kinetic role to resume in "hold" phase, got "${roleResumedPhase}"`,
+      );
+    }
+
+    // 1c. Bespoke Lusion-style 2.5D Depth Gallery Plates (.webp + *_depth.webp) eager load (no scroll required) + HTTP 206 Range checks
+    const eagerLoadedBeforeScroll = await page.evaluate(() => {
+      const imgs = Array.from(document.querySelectorAll('[data-depth-plate] img'));
+      return {
+        total: imgs.length,
+        eagerAttrCount: imgs.filter((i) => i.getAttribute('loading') === 'eager').length,
+        loadedCount: imgs.filter((i) => i.complete && i.naturalWidth >= 800).length,
+      };
+    });
+    if (
+      eagerLoadedBeforeScroll.total < 6 ||
+      eagerLoadedBeforeScroll.eagerAttrCount < 6 ||
+      eagerLoadedBeforeScroll.loadedCount < 6
+    ) {
+      failures.push(
+        `interactive/depth-gallery-plates: expected all 6 homepage plates eagerly loaded before scroll (${JSON.stringify(eagerLoadedBeforeScroll)})`,
+      );
+    }
+    const platesState = await page.evaluate(async () => {
+      const plates = Array.from(document.querySelectorAll('[data-depth-plate]'));
+      const imgs = plates.map((p) => p.querySelector('img'));
+      await Promise.all(
+        imgs.map(
+          (img) =>
+            new Promise((resolveImg) => {
+              if (!img || img.complete) {
+                resolveImg();
+                return;
+              }
+              img.addEventListener('load', () => resolveImg(), { once: true });
+              img.addEventListener('error', () => resolveImg(), { once: true });
+              window.setTimeout(resolveImg, 4000);
+            }),
+        ),
+      );
+      const colorUrl = plates[0]?.getAttribute('data-color-src') ?? '';
+      const depthUrl = plates[0]?.getAttribute('data-depth-src') ?? '';
+      const depthResp = depthUrl ? await fetch(depthUrl) : null;
+      const rangeHead = colorUrl
+        ? await fetch(colorUrl, { headers: { Range: 'bytes=0-15' } })
+        : null;
+      const rangeTail = colorUrl
+        ? await fetch(colorUrl, { headers: { Range: 'bytes=-16' } })
+        : null;
+      return {
+        count: plates.length,
+        loadedCount: imgs.filter((i) => i && i.complete && i.naturalWidth >= 800).length,
+        depthStatus: depthResp ? depthResp.status : 0,
+        rangeHeadStatus: rangeHead ? rangeHead.status : 0,
+        rangeHeadLen: rangeHead ? (await rangeHead.arrayBuffer()).byteLength : 0,
+        rangeTailStatus: rangeTail ? rangeTail.status : 0,
+        rangeTailLen: rangeTail ? (await rangeTail.arrayBuffer()).byteLength : 0,
+        rangeTailHeader: rangeTail ? (rangeTail.headers.get('content-range') ?? '') : '',
+      };
+    });
+    if (
+      platesState.count < 6 ||
+      platesState.loadedCount < 6 ||
+      platesState.depthStatus !== 200 ||
+      platesState.rangeHeadStatus !== 206 ||
+      platesState.rangeHeadLen !== 16 ||
+      platesState.rangeTailStatus !== 206 ||
+      platesState.rangeTailLen !== 16 ||
+      platesState.rangeTailHeader.startsWith('bytes 0-')
+    ) {
+      failures.push(
+        `interactive/depth-gallery-plates: invalid bespoke plate or HTTP 206 range state (${JSON.stringify(platesState)})`,
+      );
+    }
+
+    const firstPlate = page.locator('[data-depth-plate]').first();
+    const secondPlate = page.locator('[data-depth-plate]').nth(1);
+    await firstPlate.scrollIntoViewIfNeeded();
+    await firstPlate.hover();
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelectorAll('[data-depth-plate] [data-depth-canvas-host]')[0]
+          ?.getAttribute('data-active') === 'true',
+      null,
+      { timeout: 5000 },
+    );
+    // Rapid switch to second plate must deactivate first and activate second cleanly
+    await secondPlate.hover();
+    await page.waitForFunction(
+      () => {
+        const hosts = document.querySelectorAll('[data-depth-plate] [data-depth-canvas-host]');
+        return (
+          hosts[0]?.getAttribute('data-active') === 'false' &&
+          hosts[1]?.getAttribute('data-active') === 'true'
+        );
+      },
+      null,
+      { timeout: 5000 },
+    );
+    await page.mouse.move(10, 10);
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelectorAll('[data-depth-plate] [data-depth-canvas-host]')[1]
+          ?.getAttribute('data-active') === 'false',
+      null,
+      { timeout: 5000 },
+    );
 
     // 1a. Sticky header height <= 56px at scrollY=0 and scrollY=600, scrolled-header axe, and unique view-transition-name check
     await assertStickyHeaderHeight(page, '/', failures);
@@ -1105,6 +1357,70 @@ async function runInteractiveChecks(browser, baseUrl) {
   return failures;
 }
 
+async function runReducedMotionChecks(browser, baseUrl) {
+  const failures = [];
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: 'reduce',
+  });
+
+  const page = await context.newPage();
+  const runtimeIssues = attachPageMonitors(page);
+
+  try {
+    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+    const heroState = await page.evaluate(() => {
+      const hero = document.querySelector('[data-toronto-pulse-hero]');
+      const btn = document.querySelector('[data-pulse-motion-toggle]');
+      const roleHost = document.querySelector('[data-kinetic-role]');
+      const roleText = document.querySelector('[data-kinetic-role-text]');
+      return {
+        motion: hero?.getAttribute('data-pulse-motion') ?? '',
+        label: btn?.textContent?.trim() ?? '',
+        rolePhase: roleHost?.getAttribute('data-phase') ?? '',
+        roleText: roleText?.textContent?.trim() ?? '',
+      };
+    });
+    if (
+      heroState.motion !== 'paused' ||
+      heroState.label !== 'Play motion' ||
+      heroState.rolePhase !== 'paused' ||
+      heroState.roleText !== 'AI, ML & Data Systems Engineer'
+    ) {
+      failures.push(
+        `reduced-motion/hero: expected paused hero with "Play motion" and static role, got ${JSON.stringify(heroState)}`,
+      );
+    }
+
+    // Hovering a depth plate under reduced motion must NOT activate WebGL canvas
+    const firstPlate = page.locator('[data-depth-plate]').first();
+    await firstPlate.scrollIntoViewIfNeeded();
+    await firstPlate.hover();
+    await page.waitForTimeout(200);
+    const plateActive = await page.evaluate(
+      () =>
+        document
+          .querySelector('[data-depth-plate] [data-depth-canvas-host]')
+          ?.getAttribute('data-active') ?? '',
+    );
+    if (plateActive !== 'false') {
+      failures.push(
+        `reduced-motion/depth-plate: expected data-active="false" under reduced motion, got "${plateActive}"`,
+      );
+    }
+
+    for (const issue of runtimeIssues) {
+      failures.push(`reduced-motion: ${issue}`);
+    }
+  } catch (err) {
+    failures.push(`reduced-motion: ${err instanceof Error ? err.message : String(err)}`);
+  } finally {
+    await context.close();
+  }
+
+  return failures;
+}
+
 async function runMobileInteractiveChecks(browser, baseUrl) {
   const failures = [];
   const context = await browser.newContext({
@@ -1339,12 +1655,14 @@ async function main() {
     const perf = await measureHomeLabPerformance(browser, baseUrl);
     const matrix = await runAuditMatrix(browser, baseUrl, screenshotsDir);
     const interactiveFailures = await runInteractiveChecks(browser, baseUrl);
+    const reducedMotionFailures = await runReducedMotionChecks(browser, baseUrl);
     const mobileInteractiveFailures = await runMobileInteractiveChecks(browser, baseUrl);
     const mobileHeaderFailures = await runMobileScrolledHeaderCheck(browser, baseUrl);
     const allFailures = [
       ...perf.failures,
       ...matrix.failures,
       ...interactiveFailures,
+      ...reducedMotionFailures,
       ...mobileInteractiveFailures,
       ...mobileHeaderFailures,
     ];
@@ -1352,7 +1670,7 @@ async function main() {
     if (perf.metrics) {
       const jsKb = (perf.metrics.jsDecodedBytes / 1024).toFixed(1);
       console.log(
-        `Lab performance (/ desktop light): FCP=${perf.metrics.fcpMs ?? 'n/a'}ms, LCP=${perf.metrics.lcpMs ?? 'n/a'}ms, CLS=${perf.metrics.cls}, DOMContentLoaded=${perf.metrics.domContentLoadedMs ?? 'n/a'}ms, JS=${jsKb} KB decoded (${perf.metrics.jsDecodedBytes} B), requests=${perf.metrics.requestCount} (${perf.metrics.externalOriginCount} external origins).`,
+        `Lab performance (/ desktop dark): FCP=${perf.metrics.fcpMs ?? 'n/a'}ms, LCP=${perf.metrics.lcpMs ?? 'n/a'}ms, CLS=${perf.metrics.cls}, DOMContentLoaded=${perf.metrics.domContentLoadedMs ?? 'n/a'}ms, JS=${jsKb} KB decoded (${perf.metrics.jsDecodedBytes} B), requests=${perf.metrics.requestCount} (${perf.metrics.externalOriginCount} external origins).`,
       );
     }
 

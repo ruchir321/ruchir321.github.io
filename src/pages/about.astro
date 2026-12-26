@@ -1,0 +1,247 @@
+---
+import Button from '../components/primitives/Button.astro';
+import Divider from '../components/primitives/Divider.astro';
+import EditorialList from '../components/primitives/EditorialList.astro';
+import EditorialRow from '../components/primitives/EditorialRow.astro';
+import SectionHeader from '../components/primitives/SectionHeader.astro';
+import { HOME_BACKGROUND } from '../data/home';
+import { RESUME } from '../data/resume';
+import { SITE } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const engineeringPrinciples = [
+  {
+    index: '01',
+    title: 'Strict architectural boundaries over ad-hoc glue',
+    body: 'Multi-agent and ML systems stay maintainable only when package boundaries are enforced deterministically. In the Agentic Job-Search Platform, refactoring 18 Python packages into a strict 4-layer DAG eliminated 19 circular dependencies and isolated credentials behind Unix domain sockets.',
+  },
+  {
+    index: '02',
+    title: 'Offline evals and runtime guards before shipping prompts',
+    body: 'Prompts and retrieval pipelines need the same release discipline as conventional code: schema contracts, paired baselines, human review queues for uncertain decisions, release canaries, and spend caps.',
+  },
+  {
+    index: '03',
+    title: 'Reproducible civic and enterprise data pipelines',
+    body: 'Whether modeling 14 million CIBC client records with SHAP, building an SSRF-safe CKAN MCP server for Toronto Open Data, or synthesizing 189,335 TTC delay rows into interactive instruments, every claim traces directly to verifiable source records.',
+  },
+  {
+    index: '04',
+    title: 'Explainable systems built for real operators',
+    body: 'Accuracy gains matter when downstream teams can act on them: +60% sensitive-data detection accuracy with spaCy + BERT at Accenture, ~$3K/mo AWS savings through architecture tuning, and SHAP factor attribution for banking stakeholders.',
+  },
+];
+
+const ecosystemGroups = [
+  {
+    label: 'Industry & Academic',
+    items: [
+      'CIBC',
+      'Accenture',
+      'UBC Sauder School of Business',
+      'University of Mumbai (K.J. Somaiya College of Engineering)',
+      'IRJET (Peer-Reviewed Publication)',
+    ],
+  },
+  {
+    label: 'Toronto Civic & Transit Open Data',
+    items: [
+      'City of Toronto Open Data (Honorable Mention for Innovation)',
+      'Toronto Police Service',
+      'TTC (Toronto Transit Commission)',
+      'Bike Share Toronto',
+      'Toronto Parking Authority',
+    ],
+  },
+  {
+    label: 'Canadian & Global Public Datasets',
+    items: [
+      'Statistics Canada',
+      'Port of Vancouver, Montreal, Prince Rupert & Halifax',
+      'Canadian Blood Services',
+      'IRENA (International Renewable Energy Agency)',
+      'SEC EDGAR · CRSP · AQR · Kenneth French Data Library',
+      'Google Cloud / BigQuery ML · Hugging Face · WikiHow',
+    ],
+  },
+];
+
+const aboutJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: `About | ${SITE.name}`,
+    url: `${SITE.url}/about/`,
+    description: RESUME.basics.summary,
+    mainEntity: {
+      '@type': 'Person',
+      name: SITE.name,
+      jobTitle: RESUME.basics.label,
+      url: `${SITE.url}/`,
+      email: `mailto:${SITE.email}`,
+      homeLocation: {
+        '@type': 'Place',
+        name: SITE.location,
+      },
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'About', item: `${SITE.url}/about/` },
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title={`About | ${SITE.name}`}
+  description={RESUME.basics.summary}
+  containerSize="wide"
+  ogImage="/og/about.png"
+  jsonLd={aboutJsonLd}
+>
+  <header class="border-b border-rule-hairline pb-10">
+    <p class="font-mono text-xs tracking-[0.14em] uppercase text-accent-primary">
+      About · {SITE.location}
+    </p>
+    <h1 class="studio-section-display mt-3 max-w-[56rem] uppercase">
+      Applied ML, Agentic Systems &amp; Civic Data Instruments
+    </h1>
+    <p class="mt-6 max-w-[46rem] text-base leading-[1.75] text-ink-secondary sm:text-lg">
+      {RESUME.basics.summary}
+    </p>
+
+    <div class="mt-7 flex flex-wrap items-center gap-3">
+      <Button href="/projects/" variant="primary" size="md" class="min-h-11 sm:min-h-10">
+        Explore projects
+      </Button>
+      <Button href="/resume/" variant="secondary" size="md" class="min-h-11 sm:min-h-10">
+        Read full resume
+      </Button>
+      <Button
+        href="/assets/pdf/Resume_Ruchir_Attri.pdf"
+        variant="secondary"
+        size="md"
+        download="Resume_Ruchir_Attri.pdf"
+        class="min-h-11 sm:min-h-10"
+      >
+        Resume PDF
+      </Button>
+    </div>
+  </header>
+
+  {/* Engineering Principles */}
+  <section class="mt-14 space-y-8" aria-labelledby="principles-heading">
+    <SectionHeader
+      id="principles-heading"
+      eyebrow="01 · Engineering Practice"
+      title="How I build production AI systems"
+    />
+
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
+      {engineeringPrinciples.map((item) => (
+        <article class="border-t-2 border-rule-strong pt-5">
+          <p class="font-mono text-xs tracking-[0.12em] text-accent-primary tabular-nums">
+            {item.index}
+          </p>
+          <h3 class="mt-2 font-display text-xl font-medium tracking-[-0.015em] text-ink-primary">
+            {item.title}
+          </h3>
+          <p class="mt-2.5 text-sm leading-relaxed text-ink-secondary">{item.body}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <Divider variant="hairline" class="my-14 sm:my-18" />
+
+  {/* Career Trajectory */}
+  <section class="space-y-6" aria-labelledby="trajectory-heading">
+    <SectionHeader
+      id="trajectory-heading"
+      eyebrow="02 · Trajectory"
+      title="Experience & Academic Foundation"
+      actionLabel="Full resume"
+      actionHref="/resume/"
+    />
+
+    <EditorialList ariaLabel="Experience and education timeline">
+      {HOME_BACKGROUND.experience.map((role) => (
+        <EditorialRow
+          title={`${role.organization} · ${role.role}`}
+          titleAs="h3"
+          description={role.summary}
+        >
+          <Fragment slot="meta">
+            <span class="block">{role.period}</span>
+            <span class="mt-0.5 block text-ink-muted">{role.location}</span>
+          </Fragment>
+        </EditorialRow>
+      ))}
+      {HOME_BACKGROUND.education.map((edu) => (
+        <EditorialRow
+          title={edu.institution}
+          titleAs="h3"
+          subtitle={`${edu.degree} · GPA ${edu.gpa}`}
+          description={edu.summary}
+        >
+          <Fragment slot="meta">
+            <span class="block">{edu.period}</span>
+            <span class="mt-0.5 block text-ink-muted">{edu.location}</span>
+          </Fragment>
+        </EditorialRow>
+      ))}
+    </EditorialList>
+  </section>
+
+  <Divider variant="hairline" class="my-14 sm:my-18" />
+
+  {/* Technical Capabilities */}
+  <section class="space-y-6" aria-labelledby="capabilities-heading">
+    <SectionHeader id="capabilities-heading" eyebrow="03 · Stack" title="Technical Capabilities" />
+
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {RESUME.skills.map((group) => (
+        <div class="border-t border-rule-strong pt-4">
+          <h3 class="font-mono text-xs font-semibold tracking-[0.1em] uppercase text-ink-primary">
+            {group.name}
+          </h3>
+          <ul class="mt-3 space-y-1.5 text-sm text-ink-secondary">
+            {group.keywords.map((kw) => (
+              <li>{kw}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <Divider variant="hairline" class="my-14 sm:my-18" />
+
+  {/* Verified Ecosystem */}
+  <section class="space-y-6 pb-4" aria-labelledby="ecosystem-heading">
+    <SectionHeader
+      id="ecosystem-heading"
+      eyebrow="04 · Verified Scope"
+      title="Organizations & Data Ecosystems"
+    />
+
+    <div class="grid grid-cols-1 gap-8 md:grid-cols-3">
+      {ecosystemGroups.map((group) => (
+        <div class="space-y-3 border-t border-rule-hairline pt-4">
+          <h3 class="font-mono text-xs tracking-[0.12em] uppercase text-accent-primary">
+            {group.label}
+          </h3>
+          <ul class="space-y-2 text-sm text-ink-secondary">
+            {group.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

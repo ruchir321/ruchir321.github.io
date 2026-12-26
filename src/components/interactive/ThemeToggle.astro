@@ -10,8 +10,8 @@ const { showLabel = false, class: className = '' } = Astro.props;
 <button
   type="button"
   data-theme-toggle=""
-  aria-label={showLabel ? undefined : 'Dark theme'}
-  title={showLabel ? undefined : 'Dark theme'}
+  aria-label={showLabel ? undefined : 'Light theme'}
+  title={showLabel ? undefined : 'Light theme'}
   aria-pressed="false"
   class:list={[
     'inline-flex cursor-pointer items-center justify-center gap-2 rounded-sm border border-rule-hairline bg-transparent text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
@@ -21,7 +21,6 @@ const { showLabel = false, class: className = '' } = Astro.props;
 >
   <svg
     data-theme-icon="sun"
-    class="hidden"
     width="15"
     height="15"
     viewBox="0 0 24 24"
@@ -44,6 +43,7 @@ const { showLabel = false, class: className = '' } = Astro.props;
   </svg>
   <svg
     data-theme-icon="moon"
+    class="hidden"
     width="15"
     height="15"
     viewBox="0 0 24 24"
@@ -58,7 +58,7 @@ const { showLabel = false, class: className = '' } = Astro.props;
   </svg>
   {showLabel && (
     <>
-      <span data-theme-label="">Dark theme</span>
+      <span data-theme-label="">Light theme</span>
       <span data-theme-state="" aria-hidden="true" class="ml-auto font-mono text-xs text-ink-muted">
         Off
       </span>
@@ -70,26 +70,32 @@ const { showLabel = false, class: className = '' } = Astro.props;
   type Theme = 'dark' | 'light';
 
   const THEME_COLORS: Record<Theme, string> = {
-    light: '#FDFCFA',
-    dark: '#0F0F0E',
+    dark: '#090A0E',
+    light: '#F6F7FB',
   };
 
   function readTheme(): Theme {
-    return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+    return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
   }
 
   function syncThemeUI(theme: Theme): void {
-    const isDark = theme === 'dark';
+    const isLight = theme === 'light';
 
     document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
-      button.setAttribute('aria-pressed', String(isDark));
+      button.setAttribute('aria-pressed', String(isLight));
       const sun = button.querySelector<SVGElement>('[data-theme-icon="sun"]');
       const moon = button.querySelector<SVGElement>('[data-theme-icon="moon"]');
       const stateEl = button.querySelector<HTMLElement>('[data-theme-state]');
-      sun?.classList.toggle('hidden', !isDark);
-      moon?.classList.toggle('hidden', isDark);
+      // In dark mode (default), show sun icon to switch to light; in light mode, show moon icon to return to dark.
+      sun?.classList.toggle('hidden', isLight);
+      moon?.classList.toggle('hidden', !isLight);
       if (stateEl) {
-        stateEl.textContent = isDark ? 'On' : 'Off';
+        stateEl.textContent = isLight ? 'On' : 'Off';
+      }
+      if (!button.querySelector('[data-theme-label]')) {
+        const nextLabel = isLight ? 'Dark theme' : 'Light theme';
+        button.setAttribute('aria-label', nextLabel);
+        button.setAttribute('title', nextLabel);
       }
     });
 
@@ -133,7 +139,7 @@ const { showLabel = false, class: className = '' } = Astro.props;
 
     window.addEventListener('storage', (event) => {
       if (event.key === 'theme') {
-        const next: Theme = event.newValue === 'dark' ? 'dark' : 'light';
+        const next: Theme = event.newValue === 'light' ? 'light' : 'dark';
         document.documentElement.dataset.theme = next;
         syncThemeUI(next);
       }

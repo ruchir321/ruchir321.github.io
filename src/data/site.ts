@@ -16,10 +16,11 @@ export const SITE = {
   url: 'https://ruchir321.github.io',
   email: 'ruchir.attri99@gmail.com',
   location: 'Toronto, ON',
-  themeColor: '#FDFCFA',
+  themeColor: '#090A0E',
   nav: [
     { label: 'Home', href: '/' },
     { label: 'Projects', href: '/projects/' },
+    { label: 'About', href: '/about/' },
     { label: 'Writing', href: '/writing/' },
     { label: 'Resume', href: '/resume/' },
   ] satisfies NavItem[],

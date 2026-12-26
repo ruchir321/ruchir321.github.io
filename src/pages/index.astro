@@ -1,28 +1,31 @@
 ---
 import { getCollection } from 'astro:content';
+import DepthGalleryPlate from '../components/interactive/DepthGalleryPlate.astro';
+import TorontoPulseHero from '../components/interactive/TorontoPulseHero.astro';
 import Button from '../components/primitives/Button.astro';
+import Container from '../components/primitives/Container.astro';
 import Divider from '../components/primitives/Divider.astro';
 import EditorialList from '../components/primitives/EditorialList.astro';
 import EditorialRow from '../components/primitives/EditorialRow.astro';
 import SectionHeader from '../components/primitives/SectionHeader.astro';
-import {
-  HOME_BACKGROUND,
-  HOME_CTA,
-  HOME_HERO,
-  HOME_SELECTED_WORK,
-  INTERACTIVE_LAB_IDS,
-  PROJECT_LAB_ANCHORS,
-} from '../data/home';
+import { HOME_BACKGROUND, HOME_CTA } from '../data/home';
+import { PROJECT_PLATES } from '../data/plates';
 import { RESUME } from '../data/resume';
 import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { formatProjectPeriod } from '../utils/period';
 import { formatWritingDate, resolveReadingTime } from '../utils/writing';
 
 const allProjects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
   (a, b) => a.data.order - b.data.order,
 );
-const featuredProjects = allProjects.filter((project) => project.data.featured).slice(0, 3);
+
+const flagshipPlateProjects = allProjects
+  .filter((project) => project.id in PROJECT_PLATES)
+  .sort((a, b) => {
+    const aNum = Number(PROJECT_PLATES[a.id]?.plateNumber ?? '99');
+    const bNum = Number(PROJECT_PLATES[b.id]?.plateNumber ?? '99');
+    return aNum - bNum;
+  });
 
 const latestWriting = (await getCollection('writing', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
@@ -32,6 +35,24 @@ const linkedInProfile = RESUME.basics.profiles.find((p) => p.network === 'Linked
 const githubUrl =
   SITE.socials.find((s) => s.label === 'GitHub')?.href ??
   RESUME.basics.profiles.find((p) => p.network === 'GitHub')?.url;
+
+const verifiedInstitutions = [
+  'CIBC',
+  'Accenture',
+  'UBC Sauder School of Business',
+  'University of Mumbai',
+  'City of Toronto Open Data',
+  'Toronto Police Service',
+  'TTC',
+  'Bike Share Toronto',
+  'Statistics Canada',
+  'Canadian Blood Services',
+  'IRENA',
+  'SEC EDGAR',
+  'CRSP',
+  'Hugging Face',
+  'IRJET',
+];
 
 const knowsAbout = RESUME.skills.flatMap((group) => group.keywords);
 
@@ -80,274 +101,207 @@ const homeJsonLd = [
 <BaseLayout
   title={SITE.title}
   description={SITE.description}
-  containerSize="default"
+  containerSize="full"
+  flushMain={true}
   jsonLd={homeJsonLd}
 >
-  {/* Single-column editorial hero with generous negative space */}
-  <section
-    id="hero"
-    aria-label="Introduction"
-    class="flex min-h-[min(45rem,calc(100svh-6.5rem))] scroll-mt-20 flex-col justify-center py-10 sm:py-16"
-  >
-    <p class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.12em] text-ink-muted">
-      {HOME_HERO.availability}
-    </p>
+  {/* Full-bleed 100vw x 100dvh custom WebGL2 3D Toronto Civic Transit Pulse Hero */}
+  <TorontoPulseHero />
 
-    <h1 class="mt-4 font-display text-4xl leading-[1.06] font-medium tracking-[-0.025em] text-ink-primary sm:text-5xl">
-      {SITE.name}
-    </h1>
+  {/* 01 Selected Work — Bespoke Lusion-style 2.5D Depth Gallery */}
+  <Container size="wide" class="py-16 sm:py-24">
+    <section
+      id="selected-work"
+      class="scroll-mt-20 space-y-10"
+      aria-labelledby="selected-work-heading"
+    >
+      <div class="flex flex-col gap-5 border-b border-rule-hairline pb-7 sm:flex-row sm:items-end sm:justify-between">
+        <div class="space-y-2.5">
+          <p class="font-mono text-xs font-medium tracking-[0.14em] uppercase text-accent-primary">
+            01 · Selected Work
+          </p>
+          <h2 id="selected-work-heading" class="studio-section-display uppercase">
+            Selected Work
+          </h2>
+          <p class="max-w-[42rem] text-sm leading-relaxed text-ink-secondary sm:text-base">
+            Six flagship engineering systems spanning MCP civic tooling, bounded multi-agent
+            orchestration, Toronto geospatial analytics, marine trade, transit sonification, and
+            from-scratch transformer training. Move across any plate for 2.5D WebGL depth parallax.
+          </p>
+        </div>
 
-    <p class="mt-2 font-display text-lg font-medium tracking-[-0.01em] text-ink-secondary sm:text-[1.2rem]">
-      {HOME_HERO.role}
-    </p>
-
-    <p class="mt-5 max-w-[38rem] text-base leading-[1.7] text-ink-secondary">{HOME_HERO.pitch}</p>
-
-    <div class="mt-7 flex flex-wrap items-center gap-3">
-      {HOME_HERO.actions.map((action) => (
-        <Button
-          href={action.href}
-          variant={action.variant}
-          size="md"
-          download={action.download}
-          class="min-h-11 sm:min-h-10"
-        >
-          {action.label}
-        </Button>
-      ))}
-    </div>
-
-    <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
-      <a
-        href={`mailto:${SITE.email}`}
-        class="inline-flex min-h-11 items-center font-medium text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary sm:min-h-8"
-      >
-        Email
-      </a>
-      {githubUrl && (
         <a
-          href={githubUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex min-h-11 items-center font-medium text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary sm:min-h-8"
+          href="/projects/"
+          class="inline-flex min-h-11 shrink-0 items-center gap-2 font-mono text-xs font-medium tracking-[0.1em] uppercase text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover sm:min-h-0"
         >
-          GitHub
+          <span>All {allProjects.length} projects</span>
+          <span aria-hidden="true">&rarr;</span>
         </a>
-      )}
-      {linkedInProfile && (
-        <a
-          href={linkedInProfile.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex min-h-11 items-center font-medium text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary sm:min-h-8"
-        >
-          LinkedIn
-        </a>
-      )}
-    </div>
-  </section>
+      </div>
 
-  <Divider variant="hairline" class="my-10 sm:my-12" />
-
-  {/* 01 Selected Work */}
-  <section
-    id="selected-work"
-    class="scroll-mt-20 space-y-5"
-    aria-labelledby="selected-work-heading"
-  >
-    <SectionHeader
-      id="selected-work-heading"
-      eyebrow={HOME_SELECTED_WORK.eyebrow}
-      title={HOME_SELECTED_WORK.title}
-      actionLabel={`All ${allProjects.length} projects`}
-      actionHref="/projects/"
-    />
-
-    <EditorialList ariaLabel="Selected flagship projects">
-      {featuredProjects.map((project) => {
-        const primaryMetric = project.data.metrics[0];
-        const labAnchor = INTERACTIVE_LAB_IDS.has(project.id)
-          ? PROJECT_LAB_ANCHORS[project.id]
-          : undefined;
-        const primaryDomain = project.data.domains[0];
-
-        return (
-          <EditorialRow titleAs="h3" dense={true}>
-            <Fragment slot="meta">
-              <span class="block">
-                {formatProjectPeriod(project.data.periodStart, project.data.periodEnd)}
-              </span>
-              {primaryDomain && <span class="mt-0.5 block text-ink-muted">{primaryDomain}</span>}
-            </Fragment>
-
-            <Fragment slot="title">
-              <a
-                href={`/projects/${project.id}/`}
-                data-vt-title={project.id}
-                class="text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-              >
-                {project.data.title}
-              </a>
-            </Fragment>
-
-            <p class="text-sm leading-relaxed text-ink-secondary">{project.data.summary}</p>
-            {primaryMetric && (
-              <p
-                class="mt-1.5 font-mono text-[0.8125rem] text-ink-muted tabular-nums"
-                data-vt-metric={project.id}
-              >
-                <span class="text-ink-primary">{primaryMetric.value}</span> &middot;{' '}
-                {primaryMetric.label}
-              </p>
-            )}
-
-            <Fragment slot="trailing">
-              <span class="inline-flex flex-wrap items-baseline gap-x-3 gap-y-1 sm:justify-end">
-                <a
-                  href={`/projects/${project.id}/`}
-                  aria-label={`Case study for ${project.data.title}`}
-                  class="text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover"
-                >
-                  Case study &rarr;
-                </a>
-                {labAnchor && (
-                  <a
-                    href={`/projects/${project.id}/#${labAnchor}`}
-                    aria-label={`Live lab for ${project.data.title}`}
-                    class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
-                  >
-                    Live lab
-                  </a>
-                )}
-              </span>
-            </Fragment>
-          </EditorialRow>
-        );
-      })}
-    </EditorialList>
-  </section>
-
-  <Divider variant="hairline" class="my-10 sm:my-12" />
-
-  {/* 02 Experience & Education */}
-  <section id="background" class="scroll-mt-20 space-y-5" aria-labelledby="background-heading">
-    <SectionHeader
-      id="background-heading"
-      eyebrow={HOME_BACKGROUND.eyebrow}
-      title={HOME_BACKGROUND.title}
-      actionLabel="Full resume"
-      actionHref="/resume/"
-    />
-
-    <EditorialList ariaLabel="Experience and education">
-      {HOME_BACKGROUND.experience.map((item) => (
-        <EditorialRow
-          title={`${item.organization} · ${item.role}`}
-          titleAs="h3"
-          description={item.summary}
-          dense={true}
-        >
-          <Fragment slot="meta">
-            <span class="block">{item.period}</span>
-            <span class="mt-0.5 block text-ink-muted">{item.location}</span>
-          </Fragment>
-        </EditorialRow>
-      ))}
-
-      {HOME_BACKGROUND.education.map((edu) => (
-        <EditorialRow
-          title={edu.institution}
-          titleAs="h3"
-          subtitle={`${edu.degree} · GPA ${edu.gpa}`}
-          dense={true}
-        >
-          <Fragment slot="meta">
-            <span class="block">{edu.period}</span>
-            <span class="mt-0.5 block text-ink-muted">{edu.location}</span>
-          </Fragment>
-        </EditorialRow>
-      ))}
-    </EditorialList>
-  </section>
-
-  {/* 03 Field Notes */}
-  {latestWriting && (
-    <>
-      <Divider variant="hairline" class="my-10 sm:my-12" />
-      <section id="dispatches" class="scroll-mt-20 space-y-5" aria-labelledby="dispatches-heading">
-        <SectionHeader
-          id="dispatches-heading"
-          eyebrow="03 · Field Notes"
-          title="Latest writing"
-          actionLabel="All writing"
-          actionHref="/writing/"
-        />
-
-        <EditorialList ariaLabel="Latest field note">
-          <EditorialRow
-            href={`/writing/${latestWriting.id}/`}
-            meta={formatWritingDate(latestWriting.data.publishedAt)}
-            title={latestWriting.data.title}
-            titleAs="h3"
-            subtitle={
-              latestWriting.data.tags.length > 0 ? latestWriting.data.tags.join(' · ') : undefined
-            }
-            description={latestWriting.data.description}
-            trailing={resolveReadingTime(latestWriting.data.readingTime, latestWriting.body)}
-            dense={true}
+      <div class="grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2 lg:gap-x-10 lg:gap-y-14">
+        {flagshipPlateProjects.map((project, idx) => (
+          <DepthGalleryPlate
+            project={project}
+            headingLevel="h3"
+            eager={true}
+            highPriority={idx < 2}
           />
-        </EditorialList>
-      </section>
-    </>
-  )}
+        ))}
+      </div>
+    </section>
 
-  {/* 04 Contact Strip */}
-  <Divider variant="hairline" class="my-10 sm:my-12" />
-  <section id="contact" class="scroll-mt-20 pb-2" aria-labelledby="contact-cta-heading">
-    <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-      <div class="max-w-[38rem] space-y-2">
-        <p class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.12em] text-ink-muted">
-          {HOME_CTA.eyebrow}
+    <Divider variant="hairline" class="my-16 sm:my-24" />
+
+    {/* 02 Experience, Education & Verified Ecosystem */}
+    <section id="background" class="scroll-mt-20 space-y-8" aria-labelledby="background-heading">
+      <SectionHeader
+        id="background-heading"
+        eyebrow={HOME_BACKGROUND.eyebrow}
+        title={HOME_BACKGROUND.title}
+        actionLabel="Full resume & about"
+        actionHref="/resume/"
+      />
+
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-2">
+        <div class="space-y-3">
+          <p class="font-mono text-xs tracking-[0.12em] uppercase text-ink-muted">Industry Roles</p>
+          <EditorialList ariaLabel="Industry experience">
+            {HOME_BACKGROUND.experience.map((item) => (
+              <EditorialRow
+                title={`${item.organization} · ${item.role}`}
+                titleAs="h3"
+                description={item.summary}
+                dense={true}
+              >
+                <Fragment slot="meta">
+                  <span class="block">{item.period}</span>
+                  <span class="mt-0.5 block text-ink-muted">{item.location}</span>
+                </Fragment>
+              </EditorialRow>
+            ))}
+          </EditorialList>
+        </div>
+
+        <div class="space-y-3">
+          <p class="font-mono text-xs tracking-[0.12em] uppercase text-ink-muted">Education</p>
+          <EditorialList ariaLabel="Academic credentials">
+            {HOME_BACKGROUND.education.map((edu) => (
+              <EditorialRow
+                title={edu.institution}
+                titleAs="h3"
+                subtitle={`${edu.degree} · GPA ${edu.gpa}`}
+                description={edu.summary}
+                dense={true}
+              >
+                <Fragment slot="meta">
+                  <span class="block">{edu.period}</span>
+                  <span class="mt-0.5 block text-ink-muted">{edu.location}</span>
+                </Fragment>
+              </EditorialRow>
+            ))}
+          </EditorialList>
+        </div>
+      </div>
+
+      {/* Verified organizations & public data sources represented across experience and shipped work */}
+      <div class="border-t border-rule-hairline pt-6">
+        <p class="font-mono text-[0.6875rem] tracking-[0.14em] uppercase text-ink-muted">
+          Employers, Institutions &amp; Verified Public Datasets Worked With
         </p>
-        <h2
-          id="contact-cta-heading"
-          class="font-display text-2xl leading-snug font-medium tracking-[-0.015em] text-ink-primary sm:text-[1.75rem]"
-        >
-          {HOME_CTA.title}
-        </h2>
-        <p class="text-sm leading-relaxed text-ink-secondary">{HOME_CTA.description}</p>
+        <ul class="mt-3 flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs text-ink-secondary">
+          {verifiedInstitutions.map((org) => (
+            <li>{org}</li>
+          ))}
+        </ul>
       </div>
+    </section>
 
-      <div class="flex shrink-0 flex-wrap items-center gap-4">
-        <Button
-          href={`mailto:${SITE.email}`}
-          variant="primary"
-          size="md"
-          class="min-h-11 sm:min-h-10"
+    {/* 03 Field Notes */}
+    {latestWriting && (
+      <>
+        <Divider variant="hairline" class="my-16 sm:my-24" />
+        <section
+          id="dispatches"
+          class="scroll-mt-20 space-y-6"
+          aria-labelledby="dispatches-heading"
         >
-          Email Ruchir
-        </Button>
-        {linkedInProfile && (
-          <a
-            href={linkedInProfile.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex min-h-11 items-center text-sm font-medium text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary sm:min-h-10"
+          <SectionHeader
+            id="dispatches-heading"
+            eyebrow="03 · Field Notes"
+            title="Latest writing"
+            actionLabel="All writing"
+            actionHref="/writing/"
+          />
+
+          <EditorialList ariaLabel="Latest field note">
+            <EditorialRow
+              href={`/writing/${latestWriting.id}/`}
+              meta={formatWritingDate(latestWriting.data.publishedAt)}
+              title={latestWriting.data.title}
+              titleAs="h3"
+              subtitle={
+                latestWriting.data.tags.length > 0 ? latestWriting.data.tags.join(' · ') : undefined
+              }
+              description={latestWriting.data.description}
+              trailing={resolveReadingTime(latestWriting.data.readingTime, latestWriting.body)}
+              dense={true}
+            />
+          </EditorialList>
+        </section>
+      </>
+    )}
+
+    {/* 04 Contact Stage */}
+    <Divider variant="hairline" class="my-16 sm:my-24" />
+    <section id="contact" class="scroll-mt-20 pb-4" aria-labelledby="contact-cta-heading">
+      <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div class="max-w-[42rem] space-y-2.5">
+          <p class="font-mono text-xs font-medium tracking-[0.14em] uppercase text-accent-primary">
+            {HOME_CTA.eyebrow}
+          </p>
+          <h2
+            id="contact-cta-heading"
+            class="font-display text-3xl leading-snug font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl"
           >
-            LinkedIn
-          </a>
-        )}
-        {githubUrl && (
-          <a
-            href={githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex min-h-11 items-center text-sm font-medium text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary sm:min-h-10"
+            {HOME_CTA.title}
+          </h2>
+          <p class="text-sm leading-relaxed text-ink-secondary sm:text-base">
+            {HOME_CTA.description}
+          </p>
+        </div>
+
+        <div class="flex shrink-0 flex-wrap items-center gap-4">
+          <Button
+            href={`mailto:${SITE.email}`}
+            variant="primary"
+            size="md"
+            class="min-h-11 sm:min-h-10"
           >
-            GitHub
-          </a>
-        )}
+            Email Ruchir
+          </Button>
+          {linkedInProfile && (
+            <a
+              href={linkedInProfile.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-11 items-center text-sm font-medium text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary sm:min-h-10"
+            >
+              LinkedIn
+            </a>
+          )}
+          {githubUrl && (
+            <a
+              href={githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-11 items-center text-sm font-medium text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary sm:min-h-10"
+            >
+              GitHub
+            </a>
+          )}
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </Container>
 </BaseLayout>

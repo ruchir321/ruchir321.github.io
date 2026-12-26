@@ -28,14 +28,14 @@ When a single engineer maintains a live platform, extra code is never free. Dead
 
 Between December 12 and December 14, 2026, I ran a deliberate deletion pass across the live codebase and test suite. Nothing was rewritten from scratch and production stayed live throughout the cut.
 
-| Surface | Dec 5 Baseline | Dec 15 Audited State | Change |
-| --- | ---: | ---: | ---: |
-| Production Python (`src/`) | 212,626 lines (423 modules) | 114,104 lines (383 modules) | **-46.3%** (-98,522 lines) |
-| Automated Python tests (`tests/`) | 259,694 lines (618 files) | 99,304 lines (264 files) | **-61.8%** (-160,390 lines) |
-| Python test functions (`def test_`) | 10,146 | 1,806 | **-82.2%** |
-| JavaScript test files | 25 | 16 | **-36.0%** |
-| Total tracked repository files | 1,384 | 922 | **-33.4%** (-462 files) |
-| Test-to-production LOC ratio | 1.22x | 0.87x | Inverted below 1.0x |
+| Surface                             | Dec 5 Baseline              | Dec 15 Audited State        | Change                      |
+| ----------------------------------- | --------------------------- | --------------------------- | --------------------------- |
+| Production Python (`src/`)          | 212,626 lines (423 modules) | 114,104 lines (383 modules) | **-46.3%** (-98,522 lines)  |
+| Automated Python tests (`tests/`)   | 259,694 lines (618 files)   | 99,304 lines (264 files)    | **-61.8%** (-160,390 lines) |
+| Python test functions (`def test_`) | 10,146                      | 1,806                       | **-82.2%**                  |
+| JavaScript test files               | 25                          | 16                          | **-36.0%**                  |
+| Total tracked repository files      | 1,384                       | 922                         | **-33.4%** (-462 files)     |
+| Test-to-production LOC ratio        | 1.22x                       | 0.87x                       | Inverted below 1.0x         |
 
 The repository still runs the same 18 top-level packages and 9 CLI entrypoints. Removing 258,912 combined lines of production and test code left the live feature surface intact while cutting maintenance drag in half.
 

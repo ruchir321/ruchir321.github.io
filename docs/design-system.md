@@ -1,88 +1,70 @@
 # Design system reference
 
-## Source and theme pairing
+## Governance and active direction
 
-- Canonical visual source of truth: `~/Documents/repositories/editorial-design-system` (`DESIGN.md`, `tokens/themes/bone-ochre.tokens.json`, `tokens/themes/charcoal-amber.tokens.json`, `adapters/web/surface-rules.md`).
-- System name: **Editorial Bone & Ink**
-- Default theme: **Bone Ochre (Light Mode)** (`:root` and `<html data-theme="light">`).
-- Alternate theme: **Charcoal Amber (Dark Mode)** (`[data-theme='dark']`), persisted in `localStorage.getItem('theme')`.
+Visual governance separates hard engineering invariants (semantic tokens defined only in `src/styles/tokens.css`, WCAG 2.1 AA contrast across both modes, strict CSP, reduced-motion compliance with Pause/Play controls, zero external origins, self-hosted fonts) from the active evolvable visual direction documented in `design-workspace/DESIGN.md` and `design-workspace/design.tokens.json`.
 
-Bone Ochre sets the default canvas on warm archival paper (`#FDFCFA`) with deep charcoal ink (`#0F0F0E`) and restrained ochre accent (`#8F5323`). Charcoal Amber flips to a dark archival charcoal canvas (`#0F0F0E`) with bone-chalk ink (`#F7F5F0`) and warm amber accent (`#D9935B`). Primary ink clears WCAG 2.1 AAA (`>= 7.0:1`), and secondary ink, muted ink, primary accent, and deep accent on wash clear WCAG 2.1 AA (`>= 4.5:1`) in both modes.
+- Active palette: **Studio Obsidian & Daylight** (Bone Ochre is retired).
+- Default theme: **Studio Obsidian (Dark Mode)** (`:root` and `<html data-theme="dark">`).
+- Alternate theme: **Studio Daylight (Light Mode)** (`[data-theme='light']`), persisted in `localStorage.getItem('theme')`.
+- Kinetic benchmark: `lusion.co` (full-bleed WebGL2 3D Toronto civic transit topography hero + bespoke `.webp` / `*_depth.webp` 2.5D WebGL hover-parallax gallery plates).
+
+Primary ink clears WCAG 2.1 AAA (`>= 7.0:1`), and secondary ink, muted ink, primary accent, and deep accent on wash clear WCAG 2.1 AA (`>= 4.5:1`) in both modes.
 
 ## Semantic color tokens
 
-All color tokens live in `src/styles/tokens.css` and map into Tailwind CSS v4 `@theme inline` inside `src/styles/global.css`. Components inside `src/components/` and `src/layouts/` consume semantic token utilities only and hold zero raw hex color literals.
+All color tokens live in `src/styles/tokens.css` and map into Tailwind CSS v4 `@theme inline` inside `src/styles/global.css`. Components inside `src/components/`, `src/layouts/`, and `src/scripts/` consume semantic tokens only and hold zero raw hex color literals.
 
-| Token                | Bone Ochre (Default) | Light Contrast            | Charcoal Amber (Dark) | Dark Contrast             | Usage                                        |
-| -------------------- | -------------------- | ------------------------- | --------------------- | ------------------------- | -------------------------------------------- |
-| `--bg-canvas`        | `#FDFCFA`            | Canvas base               | `#0F0F0E`             | Canvas base               | Primary archival paper background            |
-| `--bg-surface`       | `#F3F0EA`            | Surface wash              | `#1A1917`             | Surface wash              | Code blocks and subtle recessed regions      |
-| `--bg-elevated`      | `#FFFFFF`            | Elevated layer            | `#242320`             | Elevated layer            | Dialogs and elevated menus                   |
-| `--ink-primary`      | `#0F0F0E`            | 18.70:1 vs canvas (AAA)   | `#F7F5F0`             | 17.60:1 vs canvas (AAA)   | Display headings and high-emphasis copy      |
-| `--ink-secondary`    | `#45433E`            | 9.64:1 vs canvas (AAA)    | `#C6C2B9`             | 10.79:1 vs canvas (AAA)   | Body copy and MDX prose                      |
-| `--ink-muted`        | `#66635C`            | 5.84:1 vs canvas (AA)     | `#979288`             | 6.19:1 vs canvas (AA)     | Running heads, dates, captions, metadata     |
-| `--border-hairline`  | `#E2DCD0`            | 1px divider               | `#2B2925`             | 1px divider               | Hairline structural borders                  |
-| `--border-strong`    | `#C7BFAF`            | Control outline           | `#423E38`             | Control outline           | Secondary buttons and interactive outlines   |
-| `--rule-hairline`    | `#E2DCD0`            | 1px rule                  | `#2B2925`             | 1px rule                  | Row separators and quiet dividers            |
-| `--rule-strong`      | `#1A1917`            | 2px rule                  | `#E6E1D8`             | 2px rule                  | Booktabs top/bottom rules and metric strips  |
-| `--rule-accent`      | `#D5C0AB`            | Accent rule               | `#7A5334`             | Accent rule               | Focal row dividers and link underlines       |
-| `--rule-accent-soft` | `#E4D2C1`            | Soft accent rule          | `#473120`             | Soft accent rule          | Secondary dividers inside focal accent wash  |
-| `--accent-primary`   | `#8F5323`            | 5.97:1 vs canvas (AA)     | `#D9935B`             | 7.56:1 vs canvas (AAA)    | Italic headline turns, links, callout sliver |
-| `--accent-deep`      | `#6E3E18`            | 7.50:1 on wash (AAA)      | `#E8AA79`             | 7.77:1 on wash (AAA)      | Hover states and focal wash labels           |
-| `--accent-hover`     | `#6E3E18`            | 7.50:1 on wash (AAA)      | `#E8AA79`             | 7.77:1 on wash (AAA)      | Hover and pressed accent states              |
-| `--accent-soft`      | `#F5EAE0`            | 16.19:1 primary ink (AAA) | `#2E2116`             | 14.33:1 primary ink (AAA) | Callout slivers, focal rows, text selection  |
-| `--ink-on-accent`    | `#FDFCFA`            | 5.97:1 on accent (AA)     | `#0F0F0E`             | 7.56:1 on accent (AAA)    | Text rendered inside solid accent controls   |
-| `--ring-focus`       | `#8F5323`            | 5.97:1 vs canvas (AA UI)  | `#D9935B`             | 7.56:1 vs canvas (AA UI)  | 2px keyboard focus-visible outline           |
-| `--viz-focal`        | `#8F5323`            | 5.97:1 vs canvas (AA)     | `#D9935B`             | 7.56:1 vs canvas (AAA)    | Focal series in interactive data canvases    |
-| `--viz-series-2`     | `#2B5B6C`            | 7.27:1 vs canvas (AAA)    | `#7AB3C4`             | 8.29:1 vs canvas (AAA)    | Secondary archival slate-teal data series    |
-| `--viz-series-3`     | `#46613D`            | 6.74:1 vs canvas (AA)     | `#97B889`             | 8.71:1 vs canvas (AAA)    | Tertiary archival moss-olive data series     |
-| `--viz-series-4`     | `#66635C`            | 5.84:1 vs canvas (AA)     | `#979288`             | 6.19:1 vs canvas (AA)     | Baseline or neutral comparative series       |
-| `--viz-grid`         | `#E2DCD0`            | 1px chart grid            | `#2B2925`             | 1px chart grid            | Hairline chart axes and 3D wireframe guides  |
+| Token                | Studio Obsidian (Default) | Dark Contrast             | Studio Daylight (Light) | Light Contrast            | Usage                                          |
+| -------------------- | ------------------------- | ------------------------- | ----------------------- | ------------------------- | ---------------------------------------------- |
+| `--bg-canvas`        | `#090A0E`                 | Canvas base               | `#F6F7FB`               | Canvas base               | Primary studio background                      |
+| `--bg-surface`       | `#12141B`                 | Surface wash              | `#ECEFF6`               | Surface wash              | Code blocks, plate wells, and recessed regions |
+| `--bg-elevated`      | `#1A1D27`                 | Elevated layer            | `#FFFFFF`               | Elevated layer            | Dialogs and elevated menus                     |
+| `--ink-primary`      | `#F4F6FA`                 | 18.29:1 vs canvas (AAA)   | `#0B0D14`               | 18.13:1 vs canvas (AAA)   | Display headings and high-emphasis copy        |
+| `--ink-secondary`    | `#B8C0D0`                 | 10.82:1 vs canvas (AAA)   | `#3B4254`               | 9.37:1 vs canvas (AAA)    | Body copy and MDX prose                        |
+| `--ink-muted`        | `#8892A6`                 | 6.32:1 vs canvas (AA)     | `#596277`               | 5.71:1 vs canvas (AA)     | Running heads, dates, captions, metadata       |
+| `--border-hairline`  | `#232735`                 | 1px divider               | `#DCE1EE`               | 1px divider               | Hairline structural borders                    |
+| `--border-strong`    | `#394055`                 | Control outline           | `#B6C0D6`               | Control outline           | Secondary buttons and interactive outlines     |
+| `--rule-hairline`    | `#232735`                 | 1px rule                  | `#DCE1EE`               | 1px rule                  | Row separators and quiet dividers              |
+| `--rule-strong`      | `#E4E8F2`                 | 2px rule                  | `#0B0D14`               | 2px rule                  | Structural rules and metric strips             |
+| `--rule-accent`      | `#35518F`                 | Accent rule               | `#93B4F5`               | Accent rule               | Focal row dividers and link underlines         |
+| `--rule-accent-soft` | `#1E2E52`                 | Soft accent rule          | `#C7D8FC`               | Soft accent rule          | Secondary dividers inside focal accent wash    |
+| `--accent-primary`   | `#6E9BFF`                 | 7.34:1 vs canvas (AAA)    | `#1D4ED8`               | 6.26:1 vs canvas (AA)     | Links, focal accents, callout sliver           |
+| `--accent-deep`      | `#93B5FF`                 | 8.11:1 on wash (AAA)      | `#1E3A8A`               | 8.67:1 on wash (AAA)      | Hover states and focal wash labels             |
+| `--accent-hover`     | `#93B5FF`                 | 9.70:1 vs canvas (AAA)    | `#1E40AF`               | 8.01:1 vs canvas (AAA)    | Hover and pressed accent states                |
+| `--accent-soft`      | `#141E36`                 | 15.30:1 primary ink (AAA) | `#E3EBFE`               | 16.25:1 primary ink (AAA) | Callout slivers, focal rows, text selection    |
+| `--ink-on-accent`    | `#090A0E`                 | 7.34:1 on accent (AAA)    | `#F6F7FB`               | 6.26:1 on accent (AA)     | Text rendered inside solid accent controls     |
+| `--ring-focus`       | `#6E9BFF`                 | 7.34:1 vs canvas (AA UI)  | `#1D4ED8`               | 6.26:1 vs canvas (AA UI)  | 2px keyboard focus-visible outline             |
+| `--viz-focal`        | `#6E9BFF`                 | 7.34:1 vs canvas (AAA)    | `#1D4ED8`               | 6.26:1 vs canvas (AA)     | Focal series in interactive data canvases      |
+| `--viz-series-2`     | `#38BDF8`                 | 9.24:1 vs canvas (AAA)    | `#0369A1`               | 5.54:1 vs canvas (AA)     | Secondary cyan corridor data series            |
+| `--viz-series-3`     | `#4ADE80`                 | 11.35:1 vs canvas (AAA)   | `#166534`               | 6.66:1 vs canvas (AA)     | Tertiary emerald data series                   |
+| `--viz-series-4`     | `#94A3B8`                 | 7.72:1 vs canvas (AAA)    | `#596277`               | 5.71:1 vs canvas (AA)     | Baseline or neutral comparative series         |
+| `--viz-grid`         | `#232735`                 | 1px chart grid            | `#DCE1EE`               | 1px chart grid            | Hairline chart axes and 3D wireframe guides    |
 
-## Matte Paper + Floating Liquid Glass layer rule
+## Matte reading surfaces + floating glass chrome
 
-The visual system separates surfaces into two layers:
+- **Studio reading canvas:** `--bg-canvas`, `--bg-surface`, open rules, and editorial typography keep case studies, writing, about, and resume pages high-legibility.
+- **Floating glass chrome:** Applied to detached overlays and floating UI chrome: scrolled sticky header, mobile navigation sheet, `CommandPalette`, `DiagramZoom`, and gallery plate badges.
 
-- **Matte Paper layer (reading canvas):** `--bg-canvas`, `--bg-surface`, open booktabs rules, archival SVG grain, and editorial typography. Body copy, project grids, and long-form MDX prose stay matte so reading contrast stays crisp.
-- **Floating Liquid Glass layer (ephemeral chrome only):** Applied strictly to detached floating surfaces that hover above scrolled content: the scrolled top navigation capsule, bottom floating `ChapterPill`, mobile navigation dropdown sheet, `CommandPalette`, and `DiagramZoom` dialogs.
+| Token                    | Studio Obsidian (Dark)                                  | Studio Daylight (Light)                                   | Usage                                                         |
+| ------------------------ | ------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------- |
+| `--glass-surface`        | `rgba(12, 14, 20, 0.72)`                                | `rgba(246, 247, 251, 0.78)`                               | Scrolled header chrome (`.liquid-glass`)                      |
+| `--glass-surface-strong` | `rgba(18, 20, 27, 0.88)`                                | `rgba(255, 255, 255, 0.90)`                               | Modals (`CommandPalette`, `DiagramZoom`) and mobile nav sheet |
+| `--glass-border`         | `rgba(244, 246, 250, 0.12)`                             | `rgba(182, 192, 214, 0.56)`                               | Outer translucent glass hairline                              |
+| `--glass-specular`       | `inset 0 1px 0` studio-white top rim + inner dark bevel | `inset 0 1px 0` luminous white top rim + inner edge bevel | Top specular rim on floating surfaces and modals              |
+| `--glass-shadow`         | Deep ambient shadow (`0 18px 42px -12px ...`)           | Soft studio shadow (`0 14px 36px -10px ...`)              | Floating elevation shadow                                     |
+| `--glass-backdrop`       | `rgba(4, 5, 8, 0.64)`                                   | `rgba(11, 13, 20, 0.28)`                                  | Frosted `::backdrop` veil behind native `<dialog>` overlays   |
 
-| Token                    | Bone Ochre (Light)                                          | Charcoal Amber (Dark)                                  | Usage                                                             |
-| ------------------------ | ----------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------- |
-| `--glass-surface`        | `rgba(253, 252, 250, 0.76)`                                 | `rgba(26, 25, 23, 0.74)`                               | Detached header pill and floating `ChapterPill` (`.liquid-glass`) |
-| `--glass-surface-strong` | `rgba(255, 254, 252, 0.86)`                                 | `rgba(34, 32, 29, 0.86)`                               | Modals (`CommandPalette`, `DiagramZoom`) and mobile nav sheet     |
-| `--glass-border`         | `rgba(199, 191, 175, 0.56)`                                 | `rgba(247, 245, 240, 0.15)`                            | Outer translucent glass hairline                                  |
-| `--glass-specular`       | `inset 0 1px 0` luminous white top rim + inner edge bevel   | `inset 0 1px 0` warm-bone top rim + inner dark bevel   | Glossy light-catching top rim on floating capsules and modals     |
-| `--glass-shadow`         | Soft warm-charcoal ambient shadow (`0 12px 32px -10px ...`) | Deep ambient floating shadow (`0 16px 38px -10px ...`) | Soft floating elevation without heavy dark boxes                  |
-| `--glass-backdrop`       | `rgba(15, 15, 14, 0.24)`                                    | `rgba(5, 5, 5, 0.56)`                                  | Frosted `::backdrop` veil behind native `<dialog>` overlays       |
+`.liquid-glass` and `.liquid-glass-strong` automatically fall back to solid `var(--bg-elevated)` when `@supports not (backdrop-filter: blur(1px))` or `@media (prefers-reduced-transparency: reduce)` matches.
 
-`.liquid-glass` (`blur(20px) saturate(170%)`) and `.liquid-glass-strong` (`blur(22px) saturate(175%)`) automatically fall back to solid `var(--bg-elevated)` when `@supports not (backdrop-filter: blur(1px))` or `@media (prefers-reduced-transparency: reduce)` matches.
+## Typography and WebGL motion invariants
 
-## Typography scale and paper surface
+Fonts are self-hosted via `@fontsource-variable` packages so `font-src 'self'` stays strict under CSP:
 
-Fonts are self-hosted via `@fontsource-variable` packages so `font-src 'self'` stays strict under CSP.
-
-- `--font-display`: `'Newsreader Variable', Georgia, serif` (roman via `@fontsource-variable/newsreader` and true variable italic via `@fontsource-variable/newsreader/wght-italic.css`) for display headings, italic accent turns (`<em>`), metric numerals, and blockquotes.
-- `--font-sans`: `'Plus Jakarta Sans Variable', system-ui, sans-serif` for UI labels (`14px`) and body copy (`16px-17px`, line height `1.65-1.75`).
-- `--font-mono`: `'JetBrains Mono Variable', ui-monospace, monospace` for tracked running heads (`0.12em`), dates, tabular numerals (`tabular-nums`), and code snippets.
-- Archival grain: `BaseLayout.astro` mounts a CSP-safe inline `<svg class="paper-grain" aria-hidden="true">` `<feTurbulence>` filter with zero inline `style` attributes. Opacity stays at `0.03` in light mode, `0.04` in dark mode, and `display: none` in print media.
-
-## Invariants, motion, and CSP compliance
-
-- Spacing invariants: `--inset-focal: 14px` (horizontal inset padding on tinted `.focal-row` cells and outward-bleeding `EditorialRow focal={true}` rows so text stays flush with sibling rows while never touching the wash edge) and `--sliver-width: 3px` for callout slivers.
-- Motion: `--ease-editorial: cubic-bezier(0.22, 1, 0.36, 1)`, `--duration-fast: 160ms`, `--duration-base: 220ms` for UI chrome and pure-CSS `@starting-style` native `<dialog>` transitions. Avoid `transition: all`. Interactive data and 3D specimen canvases (`src/utils/canvas/orbit-3d.ts`) may run user-controlled `requestAnimationFrame` loops with Pause/Play controls and automatic static-frame rendering under `@media (prefers-reduced-motion: reduce)`.
-- View transitions and CSP: Astro 7 `security.csp` does not support `<ClientRouter />`. This site uses native CSS cross-document view transitions (`@view-transition { navigation: auto; }`) with static `data-vt-title` and `data-vt-metric` morph pairs plus a persistent `site-header-glass` header, progressive-enhancement `.scroll-reveal` via `@supports (animation-timeline: view())` on below-the-fold sections, and strict CSP script hashes in `astro.config.mjs` with zero `'unsafe-inline'` exceptions. Interactive canvases read live CSS custom properties via `getComputedStyle` (`src/utils/canvas/theme-tokens.ts`) with zero inline `style` attributes.
-
-## Primitive usage rules
-
-Zero-JS Astro primitives live in `src/components/primitives/`:
-
-- `Container.astro`: Editorial width wrapper (`narrow` `44rem`, `default` `60rem`, `wide` `70rem`).
-- `EditorialList.astro`: Open `booktabs` ruled ledger (`2px` `--rule-strong` top and bottom rules, optional `header` slot with `1.5px` rule, zero outer box borders).
-- `EditorialRow.astro`: Single ruled row inside `EditorialList` supporting `meta` (tabular-nums mono column), `title`, `subtitle`, `description`, default slot, `trailing`, optional full-row `href`, and optional `focal={true}` (`--accent-soft` wash with `--inset-focal` horizontal padding and `--rule-accent` separator).
-- `MetricStrip.astro`: Open ruled `<dl>` strip (`2px` top and `1.5px` bottom `--rule-strong` rules, Newsreader numerals with `tabular-nums`, mono uppercase labels, optional `accent` highlight per item).
-- `Callout.astro`: Canonical `.callout-sliver` (`3px` solid left accent border on `--accent-soft` wash, zero four-sided box border or rounded frame).
-- `SectionHeader.astro`: Tracked monospace eyebrow (`0.12em`), Newsreader heading (`h1 | h2 | h3`, supporting a `title` prop or `title` slot), optional description, and quiet underlined action link.
-- `Divider.astro`: `hairline` (`1px` `--rule-hairline`) or `strong` (`2px` `--rule-strong`) horizontal rule with optional centered mono label.
-- `Button.astro`: `primary | secondary | ghost` in `sm | md`. Renders `<a>` when `href` is passed and `<button>` otherwise, adding `rel="noopener noreferrer"` automatically for `target="_blank"`.
+- `--font-sans`: `'Plus Jakarta Sans Variable', system-ui, sans-serif` for sculptural display headings, UI labels, and body copy.
+- `--font-display`: `'Newsreader Variable', Georgia, serif` (roman and variable italic) for editorial titles, metric numerals, and blockquotes.
+- `--font-mono`: `'JetBrains Mono Variable', ui-monospace, monospace` for telemetry, dates, tabular numerals (`tabular-nums`), and code snippets.
+- Motion and WebGL2: Continuous motion (`TorontoPulseHero`) renders with zero WASM/framework dependencies, reads live CSS custom properties via `getComputedStyle`, exposes a visible Pause/Play toggle (WCAG 2.2.2), pauses automatically under `@media (prefers-reduced-motion: reduce)` and when offscreen (`contentvisibilityautostatechange` + `IntersectionObserver`), and falls back cleanly to Canvas 2D. Hover-parallax gallery plates (`DepthGalleryPlate`) share one lazy WebGL2 context and disable automatically on coarse pointers and reduced motion.
+- Container widths (`src/components/primitives/Container.astro`): `narrow` (`44rem`), `default` (`74rem`), `wide` (`88rem`), and `full` (`100%` edge-to-edge).
 
 Verify live tokens and components at `/design-system/` (excluded from indexing and sitemap).

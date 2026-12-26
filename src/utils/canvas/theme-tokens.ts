@@ -22,25 +22,25 @@ export function readEditorialPalette(): EditorialPalette {
   const styles = getComputedStyle(document.documentElement);
   const read = (name: string, fallback: string): string =>
     styles.getPropertyValue(name).trim() || fallback;
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
 
   return {
-    bgCanvas: read('--bg-canvas', isDark ? '#0f0f0e' : '#fdfcfa'),
-    bgSurface: read('--bg-surface', isDark ? '#1a1917' : '#f3f0ea'),
-    bgElevated: read('--bg-elevated', isDark ? '#242320' : '#ffffff'),
-    inkPrimary: read('--ink-primary', isDark ? '#f7f5f0' : '#0f0f0e'),
-    inkSecondary: read('--ink-secondary', isDark ? '#c6c2b9' : '#45433e'),
-    inkMuted: read('--ink-muted', isDark ? '#979288' : '#66635c'),
-    ruleHairline: read('--rule-hairline', isDark ? '#2b2925' : '#e2dcd0'),
-    ruleStrong: read('--rule-strong', isDark ? '#e6e1d8' : '#1a1917'),
-    accentPrimary: read('--accent-primary', isDark ? '#d9935b' : '#8f5323'),
-    accentDeep: read('--accent-deep', isDark ? '#e8aa79' : '#6e3e18'),
-    accentSoft: read('--accent-soft', isDark ? '#2e2116' : '#f5eae0'),
-    vizFocal: read('--viz-focal', isDark ? '#d9935b' : '#8f5323'),
-    vizSeries2: read('--viz-series-2', isDark ? '#7ab3c4' : '#2b5b6c'),
-    vizSeries3: read('--viz-series-3', isDark ? '#97b889' : '#46613d'),
-    vizSeries4: read('--viz-series-4', isDark ? '#979288' : '#66635c'),
-    vizGrid: read('--viz-grid', isDark ? '#2b2925' : '#e2dcd0'),
+    bgCanvas: read('--bg-canvas', isDark ? '#090a0e' : '#f6f7fb'),
+    bgSurface: read('--bg-surface', isDark ? '#12141b' : '#eceff6'),
+    bgElevated: read('--bg-elevated', isDark ? '#1a1d27' : '#ffffff'),
+    inkPrimary: read('--ink-primary', isDark ? '#f4f6fa' : '#0b0d14'),
+    inkSecondary: read('--ink-secondary', isDark ? '#b8c0d0' : '#3b4254'),
+    inkMuted: read('--ink-muted', isDark ? '#8892a6' : '#596277'),
+    ruleHairline: read('--rule-hairline', isDark ? '#232735' : '#dce1ee'),
+    ruleStrong: read('--rule-strong', isDark ? '#e4e8f2' : '#0b0d14'),
+    accentPrimary: read('--accent-primary', isDark ? '#6e9bff' : '#1d4ed8'),
+    accentDeep: read('--accent-deep', isDark ? '#93b5ff' : '#1e3a8a'),
+    accentSoft: read('--accent-soft', isDark ? '#141e36' : '#e3ebfe'),
+    vizFocal: read('--viz-focal', isDark ? '#6e9bff' : '#1d4ed8'),
+    vizSeries2: read('--viz-series-2', isDark ? '#38bdf8' : '#0369a1'),
+    vizSeries3: read('--viz-series-3', isDark ? '#4ade80' : '#166534'),
+    vizSeries4: read('--viz-series-4', isDark ? '#94a3b8' : '#596277'),
+    vizGrid: read('--viz-grid', isDark ? '#232735' : '#dce1ee'),
     isDark,
   };
 }

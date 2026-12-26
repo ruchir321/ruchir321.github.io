@@ -25,26 +25,26 @@ const tokenSwatches: TokenSwatch[] = [
   {
     token: '--bg-canvas',
     swatchClass: 'bg-bg-canvas',
-    lightHex: '#FDFCFA',
-    darkHex: '#0F0F0E',
+    lightHex: '#F6F7FB',
+    darkHex: '#090A0E',
     lightContrast: 'Canvas base',
     darkContrast: 'Canvas base',
-    role: 'Primary archival paper reading surface',
+    role: 'Primary studio reading and gallery surface',
   },
   {
     token: '--bg-surface',
     swatchClass: 'bg-bg-surface',
-    lightHex: '#F3F0EA',
-    darkHex: '#1A1917',
+    lightHex: '#ECEFF6',
+    darkHex: '#12141B',
     lightContrast: 'Surface wash',
     darkContrast: 'Surface wash',
-    role: 'Code blocks and subtle recessed regions',
+    role: 'Code blocks, plate wells, and recessed regions',
   },
   {
     token: '--bg-elevated',
     swatchClass: 'bg-bg-elevated',
     lightHex: '#FFFFFF',
-    darkHex: '#242320',
+    darkHex: '#1A1D27',
     lightContrast: 'Elevated layer',
     darkContrast: 'Elevated layer',
     role: 'Dialogs and elevated menus',
@@ -52,35 +52,35 @@ const tokenSwatches: TokenSwatch[] = [
   {
     token: '--ink-primary',
     swatchClass: 'bg-ink-primary',
-    lightHex: '#0F0F0E',
-    darkHex: '#F7F5F0',
-    lightContrast: '18.70:1 (AAA)',
-    darkContrast: '17.60:1 (AAA)',
+    lightHex: '#0B0D14',
+    darkHex: '#F4F6FA',
+    lightContrast: '18.13:1 (AAA)',
+    darkContrast: '18.29:1 (AAA)',
     role: 'Display headings and primary copy',
   },
   {
     token: '--ink-secondary',
     swatchClass: 'bg-ink-secondary',
-    lightHex: '#45433E',
-    darkHex: '#C6C2B9',
-    lightContrast: '9.64:1 (AAA)',
-    darkContrast: '10.79:1 (AAA)',
+    lightHex: '#3B4254',
+    darkHex: '#B8C0D0',
+    lightContrast: '9.37:1 (AAA)',
+    darkContrast: '10.82:1 (AAA)',
     role: 'Body copy and editorial prose',
   },
   {
     token: '--ink-muted',
     swatchClass: 'bg-ink-muted',
-    lightHex: '#66635C',
-    darkHex: '#979288',
-    lightContrast: '5.84:1 (AA)',
-    darkContrast: '6.19:1 (AA)',
+    lightHex: '#596277',
+    darkHex: '#8892A6',
+    lightContrast: '5.71:1 (AA)',
+    darkContrast: '6.32:1 (AA)',
     role: 'Running heads, dates, captions',
   },
   {
     token: '--rule-hairline',
     swatchClass: 'bg-rule-hairline',
-    lightHex: '#E2DCD0',
-    darkHex: '#2B2925',
+    lightHex: '#DCE1EE',
+    darkHex: '#232735',
     lightContrast: '1px rule',
     darkContrast: '1px rule',
     role: 'Row separators and subtle hairlines',
@@ -88,17 +88,17 @@ const tokenSwatches: TokenSwatch[] = [
   {
     token: '--rule-strong',
     swatchClass: 'bg-rule-strong',
-    lightHex: '#1A1917',
-    darkHex: '#E6E1D8',
+    lightHex: '#0B0D14',
+    darkHex: '#E4E8F2',
     lightContrast: '2px rule',
     darkContrast: '2px rule',
-    role: 'Booktabs top/bottom and header rules',
+    role: 'Primary structural rules and dividers',
   },
   {
     token: '--rule-accent',
     swatchClass: 'bg-rule-accent',
-    lightHex: '#D5C0AB',
-    darkHex: '#7A5334',
+    lightHex: '#93B4F5',
+    darkHex: '#35518F',
     lightContrast: 'Accent rule',
     darkContrast: 'Accent rule',
     role: 'Focal row dividers and underlines',
@@ -106,8 +106,8 @@ const tokenSwatches: TokenSwatch[] = [
   {
     token: '--rule-accent-soft',
     swatchClass: 'bg-rule-accent-soft',
-    lightHex: '#E4D2C1',
-    darkHex: '#473120',
+    lightHex: '#C7D8FC',
+    darkHex: '#1E2E52',
     lightContrast: 'Soft rule',
     darkContrast: 'Soft rule',
     role: 'Secondary dividers inside focal wash',
@@ -115,8 +115,8 @@ const tokenSwatches: TokenSwatch[] = [
   {
     token: '--border-strong',
     swatchClass: 'bg-border-strong',
-    lightHex: '#C7BFAF',
-    darkHex: '#423E38',
+    lightHex: '#B6C0D6',
+    darkHex: '#394055',
     lightContrast: 'Control border',
     darkContrast: 'Control border',
     role: 'Interactive button and dialog outlines',
@@ -124,46 +124,46 @@ const tokenSwatches: TokenSwatch[] = [
   {
     token: '--accent-primary',
     swatchClass: 'bg-accent-primary',
-    lightHex: '#8F5323',
-    darkHex: '#D9935B',
-    lightContrast: '5.97:1 (AA)',
-    darkContrast: '7.56:1 (AAA)',
-    role: 'Italic headline turns, links, primary controls',
+    lightHex: '#1D4ED8',
+    darkHex: '#6E9BFF',
+    lightContrast: '6.26:1 (AA)',
+    darkContrast: '7.34:1 (AAA)',
+    role: 'Links, focal highlights, primary controls',
   },
   {
     token: '--accent-deep',
     swatchClass: 'bg-accent-deep',
-    lightHex: '#6E3E18',
-    darkHex: '#E8AA79',
-    lightContrast: '7.50:1 on wash (AAA)',
-    darkContrast: '7.77:1 on wash (AAA)',
+    lightHex: '#1E3A8A',
+    darkHex: '#93B5FF',
+    lightContrast: '8.67:1 on wash (AAA)',
+    darkContrast: '8.11:1 on wash (AAA)',
     role: 'Hover states and focal wash labels',
   },
   {
     token: '--accent-soft',
     swatchClass: 'bg-accent-soft',
-    lightHex: '#F5EAE0',
-    darkHex: '#2E2116',
-    lightContrast: '16.19:1 primary ink',
-    darkContrast: '14.33:1 primary ink',
+    lightHex: '#E3EBFE',
+    darkHex: '#141E36',
+    lightContrast: '16.25:1 primary ink',
+    darkContrast: '15.30:1 primary ink',
     role: 'Callout slivers, focal rows, selection',
   },
   {
     token: '--status-positive-text',
     swatchClass: 'bg-status-positive-text',
-    lightHex: '#384F31',
-    darkHex: '#97B889',
-    lightContrast: '8.79:1 (AAA)',
-    darkContrast: '8.71:1 (AAA)',
+    lightHex: '#166534',
+    darkHex: '#6EE7A0',
+    lightContrast: '6.66:1 (AA)',
+    darkContrast: '12.81:1 (AAA)',
     role: 'Verified and positive status labels',
   },
   {
     token: '--ink-on-accent',
     swatchClass: 'bg-ink-on-accent',
-    lightHex: '#FDFCFA',
-    darkHex: '#0F0F0E',
-    lightContrast: '5.97:1 on accent',
-    darkContrast: '7.56:1 on accent',
+    lightHex: '#F6F7FB',
+    darkHex: '#090A0E',
+    lightContrast: '6.26:1 on accent',
+    darkContrast: '7.34:1 on accent',
     role: 'Text inside solid accent controls',
   },
 ];
@@ -172,44 +172,44 @@ const vizTokenSwatches: TokenSwatch[] = [
   {
     token: '--viz-focal',
     swatchClass: 'bg-viz-focal',
-    lightHex: '#8F5323',
-    darkHex: '#D9935B',
-    lightContrast: '5.97:1 (AA)',
-    darkContrast: '7.56:1 (AAA)',
+    lightHex: '#1D4ED8',
+    darkHex: '#6E9BFF',
+    lightContrast: '6.26:1 (AA)',
+    darkContrast: '7.34:1 (AAA)',
     role: 'Focal ridge, active curve, optimal peak',
   },
   {
     token: '--viz-series-2',
     swatchClass: 'bg-viz-series-2',
-    lightHex: '#2B5B6C',
-    darkHex: '#7AB3C4',
-    lightContrast: '7.27:1 (AAA)',
-    darkContrast: '8.29:1 (AAA)',
-    role: 'Secondary archival slate-teal series, baseline comparison',
+    lightHex: '#0369A1',
+    darkHex: '#38BDF8',
+    lightContrast: '5.54:1 (AA)',
+    darkContrast: '9.24:1 (AAA)',
+    role: 'Secondary cyan series, corridor flows',
   },
   {
     token: '--viz-series-3',
     swatchClass: 'bg-viz-series-3',
-    lightHex: '#46613D',
-    darkHex: '#97B889',
-    lightContrast: '6.74:1 (AA)',
-    darkContrast: '8.71:1 (AAA)',
-    role: 'Tertiary archival moss-olive series in multi-series labs',
+    lightHex: '#166534',
+    darkHex: '#4ADE80',
+    lightContrast: '6.66:1 (AA)',
+    darkContrast: '11.35:1 (AAA)',
+    role: 'Tertiary emerald series in multi-series labs',
   },
   {
     token: '--viz-series-4',
     swatchClass: 'bg-viz-series-4',
-    lightHex: '#66635C',
-    darkHex: '#979288',
-    lightContrast: '5.84:1 (AA)',
-    darkContrast: '6.19:1 (AA)',
+    lightHex: '#596277',
+    darkHex: '#94A3B8',
+    lightContrast: '5.71:1 (AA)',
+    darkContrast: '7.72:1 (AAA)',
     role: 'Neutral reference and muted annotations',
   },
   {
     token: '--viz-grid',
     swatchClass: 'bg-viz-grid',
-    lightHex: '#E2DCD0',
-    darkHex: '#2B2925',
+    lightHex: '#DCE1EE',
+    darkHex: '#232735',
     lightContrast: 'Mesh & grid',
     darkContrast: 'Mesh & grid',
     role: '3D wireframe mesh, chart gridlines, axes',
@@ -219,47 +219,47 @@ const vizTokenSwatches: TokenSwatch[] = [
 const glassTokens = [
   {
     token: '--glass-surface',
-    lightVal: 'rgba(253, 252, 250, 0.76)',
-    darkVal: 'rgba(26, 25, 23, 0.74)',
+    lightVal: 'rgba(246, 247, 251, 0.78)',
+    darkVal: 'rgba(12, 14, 20, 0.72)',
     role: 'Translucent glass chrome (.liquid-glass)',
   },
   {
     token: '--glass-surface-strong',
-    lightVal: 'rgba(255, 254, 252, 0.86)',
-    darkVal: 'rgba(34, 32, 29, 0.86)',
+    lightVal: 'rgba(255, 255, 255, 0.90)',
+    darkVal: 'rgba(18, 20, 27, 0.88)',
     role: 'CommandPalette, DiagramZoom, mobile nav sheet (.liquid-glass-strong)',
   },
   {
     token: '--glass-border',
-    lightVal: 'rgba(199, 191, 175, 0.56)',
-    darkVal: 'rgba(247, 245, 240, 0.15)',
-    role: 'Translucent edge hairline separating glass from paper',
+    lightVal: 'rgba(182, 192, 214, 0.56)',
+    darkVal: 'rgba(244, 246, 250, 0.12)',
+    role: 'Translucent edge hairline separating glass from canvas',
   },
   {
     token: '--glass-specular',
     lightVal: 'inset 0 1px 0 white rim',
-    darkVal: 'inset 0 1px 0 warm-bone rim',
+    darkVal: 'inset 0 1px 0 studio-white rim',
     role: 'Light-catching top specular highlight and subtle bevel',
   },
   {
     token: '--glass-shadow',
-    lightVal: '0 12px 32px -10px ink/14%',
-    darkVal: '0 16px 38px -10px black/58%',
+    lightVal: '0 14px 36px -10px ink/14%',
+    darkVal: '0 18px 42px -12px black/65%',
     role: 'Ambient floating elevation shadow',
   },
 ];
 
 const sampleMetricsThree = [
   {
-    label: 'Primary Ink (Bone Ochre)',
-    value: '18.70:1',
-    context: 'Deep charcoal ink on bone ochre canvas (WCAG AAA)',
+    label: 'Primary Ink (Studio Obsidian)',
+    value: '18.29:1',
+    context: 'Crisp studio off-white ink on obsidian canvas (WCAG AAA)',
     accent: true,
   },
   {
     label: 'Accent on Wash',
-    value: '7.50:1',
-    context: 'Deep ochre on soft wash in light mode (7.77:1 in dark)',
+    value: '8.11:1',
+    context: 'Luminous cobalt on soft wash in dark mode (8.67:1 in light)',
   },
   {
     label: 'Motion Budget',
@@ -271,57 +271,59 @@ const sampleMetricsThree = [
 const sampleMetricsTwo = [
   {
     label: 'Default Theme',
-    value: 'Bone Ochre',
-    context: 'Light archival paper via data-theme="light"',
+    value: 'Studio Obsidian',
+    context: 'Dark-first kinetic studio canvas via data-theme="dark"',
   },
   {
     label: 'Alternate Theme',
-    value: 'Charcoal Amber',
-    context: 'Dark archival charcoal via data-theme="dark"',
+    value: 'Studio Daylight',
+    context: 'Crisp neutral gallery light theme via data-theme="light"',
   },
 ];
 ---
 
 <BaseLayout
   title={`Design System | ${SITE.name}`}
-  description="Internal Editorial Bone and Ink design system verification catalog."
+  description="Internal Studio Obsidian and Daylight design system verification catalog."
   noindex={true}
   containerSize="wide"
 >
   <header class="space-y-4">
     <p class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.12em] text-ink-muted">
-      Internal Verification Catalog &middot; Editorial Bone &amp; Ink
+      Internal Verification Catalog &middot; Studio Obsidian &amp; Daylight
     </p>
     <h1 class="font-display text-4xl leading-[1.09] font-medium tracking-[-0.022em] text-ink-primary sm:text-5xl">
-      Bone ochre, open rules, and <em class="italic text-accent-primary">charcoal amber</em>.
+      Studio obsidian, kinetic depth, and <em class="italic text-accent-primary">cobalt clarity</em>
+      .
     </h1>
     <p class="max-w-2xl text-base leading-relaxed text-ink-secondary">
-      Live specimen route for semantic tokens, true variable italic typography, open booktabs
-      primitives, and zero-React native dialog controls. Excluded from sitemap and search indexing.
+      Live specimen route for semantic tokens, variable typography, open booktabs primitives, WebGL2
+      studio surfaces, and zero-React native dialog controls. Excluded from sitemap and search
+      indexing.
     </p>
   </header>
 
   <Divider variant="strong" class="my-10" />
 
-  {/* Token Swatches: Bone Ochre (Default) & Charcoal Amber (Alternate) side-by-side */}
+  {/* Token Swatches: Studio Obsidian (Default) & Studio Daylight (Alternate) side-by-side */}
   <section class="space-y-6" aria-labelledby="tokens-heading">
     <SectionHeader
       id="tokens-heading"
       eyebrow="Color Tokens"
-      title="Bone Ochre default & Charcoal Amber dark swatches"
+      title="Studio Obsidian default & Studio Daylight light swatches"
       description="Each column sets its own data-theme attribute so swatches render directly from semantic CSS custom properties."
     />
 
     <div class="grid gap-8 lg:grid-cols-2">
-      {/* Bone Ochre Light Panel (Default) */}
+      {/* Studio Daylight Light Panel (Alternate) */}
       <div class="border-x border-t-2 border-b-2 border-x-border-hairline border-t-rule-strong border-b-rule-strong">
         <div data-theme="light" class="h-full bg-bg-canvas px-4 py-5 text-ink-primary sm:px-6">
           <div class="mb-4 flex items-baseline justify-between border-b-[1.5px] border-rule-strong pb-3">
             <div>
               <p class="font-mono text-[0.8125rem] uppercase tracking-[0.12em] text-accent-primary">
-                Default Theme
+                Alternate Theme
               </p>
-              <h3 class="font-display text-xl font-medium text-ink-primary">Bone Ochre</h3>
+              <h3 class="font-display text-xl font-medium text-ink-primary">Studio Daylight</h3>
             </div>
             <span class="font-mono text-[0.8125rem] text-ink-muted">
               data-theme=&quot;light&quot;
@@ -355,15 +357,15 @@ const sampleMetricsTwo = [
         </div>
       </div>
 
-      {/* Charcoal Amber Dark Panel (Alternate) */}
+      {/* Studio Obsidian Dark Panel (Default) */}
       <div class="border-x border-t-2 border-b-2 border-x-border-hairline border-t-rule-strong border-b-rule-strong">
         <div data-theme="dark" class="h-full bg-bg-canvas px-4 py-5 text-ink-primary sm:px-6">
           <div class="mb-4 flex items-baseline justify-between border-b-[1.5px] border-rule-strong pb-3">
             <div>
               <p class="font-mono text-[0.8125rem] uppercase tracking-[0.12em] text-accent-primary">
-                Alternate Theme
+                Default Theme
               </p>
-              <h3 class="font-display text-xl font-medium text-ink-primary">Charcoal Amber</h3>
+              <h3 class="font-display text-xl font-medium text-ink-primary">Studio Obsidian</h3>
             </div>
             <span class="font-mono text-[0.8125rem] text-ink-muted">
               data-theme=&quot;dark&quot;
@@ -407,7 +409,7 @@ const sampleMetricsTwo = [
         <div class="border-x border-t-2 border-b-2 border-x-border-hairline border-t-rule-strong border-b-rule-strong">
           <div data-theme="light" class="bg-bg-canvas px-4 py-4 text-ink-primary sm:px-5">
             <p class="mb-3 font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
-              Bone Ochre · Light Viz Palette
+              Studio Daylight · Light Viz Palette
             </p>
             <ul class="m-0 grid list-none grid-cols-2 gap-4 p-0 sm:grid-cols-3 md:grid-cols-5">
               {vizTokenSwatches.map((item) => (
@@ -434,7 +436,7 @@ const sampleMetricsTwo = [
         <div class="border-x border-t-2 border-b-2 border-x-border-hairline border-t-rule-strong border-b-rule-strong">
           <div data-theme="dark" class="bg-bg-canvas px-4 py-4 text-ink-primary sm:px-5">
             <p class="mb-3 font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
-              Charcoal Amber · Dark Viz Palette
+              Studio Obsidian · Dark Viz Palette
             </p>
             <ul class="m-0 grid list-none grid-cols-2 gap-4 p-0 sm:grid-cols-3 md:grid-cols-5">
               {vizTokenSwatches.map((item) => (
@@ -478,7 +480,7 @@ const sampleMetricsTwo = [
         <div class="border-x border-t-2 border-b-2 border-x-border-hairline border-t-rule-strong border-b-rule-strong">
           <div data-theme="light" class="bg-bg-canvas px-4 py-5 text-ink-primary sm:px-6">
             <p class="mb-3 font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
-              Bone Ochre · Matte Paper Under Floating Glass
+              Studio Daylight · Matte Canvas Under Floating Glass
             </p>
             <div class="relative overflow-hidden border-y-2 border-rule-strong bg-bg-surface/60 px-4 py-6">
               <div aria-hidden="true" class="space-y-2.5 select-none">
@@ -487,7 +489,7 @@ const sampleMetricsTwo = [
                 </p>
                 <div class="h-0.5 w-full bg-accent-primary"></div>
                 <p class="font-mono text-xs tracking-[0.08em] text-ink-secondary">
-                  339 DATASETS · 18.70:1 INK · OPEN BOOKTABS RULES · ZERO CARD NESTING
+                  339 DATASETS · 18.13:1 INK · OPEN BOOKTABS RULES · ZERO CARD NESTING
                 </p>
                 <div class="h-px w-full bg-rule-strong"></div>
               </div>
@@ -498,7 +500,7 @@ const sampleMetricsTwo = [
                     .liquid-glass
                   </span>
                   <span class="rounded-full bg-accent-soft px-2.5 py-0.5 font-mono text-[0.7rem] font-medium text-accent-deep">
-                    76% · blur 20px
+                    78% · blur 20px
                   </span>
                 </div>
                 <div class="liquid-glass-strong flex items-center justify-between gap-3 rounded-2xl px-4 py-3">
@@ -510,7 +512,7 @@ const sampleMetricsTwo = [
                       Dense modal chrome for CommandPalette &amp; DiagramZoom
                     </p>
                   </div>
-                  <span class="shrink-0 font-mono text-xs text-accent-primary">86%</span>
+                  <span class="shrink-0 font-mono text-xs text-accent-primary">90%</span>
                 </div>
               </div>
             </div>
@@ -532,7 +534,7 @@ const sampleMetricsTwo = [
         <div class="border-x border-t-2 border-b-2 border-x-border-hairline border-t-rule-strong border-b-rule-strong">
           <div data-theme="dark" class="bg-bg-canvas px-4 py-5 text-ink-primary sm:px-6">
             <p class="mb-3 font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
-              Charcoal Amber · Matte Paper Under Floating Glass
+              Studio Obsidian · Matte Canvas Under Floating Glass
             </p>
             <div class="relative overflow-hidden border-y-2 border-rule-strong bg-bg-surface/60 px-4 py-6">
               <div aria-hidden="true" class="space-y-2.5 select-none">
@@ -541,7 +543,7 @@ const sampleMetricsTwo = [
                 </p>
                 <div class="h-0.5 w-full bg-accent-primary"></div>
                 <p class="font-mono text-xs tracking-[0.08em] text-ink-secondary">
-                  339 DATASETS · 17.60:1 INK · OPEN BOOKTABS RULES · ZERO CARD NESTING
+                  339 DATASETS · 18.29:1 INK · OPEN BOOKTABS RULES · ZERO CARD NESTING
                 </p>
                 <div class="h-px w-full bg-rule-strong"></div>
               </div>
@@ -552,7 +554,7 @@ const sampleMetricsTwo = [
                     .liquid-glass
                   </span>
                   <span class="rounded-full bg-accent-soft px-2.5 py-0.5 font-mono text-[0.7rem] font-medium text-accent-deep">
-                    74% · blur 20px
+                    72% · blur 20px
                   </span>
                 </div>
                 <div class="liquid-glass-strong flex items-center justify-between gap-3 rounded-2xl px-4 py-3">
@@ -564,7 +566,7 @@ const sampleMetricsTwo = [
                       Dense modal chrome for CommandPalette &amp; DiagramZoom
                     </p>
                   </div>
-                  <span class="shrink-0 font-mono text-xs text-accent-primary">86%</span>
+                  <span class="shrink-0 font-mono text-xs text-accent-primary">88%</span>
                 </div>
               </div>
             </div>
@@ -600,7 +602,7 @@ const sampleMetricsTwo = [
     <EditorialList ariaLabel="Typography specimens">
       <EditorialRow meta="Display H1 · 48px" dense={true}>
         <p class="font-display text-4xl leading-[1.1] font-medium tracking-[-0.022em] text-ink-primary sm:text-5xl">
-          Editorial Bone &amp; <em class="italic text-accent-primary">Ochre Ink</em>
+          Studio Obsidian &amp; <em class="italic text-accent-primary">Cobalt Clarity</em>
         </p>
       </EditorialRow>
 
@@ -619,14 +621,15 @@ const sampleMetricsTwo = [
 
       <EditorialRow meta="Body · 16px" dense={true}>
         <p class="max-w-2xl text-base leading-relaxed text-ink-secondary">
-          Clear visual hierarchy relies on warm archival paper, open rules, and a single focal
-          accent. Primary ink clears WCAG 2.1 AAA and muted metadata clears AA across both themes.
+          Clear visual hierarchy pairs a dark obsidian canvas and crisp neutral light mode with a
+          single cobalt focal accent. Primary ink clears WCAG 2.1 AAA and muted metadata clears AA
+          across both themes.
         </p>
       </EditorialRow>
 
       <EditorialRow meta="Mono · tabular-nums" dense={true}>
         <p class="font-mono text-sm text-ink-primary tabular-nums">
-          2026-12-07 &middot; 01:23:45 &middot; 1,234.56 &middot; 18.70:1
+          2026-12-07 &middot; 01:23:45 &middot; 1,234.56 &middot; 18.29:1
         </p>
       </EditorialRow>
     </EditorialList>
@@ -825,16 +828,16 @@ const sampleMetricsTwo = [
               <td>
                 <code>--accent-primary</code>
               </td>
-              <td>5.97:1 (AA)</td>
-              <td>7.56:1 (AAA)</td>
+              <td>6.26:1 (AA)</td>
+              <td>7.34:1 (AAA)</td>
             </tr>
             <tr>
               <td>Primary Ink</td>
               <td>
                 <code>--ink-primary</code>
               </td>
-              <td>18.70:1 (AAA)</td>
-              <td>17.60:1 (AAA)</td>
+              <td>18.13:1 (AAA)</td>
+              <td>18.29:1 (AAA)</td>
             </tr>
           </tbody>
         </table>
@@ -856,7 +859,8 @@ const sampleMetricsTwo = [
     <EditorialList ariaLabel="Interactive control descriptions">
       <EditorialRow meta="Header · Native ES" title="ThemeToggle & CommandPalette" dense={true}>
         <p>
-          <code>ThemeToggle</code> defaults to Bone Ochre light mode, persists dark or light mode to
+          <code>ThemeToggle</code> defaults to Studio Obsidian dark mode, persists light or dark
+          mode to
           <code>localStorage</code>, syncs <code>theme-color</code>, and coordinates desktop and
           mobile controls. <code>CommandPalette</code> opens a native <code>&lt;dialog&gt;</code>{' '}
           via the header button or <code>Cmd+K</code> / <code>Ctrl+K</code> and lazy-loads the

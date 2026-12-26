@@ -32,6 +32,12 @@ export const HOME_HERO = {
   availability: 'Toronto, ON · Open to AI & ML roles',
   eyebrow: 'Applied ML & AI Engineering · Toronto, ON',
   role: 'AI, ML & Data Systems Engineer',
+  roles: [
+    'AI, ML & Data Systems Engineer',
+    'Applied ML Engineer',
+    'Multi-Agent Systems Architect',
+    'Civic Data Engineer',
+  ] as const,
   headlinePrefix: 'Applied ML and AI engineer building',
   headlineEmphasis: 'production NLP, data, and agentic systems.',
   headline: 'Applied ML and AI engineer building production NLP, data, and agentic systems.',

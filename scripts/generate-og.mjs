@@ -196,6 +196,16 @@ function buildCardSpecs(projects, writing) {
       footerMeta: '/projects/',
     },
     {
+      outPath: join(OG_OUT_DIR, 'about.png'),
+      eyebrow: `About · ${SITE.location}`,
+      topMeta: 'Engineering Practice & Background',
+      title: `${SITE.name} | Applied ML, Agentic Systems & Civic Data`,
+      subtitle:
+        'Former Machine Learning Engineer at Accenture and Data Scientist at CIBC, UBC Sauder MBAN, building evaluated multi-agent systems and open-source civic tools.',
+      metaLine: 'CIBC · Accenture · UBC Sauder · Toronto Open Data',
+      footerMeta: '/about/',
+    },
+    {
       outPath: join(OG_OUT_DIR, 'writing.png'),
       eyebrow: `Writing · ${SITE.location}`,
       topMeta: `${writing.length} ${writing.length === 1 ? 'Article' : 'Articles'}`,
@@ -297,8 +307,8 @@ const OG_TEMPLATE_HTML = `<!doctype html>
         width: 1200px;
         height: 630px;
         overflow: hidden;
-        background: #0D1017;
-        color: #F3F4F6;
+        background: #090A0E;
+        color: #F4F6FA;
         font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
         -webkit-font-smoothing: antialiased;
       }
@@ -307,15 +317,15 @@ const OG_TEMPLATE_HTML = `<!doctype html>
         width: 1200px;
         height: 630px;
         padding: 46px 64px;
-        background: #0D1017;
+        background: #090A0E;
         display: flex;
       }
 
       .sheet {
         width: 100%;
         height: 100%;
-        border-top: 2px solid #E5E7EB;
-        border-bottom: 2px solid #E5E7EB;
+        border-top: 2px solid #E4E8F2;
+        border-bottom: 2px solid #E4E8F2;
         padding: 26px 0;
         display: flex;
         flex-direction: column;
@@ -328,11 +338,11 @@ const OG_TEMPLATE_HTML = `<!doctype html>
         justify-content: space-between;
         gap: 24px;
         padding-bottom: 18px;
-        border-bottom: 1px solid #262D3D;
+        border-bottom: 1px solid #232735;
       }
 
       .eyebrow {
-        color: #6B9BFF;
+        color: #6E9BFF;
         font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
         font-size: 15px;
         font-weight: 500;
@@ -343,7 +353,7 @@ const OG_TEMPLATE_HTML = `<!doctype html>
       .top-meta {
         font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
         font-size: 15px;
-        color: #8E96A5;
+        color: #8892A6;
         letter-spacing: 0.04em;
         font-variant-numeric: tabular-nums;
       }
@@ -360,7 +370,7 @@ const OG_TEMPLATE_HTML = `<!doctype html>
         font-weight: 500;
         line-height: 1.1;
         letter-spacing: -0.022em;
-        color: #F3F4F6;
+        color: #F4F6FA;
         display: -webkit-box;
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
@@ -377,7 +387,7 @@ const OG_TEMPLATE_HTML = `<!doctype html>
         max-width: 960px;
         font-size: 22px;
         line-height: 1.48;
-        color: #C5CAD4;
+        color: #B8C0D0;
         display: -webkit-box;
         -webkit-line-clamp: 3;
         -webkit-box-orient: vertical;
@@ -389,7 +399,7 @@ const OG_TEMPLATE_HTML = `<!doctype html>
         font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
         font-size: 15px;
         line-height: 1.4;
-        color: #8E96A5;
+        color: #8892A6;
         letter-spacing: 0.02em;
         white-space: nowrap;
         overflow: hidden;
@@ -398,7 +408,7 @@ const OG_TEMPLATE_HTML = `<!doctype html>
 
       .footer {
         padding-top: 18px;
-        border-top: 1px solid #262D3D;
+        border-top: 1px solid #232735;
         display: flex;
         align-items: baseline;
         justify-content: space-between;
@@ -415,25 +425,25 @@ const OG_TEMPLATE_HTML = `<!doctype html>
         font-family: 'Newsreader Variable', Georgia, serif;
         font-size: 22px;
         font-weight: 500;
-        color: #F3F4F6;
+        color: #F4F6FA;
         letter-spacing: -0.01em;
       }
 
       .brand-sep {
-        color: #8E96A5;
+        color: #8892A6;
         font-size: 18px;
       }
 
       .brand-host {
         font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
         font-size: 15px;
-        color: #6B9BFF;
+        color: #6E9BFF;
       }
 
       .footer-meta {
         font-family: 'JetBrains Mono Variable', ui-monospace, monospace;
         font-size: 15px;
-        color: #8E96A5;
+        color: #8892A6;
         max-width: 480px;
         white-space: nowrap;
         overflow: hidden;
