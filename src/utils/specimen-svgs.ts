@@ -1,6 +1,5 @@
-// Programmatic geometric SVG plates for HeroSpecimenDeck, ProjectMotif, and Writing diagrams.
-// Render buildHeroPlate(id), buildProjectMotif(id), or buildWriting*() with Astro set:html.
-export const heroIds = ['accenture-ml', 'cibc-ds', 'agentic-platform', 'ckan-mcp'] as const;
+// Programmatic geometric SVG plates for ProjectMotif and Writing diagrams.
+// Render buildProjectMotif(id) or buildWriting*() with Astro set:html.
 export const publishedIds = [
   'ckan-mcp-server',
   'agentic-job-search-platform',
@@ -19,9 +18,7 @@ export const publishedIds = [
 ] as const;
 export const draftIds = [] as const;
 
-export type HeroId = (typeof heroIds)[number];
 export type ProjectId = (typeof publishedIds)[number] | (typeof draftIds)[number];
-type LegacyHeroId = 'enterprise-ml' | 'agentic-platform' | 'ckan-mcp' | 'browser-labs';
 type LegacyProjectId =
   | 'ckan-mcp-server'
   | 'agentic-job-search-platform'
@@ -33,16 +30,9 @@ type LegacyProjectId =
   | 'hr-analytics-canada-retail'
   | 'sec-10k-text-analytics'
   | 'socialbuzz-marketing-capstone';
-type LegacyId = LegacyHeroId | LegacyProjectId;
 type Point = readonly [number, number];
 type Box = readonly [number, number, number, number];
 
-const legacyHeroIdSet: ReadonlySet<string> = new Set<string>([
-  'enterprise-ml',
-  'agentic-platform',
-  'ckan-mcp',
-  'browser-labs',
-]);
 const projectIdSet: ReadonlySet<string> = new Set<string>([...publishedIds, ...draftIds]);
 
 export function isProjectId(id: string): id is ProjectId {
@@ -216,132 +206,15 @@ function shield(s: Plate, x: number, y: number, r: number) {
   s.path([at(-0.48, -0.04), at(-0.12, 0.32), at(0.51, -0.39)], 'hp-check');
 }
 
-function network(s: Plate, x: number, y: number, dx = 26, dy = 16) {
-  const layers = [3, 4, 2].map((n, j) =>
-    seq<Point>(n, (i) => [x + dx * (j - 1), y + dy * (i - (n - 1) / 2)]),
-  );
-  layers
-    .slice(1)
-    .forEach((layer, i) => layers[i]!.forEach((a) => layer.forEach((b) => s.edge(a, b))));
-  layers.forEach((layer, i) =>
-    layer.forEach((p) => s.node(p, 3.6, ['hp-paper', 'hp-fill', 'hp-mint'][i])),
-  );
-}
-
-function enterprise(s: Plate) {
-  s.label(115, 16, 'ACCENTURE / NLP', 10, 'hp-title');
-  s.label(345, 16, 'CIBC / CREDIT MODELS', 10, 'hp-title');
-  s.line([230, 10], [230, 123], 'hp-rule');
-  for (const left of [12, 242]) s.line([left, 29], [left + 206, 29], 'hp-rule');
-  for (let i = 2; i >= 0; i--) {
-    const p = iso(37, 59 + 10 * i, 21, 10);
-    s.poly([p(-1, 0), p(0, -1), p(1, 0), p(0, 1)], i ? 'hp-wash' : 'hp-paper');
-    if (!i) for (const u of [-0.28, 0, 0.28]) s.line(p(u, -0.42), p(u, 0.42), 'hp-stroke');
-  }
-  network(s, 113, 69);
-  shield(s, 191, 69, 17);
-  for (const x of [63, 150, 288, 370]) s.arrow([x, 69], [x + 14, 69]);
-  for (let j = 2; j >= 0; j--) {
-    const y = 49 + j * 14;
-    const x = 264;
-    const r = 18;
-    const h = 5;
-    const rim = (dy: number) =>
-      seq<Point>(33, (i) => [
-        x + r * Math.cos((i * Math.PI) / 32),
-        y + dy + h * Math.sin((i * Math.PI) / 32),
-      ]);
-    s.poly([...rim(0), ...rim(12).reverse()], 'hp-wash');
-    s.oval([x, y], r, h);
-    s.dot([x + 10, y + 10], 1.6, 'hp-mint');
-  }
-  network(s, 334, 69);
-  const baseline = 418;
-  s.line([baseline, 40], [baseline, 98]);
-  [26, -22, 18, -15, 12, 7, -6].forEach((v, i) =>
-    s.rect(baseline + Math.min(0, v), 43 + i * 8, Math.abs(v), 4, v > 0 ? 'hp-fill' : 'hp-mint'),
-  );
-  const captions: [number, string][] = [
-    [37, 'Sources'],
-    [113, 'spaCy + BERT'],
-    [191, 'Governance'],
-    [264, '10+ tables'],
-    [334, '250+ inputs'],
-    [418, 'SHAP'],
-  ];
-  captions.forEach(([x, t]) => s.label(x, 114, t));
-  s.line([12, 139], [150, 139], 'hp-rule');
-  s.line([310, 139], [448, 139], 'hp-rule');
-  s.label(230, 139, 'UBC SAUDER / MBAN 3.8', 10, 'hp-accent');
-}
-
-function enterpriseMobile(s: Plate) {
-  // Top row: ACCENTURE / NLP (viewBox 320x176)
-  s.label(160, 12.5, 'ACCENTURE / NLP', 10, 'hp-title');
-  for (let i = 2; i >= 0; i--) {
-    const p = iso(48, 34 + 7 * i, 18, 7.5);
-    s.poly([p(-1, 0), p(0, -1), p(1, 0), p(0, 1)], i ? 'hp-wash' : 'hp-paper');
-    if (!i) for (const u of [-0.28, 0, 0.28]) s.line(p(u, -0.42), p(u, 0.42), 'hp-stroke');
-  }
-  network(s, 160, 41, 24, 10);
-  shield(s, 272, 41, 14);
-  s.arrow([84, 41], [114, 41]);
-  s.arrow([206, 41], [238, 41]);
-  const topCaptions: [number, string][] = [
-    [48, 'Sources'],
-    [160, 'spaCy + BERT'],
-    [272, 'Governance'],
-  ];
-  topCaptions.forEach(([x, t]) => s.label(x, 69, t, 10));
-
-  s.line([12, 80], [308, 80], 'hp-rule');
-
-  // Bottom row: CIBC / CREDIT MODELS
-  s.label(160, 90, 'CIBC / CREDIT MODELS', 10, 'hp-title');
-  for (let j = 2; j >= 0; j--) {
-    const y = 105 + j * 9.5;
-    const x = 48;
-    const r = 16;
-    const h = 4;
-    const rim = (dy: number) =>
-      seq<Point>(33, (i) => [
-        x + r * Math.cos((i * Math.PI) / 32),
-        y + dy + h * Math.sin((i * Math.PI) / 32),
-      ]);
-    s.poly([...rim(0), ...rim(9).reverse()], 'hp-wash');
-    s.oval([x, y], r, h);
-    s.dot([x + 8.5, y + 7.5], 1.4, 'hp-mint');
-  }
-  network(s, 160, 118.5, 24, 10);
-  const baseline = 272;
-  s.line([baseline, 101], [baseline, 136]);
-  [22, -18, 15, -12, 10, 6, -5].forEach((v, i) =>
-    s.rect(baseline + Math.min(0, v), 102 + i * 5, Math.abs(v), 3, v > 0 ? 'hp-fill' : 'hp-mint'),
-  );
-  s.arrow([84, 118.5], [114, 118.5]);
-  s.arrow([206, 118.5], [238, 118.5]);
-  const bottomCaptions: [number, string][] = [
-    [48, '10+ tables'],
-    [160, '250+ inputs'],
-    [272, 'SHAP'],
-  ];
-  bottomCaptions.forEach(([x, t]) => s.label(x, 147, t, 10));
-
-  s.line([12, 163.5], [86, 163.5], 'hp-rule');
-  s.line([234, 163.5], [308, 163.5], 'hp-rule');
-  s.label(160, 163.5, 'UBC SAUDER / MBAN 3.8', 10, 'hp-accent');
-}
-
-function platform(s: Plate, hero = false) {
-  const cx = hero ? 180 : 115;
-  const rx = hero ? 108 : 69;
-  const ry = hero ? 15 : 10;
-  const top = hero ? 27 : 23;
-  const gap = hero ? 33 : 24;
+function platform(s: Plate) {
+  const cx = 115;
+  const rx = 69;
+  const ry = 10;
+  const top = 23;
+  const gap = 24;
   const p = iso(cx, top, rx / 2, ry / 2);
   const right = cx + rx;
   const bottom = top + gap * 3;
-  const names = ['Contracts', 'Intake', 'Agents', 'Review'];
   [5, 4, 5, 4].forEach((n, i) => {
     const z = -i * gap;
     const y = top - z;
@@ -359,15 +232,15 @@ function platform(s: Plate, hero = false) {
         k === i ? signal('hp-mint', i) : 'hp-paper',
       );
     }
-    s.label(hero ? 36 : 23, y, hero ? names[i]! : 'L' + (i + 1), hero ? 9 : 10, 'hp-title');
-    s.line([hero ? 65 : 34, y], a, 'hp-rule');
+    s.label(23, y, 'L' + (i + 1), 10, 'hp-title');
+    s.line([34, y], a, 'hp-rule');
     if (i < 3)
       for (const sign of [-1, 1]) {
         const x = cx + sign * rx * 0.76;
         s.arrow([x, y + ry * 0.24 + 4], [x, y + gap - ry * 0.24], 0, false, 4);
       }
   });
-  const edge = hero ? 443 : 305;
+  const edge = 305;
   const arc = seq<Point>(65, (i) => {
     const t = (Math.PI * i) / 64;
     return [edge - 15 + 15 * Math.sin(t), (top + bottom) / 2 + ((bottom - top) / 2) * Math.cos(t)];
@@ -376,9 +249,9 @@ function platform(s: Plate, hero = false) {
   s.head([right, top], [-1, 0], true, 6);
   const x = (right + edge - 12) / 2;
   const y = (top + bottom) / 2;
-  s.label(x, y - 19, 'Telegram', hero ? 11 : 9, 'hp-title');
-  s.label(x, y, 'Human Gate', hero ? 11 : 9, 'hp-good');
-  const half = hero ? 47 : 40;
+  s.label(x, y - 19, 'Telegram', 9, 'hp-title');
+  s.label(x, y, 'Human Gate', 9, 'hp-good');
+  const half = 40;
   for (const d of [-1, 1])
     s.path(
       [
@@ -389,14 +262,14 @@ function platform(s: Plate, hero = false) {
       ],
       'hp-pos',
     );
-  s.label(x, y + 21, 'PROVENANCE', hero ? 10 : 9, 'hp-good');
+  s.label(x, y + 21, 'PROVENANCE', 9, 'hp-good');
 }
 
-function city(s: Plate, hero = false) {
-  const cx = hero ? 230 : 157;
-  const cy = hero ? 94 : 76;
-  const rx = hero ? 134 : 76;
-  const ry = hero ? 43 : 30;
+function city(s: Plate) {
+  const cx = 157;
+  const cy = 76;
+  const rx = 76;
+  const ry = 30;
   const p = iso(cx, cy, rx / 10, ry / 10);
   const a = p(-5, 5);
   const b = p(5, 5);
@@ -423,7 +296,7 @@ function city(s: Plate, hero = false) {
     [-3, 2],
   ];
   blocks.forEach(([u, v], i) => {
-    const h = (hero ? 1.4 : 1) * [13, 20, 15, 27, 17, 24, 19, 13, 22, 12, 9, 10][i]!;
+    const h = [13, 20, 15, 27, 17, 24, 19, 13, 22, 12, 9, 10][i]!;
     const q = (du: number, dv: number, z = 0) => p(u + 0.43 * du, v + 0.43 * dv, z);
     s.poly([q(-1, 1), q(1, 1), q(1, 1, h), q(-1, 1, h)], 'hp-paper');
     s.poly([q(1, 1), q(1, -1), q(1, -1, h), q(1, 1, h)], 'hp-side');
@@ -431,34 +304,27 @@ function city(s: Plate, hero = false) {
     for (let z = 3; z < h - 1; z += 4) s.line(q(-0.7, 1, z), q(0.65, 1, z), 'hp-grid');
   });
   const [x, y] = p(1, 1);
-  const k = hero ? 1.34 : 1;
-  const tower = (u: number, z: number): Point => [x + u * k, y - z * k];
-  s.oval([x, y], 11 * k, 3 * k, 'hp-side');
+  const tower = (u: number, z: number): Point => [x + u, y - z];
+  s.oval([x, y], 11, 3, 'hp-side');
   s.poly([tower(-7, 0), tower(-2, 30), tower(-2, 45), tower(2, 45), tower(2, 30), tower(7, 0)]);
   s.poly([tower(0, 0), tower(1, 40), tower(5, 0)], 'hp-fill');
   s.line(tower(0, 43), tower(0, 68), 'hp-stroke hp-heavy');
-  s.oval(tower(0, 44), 9 * k, 3 * k);
-  s.oval(tower(0, 48), 5 * k, 1.6 * k, 'hp-fill');
+  s.oval(tower(0, 44), 9, 3);
+  s.oval(tower(0, 48), 5, 1.6, 'hp-fill');
   s.dot(tower(0, 68), 1.5, 'hp-pulse-ring');
-  shield(s, cx - rx * 0.67, cy, 12 * k);
+  shield(s, cx - rx * 0.67, cy, 12);
   // Leaders stay in the empty wedges above and below the grid.
   const leader = (text: string, lx: number, ly: number, tip: Point, sign: number) => {
-    const size = hero ? 11 : 8.5;
+    const size = 8.5;
     s.label(lx, ly, text, size, 'hp-title');
     const start: Point = [lx + sign * (text.length * size * 0.305 + 6), ly];
     const elbow: Point = [tip[0] - sign * 14, ly];
     s.line(start, elbow, 'hp-stroke hp-dash');
     s.arrow(elbow, tip);
   };
-  leader('CKAN API', hero ? 48 : 40, hero ? 36 : 30, shift(a, rx * 0.29, -ry * 0.29), 1);
-  leader('8 tools', hero ? 407 : 279, hero ? 34 : 30, shift(c, -rx * 0.28, -ry * 0.28), -1);
-  leader(
-    'BM25 + SSRF',
-    hero ? 407 : 273,
-    hero ? 133 : 104,
-    shift(c, -rx * 0.26, ry * 0.26 + 5),
-    -1,
-  );
+  leader('CKAN API', 40, 30, shift(a, rx * 0.29, -ry * 0.29), 1);
+  leader('8 tools', 279, 30, shift(c, -rx * 0.28, -ry * 0.28), -1);
+  leader('BM25 + SSRF', 273, 104, shift(c, -rx * 0.26, ry * 0.26 + 5), -1);
 }
 
 // Snapshots from src/data/labs/{freight,bicycle,analytics}-verified.ts. TEU in thousands from Jan 2017.
@@ -494,11 +360,11 @@ const turnover = [
 
 const scores = [74965, 71168, 69339, 68738, 66676] as const;
 
-function freight(s: Plate, hero = false) {
-  const x = hero ? 167 : 117;
-  const w = hero ? 126 : 185;
-  const y = hero ? 51 : 35;
-  const h = hero ? 53 : 54;
+function freight(s: Plate) {
+  const x = 117;
+  const w = 185;
+  const y = 35;
+  const h = 54;
   const lo = Math.min(...teu);
   const hi = Math.max(...teu);
   const series = teu.map<Point>((n, i) => [
@@ -514,15 +380,8 @@ function freight(s: Plate, hero = false) {
   s.line(strike, shift(strike, 0, 6));
   s.dot(peak, 3);
   s.dot(strike, 3, 'hp-mint');
-  s.label(x + w / 2, y - 16, hero ? 'Oct 2020 · 681.8k' : 'Oct 2020 · 681.8k TEU', 9);
-  s.label(
-    x + w / 2,
-    y + h + 16,
-    hero ? 'Jul 2023 · BC strike' : 'Jul 2023 · BC strike · 419.4k',
-    9,
-    'hp-good',
-  );
-  if (hero) return;
+  s.label(x + w / 2, y - 16, 'Oct 2020 · 681.8k TEU', 9);
+  s.label(x + w / 2, y + h + 16, 'Jul 2023 · BC strike · 419.4k', 9, 'hp-good');
   s.label(58, 18, 'SEASONAL', 9, 'hp-title');
   s.label(75, 33, '+35.1k', 8);
   s.label(36, 106, '-68.1k', 8);
@@ -592,34 +451,6 @@ function mountains(s: Plate, x: number, y: number, w: number, h: number) {
     const [u, v] = arc[i * 12]!;
     s.rect(u - 2, v - 2, 4, 4, 'hp-paper');
   }
-}
-
-function labs(s: Plate) {
-  for (const x of [154, 306]) s.line([x, 12], [x, 144], 'hp-rule');
-  mountains(s, 13, 48, 128, 73);
-  freight(s, true);
-  const signal = (t: number) => 0.34 + 0.66 * Math.pow(Math.sin(3 * Math.PI * t), 4);
-  for (let i = 0; i < 51; i++) {
-    const t = i / 50;
-    const x = 320 + 126 * t;
-    const h = 3 + 38 * signal(t) * Math.abs(Math.sin(37 * t) + 0.15 * Math.cos(93 * t));
-    s.line([x, 77 - h], [x, 77 + h], i % 4 ? 'hp-edge' : 'hp-pos');
-  }
-  s.path(
-    seq(301, (i) => {
-      const t = i / 300;
-      const f = (t * 3) % 1;
-      const pulse = (a: number, b: number) => Math.exp(-(((f - a) / b) ** 2));
-      return [
-        320 + 126 * t,
-        77 - 5 * Math.sin(t * 32) - 26 * pulse(0.46, 0.04) + 15 * pulse(0.54, 0.045),
-      ];
-    }),
-    'hp-pos hp-heavy',
-  );
-  ['LAB / WebGL2', 'Freight Flow · TEU', 'Civic Heartbeat'].forEach((t, i) =>
-    s.label(77 + 153 * i, 140, t, 10, 'hp-title'),
-  );
 }
 
 function cycling(s: Plate) {
@@ -786,11 +617,7 @@ function social(s: Plate) {
     );
 }
 
-const draw: Record<LegacyId, (s: Plate) => void> = {
-  'enterprise-ml': enterprise,
-  'agentic-platform': (s) => platform(s, true),
-  'ckan-mcp': (s) => city(s, true),
-  'browser-labs': labs,
+const draw: Record<LegacyProjectId, (s: Plate) => void> = {
   'ckan-mcp-server': city,
   'agentic-job-search-platform': platform,
   'world-bicycle-day': cycling,
@@ -808,20 +635,11 @@ const draw: Record<LegacyId, (s: Plate) => void> = {
   'socialbuzz-marketing-capstone': social,
 };
 
-function render(id: LegacyId) {
-  const hero = legacyHeroIdSet.has(id);
-  const [w, h, margin] = hero ? ([460, 156, 5] as const) : ([320, 124, 10] as const);
+function render(id: LegacyProjectId) {
+  const [w, h, margin] = [320, 124, 10] as const;
   const s = new Plate();
   draw[id](s);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="hp-specimen" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${id.replaceAll('-', ' ')}">${s.parts.join('')}</svg>`;
-  return { svg, s, w, h, margin };
-}
-
-function renderMobileEnterpriseHero() {
-  const [w, h, margin] = [320, 176, 5] as const;
-  const s = new Plate();
-  enterpriseMobile(s);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="hp-specimen" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="enterprise ml">${s.parts.join('')}</svg>`;
   return { svg, s, w, h, margin };
 }
 
@@ -1209,104 +1027,6 @@ function astraNetwork(s: AstraPlate, c: Point, dx: number) {
   );
 }
 
-function astraShield(s: AstraPlate, c: Point, r: number) {
-  const at = (x: number, y: number) => astraMove(c, r * x, r * y);
-  const curve = (side: number) => seq(17, (i) => at(side * (1 - (i / 16) ** 2), (1.2 * i) / 16));
-  s.path(
-    [at(0, -1.1), at(1, -0.74), ...curve(1), ...curve(-1).reverse().slice(1), at(-1, -0.74)],
-    'hp-mint',
-    true,
-  );
-  s.path([at(-0.48, -0.04), at(-0.12, 0.32), at(0.51, -0.39)], 'hp-check');
-}
-
-function astraTables(s: AstraPlate, c: Point, r: number) {
-  for (let i = 2; i >= 0; i--) {
-    const top = astraMove(c, 0, i * 17 - 24);
-    const rim = (dy: number) =>
-      seq(33, (j) =>
-        astraMove(top, r * Math.cos((j * Math.PI) / 32), dy + 6 * Math.sin((j * Math.PI) / 32)),
-      );
-    s.path([...rim(0), ...rim(15).reverse()], 'hp-wash', true);
-    s.shape('ellipse', 'hp-paper', `cx="${num(top[0])}" cy="${num(top[1])}" rx="${num(r)}" ry="6"`);
-    s.dot(astraMove(top, r * 0.64, 11), 2, 'hp-mint');
-  }
-}
-
-function astraTransformGrid(s: AstraPlate, c: Point, step: number) {
-  const cells = seq(5, (row) => seq(5, (col) => astraMove(c, (col - 2) * step, (row - 2) * step)));
-  cells.forEach((row, i) =>
-    row.forEach((p, j) => {
-      const cls = i === j ? 'hp-mint' : (i + j * 2) % 3 === 0 ? 'hp-fill' : 'hp-wash';
-      s.rect(p, step - 3, step - 3, cls);
-    }),
-  );
-}
-
-function astraShap(s: AstraPlate, c: Point, r: number) {
-  s.line(astraMove(c, 0, -33), astraMove(c, 0, 33), 'hp-muted');
-  [1, -0.86, 0.74, -0.61, 0.47, 0.32, -0.2].forEach((v, i) => {
-    const width = v * r;
-    s.rect(
-      astraMove(c, width / 2, 9 * (i - 3)),
-      Math.abs(width),
-      5,
-      signal(v > 0 ? 'hp-fill' : 'hp-mint', i),
-    );
-  });
-}
-
-function astraHero(company: 'Accenture' | 'CIBC', width: 320 | 460) {
-  const s = new AstraPlate();
-  const small = width === 320;
-  const ml = company === 'Accenture';
-  const caption = ml
-    ? 'ACCENTURE · PRODUCTION ML · +60% NLP · ~$3K/MO SAVED'
-    : 'CIBC DATA SCIENCE · UBC SAUDER MBAN 3.8';
-  const labels = ml
-    ? ['10+ Sources', 'spaCy + BERT NLP', 'Governance']
-    : ['10+ CIW Tables / 14M', '250+ Features', 'SHAP'];
-  const middle: Point = [width / 2, 53];
-  const left = astraMove(middle, small ? -103 : -150, 0),
-    right = astraMove(middle, small ? 103 : 150, 0);
-  const span = small ? 26 : 35;
-  if (ml) {
-    astraStack(s, left, span + 3, 16, 3, 12);
-    astraNetwork(s, middle, span);
-    astraShield(s, right, small ? 24 : 28);
-  } else {
-    astraTables(s, left, span);
-    astraTransformGrid(s, middle, small ? 11 : 13);
-    astraShap(s, right, span);
-  }
-  const columns = [left, middle, right];
-  columns.forEach((p, i) => {
-    if (i) s.arrow([astraMove(columns[i - 1]!, span + 12, 0), astraMove(p, -span - 12, 0)]);
-    s.label(
-      astraMove(p, 0, 53),
-      labels[i]!,
-      small ? (i === 0 && !ml ? 8.25 : 9.5) : 11,
-      'hp-title',
-    );
-  });
-  s.line([12, 124], [width - 12, 124]);
-  s.label([width / 2, 140], caption, small ? 9 : 11, 'hp-accent');
-  return s.svg(width, 156, `${caption}. ${labels.join(' to ')}.`);
-}
-
-export function buildHeroAccentureMl() {
-  return astraHero('Accenture', 460);
-}
-export function buildHeroAccentureMlMobile() {
-  return astraHero('Accenture', 320);
-}
-export function buildHeroCibcDs() {
-  return astraHero('CIBC', 460);
-}
-export function buildHeroCibcDsMobile() {
-  return astraHero('CIBC', 320);
-}
-
 // issue-01-ttc.json tracks[mode].norm, quantized to nine steps per track.
 // Each group is a day of hourly operational delay counts, Monday first.
 const astraPulses = [
@@ -1550,53 +1270,6 @@ export function buildMotifGoogleHackathon() {
   );
 }
 
-export function buildHomeWritingStrip() {
-  const s = new AstraPlate();
-  const segments: [number, string][] = [
-    [32, '9 LANES'],
-    [113, 'AST COLLAPSE'],
-    [221, '4 DISJOINT LANES'],
-    [372, '46H · 111 EDITS · 129 MERGES'],
-  ];
-  const positions = segments.map(([x, text], i) => ({
-    p: [x, 32] as Point,
-    text,
-    size: i === 3 ? 9.25 : 10,
-  }));
-  const half = ({ text, size }: (typeof positions)[number]) => (text.length * size * 0.61) / 2;
-  positions.forEach((item, i) => {
-    const prev = positions[i - 1];
-    if (prev)
-      s.arrow(
-        [astraMove(prev.p, half(prev) + 5, 0), astraMove(item.p, -half(item) - 5, 0)],
-        i === 3,
-        4,
-      );
-    s.label(item.p, item.text, item.size, i === 3 ? 'hp-accent' : 'hp-title');
-  });
-  for (const y of [10, 54]) {
-    s.line([12, y], [448, y]);
-    for (const [x] of segments) s.line([x, y - 2], [x, y + 2], 'hp-muted');
-  }
-  return s.svg(
-    460,
-    64,
-    '9 lanes, AST collapse, 4 disjoint lanes. 46 hours, 111 edits and 129 merges.',
-  );
-}
-
-export function buildHeroPlate(id: HeroId): string {
-  if (id === 'accenture-ml') return buildHeroAccentureMl();
-  if (id === 'cibc-ds') return buildHeroCibcDs();
-  return render(id).svg;
-}
-
-export function buildHeroPlateMobile(id: HeroId): string {
-  if (id === 'accenture-ml') return buildHeroAccentureMlMobile();
-  if (id === 'cibc-ds') return buildHeroCibcDsMobile();
-  return render(id).svg;
-}
-
 export function buildProjectMotif(id: ProjectId): string {
   switch (id) {
     case 'civic-heartbeat-ttc':
@@ -1621,13 +1294,8 @@ export function verifySpecimenGeometry() {
     id: string;
     renderFn: () => { svg: string; s: Plate; w: number; h: number; margin: number };
     expectedLinks: number;
-    networks?: Array<{ x: number; dx: number; yMin: number; yMax: number }>;
   };
-  const legacyIds: readonly LegacyId[] = [
-    'enterprise-ml',
-    'agentic-platform',
-    'ckan-mcp',
-    'browser-labs',
+  const legacyIds: readonly LegacyProjectId[] = [
     'ckan-mcp-server',
     'agentic-job-search-platform',
     'world-bicycle-day',
@@ -1639,37 +1307,12 @@ export function verifySpecimenGeometry() {
     'sec-10k-text-analytics',
     'socialbuzz-marketing-capstone',
   ];
-  const entries: PlateEntry[] = [
-    ...legacyIds.map((id): PlateEntry => ({
-      id,
-      renderFn: () => render(id),
-      expectedLinks:
-        id === 'enterprise-ml'
-          ? 40
-          : id === 'kidney-paired-donation'
-            ? 15
-            : id === 'sec-10k-text-analytics'
-              ? 5
-              : 0,
-      networks:
-        id === 'enterprise-ml'
-          ? [
-              { x: 113, dx: 26, yMin: 0, yMax: 156 },
-              { x: 334, dx: 26, yMin: 0, yMax: 156 },
-            ]
-          : undefined,
-    })),
-    {
-      id: 'enterprise-ml-mobile',
-      renderFn: () => renderMobileEnterpriseHero(),
-      expectedLinks: 40,
-      networks: [
-        { x: 160, dx: 24, yMin: 0, yMax: 80 },
-        { x: 160, dx: 24, yMin: 80, yMax: 176 },
-      ],
-    },
-  ];
-  for (const { id, renderFn, expectedLinks, networks } of entries) {
+  const entries: PlateEntry[] = legacyIds.map((id): PlateEntry => ({
+    id,
+    renderFn: () => render(id),
+    expectedLinks: id === 'kidney-paired-donation' ? 15 : id === 'sec-10k-text-analytics' ? 5 : 0,
+  }));
+  for (const { id, renderFn, expectedLinks } of entries) {
     const { svg, s, w, h, margin } = renderFn();
     const fail = (reason: string) => {
       throw Error(id + ' / ' + reason);
@@ -1690,27 +1333,6 @@ export function verifySpecimenGeometry() {
       svg.matchAll(/<circle class="[^"]+" cx="([^"]+)" cy="([^"]+)" r="([^"]+)"/g),
       (m) => ({ center: [Number(m[1]), Number(m[2])] as Point, r: Number(m[3]) }),
     );
-    if (networks) {
-      for (const { x, dx, yMin, yMax } of networks) {
-        const centers = (column: number) =>
-          circles
-            .filter(
-              (n) =>
-                n.r === 3.6 && n.center[0] === column && n.center[1] >= yMin && n.center[1] <= yMax,
-            )
-            .map((n) => n.center);
-        const layers = [centers(x - dx), centers(x), centers(x + dx)];
-        if (layers.map((l) => l.length).join() !== '3,4,2') fail('Invalid network layers');
-        layers.slice(1).forEach((layer, i) =>
-          layers[i]!.forEach((a) =>
-            layer.forEach((b) => {
-              if (!s.links.some((e) => dist(e.from, a) < 0.01 && dist(e.to, b) < 0.01))
-                fail('Missing neural weight');
-            }),
-          ),
-        );
-      }
-    }
     if (
       s.links.length !== expectedLinks ||
       new Set(s.links.map((e) => [e.from, e.to].join('/'))).size !== expectedLinks
@@ -1754,15 +1376,10 @@ export function verifySpecimenGeometry() {
     ['writing-lane-collapse', buildWritingLaneCollapse],
     ['writing-authority-boundary', buildWritingAuthorityBoundary],
     ['writing-release-safeguards', buildWritingReleaseSafeguards],
-    ['hero-accenture-ml', buildHeroAccentureMl],
-    ['hero-accenture-ml-mobile', buildHeroAccentureMlMobile],
-    ['hero-cibc-ds', buildHeroCibcDs],
-    ['hero-cibc-ds-mobile', buildHeroCibcDsMobile],
     ['motif-civic-heartbeat', buildMotifCivicHeartbeat],
     ['motif-gpt-from-scratch', buildMotifGptFromScratch],
     ['motif-canada-renewable', buildMotifCanadaRenewable],
     ['motif-google-hackathon', buildMotifGoogleHackathon],
-    ['home-writing-strip', buildHomeWritingStrip],
   ];
   for (const [id, fn] of astraBuilders) {
     const svg = fn();

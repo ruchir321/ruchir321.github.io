@@ -451,6 +451,29 @@ async function runAuditMatrix(browser, baseUrl, screenshotsDir) {
             );
           }
 
+          const visibleStatusDots = await page.evaluate(() => {
+            let visible = 0;
+            for (const el of document.querySelectorAll('.status-dot-pulse')) {
+              const style = window.getComputedStyle(el);
+              const rect = el.getBoundingClientRect();
+              if (
+                style.display !== 'none' &&
+                style.visibility !== 'hidden' &&
+                Number.parseFloat(style.opacity) > 0 &&
+                rect.width > 0 &&
+                rect.height > 0
+              ) {
+                visible += 1;
+              }
+            }
+            return visible;
+          });
+          if (visibleStatusDots > 0) {
+            failures.push(
+              `${label}: found ${visibleStatusDots} visible .status-dot-pulse element(s)`,
+            );
+          }
+
           // Load axe-core from same-origin ('self') so strict CSP remains enforced
           await page.addScriptTag({ url: `${baseUrl}/__qa__/axe.min.js` });
           const axeResults = await page.evaluate(async () => {
@@ -506,6 +529,47 @@ async function runAuditMatrix(browser, baseUrl, screenshotsDir) {
   return { failures, checksCompleted };
 }
 
+async function assertStickyHeaderHeight(page, route, failures) {
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForFunction(
+    () => document.querySelector('[data-site-header]')?.getAttribute('data-scrolled') === 'false',
+    null,
+    { timeout: 5000 },
+  );
+  const topHeight = await page.evaluate(() => {
+    const header = document.querySelector('[data-site-header]');
+    return header ? Math.round(header.getBoundingClientRect().height) : -1;
+  });
+  if (topHeight <= 0 || topHeight > 56) {
+    failures.push(
+      `interactive/sticky-header(${route}, scrollY=0): expected height <= 56px, got ${topHeight}px`,
+    );
+  }
+
+  await page.evaluate(() => window.scrollTo(0, 600));
+  await page.waitForFunction(
+    () => document.querySelector('[data-site-header]')?.getAttribute('data-scrolled') === 'true',
+    null,
+    { timeout: 5000 },
+  );
+  const scrolledHeight = await page.evaluate(() => {
+    const header = document.querySelector('[data-site-header]');
+    return header ? Math.round(header.getBoundingClientRect().height) : -1;
+  });
+  if (scrolledHeight <= 0 || scrolledHeight > 56) {
+    failures.push(
+      `interactive/sticky-header(${route}, scrollY=600): expected height <= 56px, got ${scrolledHeight}px`,
+    );
+  }
+
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForFunction(
+    () => document.querySelector('[data-site-header]')?.getAttribute('data-scrolled') === 'false',
+    null,
+    { timeout: 5000 },
+  );
+}
+
 async function runInteractiveChecks(browser, baseUrl) {
   const failures = [];
   const context = await browser.newContext({
@@ -556,47 +620,16 @@ async function runInteractiveChecks(browser, baseUrl) {
       timeout: 5000,
     });
 
-    // 1a. HeroSpecimenDeck Tinder-style drag-and-flick physics (CSP-safe WAAPI)
-    const heroDeck = page.locator('[data-hero-deck]');
-    const heroStack = page.locator('[data-hero-stack]');
-    await heroStack.scrollIntoViewIfNeeded();
-    await heroStack.waitFor({ state: 'visible', timeout: 5000 });
-    const initialDeckIndex = await heroDeck.getAttribute('data-active-index');
-    const stackBox = await heroStack.boundingBox();
-    if (!stackBox) {
-      failures.push('interactive/hero-deck: boundingBox unavailable');
-    } else {
-      const startX = stackBox.x + stackBox.width * 0.72;
-      const startY = stackBox.y + stackBox.height * 0.45;
-      await page.mouse.move(startX, startY);
-      await page.mouse.down();
-      await page.mouse.move(startX - 160, startY + 8, { steps: 12 });
-      await page.mouse.up();
-      await page.waitForFunction(
-        () => document.querySelector('[data-hero-deck]')?.getAttribute('data-active-index') === '1',
-        null,
-        { timeout: 5000 },
-      );
-      const afterDragIndex = await heroDeck.getAttribute('data-active-index');
-      if (initialDeckIndex !== '0' || afterDragIndex !== '1') {
-        failures.push(
-          `interactive/hero-deck: expected drag to advance index 0 -> 1 (got ${initialDeckIndex} -> ${afterDragIndex})`,
-        );
-      }
-      // Wait for fly-out animation to complete cleanly
-      await page.waitForTimeout(380);
-    }
+    // 1a. Sticky header height <= 56px at scrollY=0 and scrollY=600, scrolled-header axe, and unique view-transition-name check
+    await assertStickyHeaderHeight(page, '/', failures);
 
-    // 1b. Floating Liquid-Glass scrolled navbar, ChapterPill reveal + axe, and unique view-transition-name check
     await page.evaluate(() => window.scrollTo(0, 520));
     await page.waitForFunction(
-      () =>
-        document.querySelector('[data-site-header]')?.getAttribute('data-scrolled') === 'true' &&
-        document.querySelector('[data-chapter-pill]')?.getAttribute('data-visible') === 'true',
+      () => document.querySelector('[data-site-header]')?.getAttribute('data-scrolled') === 'true',
       null,
       { timeout: 5000 },
     );
-    await runAxeCheck(page, baseUrl, 'interactive/home-scrolled-glass', failures);
+    await runAxeCheck(page, baseUrl, 'interactive/home-scrolled-header', failures);
 
     const dupVtHome = await page.evaluate(() => {
       const seen = new Set();
@@ -657,17 +690,69 @@ async function runInteractiveChecks(browser, baseUrl) {
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden', timeout: 5000 });
 
-    // 2b. Projects domain filter tabs
+    // 2b. Projects category filtering (All -> Featured -> All) and title-over-metric hierarchy
     await page.goto(`${baseUrl}/projects/`, { waitUntil: 'networkidle' });
     const allCardCount = await page.locator('[data-project-card]:not(.hidden)').count();
     await page.locator('[data-filter-btn="featured"]').click();
     const featuredCardCount = await page.locator('[data-project-card]:not(.hidden)').count();
-    if (allCardCount < 7 || featuredCardCount < 1 || featuredCardCount >= allCardCount) {
+    await page.locator('[data-filter-btn="all"]').click();
+    const restoredCardCount = await page.locator('[data-project-card]:not(.hidden)').count();
+    if (
+      allCardCount < 7 ||
+      featuredCardCount < 1 ||
+      featuredCardCount >= allCardCount ||
+      restoredCardCount !== allCardCount
+    ) {
       failures.push(
-        `interactive/projects-filter: unexpected counts (all=${allCardCount}, featured=${featuredCardCount})`,
+        `interactive/projects-filter: unexpected counts (all=${allCardCount}, featured=${featuredCardCount}, restored=${restoredCardCount})`,
       );
     }
-    await page.locator('[data-filter-btn="all"]').click();
+
+    const headingLeadIssues = await page.evaluate(() => {
+      const issues = [];
+      for (const card of document.querySelectorAll('[data-project-card]:not(.hidden)')) {
+        const h2 = card.querySelector('h2');
+        const metric = card.querySelector('[data-vt-metric]');
+        if (!h2 || !metric) continue;
+        const h2Rect = h2.getBoundingClientRect();
+        const metricRect = metric.getBoundingClientRect();
+        if (h2Rect.top >= metricRect.top) {
+          issues.push({
+            title: (h2.textContent ?? '').trim().slice(0, 40),
+            h2Top: Math.round(h2Rect.top),
+            metricTop: Math.round(metricRect.top),
+          });
+        }
+      }
+      return issues;
+    });
+    if (headingLeadIssues.length > 0) {
+      failures.push(
+        `interactive/projects-hierarchy: h2 does not lead above [data-vt-metric] (${JSON.stringify(headingLeadIssues)})`,
+      );
+    }
+
+    // 2c. Project detail .prose-editorial start Y <= 420px on 1440x900 desktop (+ sticky header height on /projects/world-bicycle-day/)
+    const proseStartRoutes = [
+      '/projects/world-bicycle-day/',
+      '/projects/civic-heartbeat-ttc/',
+      '/projects/agentic-job-search-platform/',
+    ];
+    for (const detailRoute of proseStartRoutes) {
+      await page.goto(`${baseUrl}${detailRoute}`, { waitUntil: 'networkidle' });
+      const proseTop = await page.evaluate(() => {
+        const prose = document.querySelector('.prose-editorial');
+        return prose ? Math.round(prose.getBoundingClientRect().top) : -1;
+      });
+      if (proseTop < 0 || proseTop > 420) {
+        failures.push(
+          `interactive/prose-start(${detailRoute}): expected .prose-editorial y <= 420px at 1440x900, got ${proseTop}px`,
+        );
+      }
+      if (detailRoute === '/projects/world-bicycle-day/') {
+        await assertStickyHeaderHeight(page, detailRoute, failures);
+      }
+    }
 
     // 3. Resume Markdown endpoint + CopyMarkdownControl
     await page.goto(`${baseUrl}/resume/`, { waitUntil: 'networkidle' });
@@ -778,7 +863,7 @@ async function runInteractiveChecks(browser, baseUrl) {
       }
 
       if (route === '/projects/ckan-mcp-server/') {
-        // Verify sticky TOC anchor click clears both sticky site header and sticky TOC bar
+        // Verify static inline TOC anchor click clears the sticky site header
         const tocLinks = page.locator('[data-toc-nav] [data-toc-link]');
         if ((await tocLinks.count()) >= 2) {
           const secondTocLink = tocLinks.nth(1);
@@ -789,21 +874,18 @@ async function runInteractiveChecks(browser, baseUrl) {
             const header =
               document.querySelector('[data-site-header-bar]') ??
               document.querySelector('[data-site-header]');
-            const toc = document.querySelector('[data-toc-nav]');
             const heading = slug ? document.getElementById(slug) : null;
             const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
-            const tocBottom = toc ? toc.getBoundingClientRect().bottom : 0;
-            const stickyBottom = Math.max(headerBottom, tocBottom);
             const headingTop = heading ? heading.getBoundingClientRect().top : -1;
             return {
               found: Boolean(heading),
               headingTop: Math.round(headingTop),
-              stickyBottom: Math.round(stickyBottom),
+              headerBottom: Math.round(headerBottom),
             };
           }, targetSlug);
-          if (!tocClearance.found || tocClearance.headingTop < tocClearance.stickyBottom - 1) {
+          if (!tocClearance.found || tocClearance.headingTop < tocClearance.headerBottom - 1) {
             failures.push(
-              `interactive/sticky-toc(${route}): heading "${targetSlug}" obscured behind sticky chrome (headingTop=${tocClearance.headingTop}, stickyBottom=${tocClearance.stickyBottom})`,
+              `interactive/toc-clearance(${route}): heading "${targetSlug}" obscured behind sticky site header (headingTop=${tocClearance.headingTop}, headerBottom=${tocClearance.headerBottom})`,
             );
           }
         }
@@ -933,6 +1015,8 @@ async function runInteractiveChecks(browser, baseUrl) {
       const tabCount = await tabButtons.count();
       if (tabCount > 1) {
         await tabButtons.nth(1).click();
+        // Allow 160ms editorial color transition to settle before axe samples computed colors
+        await page.waitForTimeout(220);
       }
       await runAxeCheck(page, baseUrl, `interactive${check.route}`, failures);
     }
@@ -1110,6 +1194,11 @@ async function runMobileInteractiveChecks(browser, baseUrl) {
     const closeBtn = page.locator('#command-palette-dialog [data-palette-close]');
     await closeBtn.click();
     await dialog.waitFor({ state: 'hidden', timeout: 5000 });
+    await page.waitForFunction(
+      () => !document.documentElement.classList.contains('overflow-hidden'),
+      null,
+      { timeout: 5000 },
+    );
 
     const closedState = await page.evaluate(() => {
       const el = document.getElementById('command-palette-dialog');
@@ -1146,7 +1235,7 @@ async function runMobileInteractiveChecks(browser, baseUrl) {
   return failures;
 }
 
-async function runMobileTouchSwipeCheck(browser, baseUrl) {
+async function runMobileScrolledHeaderCheck(browser, baseUrl) {
   const failures = [];
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -1168,109 +1257,10 @@ async function runMobileTouchSwipeCheck(browser, baseUrl) {
   const page = await context.newPage();
   const runtimeIssues = attachPageMonitors(page);
 
-  const dispatchTouchSwipe = async (cdp, fromX, fromY, toX, toY, steps = 10) => {
-    await cdp.send('Input.dispatchTouchEvent', {
-      type: 'touchStart',
-      touchPoints: [{ x: Math.round(fromX), y: Math.round(fromY), id: 1 }],
-    });
-    for (let i = 1; i <= steps; i += 1) {
-      const t = i / steps;
-      const x = Math.round(fromX + (toX - fromX) * t);
-      const y = Math.round(fromY + (toY - fromY) * t);
-      await cdp.send('Input.dispatchTouchEvent', {
-        type: 'touchMove',
-        touchPoints: [{ x, y, id: 1 }],
-      });
-      await page.waitForTimeout(16);
-    }
-    await cdp.send('Input.dispatchTouchEvent', {
-      type: 'touchEnd',
-      touchPoints: [],
-    });
-  };
-
   try {
     await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
 
-    const heroDeck = page.locator('[data-hero-deck]');
-    const heroStack = page.locator('[data-hero-stack]');
-    await heroStack.scrollIntoViewIfNeeded();
-    await heroStack.waitFor({ state: 'visible', timeout: 5000 });
-
-    // Verify mobile enterprise-ml stacked SVG is visible and desktop variant is hidden
-    const svgCheck = await page.evaluate(() => {
-      const card0 = document.querySelector('#hero-card-0');
-      const svgs = Array.from(card0?.querySelectorAll('svg.hp-specimen') ?? []);
-      const visible = svgs.filter((svg) => {
-        const rect = svg.getBoundingClientRect();
-        return rect.width > 0 && rect.height > 0;
-      });
-      return {
-        visibleCount: visible.length,
-        viewBox: visible[0]?.getAttribute('viewBox') ?? '',
-      };
-    });
-    if (svgCheck.visibleCount !== 1 || svgCheck.viewBox !== '0 0 320 156') {
-      failures.push(
-        `mobile-touch/enterprise-svg: expected single 320x156 mobile SVG plate, got ${JSON.stringify(svgCheck)}`,
-      );
-    }
-
-    const box = await heroStack.boundingBox();
-    if (!box) {
-      failures.push('mobile-touch/hero-deck: boundingBox unavailable');
-    } else {
-      const cdp = await context.newCDPSession(page);
-      const initialIdx = await heroDeck.getAttribute('data-active-index');
-      const y = box.y + box.height * 0.48;
-
-      // Swipe left 160px: expect 0 -> 1
-      await dispatchTouchSwipe(
-        cdp,
-        box.x + box.width * 0.78,
-        y,
-        box.x + box.width * 0.78 - 160,
-        y + 6,
-        10,
-      );
-      await page.waitForFunction(
-        () => document.querySelector('[data-hero-deck]')?.getAttribute('data-active-index') === '1',
-        null,
-        { timeout: 5000 },
-      );
-      const afterLeftIdx = await heroDeck.getAttribute('data-active-index');
-      if (initialIdx !== '0' || afterLeftIdx !== '1') {
-        failures.push(
-          `mobile-touch/hero-deck: expected left swipe 0 -> 1, got ${initialIdx} -> ${afterLeftIdx}`,
-        );
-      }
-
-      // Wait for fly-out animation to settle before swiping back
-      await page.waitForTimeout(420);
-
-      // Swipe right 160px: expect 1 -> 0
-      await dispatchTouchSwipe(
-        cdp,
-        box.x + box.width * 0.22,
-        y,
-        box.x + box.width * 0.22 + 160,
-        y + 4,
-        10,
-      );
-      await page.waitForFunction(
-        () => document.querySelector('[data-hero-deck]')?.getAttribute('data-active-index') === '0',
-        null,
-        { timeout: 5000 },
-      );
-      const afterRightIdx = await heroDeck.getAttribute('data-active-index');
-      if (afterRightIdx !== '0') {
-        failures.push(`mobile-touch/hero-deck: expected right swipe 1 -> 0, got ${afterRightIdx}`);
-      }
-      await page.waitForTimeout(420);
-      await cdp.detach();
-    }
-
-    // Verify scrolled mobile header pins flush to top: 0 with zero top gap
+    // Verify scrolled mobile header pins flush to top: 0 with zero top gap and <= 56px height
     await page.evaluate(() => window.scrollTo(0, 420));
     await page.waitForFunction(
       () => document.querySelector('[data-site-header]')?.getAttribute('data-scrolled') === 'true',
@@ -1280,11 +1270,14 @@ async function runMobileTouchSwipeCheck(browser, baseUrl) {
     const headerState = await page.evaluate(() => {
       const header = document.querySelector('[data-site-header]');
       const bar = document.querySelector('[data-site-header-bar]');
-      const headerRect = header ? header.getBoundingClientRect() : { top: -1, width: 0 };
+      const headerRect = header
+        ? header.getBoundingClientRect()
+        : { top: -1, width: 0, height: -1 };
       const barStyle = bar ? window.getComputedStyle(bar) : null;
       return {
         top: Math.round(headerRect.top),
         width: Math.round(headerRect.width),
+        height: Math.round(headerRect.height),
         clientWidth: document.documentElement.clientWidth,
         borderRadius: barStyle?.borderTopLeftRadius ?? '',
       };
@@ -1292,25 +1285,27 @@ async function runMobileTouchSwipeCheck(browser, baseUrl) {
     if (
       headerState.top !== 0 ||
       headerState.width < headerState.clientWidth - 1 ||
+      headerState.height <= 0 ||
+      headerState.height > 56 ||
       headerState.borderRadius !== '0px'
     ) {
       failures.push(
-        `mobile-touch/scrolled-header: expected flush full-width header at top=0, got ${JSON.stringify(headerState)}`,
+        `mobile-scrolled-header: expected flush full-width header <= 56px at top=0, got ${JSON.stringify(headerState)}`,
       );
     }
 
     const cspViolations = await collectCspViolations(page);
     for (const csp of cspViolations) {
       failures.push(
-        `mobile-touch: CSP violation (${csp.effectiveDirective || csp.directive}) blocked "${csp.blockedURI}"`,
+        `mobile-scrolled-header: CSP violation (${csp.effectiveDirective || csp.directive}) blocked "${csp.blockedURI}"`,
       );
     }
 
     for (const issue of runtimeIssues) {
-      failures.push(`mobile-touch: ${issue}`);
+      failures.push(`mobile-scrolled-header: ${issue}`);
     }
   } catch (err) {
-    failures.push(`mobile-touch: ${err instanceof Error ? err.message : String(err)}`);
+    failures.push(`mobile-scrolled-header: ${err instanceof Error ? err.message : String(err)}`);
   } finally {
     await context.close();
   }
@@ -1345,13 +1340,13 @@ async function main() {
     const matrix = await runAuditMatrix(browser, baseUrl, screenshotsDir);
     const interactiveFailures = await runInteractiveChecks(browser, baseUrl);
     const mobileInteractiveFailures = await runMobileInteractiveChecks(browser, baseUrl);
-    const mobileTouchFailures = await runMobileTouchSwipeCheck(browser, baseUrl);
+    const mobileHeaderFailures = await runMobileScrolledHeaderCheck(browser, baseUrl);
     const allFailures = [
       ...perf.failures,
       ...matrix.failures,
       ...interactiveFailures,
       ...mobileInteractiveFailures,
-      ...mobileTouchFailures,
+      ...mobileHeaderFailures,
     ];
 
     if (perf.metrics) {
@@ -1371,7 +1366,7 @@ async function main() {
     }
 
     console.log(
-      `Browser QA passed (${executablePath ?? 'playwright-default'}): ${matrix.checksCompleted} route/viewport/theme checks (1440x900 + 375x812, axe WCAG 2.1 AA, CSP, console, viewport + inner-container overflow) + desktop/mobile interactive ThemeToggle, CommandPalette/Pagefind, sticky TOC clearance, resume.md, all ${DIAGRAM_ROUTES.length} DiagramZoom SVGs, and lab performance checks.`,
+      `Browser QA passed (${executablePath ?? 'playwright-default'}): ${matrix.checksCompleted} route/viewport/theme checks (1440x900 + 375x812, axe WCAG 2.1 AA, CSP, console, viewport + inner-container overflow) + desktop/mobile interactive ThemeToggle, CommandPalette/Pagefind, inline TOC clearance, editorial regression guards, resume.md, all ${DIAGRAM_ROUTES.length} DiagramZoom SVGs, and lab performance checks.`,
     );
   } finally {
     if (browser) {
