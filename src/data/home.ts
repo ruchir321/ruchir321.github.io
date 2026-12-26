@@ -29,14 +29,14 @@ export interface BackgroundEducationItem {
 }
 
 export const HOME_HERO = {
-  availability: 'Toronto, ON · Open to AI & ML roles across Canada',
+  availability: 'Toronto, ON · Open to AI & ML roles',
   eyebrow: 'Applied ML & AI Engineering · Toronto, ON',
   role: 'AI, ML & Data Systems Engineer',
   headlinePrefix: 'Applied ML and AI engineer building',
   headlineEmphasis: 'production NLP, data, and agentic systems.',
   headline: 'Applied ML and AI engineer building production NLP, data, and agentic systems.',
   pitch:
-    'Former Machine Learning Engineer at Accenture (+60% sensitive-data NLP accuracy, ~$3K/mo AWS saved) and Data Scientist at CIBC (14M client records modeled with SHAP interpretability), holding a UBC Sauder MBAN. Today I build self-hosted multi-agent workflows, open-source MCP servers, and interactive browser ML tools backed by automated evaluations and verifiable data.',
+    'Former Machine Learning Engineer at Accenture and Data Scientist at CIBC. I build evaluated multi-agent workflows, open-source MCP servers, and production data systems.',
   actions: [
     { label: 'Explore projects', href: '/projects/', variant: 'primary' },
     {
