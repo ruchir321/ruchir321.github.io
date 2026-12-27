@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import ProjectSpecimenCard from '../../components/primitives/ProjectSpecimenCard.astro';
-import { PROJECTS_PAGE } from '../../data/home';
+import { INTERACTIVE_LAB_IDS, PROJECTS_PAGE } from '../../data/home';
 import { SITE } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { compareProjectPeriodsDesc } from '../../utils/period';
@@ -54,6 +54,9 @@ const enrichedProjects = allProjects.map((project) => ({
 const flagshipItems = enrichedProjects.filter((item) => item.isFlagship);
 const archiveItems = enrichedProjects.filter((item) => !item.isFlagship);
 const featuredCount = enrichedProjects.filter((p) => p.categories.includes('featured')).length;
+const interactiveLabCount = enrichedProjects.filter((p) =>
+  INTERACTIVE_LAB_IDS.has(p.project.id),
+).length;
 
 const filters = [
   { id: 'all', label: 'All', count: enrichedProjects.length },
@@ -99,88 +102,113 @@ const projectsJsonLd = {
   ogImage="/og/projects.png"
   jsonLd={projectsJsonLd}
 >
-  <header class="flex flex-col gap-4 border-b border-rule-hairline pb-7 sm:flex-row sm:items-end sm:justify-between">
-    <div class="space-y-3">
-      <p class="font-mono text-xs font-medium tracking-[0.12em] uppercase text-accent-primary">
-        Index &middot; {enrichedProjects.length} Engineering Builds
-      </p>
-      <h1 class="font-display text-4xl leading-[1.08] font-medium tracking-[-0.022em] text-ink-primary sm:text-5xl">
-        {PROJECTS_PAGE.title}
-      </h1>
-      <p class="max-w-[44rem] text-sm leading-relaxed text-ink-secondary sm:text-base">
-        {PROJECTS_PAGE.intro}
-      </p>
+  {/* Spatial Civic Atlas Exhibition Catalog Masthead */}
+  <header class="atlas-page-card p-5 sm:p-6">
+    <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+      <div class="space-y-2.5">
+        <p class="atlas-coord-tag">
+          Specimen Catalog &middot; {enrichedProjects.length} Verified Engineering Builds
+        </p>
+        <h1 class="font-display text-4xl leading-[1.08] font-medium tracking-[-0.022em] text-ink-primary sm:text-[2.9rem]">
+          Production systems, <em class="italic text-accent-primary">civic instruments</em> &amp; ML
+          research.
+        </h1>
+        <p class="max-w-[46rem] text-sm leading-relaxed text-ink-secondary sm:text-[0.98rem]">
+          {PROJECTS_PAGE.intro}
+        </p>
+      </div>
+
+      <div class="atlas-well grid shrink-0 grid-cols-3 gap-2 p-2.5">
+        <div class="atlas-well-tile px-3 py-2 text-center">
+          <p class="font-mono text-base font-semibold text-ink-primary tabular-nums">
+            {flagshipItems.length}
+          </p>
+          <p class="atlas-meta-mono">Flagship</p>
+        </div>
+        <div class="atlas-well-tile px-3 py-2 text-center">
+          <p class="font-mono text-base font-semibold text-ink-primary tabular-nums">
+            {archiveItems.length}
+          </p>
+          <p class="atlas-meta-mono">Archive</p>
+        </div>
+        <div class="atlas-well-tile px-3 py-2 text-center">
+          <p class="font-mono text-base font-semibold text-accent-primary tabular-nums">
+            {interactiveLabCount}
+          </p>
+          <p class="atlas-meta-mono">Live labs</p>
+        </div>
+      </div>
     </div>
 
-    <p class="shrink-0 font-mono text-xs text-ink-muted tabular-nums sm:pb-1">
-      <strong class="font-semibold text-ink-primary">{flagshipItems.length}</strong> flagship
-      systems <span aria-hidden="true">&middot;</span>{' '}
-      <strong class="font-semibold text-ink-primary">{archiveItems.length}</strong> research builds
-    </p>
-  </header>
-
-  {/* Progressive-enhancement domain filter bar */}
-  <nav
-    aria-label="Filter projects by category"
-    data-project-filters=""
-    class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-0.5 sm:gap-x-7"
-  >
-    {filters.map((filter, idx) => (
-      <button
-        type="button"
-        data-filter-btn={filter.id}
-        aria-pressed={idx === 0 ? 'true' : 'false'}
-        class:list={[
-          'inline-flex min-h-11 cursor-pointer items-baseline py-2 text-sm whitespace-nowrap transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus sm:min-h-10',
-          idx === 0
-            ? 'font-semibold text-accent-primary'
-            : 'font-medium text-ink-muted hover:text-ink-primary',
-        ]}
+    {/* Segmented Spatial Filter Bar */}
+    <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-rule-hairline pt-4">
+      <nav
+        aria-label="Filter projects by category"
+        data-project-filters=""
+        class="atlas-pill-group"
       >
-        <span
-          data-filter-label=""
-          class:list={[idx === 0 && 'underline decoration-2 underline-offset-[6px]']}
+        {filters.map((filter, idx) => (
+          <button
+            type="button"
+            data-filter-btn={filter.id}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+            class="atlas-pill-btn"
+          >
+            <span data-filter-label="">{filter.label}</span>
+            <span data-filter-count="" class="atlas-pill-count">
+              {filter.count}
+            </span>
+          </button>
+        ))}
+      </nav>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          data-lab-only-btn=""
+          aria-pressed="false"
+          class="atlas-pill-btn border border-border-hairline bg-bg-surface"
         >
-          {filter.label}
-        </span>{' '}
-        <sup
-          data-filter-count=""
-          class:list={[
-            'ml-0.5 text-xs leading-none font-normal tabular-nums',
-            idx === 0 ? 'text-accent-primary' : 'text-ink-muted',
-          ]}
+          <span>Interactive labs only</span>
+          <span class="atlas-pill-count">{interactiveLabCount}</span>
+        </button>
+
+        <a
+          href="/"
+          class="font-mono text-xs font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-deep"
         >
-          {filter.count}
-        </sup>
-      </button>
-    ))}
-  </nav>
+          3D Carousel &rarr;
+        </a>
+      </div>
+    </div>
+  </header>
 
   <p data-filter-status="" role="status" aria-live="polite" class="sr-only">
     Showing all {enrichedProjects.length} projects.
   </p>
 
-  {/* Flagship Engineering Systems Ledger */}
-  <section data-flagship-section="" class="mt-8 space-y-4" aria-labelledby="flagship-heading">
+  {/* Flagship Engineering Systems Plate Grid */}
+  <section data-flagship-section="" class="mt-9 space-y-4" aria-labelledby="flagship-heading">
     <div class="flex flex-wrap items-baseline justify-between gap-2">
-      <h2
-        id="flagship-heading"
-        class="font-mono text-xs font-medium tracking-[0.12em] uppercase text-ink-muted"
-      >
-        Flagship Systems &amp; Interactive Civic Instruments
-      </h2>
-      <a
-        href="/"
-        class="font-mono text-xs text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-deep hover:decoration-accent-deep"
-      >
-        Live 3D exhibition carousel &rarr;
-      </a>
+      <div class="space-y-0.5">
+        <p class="atlas-coord-tag">Primary Exhibition</p>
+        <h2
+          id="flagship-heading"
+          class="font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary"
+        >
+          Flagship Systems &amp; Interactive Civic Instruments
+        </h2>
+      </div>
+      <span class="atlas-meta-mono">
+        {flagshipItems.length} plates &middot; architecture &amp; live data specimens
+      </span>
     </div>
 
-    <div data-flagship-grid="" class="border-t-2 border-b-2 border-rule-strong">
+    <div data-flagship-grid="" class="projects-flagship-grid">
       {flagshipItems.map(({ project, categories }) => (
         <ProjectSpecimenCard
           project={project}
+          variant="flagship"
           categories={categories}
           headingLevel="h2"
           showLabLink={true}
@@ -189,29 +217,29 @@ const projectsJsonLd = {
     </div>
   </section>
 
-  {/* Earlier & Research Archive Ledger */}
+  {/* Earlier & Research Archive Specimen Grid */}
   {archiveItems.length > 0 && (
-    <section
-      data-archive-section=""
-      class="mt-14 space-y-4 sm:mt-16"
-      aria-labelledby="archive-heading"
-    >
+    <section data-archive-section="" class="mt-14 space-y-4" aria-labelledby="archive-heading">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2
-          id="archive-heading"
-          class="font-mono text-xs font-medium tracking-[0.12em] uppercase text-ink-muted"
-        >
-          Research &amp; Applied ML Archive
-        </h2>
-        <span class="font-mono text-xs text-ink-muted tabular-nums">
-          Interactive browser labs &amp; quantitative replications
+        <div class="space-y-0.5">
+          <p class="atlas-coord-tag">Quantitative &amp; Applied ML Archive</p>
+          <h2
+            id="archive-heading"
+            class="font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary"
+          >
+            Research Replications &amp; Forecasting Builds
+          </h2>
+        </div>
+        <span class="atlas-meta-mono">
+          {archiveItems.length} plates &middot; browser labs &amp; notebooks
         </span>
       </div>
 
-      <div data-project-grid="" class="border-t-2 border-b-2 border-rule-strong">
+      <div data-project-grid="" class="projects-archive-grid">
         {archiveItems.map(({ project, categories }) => (
           <ProjectSpecimenCard
             project={project}
+            variant="archive"
             categories={categories}
             headingLevel="h2"
             showLabLink={true}
@@ -221,33 +249,42 @@ const projectsJsonLd = {
     </section>
   )}
 
-  <p class="mt-12 text-center text-sm leading-relaxed text-ink-secondary">
-    {PROJECTS_PAGE.closingNote}{' '}
-    {githubUrl ? (
+  <div class="atlas-well mt-12 flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+    <p class="text-sm text-ink-secondary">
+      {PROJECTS_PAGE.closingNote}{' '}
+      {githubUrl ? (
+        <a
+          href={githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
+        >
+          GitHub
+        </a>
+      ) : (
+        'GitHub'
+      )}{' '}
+      or{' '}
       <a
-        href={githubUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-deep hover:decoration-accent-deep"
+        href={`mailto:${SITE.email}`}
+        class="font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
       >
-        GitHub
+        direct email
       </a>
-    ) : (
-      'GitHub'
-    )}{' '}
-    or{' '}
+      .
+    </p>
     <a
-      href={`mailto:${SITE.email}`}
-      class="font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-deep hover:decoration-accent-deep"
+      href="/resume/"
+      class="font-mono text-xs font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
     >
-      shoot me an email
+      Read resume dossier &rarr;
     </a>
-    .
-  </p>
+  </div>
 </BaseLayout>
 
 <script>
   const nav = document.querySelector<HTMLElement>('[data-project-filters]');
+  const labOnlyBtn = document.querySelector<HTMLButtonElement>('[data-lab-only-btn]');
   const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-project-card]'));
   const statusEl = document.querySelector<HTMLElement>('[data-filter-status]');
   const flagshipSection = document.querySelector<HTMLElement>('[data-flagship-section]');
@@ -256,18 +293,21 @@ const projectsJsonLd = {
   if (nav && cards.length > 0) {
     const buttons = Array.from(nav.querySelectorAll<HTMLButtonElement>('[data-filter-btn]'));
     const validIds = new Set(buttons.map((b) => b.dataset.filterBtn ?? ''));
+    let activeCategory = 'all';
+    let labOnly = false;
 
     const applyFilter = (category: string, syncUrl = true) => {
-      const target = validIds.has(category) ? category : 'all';
+      activeCategory = validIds.has(category) ? category : 'all';
       const visibleCards: HTMLElement[] = [];
       const visibleFlagship: HTMLElement[] = [];
       const visibleArchive: HTMLElement[] = [];
 
       for (const card of cards) {
         const cats = (card.dataset.categories ?? '').split(/\s+/);
-        const matches = target === 'all' || cats.includes(target);
+        const catMatches = activeCategory === 'all' || cats.includes(activeCategory);
+        const labMatches = !labOnly || card.dataset.hasLab === 'true';
+        const matches = catMatches && labMatches;
         card.classList.toggle('hidden', !matches);
-        card.classList.remove('border-b-0');
         if (matches) {
           visibleCards.push(card);
           if (card.closest('[data-flagship-section]')) {
@@ -278,36 +318,16 @@ const projectsJsonLd = {
         }
       }
 
-      const lastFlagship = visibleFlagship[visibleFlagship.length - 1];
-      if (lastFlagship) lastFlagship.classList.add('border-b-0');
-
-      const lastArchive = visibleArchive[visibleArchive.length - 1];
-      if (lastArchive) lastArchive.classList.add('border-b-0');
-
       flagshipSection?.classList.toggle('hidden', visibleFlagship.length === 0);
       archiveSection?.classList.toggle('hidden', visibleArchive.length === 0);
 
       for (const btn of buttons) {
-        const active = btn.dataset.filterBtn === target;
+        const active = btn.dataset.filterBtn === activeCategory;
         btn.setAttribute('aria-pressed', String(active));
-        btn.classList.toggle('font-semibold', active);
-        btn.classList.toggle('text-accent-primary', active);
-        btn.classList.toggle('font-medium', !active);
-        btn.classList.toggle('text-ink-muted', !active);
-        btn.classList.toggle('hover:text-ink-primary', !active);
+      }
 
-        const labelEl = btn.querySelector<HTMLElement>('[data-filter-label]');
-        if (labelEl) {
-          labelEl.classList.toggle('underline', active);
-          labelEl.classList.toggle('decoration-2', active);
-          labelEl.classList.toggle('underline-offset-[6px]', active);
-        }
-
-        const countEl = btn.querySelector<HTMLElement>('[data-filter-count]');
-        if (countEl) {
-          countEl.classList.toggle('text-accent-primary', active);
-          countEl.classList.toggle('text-ink-muted', !active);
-        }
+      if (labOnlyBtn) {
+        labOnlyBtn.setAttribute('aria-pressed', String(labOnly));
       }
 
       if (statusEl) {
@@ -317,10 +337,10 @@ const projectsJsonLd = {
 
       if (syncUrl) {
         const url = new URL(window.location.href);
-        if (target === 'all') {
+        if (activeCategory === 'all') {
           url.searchParams.delete('category');
         } else {
-          url.searchParams.set('category', target);
+          url.searchParams.set('category', activeCategory);
         }
         window.history.replaceState(null, '', url.pathname + url.search + url.hash);
       }
@@ -342,6 +362,13 @@ const projectsJsonLd = {
         applyFilter(filterId, true);
       }
     });
+
+    if (labOnlyBtn) {
+      labOnlyBtn.addEventListener('click', () => {
+        labOnly = !labOnly;
+        applyFilter(activeCategory, false);
+      });
+    }
 
     nav.addEventListener('keydown', (event) => {
       const target = event.target;

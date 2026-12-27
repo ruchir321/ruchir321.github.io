@@ -1,15 +1,41 @@
 ---
 import { getCollection } from 'astro:content';
-import EditorialList from '../../components/primitives/EditorialList.astro';
-import EditorialRow from '../../components/primitives/EditorialRow.astro';
 import { WRITING_PAGE } from '../../data/home';
 import { SITE } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { buildProjectMotif, buildWritingLaneCollapse } from '../../utils/specimen-svgs';
 import { formatWritingDate, resolveReadingTime } from '../../utils/writing';
 
 const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
 );
+
+interface MonographSpecimen {
+  figureLabel: string;
+  svg: string;
+  kpis: Array<{ value: string; label: string }>;
+}
+
+const SPECIMENS: Record<string, MonographSpecimen> = {
+  'deleting-46-percent-ai-codebase': {
+    figureLabel: 'Audited 3-day shrink · 18 packages intact',
+    svg: buildProjectMotif('agentic-job-search-platform'),
+    kpis: [
+      { value: '-46.3%', label: 'Production Python LOC' },
+      { value: '-61.8%', label: 'Test suite LOC' },
+      { value: '1,806', label: 'Core behavior tests' },
+    ],
+  },
+  'multi-agent-build-week-4-lanes': {
+    figureLabel: '9 tangled lanes collapsed to 4 disjoint slices',
+    svg: buildWritingLaneCollapse(),
+    kpis: [
+      { value: '9 -> 4', label: 'Disjoint build lanes' },
+      { value: '129', label: '46h verified merges' },
+      { value: '21 / 21', label: 'Zero-overlap day-2' },
+    ],
+  },
+};
 
 const writingJsonLd = {
   '@context': 'https://schema.org',
@@ -24,39 +50,126 @@ const writingJsonLd = {
 <BaseLayout
   title={`Writing | ${SITE.name}`}
   description={WRITING_PAGE.intro}
+  containerSize="wide"
   ogImage="/og/writing.png"
   jsonLd={writingJsonLd}
 >
-  <header class="space-y-3">
-    <h1 class="font-display text-3xl leading-tight font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl">
-      {WRITING_PAGE.title}
-    </h1>
-    <p class="max-w-2xl text-base leading-relaxed text-ink-secondary">{WRITING_PAGE.intro}</p>
+  {/* Editorial Monograph Masthead Card */}
+  <header class="atlas-page-card p-5 sm:p-6">
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div class="space-y-2.5">
+        <p class="atlas-coord-tag">
+          Field Notes &middot; {posts.length} Published Engineering Monographs
+        </p>
+        <h1 class="font-display text-4xl leading-[1.08] font-medium tracking-[-0.022em] text-ink-primary sm:text-[2.9rem]">
+          Notes from operating <em class="italic text-accent-primary">real AI systems.</em>
+        </h1>
+        <p class="max-w-[46rem] text-sm leading-relaxed text-ink-secondary sm:text-[0.98rem]">
+          {WRITING_PAGE.intro}
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 font-mono text-xs">
+        <a
+          href="/rss.xml"
+          class="inline-flex min-h-9 items-center rounded-sm border border-border-strong bg-bg-surface px-3 py-1.5 text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:text-accent-primary"
+        >
+          RSS Feed (/rss.xml)
+        </a>
+        <a
+          href="/projects/agentic-job-search-platform/"
+          class="inline-flex min-h-9 items-center text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
+        >
+          Platform case study &rarr;
+        </a>
+      </div>
+    </div>
   </header>
 
-  <section class="mt-8" aria-label="Published articles">
+  {/* Published Monograph Plates */}
+  <section class="mt-8 space-y-6" aria-label="Published articles">
     {posts.length > 0 ? (
-      <EditorialList ariaLabel="Articles">
-        {posts.map((post) => {
-          const dateLabel = formatWritingDate(post.data.publishedAt);
-          const readingTime = resolveReadingTime(post.data.readingTime, post.body);
-          const subtitle = post.data.tags.length > 0 ? post.data.tags.join(' · ') : undefined;
+      posts.map((post) => {
+        const dateLabel = formatWritingDate(post.data.publishedAt);
+        const readingTime = resolveReadingTime(post.data.readingTime, post.body);
+        const specimen = SPECIMENS[post.id];
 
-          return (
-            <EditorialRow
-              href={`/writing/${post.id}/`}
-              meta={dateLabel}
-              title={post.data.title}
-              titleAs="h2"
-              subtitle={subtitle}
-              description={post.data.description}
-              trailing={readingTime}
-            />
-          );
-        })}
-      </EditorialList>
+        return (
+          <article class="atlas-page-card atlas-page-card--interactive writing-monograph-card">
+            <div class="flex flex-col justify-between gap-5">
+              <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <p class="atlas-coord-tag">
+                    <time datetime={post.data.publishedAt.toISOString().slice(0, 10)}>
+                      {dateLabel}
+                    </time>
+                  </p>
+                  <span class="atlas-meta-mono">{readingTime}</span>
+                </div>
+
+                <h2 class="font-display text-2xl leading-[1.18] font-medium tracking-[-0.018em] text-ink-primary sm:text-[1.85rem]">
+                  <a
+                    href={`/writing/${post.id}/`}
+                    class="transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+                  >
+                    {post.data.title}
+                  </a>
+                </h2>
+
+                <p class="text-sm leading-[1.7] text-ink-secondary sm:text-[0.96rem]">
+                  {post.data.description}
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 border-t border-rule-hairline pt-3.5">
+                {post.data.tags.length > 0 && (
+                  <div class="project-stack-list" aria-label="Article topics">
+                    {post.data.tags.map((tag) => (
+                      <span class="project-stack-chip">{tag}</span>
+                    ))}
+                  </div>
+                )}
+
+                <a
+                  href={`/writing/${post.id}/`}
+                  class="inline-flex min-h-10 items-center gap-1.5 font-mono text-xs font-semibold text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-deep"
+                >
+                  <span>Read field note</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </a>
+              </div>
+            </div>
+
+            {specimen && (
+              <div class="writing-specimen-well">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="atlas-meta-mono uppercase tracking-[0.07em]">
+                    Verified Evidence Plate
+                  </span>
+                  <span class="atlas-meta-mono">{specimen.figureLabel}</span>
+                </div>
+
+                <div aria-hidden="true" class="writing-svg-stage">
+                  <Fragment set:html={specimen.svg} />
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                  {specimen.kpis.map((kpi) => (
+                    <div class="atlas-well-tile px-2.5 py-2">
+                      <p class="font-mono text-sm font-semibold text-ink-primary tabular-nums">
+                        {kpi.value}
+                      </p>
+                      <p class="atlas-meta-mono mt-0.5 leading-tight">{kpi.label}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </article>
+        );
+      })
     ) : (
-      <div class="border-t-2 border-b-2 border-rule-strong py-8">
+      <div class="atlas-page-card p-8">
         <p class="text-sm leading-relaxed text-ink-secondary">
           No published articles yet. Check back soon.
         </p>

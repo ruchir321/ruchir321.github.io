@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import CopyMarkdownControl from '../../components/interactive/CopyMarkdownControl.astro';
+import Button from '../../components/primitives/Button.astro';
 import MetricStrip from '../../components/primitives/MetricStrip.astro';
 import { INTERACTIVE_LAB_IDS, PROJECT_LAB_ANCHORS } from '../../data/home';
 import { SITE } from '../../data/site';
@@ -26,12 +27,7 @@ const { Content, headings } = await render(entry);
 const tocHeadings = headings.filter((h) => h.depth === 2);
 
 const periodLabel = formatProjectPeriod(entry.data.periodStart, entry.data.periodEnd);
-const metadataLine = [
-  periodLabel,
-  entry.data.category,
-  entry.data.role,
-  entry.data.stack.join(', '),
-]
+const metadataLine = [periodLabel, entry.data.category, entry.data.role]
   .filter(Boolean)
   .join(' · ');
 
@@ -78,6 +74,7 @@ if (hasInteractiveLab && labAnchor && primaryActions.length < 2) {
 }
 
 const visibleActions = primaryActions.slice(0, 2);
+const mastheadMetrics = entry.data.metrics.slice(0, 4);
 const hasTechnicalNotes = Boolean(entry.data.architectureSummary || entry.data.agentEvalNotes);
 
 const projectUrl = `${SITE.url}/projects/${entry.id}/`;
@@ -115,155 +112,206 @@ const projectJsonLd = [
 <BaseLayout
   title={`${entry.data.title} | ${SITE.name}`}
   description={entry.data.summary}
-  containerSize="default"
+  containerSize="wide"
   jsonLd={projectJsonLd}
   ogType="article"
   publishedTime={publishedIso}
   ogImage={`/og/projects/${entry.id}.png`}
 >
-  <article class="space-y-4">
-    <header class="space-y-2">
-      <a
-        href="/projects/"
-        class="inline-flex min-h-11 items-center gap-1.5 font-mono text-xs text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary sm:min-h-0"
-      >
-        <span aria-hidden="true">&larr;</span>
-        <span>Projects</span>
-      </a>
+  <article class="space-y-6">
+    {/* Compact Wide Case Study Masthead (keeps prose starting above desktop fold <= 420px) */}
+    <header class="atlas-page-card case-masthead">
+      <div class="space-y-2.5 min-w-0">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <a
+            href="/projects/"
+            class="inline-flex min-h-8 items-center gap-1.5 font-mono text-xs text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary"
+          >
+            <span aria-hidden="true">&larr;</span>
+            <span>Projects</span>
+          </a>
+          <span class="atlas-meta-mono" aria-hidden="true">
+            /
+          </span>
+          <p class="atlas-meta-mono">{metadataLine}</p>
+        </div>
 
-      <h1
-        data-vt-title={entry.id}
-        class="font-display text-3xl leading-[1.12] font-medium tracking-[-0.02em] text-ink-primary sm:text-[2.25rem]"
-      >
-        {entry.data.title}
-      </h1>
+        <h1
+          data-vt-title={entry.id}
+          class="font-display text-3xl leading-[1.1] font-medium tracking-[-0.02em] text-ink-primary sm:text-[2.35rem]"
+        >
+          {entry.data.title}
+        </h1>
 
-      <p class="text-xs leading-snug text-ink-muted tabular-nums">{metadataLine}</p>
+        <p class="max-w-[46rem] text-sm leading-[1.58] text-ink-secondary sm:text-[0.95rem]">
+          {entry.data.summary}
+        </p>
 
-      <p class="max-w-[46rem] text-[0.9375rem] leading-[1.55] text-ink-secondary sm:text-base">
-        {entry.data.summary}
-      </p>
+        {visibleActions.length > 0 && (
+          <div class="flex flex-wrap items-center gap-2 pt-0.5" data-project-actions="">
+            {visibleActions.map((action, idx) => (
+              <Button
+                href={action.href}
+                target={action.external ? '_blank' : undefined}
+                variant={idx === 0 ? 'primary' : 'secondary'}
+                size="sm"
+              >
+                {action.label}
+              </Button>
+            ))}
+          </div>
+        )}
+      </div>
 
-      {visibleActions.length > 0 && (
-        <div class="flex flex-wrap items-center gap-2 pt-1" data-project-actions="">
-          {visibleActions.map((action, idx) => (
-            <a
-              href={action.href}
-              target={action.external ? '_blank' : undefined}
-              rel={action.external ? 'noopener noreferrer' : undefined}
+      {mastheadMetrics.length > 0 && (
+        <div class="case-metrics-well" aria-label="Measured outcomes">
+          {mastheadMetrics.map((metric, idx) => (
+            <div
               class:list={[
-                'inline-flex min-h-10 items-center justify-center border px-3.5 py-1.5 font-mono text-xs font-medium whitespace-nowrap transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus sm:min-h-8',
-                idx === 0
-                  ? 'border-ink-primary bg-ink-primary text-bg-canvas hover:border-accent-primary hover:bg-accent-primary hover:text-ink-on-accent'
-                  : 'border-rule-hairline bg-transparent text-ink-primary hover:border-ink-primary',
+                'atlas-well-tile p-2.5',
+                idx === 2 && mastheadMetrics.length === 3 && 'sm:col-span-2',
               ]}
             >
-              {action.label}
-            </a>
+              <p class="font-mono text-base font-semibold text-ink-primary tabular-nums">
+                {metric.value}
+              </p>
+              <p class="atlas-meta-mono mt-0.5 leading-snug">{metric.label}</p>
+            </div>
           ))}
         </div>
       )}
     </header>
 
-    {tocHeadings.length >= 2 && (
-      <nav
-        aria-label="On this page"
-        data-print-hide=""
-        data-toc-nav=""
-        class="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t border-b border-rule-hairline py-2 text-xs"
-      >
-        <span class="shrink-0 font-mono text-[0.6875rem] text-ink-muted">Sections</span>
-        {tocHeadings.map((heading, idx) => (
-          <a
-            href={`#${heading.slug}`}
-            data-toc-link={heading.slug}
-            class:list={[
-              'shrink-0 border-b pb-0.5 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary',
-              idx === 0
-                ? 'border-ink-primary font-medium text-ink-primary'
-                : 'border-transparent text-ink-secondary',
-            ]}
-          >
-            {heading.text}
-          </a>
-        ))}
-      </nav>
-    )}
+    {/* 2-Column Case Study Reading Body + Sticky Spatial Rail */}
+    <div class="case-study-shell">
+      <div class="min-w-0 space-y-6">
+        <div class="prose-editorial">
+          <Content />
+        </div>
 
-    <div class="prose-editorial pt-1">
-      <Content />
+        {entry.data.metrics.length > 0 && (
+          <section aria-label="Project metrics" class="pt-2">
+            <MetricStrip items={entry.data.metrics} vtMetricId={entry.id} />
+          </section>
+        )}
+
+        {hasTechnicalNotes && (
+          <section
+            aria-label="Architecture and evaluation notes"
+            class="atlas-page-card divide-y divide-rule-hairline px-5"
+          >
+            {entry.data.architectureSummary && (
+              <details class="group">
+                <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-3 text-sm font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary">
+                  <span>Architecture summary</span>
+                  <span
+                    aria-hidden="true"
+                    class="font-mono text-xs text-ink-muted transition-transform duration-[var(--duration-fast)] ease-editorial group-open:rotate-45"
+                  >
+                    +
+                  </span>
+                </summary>
+                <p class="max-w-[42rem] pb-4 text-sm leading-relaxed text-ink-secondary">
+                  {entry.data.architectureSummary}
+                </p>
+              </details>
+            )}
+
+            {entry.data.agentEvalNotes && (
+              <details class="group">
+                <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-3 text-sm font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary">
+                  <span>Evaluation notes</span>
+                  <span
+                    aria-hidden="true"
+                    class="font-mono text-xs text-ink-muted transition-transform duration-[var(--duration-fast)] ease-editorial group-open:rotate-45"
+                  >
+                    +
+                  </span>
+                </summary>
+                <p class="max-w-[42rem] pb-4 text-sm leading-relaxed text-ink-secondary">
+                  {entry.data.agentEvalNotes}
+                </p>
+              </details>
+            )}
+          </section>
+        )}
+      </div>
+
+      {/* Sticky Case Study Outline & Stack Rail */}
+      <aside
+        class="case-study-rail"
+        data-print-hide=""
+        aria-label="Case study outline and metadata"
+      >
+        {tocHeadings.length >= 2 && (
+          <nav aria-label="On this page" data-toc-nav="" class="atlas-page-card p-4">
+            <p class="atlas-meta-mono uppercase tracking-[0.09em]">Sections</p>
+            <ul class="mt-2.5 space-y-1 text-xs">
+              {tocHeadings.map((heading, idx) => (
+                <li>
+                  <a
+                    href={`#${heading.slug}`}
+                    data-toc-link={heading.slug}
+                    class:list={[
+                      'block border-l-2 py-1 pl-2.5 leading-snug transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary',
+                      idx === 0
+                        ? 'border-accent-primary font-medium text-ink-primary'
+                        : 'border-transparent text-ink-secondary',
+                    ]}
+                  >
+                    {heading.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+
+        {entry.data.stack.length > 0 && (
+          <div class="atlas-page-card space-y-2.5 p-4">
+            <p class="atlas-meta-mono uppercase tracking-[0.09em]">Stack &amp; Tools</p>
+            <div class="project-stack-list">
+              {entry.data.stack.map((tech) => (
+                <span class="project-stack-chip">{tech}</span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div class="atlas-well space-y-2.5 p-4">
+          <p class="atlas-meta-mono uppercase tracking-[0.09em]">Plain-Text &amp; LLM</p>
+          <CopyMarkdownControl mdHref={`/projects/${entry.id}.md`} />
+        </div>
+      </aside>
     </div>
 
-    {entry.data.metrics.length > 0 && (
-      <section aria-label="Project metrics" class="pt-4">
-        <MetricStrip items={entry.data.metrics} vtMetricId={entry.id} />
-      </section>
-    )}
-
-    {hasTechnicalNotes && (
-      <section
-        aria-label="Architecture and evaluation notes"
-        class="divide-y divide-rule-hairline border-t border-b border-rule-hairline"
-      >
-        {entry.data.architectureSummary && (
-          <details class="group">
-            <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-2.5 text-sm font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary sm:min-h-0">
-              <span>Architecture summary</span>
-              <span
-                aria-hidden="true"
-                class="font-mono text-xs text-ink-muted transition-transform duration-[var(--duration-fast)] ease-editorial group-open:rotate-45"
-              >
-                +
-              </span>
-            </summary>
-            <p class="max-w-[40rem] pb-3.5 text-sm leading-relaxed text-ink-secondary">
-              {entry.data.architectureSummary}
-            </p>
-          </details>
-        )}
-
-        {entry.data.agentEvalNotes && (
-          <details class="group">
-            <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-2.5 text-sm font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary sm:min-h-0">
-              <span>Evaluation notes</span>
-              <span
-                aria-hidden="true"
-                class="font-mono text-xs text-ink-muted transition-transform duration-[var(--duration-fast)] ease-editorial group-open:rotate-45"
-              >
-                +
-              </span>
-            </summary>
-            <p class="max-w-[40rem] pb-3.5 text-sm leading-relaxed text-ink-secondary">
-              {entry.data.agentEvalNotes}
-            </p>
-          </details>
-        )}
-      </section>
-    )}
-
-    <footer data-print-hide="" class="space-y-5 border-t-2 border-rule-strong pt-6">
+    <footer data-print-hide="" class="border-t border-rule-hairline pt-6">
       {(prevProject || nextProject) && (
         <nav aria-label="Adjacent projects" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             {prevProject && (
               <a
                 href={`/projects/${prevProject.id}/`}
-                class="group inline-flex flex-col gap-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+                class="atlas-page-card atlas-page-card--interactive group flex h-full flex-col gap-1.5 p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
               >
-                <span class="font-mono text-xs text-ink-muted">&larr; Newer project</span>
+                <span class="atlas-meta-mono uppercase tracking-[0.08em]">
+                  &larr; Newer project
+                </span>
                 <span class="font-display text-lg font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial group-hover:text-accent-primary">
                   {prevProject.data.title}
                 </span>
               </a>
             )}
           </div>
-          <div class="sm:text-right">
+          <div>
             {nextProject && (
               <a
                 href={`/projects/${nextProject.id}/`}
-                class="group inline-flex flex-col gap-1 sm:items-end focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+                class="atlas-page-card atlas-page-card--interactive group flex h-full flex-col gap-1.5 p-4 sm:items-end sm:text-right focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
               >
-                <span class="font-mono text-xs text-ink-muted">Earlier project &rarr;</span>
+                <span class="atlas-meta-mono uppercase tracking-[0.08em]">
+                  Earlier project &rarr;
+                </span>
                 <span class="font-display text-lg font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial group-hover:text-accent-primary">
                   {nextProject.data.title}
                 </span>
@@ -272,11 +320,6 @@ const projectJsonLd = [
           </div>
         </nav>
       )}
-
-      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-rule-hairline pt-4">
-        <span class="font-mono text-xs text-ink-muted">Plain-text &amp; LLM endpoints</span>
-        <CopyMarkdownControl mdHref={`/projects/${entry.id}.md`} />
-      </div>
     </footer>
   </article>
 </BaseLayout>
@@ -296,7 +339,7 @@ const projectJsonLd = [
       const setActive = (slug: string) => {
         for (const link of links) {
           const active = link.dataset.tocLink === slug;
-          link.classList.toggle('border-ink-primary', active);
+          link.classList.toggle('border-accent-primary', active);
           link.classList.toggle('font-medium', active);
           link.classList.toggle('text-ink-primary', active);
           link.classList.toggle('border-transparent', !active);

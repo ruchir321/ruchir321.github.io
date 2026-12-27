@@ -1,34 +1,139 @@
 ---
+import { Image } from 'astro:assets';
+import portraitImg from '../assets/images/portrait.jpeg';
 import Button from '../components/primitives/Button.astro';
-import Divider from '../components/primitives/Divider.astro';
-import EditorialList from '../components/primitives/EditorialList.astro';
-import EditorialRow from '../components/primitives/EditorialRow.astro';
-import SectionHeader from '../components/primitives/SectionHeader.astro';
-import { HOME_BACKGROUND } from '../data/home';
+import { HOME_HERO } from '../data/home';
 import { RESUME } from '../data/resume';
 import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const engineeringPrinciples = [
+const trajectoryStops = [
   {
-    label: 'Architecture',
-    title: 'Strict architectural boundaries over ad-hoc glue',
-    body: 'Multi-agent and ML systems stay maintainable only when package boundaries are enforced deterministically. In the Agentic Job-Search Platform, refactoring 18 Python packages into a strict 4-layer DAG eliminated 19 circular dependencies and isolated credentials behind Unix domain sockets.',
+    id: 'mumbai',
+    city: 'Mumbai',
+    region: 'India',
+    coords: '19.08° N, 72.88° E',
+    period: 'Jul 2017 to Jul 2021',
+    startYear: 2017.5,
+    endYear: 2021.5,
+    org: 'University of Mumbai',
+    shortOrg: 'U. of Mumbai',
+    role: 'BTech · Electronics & Telecommunication Engineering',
+    headlineMetric: '8.45 / 10',
+    headlineLabel: 'Undergraduate GPA · IRJET publication',
+    summary:
+      'Foundations in algorithms, neural networks, computer vision, and big data analytics at K.J. Somaiya College of Engineering.',
+    highlights: [
+      'Trained a MobileNetV2 Pix2Pix GAN in CIE LAB color space across 7,200 curated images (26.87 dB PSNR, 0.0107 MSE, ~61 ms inference).',
+      'Published peer-reviewed capstone paper in IRJET (Vol. 8, Issue 10, Oct 2021).',
+      'Core coursework: Big Data Analytics, Neural Networks and Fuzzy Logic, Data Structures and Analysis of Algorithms.',
+    ],
+    nx: 0.14,
+    ny: 0.56,
+    colorKey: 'slate' as const,
   },
   {
-    label: 'Evaluation',
-    title: 'Offline evals and runtime guards before shipping prompts',
-    body: 'Prompts and retrieval pipelines need the same release discipline as conventional code: schema contracts, paired baselines, human review queues for uncertain decisions, release canaries, and spend caps.',
+    id: 'bengaluru',
+    city: 'Bengaluru',
+    region: 'India',
+    coords: '12.97° N, 77.59° E',
+    period: 'Jul 2021 to Jul 2023',
+    startYear: 2021.5,
+    endYear: 2023.6,
+    org: 'Accenture',
+    shortOrg: 'Accenture',
+    role: 'Machine Learning Engineer',
+    headlineMetric: '+60%',
+    headlineLabel: 'NLP sensitive-data accuracy · ~$3K/mo AWS saved',
+    summary:
+      'Shipped production NLP governance models, enterprise data connectors across 10+ cloud sources, and Scrum delivery for Fortune 500 clients.',
+    highlights: [
+      'Lifted sensitive-data detection accuracy by 60% by pairing spaCy and BERT NLP models with custom regex and exact-match rules.',
+      'Built automated connectors across AWS Redshift, DynamoDB, Azure CosmosDB, Hadoop, SAS, and Snowflake.',
+      'Reduced monthly AWS compute and storage spend by ~$3,000 and lifted 8-person team velocity by 50% as Scrum master.',
+    ],
+    nx: 0.39,
+    ny: 0.38,
+    colorKey: 'ochre' as const,
   },
   {
-    label: 'Provenance',
-    title: 'Reproducible civic and enterprise data pipelines',
-    body: 'Whether modeling 14 million CIBC client records with SHAP, building an SSRF-safe CKAN MCP server for Toronto Open Data, or synthesizing 189,335 TTC delay rows into interactive instruments, every claim traces directly to verifiable source records.',
+    id: 'vancouver',
+    city: 'Vancouver',
+    region: 'BC, Canada',
+    coords: '49.28° N, 123.12° W',
+    period: 'Aug 2023 to Sep 2024',
+    startYear: 2023.6,
+    endYear: 2024.7,
+    org: 'UBC Sauder School of Business',
+    shortOrg: 'UBC Sauder',
+    role: 'Master of Business Analytics (MBAN)',
+    headlineMetric: '3.8 / 4.0',
+    headlineLabel: 'Graduate GPA · Applied ML & optimization',
+    summary:
+      'Focused graduate training in applied machine learning, forecasting, operations research, and large-scale data management.',
+    highlights: [
+      'Built integer linear programming kidney exchange simulations (605 Monte Carlo runs) and empirical asset-pricing replications.',
+      'Audited 179,976 eCommerce order items across 10 US hubs in the UBC Google Cloud Hackathon with BigQuery ML ARIMA_PLUS.',
+      'Coursework: Business Applications of Machine Learning, Forecasting and Time Series Prediction, Data Visualization.',
+    ],
+    nx: 0.65,
+    ny: 0.58,
+    colorKey: 'teal' as const,
   },
   {
-    label: 'Operations',
-    title: 'Explainable systems built for real operators',
-    body: 'Accuracy gains matter when downstream teams can act on them: +60% sensitive-data detection accuracy with spaCy + BERT at Accenture, ~$3K/mo AWS savings through architecture tuning, and SHAP factor attribution for banking stakeholders.',
+    id: 'toronto',
+    city: 'Toronto',
+    region: 'ON, Canada',
+    coords: '43.65° N, 79.38° W',
+    period: 'Sep 2024 to Present',
+    startYear: 2024.7,
+    endYear: 2027.0,
+    org: 'CIBC & Open Civic Systems',
+    shortOrg: 'CIBC · Civic',
+    role: 'Data Scientist · AI & Civic Systems Engineer',
+    headlineMetric: '14M',
+    headlineLabel: 'CIBC client records · Toronto Open Data Hon. Mention',
+    summary:
+      'Modeled retail banking credit portfolios with SHAP at CIBC, then built open-source MCP civic tooling and evaluated multi-agent platforms in Toronto.',
+    highlights: [
+      'Synthesized a 250+ feature training dataset across 14M CIBC client records and 10+ CIW tables with SHAP-explainable classifiers.',
+      'Earned a Toronto Open Data Awards Honorable Mention for Innovation for CKAN MCP Server and pitched live to the City of Toronto Open Data Team.',
+      'Engineered a self-hosted 18-package multi-agent career platform (9,400+ postings screened, 2,000+ scrubbed eval runs) and Toronto civic instruments.',
+    ],
+    nx: 0.87,
+    ny: 0.3,
+    colorKey: 'accent' as const,
+  },
+];
+
+const engineeringCommitments = [
+  {
+    index: 'Architecture',
+    title: 'Deterministic package boundaries over ad-hoc glue',
+    body: 'Multi-agent and ML repositories stay maintainable when boundaries are enforced mechanically. Refactoring the Agentic Job-Search Platform into a strict 4-layer DAG across 18 Python packages removed 19 circular dependencies and isolated credentials behind Unix domain sockets.',
+    href: '/projects/agentic-job-search-platform/',
+    linkLabel: 'Inspect DAG case study',
+  },
+  {
+    index: 'Evaluation',
+    title: 'Offline baselines and runtime guards before shipping prompts',
+    body: 'LLM workflows carry the same release bar as conventional backend code: typed schemas, paired baseline comparisons across 2,000+ scrubbed runs, human review queues for uncertain calls, release canaries, and file-locked spend caps.',
+    href: '/writing/deleting-46-percent-ai-codebase/',
+    linkLabel: 'Read reliability field note',
+  },
+  {
+    index: 'Provenance',
+    title: 'Every figure traced directly to verifiable source records',
+    body: 'Whether joining 14 million CIBC client records for SHAP attribution, wrapping CKAN portals in an SSRF-safe FastMCP server, or auditing 189,335 TTC delay logs, every published chart and claim ties back to inspectable raw inputs.',
+    href: '/projects/ckan-mcp-server/',
+    linkLabel: 'Inspect CKAN MCP server',
+  },
+  {
+    index: 'Operations',
+    title: 'Explainable systems built for human operators',
+    body: 'Model lifts turn into real decisions only when operators can read why a system fired: +60% sensitive-data recall with spaCy + BERT at Accenture, ~$3K/mo AWS architecture savings, and transparent SHAP drivers for banking teams.',
+    href: '/resume/',
+    linkLabel: 'View industry track record',
   },
 ];
 
@@ -36,35 +141,40 @@ const ecosystemGroups = [
   {
     label: 'Industry & Academic',
     items: [
-      'CIBC',
-      'Accenture',
-      'UBC Sauder School of Business',
-      'University of Mumbai (K.J. Somaiya College of Engineering)',
-      'IRJET (Peer-Reviewed Publication)',
+      'CIBC (Data Scientist · Retail Banking)',
+      'Accenture (ML Engineer · Fortune 500 Governance)',
+      'UBC Sauder School of Business (MBAN · 3.8 / 4.0)',
+      'University of Mumbai (BTech · 8.45 / 10)',
+      'IRJET (Peer-Reviewed Computer Vision Publication)',
     ],
   },
   {
     label: 'Toronto Civic & Transit Open Data',
     items: [
-      'City of Toronto Open Data (Honorable Mention for Innovation)',
-      'Toronto Police Service',
-      'TTC (Toronto Transit Commission)',
-      'Bike Share Toronto',
-      'Toronto Parking Authority',
+      'City of Toronto Open Data (Honorable Mention · Innovation)',
+      'Toronto Police Service (39,969 bicycle theft records)',
+      'TTC (189,335 hourly delay records · Civic Heartbeat)',
+      'Bike Share Toronto & Toronto Parking Authority',
     ],
   },
   {
     label: 'Canadian & Global Public Datasets',
     items: [
-      'Statistics Canada',
-      'Port of Vancouver, Montreal, Prince Rupert & Halifax',
-      'Canadian Blood Services',
-      'IRENA (International Renewable Energy Agency)',
-      'SEC EDGAR · CRSP · AQR · Kenneth French Data Library',
-      'Google Cloud / BigQuery ML · Hugging Face · WikiHow',
+      'Statistics Canada (118 months Canadian marine trade)',
+      'Ports of Vancouver, Montreal, Prince Rupert & Halifax',
+      'Canadian Blood Services & IRENA Renewable Energy',
+      'SEC EDGAR · CRSP · AQR · Kenneth French · BigQuery ML',
     ],
   },
 ];
+
+const githubUrl =
+  SITE.socials.find((s) => s.label === 'GitHub')?.href ?? 'https://github.com/ruchir321';
+const linkedinUrl =
+  SITE.socials.find((s) => s.label === 'LinkedIn')?.href ??
+  'https://www.linkedin.com/in/ruchirattri/';
+
+const initialStop = trajectoryStops[trajectoryStops.length - 1];
 
 const aboutJsonLd = [
   {
@@ -103,145 +213,319 @@ const aboutJsonLd = [
   ogImage="/og/about.png"
   jsonLd={aboutJsonLd}
 >
-  <header class="border-b border-rule-hairline pb-10">
-    <p class="font-mono text-xs font-medium tracking-[0.12em] uppercase text-accent-primary">
-      About &middot; {SITE.location}
-    </p>
-    <h1 class="mt-3 max-w-[52rem] font-display text-4xl leading-[1.08] font-medium tracking-[-0.022em] text-ink-primary sm:text-5xl">
-      Applied ML, agentic systems, and <em class="italic text-accent-primary">civic data.</em>
-    </h1>
-    <p class="mt-5 max-w-[46rem] text-base leading-[1.7] text-ink-secondary sm:text-lg">
-      {RESUME.basics.summary}
-    </p>
+  {/* Signature Personal Brand Dossier Card with Framed Archival Portrait */}
+  <section class="atlas-page-card about-masthead" aria-labelledby="about-heading">
+    <div class="about-masthead-copy">
+      <div class="space-y-4">
+        <p class="atlas-coord-tag">
+          About &middot; {SITE.location} &middot; 43.6532&deg; N, 79.3832&deg; W
+        </p>
 
-    <div class="mt-7 flex flex-wrap items-center gap-3">
-      <Button href="/projects/" variant="primary" size="md" class="min-h-11 sm:min-h-10">
-        Explore projects
-      </Button>
-      <Button href="/resume/" variant="secondary" size="md" class="min-h-11 sm:min-h-10">
-        Read full resume
-      </Button>
-      <Button
-        href="/assets/pdf/Resume_Ruchir_Attri.pdf"
-        variant="secondary"
-        size="md"
-        download="Resume_Ruchir_Attri.pdf"
-        class="min-h-11 sm:min-h-10"
-      >
-        Resume PDF
-      </Button>
+        <h1
+          id="about-heading"
+          class="font-display text-4xl leading-[1.06] font-medium tracking-[-0.024em] text-ink-primary sm:text-[3.1rem]"
+        >
+          Production ML, evaluated agents, and{' '}
+          <em class="italic text-accent-primary">civic data.</em>
+        </h1>
+
+        <p class="max-w-[44rem] text-[0.98rem] leading-[1.72] text-ink-secondary sm:text-[1.03rem]">
+          {RESUME.basics.summary}
+        </p>
+
+        <p class="max-w-[44rem] text-sm leading-[1.68] text-ink-muted">
+          From production NLP governance pipelines at Accenture in Bengaluru and a Master of
+          Business Analytics at UBC Sauder in Vancouver, to retail banking models at CIBC and
+          open-source civic data tooling in Toronto, I focus on systems that stay inspectable under
+          real production load.
+        </p>
+      </div>
+
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <Button href="/projects/" variant="primary" size="md">
+            Explore 14 projects
+          </Button>
+          <Button href="/resume/" variant="secondary" size="md">
+            Full resume dossier
+          </Button>
+          <Button
+            href="/assets/pdf/Resume_Ruchir_Attri.pdf"
+            variant="secondary"
+            size="md"
+            download="Resume_Ruchir_Attri.pdf"
+          >
+            Resume PDF
+          </Button>
+          <a
+            href={githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-10 items-center px-2 font-mono text-xs text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+          >
+            GitHub
+          </a>
+          <a
+            href={linkedinUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-10 items-center px-2 font-mono text-xs text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
+          >
+            LinkedIn
+          </a>
+        </div>
+
+        {/* Recessed Verified Proof Strip matching homepage Card 01 telemetry */}
+        <div class="about-proof-grid" aria-label="Verified career highlights">
+          {HOME_HERO.proofLedger.map((item) => (
+            <div class="about-proof-cell">
+              <p class="font-mono text-[0.7rem] tracking-[0.06em] uppercase text-ink-muted">
+                {item.organization}
+              </p>
+              <p class="mt-1 font-display text-lg font-medium tracking-[-0.015em] text-ink-primary">
+                {item.highlight}
+              </p>
+              <p class="mt-0.5 font-mono text-[0.71rem] text-accent-primary">{item.detail}</p>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
-  </header>
 
-  {/* Engineering Principles */}
-  <section class="mt-14 space-y-8" aria-labelledby="principles-heading">
-    <SectionHeader
-      id="principles-heading"
-      eyebrow="Engineering Practice"
-      title="How I build production AI systems"
-    />
+    {/* Framed Archival Portrait Plate */}
+    <figure class="about-portrait-plate">
+      <div class="flex items-center justify-between gap-2">
+        <span class="atlas-meta-mono uppercase tracking-[0.08em]">Portrait Specimen</span>
+        <span class="atlas-meta-mono">{RESUME.basics.label}</span>
+      </div>
 
-    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
-      {engineeringPrinciples.map((item) => (
-        <article class="rounded-md border border-rule-hairline bg-bg-card p-5">
-          <p class="font-mono text-xs font-medium tracking-[0.1em] uppercase text-accent-primary">
-            {item.label}
+      <div class="about-portrait-frame">
+        <Image
+          src={portraitImg}
+          alt="Portrait of Ruchir Attri, AI, ML and Data Systems Engineer based in Toronto"
+          width={640}
+          height={640}
+          format="webp"
+          quality={88}
+          loading="eager"
+          decoding="sync"
+          class="about-portrait-img"
+        />
+      </div>
+
+      <figcaption class="flex flex-wrap items-baseline justify-between gap-2 pt-0.5">
+        <span class="font-display text-base font-medium text-ink-primary">{SITE.name}</span>
+        <span class="atlas-meta-mono">Open to roles across Canada</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  {/* Interactive Career Trajectory & Geographic Arc Instrument */}
+  <section class="atlas-page-card mt-8 p-5 sm:p-6" aria-labelledby="trajectory-heading">
+    <div class="flex flex-col gap-3 border-b border-rule-hairline pb-4 lg:flex-row lg:items-end lg:justify-between">
+      <div class="space-y-1">
+        <p class="atlas-coord-tag">Trajectory Instrument &middot; 2017 to Present</p>
+        <h2
+          id="trajectory-heading"
+          class="font-display text-2xl font-medium tracking-[-0.018em] text-ink-primary sm:text-[1.75rem]"
+        >
+          Four cities, one continuous ML &amp; data engineering arc
+        </h2>
+      </div>
+
+      <div class="atlas-pill-group" role="group" aria-label="Select career chapter">
+        {trajectoryStops.map((stop, idx) => (
+          <button
+            type="button"
+            class="atlas-pill-btn"
+            data-stop-btn={stop.id}
+            aria-pressed={idx === trajectoryStops.length - 1 ? 'true' : 'false'}
+          >
+            <span>{stop.city}</span>
+            <span class="atlas-pill-count">{stop.startYear | 0}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="about-trajectory-grid mt-5">
+      <div class="about-canvas-well">
+        <canvas
+          id="about-trajectory-canvas"
+          class="about-trajectory-canvas"
+          aria-label="Interactive career trajectory arc across Mumbai, Bengaluru, Vancouver, and Toronto from 2017 to 2026"
+        ></canvas>
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <span class="atlas-meta-mono">
+            Mumbai &rarr; Bengaluru &rarr; Vancouver &rarr; Toronto
+          </span>
+          <span class="atlas-meta-mono">
+            Click any city node or tab above to inspect deliverables
+          </span>
+        </div>
+      </div>
+
+      <div class="about-stop-panel" aria-live="polite">
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <span data-stop-city class="atlas-coord-tag">
+              {initialStop.city} &middot; {initialStop.coords}
+            </span>
+            <span data-stop-period class="atlas-meta-mono">
+              {initialStop.period}
+            </span>
+          </div>
+
+          <div>
+            <h3
+              data-stop-org
+              class="font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary"
+            >
+              {initialStop.org}
+            </h3>
+            <p data-stop-role class="mt-0.5 text-sm font-medium text-accent-primary">
+              {initialStop.role}
+            </p>
+          </div>
+
+          <div class="atlas-well-tile flex items-baseline justify-between gap-3 px-3.5 py-2.5">
+            <strong
+              data-stop-metric-val
+              class="font-mono text-lg font-semibold text-ink-primary tabular-nums"
+            >
+              {initialStop.headlineMetric}
+            </strong>
+            <span data-stop-metric-lbl class="atlas-meta-mono text-right">
+              {initialStop.headlineLabel}
+            </span>
+          </div>
+
+          <p data-stop-summary class="text-sm leading-relaxed text-ink-secondary">
+            {initialStop.summary}
           </p>
-          <h3 class="mt-2 font-display text-xl font-medium tracking-[-0.015em] text-ink-primary">
-            {item.title}
-          </h3>
-          <p class="mt-2.5 text-sm leading-relaxed text-ink-secondary">{item.body}</p>
+
+          <ul data-stop-highlights class="about-stop-highlights">
+            {initialStop.highlights.map((bullet) => (
+              <li>{bullet}</li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="flex items-center justify-between border-t border-rule-hairline pt-3">
+          <span class="atlas-meta-mono">Verified from resume &amp; published case studies</span>
+          <a
+            href="/resume/"
+            class="font-mono text-xs font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
+          >
+            Full timeline &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* Asymmetric Editorial Commitments Spread (No Generic 4-Box Grid) */}
+  <section class="mt-14 about-manifesto-grid" aria-labelledby="principles-heading">
+    <div class="about-manifesto-sticky space-y-3">
+      <p class="atlas-coord-tag">Engineering Practice</p>
+      <h2
+        id="principles-heading"
+        class="font-display text-3xl leading-[1.12] font-medium tracking-[-0.02em] text-ink-primary"
+      >
+        How I build production AI &amp; data systems
+      </h2>
+      <p class="text-sm leading-relaxed text-ink-secondary">
+        Four working commitments visible across my industry roles and public engineering case
+        studies.
+      </p>
+    </div>
+
+    <div>
+      {engineeringCommitments.map((item) => (
+        <article class="about-commitment-row">
+          <p class="font-mono text-xs font-semibold tracking-[0.09em] uppercase text-accent-primary">
+            {item.index}
+          </p>
+          <div class="space-y-2">
+            <h3 class="font-display text-xl font-medium tracking-[-0.015em] text-ink-primary sm:text-[1.35rem]">
+              {item.title}
+            </h3>
+            <p class="text-sm leading-[1.68] text-ink-secondary sm:text-[0.94rem]">{item.body}</p>
+            <a
+              href={item.href}
+              class="inline-flex min-h-9 items-center gap-1 font-mono text-xs font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-deep"
+            >
+              <span>{item.linkLabel}</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
         </article>
       ))}
     </div>
   </section>
 
-  <Divider variant="hairline" class="my-14 sm:my-18" />
+  {/* Capabilities & Provenance Dual Specimen Plates */}
+  <section
+    class="mt-14 grid grid-cols-1 gap-6 lg:grid-cols-2"
+    aria-label="Technical stack and verified data ecosystems"
+  >
+    <div class="atlas-page-card p-5 sm:p-6">
+      <div class="border-b border-rule-hairline pb-3.5">
+        <p class="atlas-coord-tag">Technical Stack</p>
+        <h2 class="mt-1 font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary">
+          Core capabilities
+        </h2>
+      </div>
 
-  {/* Career Trajectory */}
-  <section class="space-y-6" aria-labelledby="trajectory-heading">
-    <SectionHeader
-      id="trajectory-heading"
-      eyebrow="Trajectory"
-      title="Experience & Academic Foundation"
-      actionLabel="Full resume"
-      actionHref="/resume/"
-    />
+      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {RESUME.skills.map((group) => (
+          <div class="atlas-well p-3.5">
+            <h3 class="font-mono text-[0.72rem] font-semibold tracking-[0.08em] uppercase text-ink-primary">
+              {group.name}
+            </h3>
+            <div class="project-stack-list mt-2.5">
+              {group.keywords.map((kw) => (
+                <span class="atlas-well-tile px-2 py-1 font-mono text-[0.7rem] text-ink-secondary">
+                  {kw}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
 
-    <EditorialList ariaLabel="Experience and education timeline">
-      {HOME_BACKGROUND.experience.map((role) => (
-        <EditorialRow
-          title={`${role.organization} · ${role.role}`}
-          titleAs="h3"
-          description={role.summary}
-        >
-          <Fragment slot="meta">
-            <span class="block">{role.period}</span>
-            <span class="mt-0.5 block text-ink-muted">{role.location}</span>
-          </Fragment>
-        </EditorialRow>
-      ))}
-      {HOME_BACKGROUND.education.map((edu) => (
-        <EditorialRow
-          title={edu.institution}
-          titleAs="h3"
-          subtitle={`${edu.degree} · GPA ${edu.gpa}`}
-          description={edu.summary}
-        >
-          <Fragment slot="meta">
-            <span class="block">{edu.period}</span>
-            <span class="mt-0.5 block text-ink-muted">{edu.location}</span>
-          </Fragment>
-        </EditorialRow>
-      ))}
-    </EditorialList>
-  </section>
+    <div class="atlas-page-card p-5 sm:p-6">
+      <div class="border-b border-rule-hairline pb-3.5">
+        <p class="atlas-coord-tag">Verified Provenance</p>
+        <h2 class="mt-1 font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary">
+          Organizations &amp; data ecosystems
+        </h2>
+      </div>
 
-  <Divider variant="hairline" class="my-14 sm:my-18" />
-
-  {/* Technical Capabilities */}
-  <section class="space-y-6" aria-labelledby="capabilities-heading">
-    <SectionHeader id="capabilities-heading" eyebrow="Stack" title="Technical Capabilities" />
-
-    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-      {RESUME.skills.map((group) => (
-        <div class="border-t border-rule-strong pt-4">
-          <h3 class="font-mono text-xs font-semibold tracking-[0.1em] uppercase text-ink-primary">
-            {group.name}
-          </h3>
-          <ul class="mt-3 space-y-1.5 text-sm text-ink-secondary">
-            {group.keywords.map((kw) => (
-              <li>{kw}</li>
-            ))}
-          </ul>
-        </div>
-      ))}
+      <div class="mt-4 space-y-3">
+        {ecosystemGroups.map((group) => (
+          <div class="atlas-well p-3.5">
+            <h3 class="font-mono text-[0.72rem] font-semibold tracking-[0.08em] uppercase text-accent-primary">
+              {group.label}
+            </h3>
+            <ul class="mt-2 space-y-1.5 text-sm text-ink-secondary">
+              {group.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
     </div>
   </section>
 
-  <Divider variant="hairline" class="my-14 sm:my-18" />
-
-  {/* Verified Ecosystem */}
-  <section class="space-y-6 pb-4" aria-labelledby="ecosystem-heading">
-    <SectionHeader
-      id="ecosystem-heading"
-      eyebrow="Verified Scope"
-      title="Organizations & Data Ecosystems"
-    />
-
-    <div class="grid grid-cols-1 gap-8 md:grid-cols-3">
-      {ecosystemGroups.map((group) => (
-        <div class="space-y-3 border-t border-rule-hairline pt-4">
-          <h3 class="font-mono text-xs tracking-[0.12em] uppercase text-accent-primary">
-            {group.label}
-          </h3>
-          <ul class="space-y-2 text-sm text-ink-secondary">
-            {group.items.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
-  </section>
+  <script
+    id="about-trajectory-data"
+    type="application/json"
+    set:html={JSON.stringify(trajectoryStops).replace(/</g, '\\u003c')}
+  />
+  <script>
+    import '../scripts/about-trajectory';
+  </script>
 </BaseLayout>

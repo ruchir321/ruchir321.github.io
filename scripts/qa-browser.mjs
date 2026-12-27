@@ -959,6 +959,42 @@ async function runInteractiveChecks(browser, baseUrl) {
       }
     }
 
+    // 2d. /about/ portrait photo + interactive career trajectory canvas check
+    await page.goto(`${baseUrl}/about/`, { waitUntil: 'networkidle' });
+    const aboutState = await page.evaluate(() => {
+      const img = document.querySelector('.about-portrait-img');
+      const canvas = document.getElementById('about-trajectory-canvas');
+      const imgRect = img ? img.getBoundingClientRect() : { width: 0, height: 0 };
+      const canvasRect = canvas ? canvas.getBoundingClientRect() : { width: 0, height: 0 };
+      return {
+        imgComplete: Boolean(img && 'complete' in img && img.complete),
+        imgNaturalWidth: img && 'naturalWidth' in img ? img.naturalWidth : 0,
+        imgWidth: Math.round(imgRect.width),
+        canvasPainted:
+          canvas instanceof HTMLCanvasElement &&
+          canvas.width > 0 &&
+          canvas.height > 0 &&
+          canvasRect.width > 200,
+      };
+    });
+    if (
+      !aboutState.imgComplete ||
+      aboutState.imgNaturalWidth < 200 ||
+      aboutState.imgWidth < 180 ||
+      !aboutState.canvasPainted
+    ) {
+      failures.push(
+        `interactive/about: portrait or trajectory canvas invalid (${JSON.stringify(aboutState)})`,
+      );
+    }
+
+    await page.locator('[data-stop-btn="bengaluru"]').click();
+    await page.waitForFunction(
+      () => document.querySelector('[data-stop-org]')?.textContent?.trim() === 'Accenture',
+      null,
+      { timeout: 5000 },
+    );
+
     // 3. Resume Markdown endpoint + CopyMarkdownControl
     await page.goto(`${baseUrl}/resume/`, { waitUntil: 'networkidle' });
     const copyControl = page.locator('[data-copy-markdown-control]');

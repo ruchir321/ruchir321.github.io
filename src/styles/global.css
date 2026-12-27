@@ -4,6 +4,7 @@
 @import '@fontsource-variable/plus-jakarta-sans';
 @import '@fontsource-variable/jetbrains-mono';
 @import './tokens.css';
+@import './atlas-pages.css';
 
 @theme inline {
   --color-bg-canvas: var(--bg-canvas);
