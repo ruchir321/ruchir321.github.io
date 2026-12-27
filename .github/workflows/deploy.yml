@@ -113,14 +113,17 @@ jobs:
         run: |
           test -f cloudflare.config.ts
           test -d dist
+          test -f dist/_headers
+          test -f dist/_redirects
           test -f workers/redirect/cloudflare.config.ts
           test -f workers/redirect/.cloudflare/output/v1/config.json
+          test -f workers/redirect/.cloudflare/output/v1/workers/default/worker.config.json
           test -f workers/redirect/.cloudflare/output/v1/workers/default/bundle/index.js
 
       - name: Install isolated Cloudflare CLI (zero install scripts)
         run: |
           mkdir -p "${RUNNER_TEMP}/cf-cli"
-          (cd "${RUNNER_TEMP}" && npm install --prefix "${RUNNER_TEMP}/cf-cli" --ignore-scripts --no-audit --no-fund cf@1.4.0)
+          (cd "${RUNNER_TEMP}" && npm install --prefix "${RUNNER_TEMP}/cf-cli" --ignore-scripts --no-audit --no-fund --strict-ssl=true cf@1.4.0)
           echo "${RUNNER_TEMP}/cf-cli/node_modules/.bin" >> "${GITHUB_PATH}"
 
       - name: Dry-run validate tothedata-web and tothedata-redirect deployments
@@ -130,9 +133,10 @@ jobs:
           if [ -z "${CLOUDFLARE_ACCOUNT_ID}" ]; then
             unset CLOUDFLARE_ACCOUNT_ID
           fi
+          DEPLOY_MSG="CI deploy ${GITHUB_SHA:0:7}"
           cf --version
-          cf deploy ./dist --dry-run
-          (cd workers/redirect && cf deploy --prebuilt --dry-run)
+          cf deploy ./dist --dry-run --message "${DEPLOY_MSG}"
+          (cd workers/redirect && cf deploy --prebuilt --dry-run --message "${DEPLOY_MSG}")
 
       - name: Deploy tothedata-web and tothedata-redirect to Cloudflare Workers
         env:
@@ -149,7 +153,8 @@ jobs:
             exit 0
           fi
           if [ -z "${CLOUDFLARE_ACCOUNT_ID}" ]; then
-            unset CLOUDFLARE_ACCOUNT_ID
+            echo "::error::CLOUDFLARE_ACCOUNT_ID secret must be configured alongside CLOUDFLARE_API_TOKEN so cf skips /accounts discovery on least-privilege tokens and matches workers/redirect prebuilt output."
+            exit 1
           fi
           DEPLOY_MSG="CI deploy ${GITHUB_SHA:0:7}"
           cf deploy ./dist --message "${DEPLOY_MSG}"
