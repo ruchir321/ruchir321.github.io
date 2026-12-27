@@ -29,53 +29,52 @@ export interface BackgroundEducationItem {
 }
 
 export const HOME_HERO = {
-  availability: 'Toronto, ON · Open to AI & ML roles',
-  eyebrow: 'Applied ML & AI Engineering · Toronto, ON',
-  role: 'AI, ML & Data Systems Engineer',
+  availability: 'Toronto, ON · Open to Data Science, BI, Risk & Applied AI roles',
+  eyebrow: 'Data Science, BI, Risk Analytics & Applied AI · Toronto, ON',
+  role: 'Data Science, BI, Risk Analytics & Applied AI',
   roles: [
-    'AI, ML & Data Systems Engineer',
-    'Applied ML Engineer',
-    'Multi-Agent Systems Architect',
-    'Civic Data Engineer',
+    'Data Scientist',
+    'Business Intelligence & Analytics',
+    'Risk Analytics & Governance',
+    'Applied AI Engineer',
   ] as const,
-  headlinePrefix: 'Applied ML and AI engineer building',
-  headlineEmphasis: 'production NLP, data, and agentic systems.',
-  headline: 'Applied ML and AI engineer building production NLP, data, and agentic systems.',
+  headlinePrefix: 'Turning complex data into',
+  headlineEmphasis: 'decisions teams can audit.',
+  headline: 'Turning complex data into decisions teams can audit.',
   pitch:
-    'Former Machine Learning Engineer at Accenture and Data Scientist at CIBC. I build evaluated multi-agent workflows, open-source MCP servers, and production data systems.',
+    'Former Data Scientist at CIBC (SAS and SQL credit modeling) and ML Engineer at Accenture (reporting and data governance). I build auditable BI dashboards, risk models, forecasts, and governed AI tools in Toronto.',
   actions: [
     { label: 'Explore projects', href: '/projects/', variant: 'primary' },
     {
       label: 'Resume PDF',
       href: '/assets/pdf/Resume_Ruchir_Attri.pdf',
       variant: 'secondary',
-      download: 'Resume_Ruchir_Attri.pdf',
     },
   ] satisfies HomeAction[],
   proofLedger: [
     {
       organization: 'Accenture',
-      highlight: '+60% NLP accuracy',
-      detail: '~$3K/mo AWS saved',
+      highlight: '+60% detection recall',
+      detail: '10+ sources · ~$3K/mo AWS saved',
     },
     {
       organization: 'CIBC',
       highlight: '14M client records',
-      detail: '250+ features, SHAP',
+      detail: 'SAS/SQL credit models & Tableau BI',
     },
     {
       organization: 'Toronto Open Data',
-      highlight: 'Honorable Mention',
-      detail: 'CKAN MCP Server',
+      highlight: 'Honorable Mention (2025)',
+      detail: 'Plain-English civic data AI',
     },
   ] satisfies ProofLedgerItem[],
 } as const;
 
 export const HOME_CTA = {
   eyebrow: 'Open to opportunities · Canada',
-  title: 'Looking for my next Applied ML or AI Engineering role',
+  title: 'Open to Data Science, BI, Risk Analytics, and Applied AI roles',
   description:
-    'Based in Toronto and open to roles across Canada. Reach out directly if your team builds production NLP, retrieval pipelines, or evaluated agentic systems.',
+    'Based in Toronto and open to roles across Canada. Reach out directly if your team builds analytics dashboards, credit or operational risk models, forecasting systems, or governed AI workflows.',
 } as const;
 
 export const INTERACTIVE_LAB_IDS = new Set<string>([
@@ -110,16 +109,16 @@ export const PROJECT_LAB_ANCHORS: Record<string, string> = {
 
 export const HOME_SELECTED_WORK = {
   eyebrow: 'Selected Work',
-  title: 'Production systems and civic tools',
+  title: 'Auditable analytics, forecasting, and governed AI',
   intro:
-    'Three flagship builds spanning open-source MCP tooling, bounded multi-agent orchestration, and city-scale geospatial forecasting.',
+    'Featured builds spanning plain-English municipal data lookup, Canadian maritime forecasting, and 591-store retail turnover analytics.',
 } as const;
 
 export const HOME_BACKGROUND = {
   eyebrow: 'Career',
   title: 'Experience & Education',
   intro:
-    'Production ML across Fortune 500 consulting at Accenture and retail banking at CIBC, grounded in a UBC Sauder MBAN and a University of Mumbai BTech.',
+    'Retail banking analytics at CIBC and enterprise data governance at Accenture, grounded in a UBC Sauder Master of Business Analytics and a University of Mumbai BTech.',
   experience: [
     {
       organization: 'CIBC',
@@ -127,7 +126,7 @@ export const HOME_BACKGROUND = {
       location: 'Toronto, ON',
       period: 'Sep 2024 to Dec 2024',
       summary:
-        'Joined 14M client records into a 250+ feature dataset and built SHAP-explainable credit acquisition and retention classifiers.',
+        'Built a 250+ variable SAS and SQL dataset across 14M client records, delivered explainable credit acquisition and retention models, and wired a live Tableau dashboard to monthly modeling tables.',
     },
     {
       organization: 'Accenture',
@@ -135,7 +134,7 @@ export const HOME_BACKGROUND = {
       location: 'Bengaluru, India',
       period: 'Jul 2021 to Jul 2023',
       summary:
-        'Lifted sensitive-data detection accuracy 60% with spaCy + BERT, cut ~$3K/mo AWS spend, and raised 8-person team velocity 50%.',
+        'Automated reporting across 10+ enterprise data sources, lifted sensitive-data detection recall 60%, cut ~$3K/mo AWS spend, and raised 8-person team delivery velocity 50%.',
     },
   ] satisfies BackgroundExperienceItem[],
   education: [
@@ -161,14 +160,14 @@ export const HOME_BACKGROUND = {
 export const PROJECTS_PAGE = {
   title: 'Projects',
   intro:
-    'Production AI systems, civic open-data software, and applied ML research. Each build states the engineering constraint, the architecture choices behind it, and the measured outcome.',
+    'Fourteen open-data, benchmark, and research case studies spanning Business Intelligence, Risk & Governance, Forecasting, and Applied AI. Eleven business-decision case studies paired with three core AI/ML engineering builds and full technical architecture.',
   closingNote: 'More repositories and experiments live on',
 } as const;
 
 export const WRITING_PAGE = {
   title: 'Writing',
   intro:
-    'Field notes from building and operating real software, covering multi-agent coordination on live Python codebases, evaluation gates, and production ML architecture.',
+    'Practical governance notes on preventing stale reporting logic, enforcing edit-access boundaries on shared tables, and keeping automated Python data and AI workflows reliable.',
 } as const;
 
 export const CIVIC_HEARTBEAT_PAGE = {

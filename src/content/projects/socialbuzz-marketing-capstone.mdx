@@ -1,9 +1,9 @@
 ---
-title: 'SocialBuzz Content & Reaction Analytics'
-summary: 'Joins six social media event tables for SocialBuzz to identify the top five content categories by popularity. Scores influencer activity with RFM rankings and groups user engagement behavior with k-means clustering.'
+title: 'SocialBuzz Content & Audience Analytics'
+summary: 'Ranks top audience content categories across 24,573 cleaned social reactions in an academic marketing dataset. Identifies 21 top-tier creator accounts to guide targeted ad spend.'
 tier: 'lab'
 featured: false
-order: 9
+order: 11
 periodStart: '2023-12'
 periodEnd: '2023-12'
 publishedAt: 2023-12-01
@@ -16,6 +16,8 @@ stack:
 domains:
   - 'Marketing Analytics'
   - 'Relational Data Modeling'
+lenses:
+  - 'bi'
 metrics:
   - label: 'Cleaned Reactions'
     value: '24,573'
@@ -32,9 +34,13 @@ draft: false
 
 import AnalyticsLabChart from '../../components/interactive/AnalyticsLabChart.astro';
 
-## Scope
+## Scope and verified findings
 
-Built for the UBC BAMA-517 marketing analytics capstone, this project analyzes SocialBuzz social media event exports to identify the top five content categories by aggregate popularity.
+Built for the UBC BAMA-517 marketing analytics capstone on the synthetic SocialBuzz benchmark dataset, this project cleans `25,553` raw events down to `24,573` valid reactions across six relational tables to guide content and creator budget allocation.
+
+- **Top five content categories:** `animals` (`74,965` score), `science`, `healthy eating`, `technology`, and `food` lead engagement across `16` tracked categories.
+- **Sentiment balance:** Reactions split `56.19%` positive and `31.31%` negative (with `12.50%` neutral).
+- **Top-tier creator cohort:** Scoring `400` synthetic creator accounts on Recency, Frequency, and Monetary (RFM) tiers isolated `21` top-tier (`RFM-333`) accounts for targeted campaign spend.
 
 <AnalyticsLabChart variant="socialbuzz" />
 

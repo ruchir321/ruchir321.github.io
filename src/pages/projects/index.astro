@@ -21,26 +21,8 @@ function getCategoryKeys(entry: (typeof allProjects)[number]): string[] {
   if (entry.data.featured) {
     keys.add('featured');
   }
-  const blob = `${entry.data.domains.join(' ')} ${entry.data.stack.join(' ')}`.toLowerCase();
-  if (/(agent|llm|mcp|rag|nlp|text|transformer|pytorch|gpt)/.test(blob)) {
-    keys.add('ai');
-  }
-  if (
-    /(civic|open data|geospatial|maritime|supply chain|trade|dashboard|energy|transit|sonification)/.test(
-      blob,
-    )
-  ) {
-    keys.add('civic');
-  }
-  if (
-    /(vision|deep learning|generative|optimization|operations research|econometrics|asset pricing|quantitative finance|forecasting|time series|transformer|bigquery ml)/.test(
-      blob,
-    )
-  ) {
-    keys.add('ml');
-  }
-  if (/(analytics|marketing|people|retail|ecommerce|supply chain|finance|bi|looker)/.test(blob)) {
-    keys.add('analytics');
+  for (const lens of entry.data.lenses) {
+    keys.add(lens);
   }
   return Array.from(keys);
 }
@@ -62,24 +44,24 @@ const filters = [
   { id: 'all', label: 'All', count: enrichedProjects.length },
   { id: 'featured', label: 'Featured', count: featuredCount },
   {
+    id: 'bi',
+    label: 'Data & BI',
+    count: enrichedProjects.filter((p) => p.categories.includes('bi')).length,
+  },
+  {
+    id: 'risk',
+    label: 'Risk & Governance',
+    count: enrichedProjects.filter((p) => p.categories.includes('risk')).length,
+  },
+  {
+    id: 'forecasting',
+    label: 'Forecasting & Modeling',
+    count: enrichedProjects.filter((p) => p.categories.includes('forecasting')).length,
+  },
+  {
     id: 'ai',
-    label: 'AI & Agents',
+    label: 'Applied AI & Automation',
     count: enrichedProjects.filter((p) => p.categories.includes('ai')).length,
-  },
-  {
-    id: 'civic',
-    label: 'Civic & Data',
-    count: enrichedProjects.filter((p) => p.categories.includes('civic')).length,
-  },
-  {
-    id: 'ml',
-    label: 'ML & Research',
-    count: enrichedProjects.filter((p) => p.categories.includes('ml')).length,
-  },
-  {
-    id: 'analytics',
-    label: 'Analytics',
-    count: enrichedProjects.filter((p) => p.categories.includes('analytics')).length,
   },
 ];
 
@@ -107,11 +89,11 @@ const projectsJsonLd = {
     <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
       <div class="space-y-2.5">
         <p class="atlas-coord-tag">
-          Specimen Catalog &middot; {enrichedProjects.length} Verified Engineering Builds
+          Case Study Catalog &middot; {enrichedProjects.length} Audited Builds
         </p>
         <h1 class="font-display text-4xl leading-[1.08] font-medium tracking-[-0.022em] text-ink-primary sm:text-[2.9rem]">
-          Production systems, <em class="italic text-accent-primary">civic instruments</em> &amp; ML
-          research.
+          Business intelligence, <em class="italic text-accent-primary">risk analytics</em> &amp;
+          governed AI.
         </h1>
         <p class="max-w-[46rem] text-sm leading-relaxed text-ink-secondary sm:text-[0.98rem]">
           {PROJECTS_PAGE.intro}
@@ -191,16 +173,16 @@ const projectsJsonLd = {
   <section data-flagship-section="" class="mt-9 space-y-4" aria-labelledby="flagship-heading">
     <div class="flex flex-wrap items-baseline justify-between gap-2">
       <div class="space-y-0.5">
-        <p class="atlas-coord-tag">Primary Exhibition</p>
+        <p class="atlas-coord-tag">Primary Case Studies</p>
         <h2
           id="flagship-heading"
           class="font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary"
         >
-          Flagship Systems &amp; Interactive Civic Instruments
+          Flagship Analytics, Risk &amp; Governed AI
         </h2>
       </div>
       <span class="atlas-meta-mono">
-        {flagshipItems.length} systems &middot; verified architecture &amp; measured outcomes
+        {flagshipItems.length} flagships &middot; business decisions &amp; verified outcomes
       </span>
     </div>
 
@@ -222,16 +204,16 @@ const projectsJsonLd = {
     <section data-archive-section="" class="mt-14 space-y-4" aria-labelledby="archive-heading">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <div class="space-y-0.5">
-          <p class="atlas-coord-tag">Quantitative &amp; Applied ML Archive</p>
+          <p class="atlas-coord-tag">Applied Benchmarks &amp; Core Engineering Builds</p>
           <h2
             id="archive-heading"
             class="font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary"
           >
-            Research Replications &amp; Forecasting Builds
+            Forecasting, Sector Risk &amp; Engineering Archive
           </h2>
         </div>
         <span class="atlas-meta-mono">
-          {archiveItems.length} builds &middot; quantitative replications &amp; browser labs
+          {archiveItems.length} case studies &middot; forecasting, sector audits &amp; core builds
         </span>
       </div>
 

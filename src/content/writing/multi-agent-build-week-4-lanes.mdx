@@ -1,16 +1,18 @@
 ---
 title: 'Why More AI Coding Agents Do Not Automatically Move Faster: Lessons From a 46-Hour Build Week'
-description: 'How 111 instruction-file edits, an 80-minute dependency redesign from nine lanes to four, strict separation between building and merging, and four Day-0 safeguards stopped parallel AI coding agents from colliding on a live Python codebase.'
+description: 'How clear edit-access rules on shared tables and modules, collapsing nine overlapping lanes into four, and separating builders from approvers kept 129 live merges free of cross-lane collisions.'
 publishedAt: 2026-12-10
 draft: false
 tags:
-  - 'Multi-Agent Systems'
+  - 'Data Governance'
+  - 'AI Reliability'
   - 'Python'
-  - 'Software Architecture'
-  - 'Production Reliability'
+  - 'Workflow Architecture'
 ---
 
 import WritingDiagrams from '../../components/diagrams/WritingDiagrams.astro';
+
+> **Why this matters for analytics and AI teams:** Clear write-permission rules define which automated job can edit which shared record, preventing accidental overwrites and preserving human review checkpoints.
 
 ## The trap of assuming more agents means faster shipping
 
@@ -23,7 +25,7 @@ By the 46-hour checkpoint of my ongoing Build Week (December 3 at 21:40 EST thro
 - **Production codebase:** 212,626 lines of Python across 423 modules, 18 packages, and 9 command-line interface (CLI) entrypoints (1,384 tracked files total).
 - **Automated test suite:** 259,694 lines of Python tests across 618 test files (10,146 `def test_` functions) plus 25 JavaScript frontend test files.
 
-Because the platform handles real job workflows, breaking production in the name of speed was off the table. The system handles employer discovery, tailored resume curation per role, and Playwright applicant tracking system (ATS) form entry behind mandatory human review gates before submission. Ambiguous questions route through a Telegram operator bot with 240-second inline Q&A replies, while CAPTCHA and 2FA prompts trigger bounded 5-to-10-minute attended live browser handoffs. It enforces zero LinkedIn scraping, zero automated LinkedIn messaging, and zero CAPTCHA bypassing, and networking records stay strictly personal knowledge for warm introductions.
+Because the platform handles real job workflows, breaking production in the name of speed was off the table. The system handles employer discovery, tailored resume curation per role, and Playwright applicant tracking system (ATS) form entry behind targeted human review checkpoints. Ambiguous questions route through a Telegram operator bot with 240-second inline Q&A replies, while CAPTCHA and 2FA prompts trigger bounded 5-to-10-minute attended live browser handoffs. It enforces zero LinkedIn scraping, zero automated LinkedIn messaging, and zero CAPTCHA bypassing, and networking records stay strictly personal knowledge for warm introductions.
 
 Keeping 46 hours of parallel work calm and mergeable meant unlearning three very human instincts: trusting longer prose instructions to prevent collisions, launching too many parallel lanes before checking file overlap, and quick-patching broken branches myself under deadline pressure.
 
@@ -117,9 +119,9 @@ Four automated detectors poll live runtime state every 5 minutes:
 - **Unclassified-outcome detector:** Flags browser or portal states outside known result categories.
 - **Scheduled-job watchdog:** Checks all 18 scheduled jobs for overdue execution windows.
 
-### One-shot auto-rollback
+### One-shot auto-rollback (December 3–5 snapshot)
 
-When a release trips a rollback condition, the rollback guard reverts once to the prior known-good tag, consumes the trigger, and never re-arms automatically. If a second failure happens after rollback, rollout halts and hands off to the operator so automation cannot bounce endlessly between broken releases overnight.
+When a release tripped a rollback condition during Build Week, the rollback guard reverted once to the prior known-good tag, consumed the trigger, and never re-armed automatically. If a second failure happened after rollback, rollout halted and handed off to the operator so automation could not bounce endlessly between broken releases overnight. _(Post-sprint update, Dec 9–12, 2026: the automated rollback unit was retired in favor of alert-only 5-minute monitors with explicit human rollback sign-off.)_
 
 ## What the 46-hour checkpoint actually looked like
 

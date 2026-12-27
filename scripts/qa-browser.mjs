@@ -716,27 +716,68 @@ async function runInteractiveChecks(browser, baseUrl) {
       );
     }
 
-    // Exercise jump buttons across plates & verify active title/meta updates
+    // Exercise jump buttons across plates & verify active title/meta updates (Plate 03 = Open Data AI Assistant)
     await page.locator('.atlas-plate-ticks [data-atlas-jump="2"]').click();
     await page.waitForFunction(
       () =>
-        document.querySelector('[data-atlas-active-title]')?.textContent?.trim() ===
-        'Toronto on Two Wheels',
+        document
+          .querySelector('[data-atlas-active-title]')
+          ?.textContent?.includes('Open Data AI Assistant'),
       null,
       { timeout: 5000 },
     );
 
-    // Toggle Card 03 view (Wards -> Holt Forecast -> Wards)
+    // Toggle Plate 03 scenario (RentSafeTO -> Short-Term Rentals -> RentSafeTO)
+    await page.locator('[data-ckan-scenario="str"]').click();
+    const strPressed = await page
+      .locator('[data-ckan-scenario="str"]')
+      .getAttribute('aria-pressed');
+    if (strPressed !== 'true') {
+      failures.push('interactive/home-atlas: Card 03 STR scenario toggle failed');
+    }
+    const strSummary = (await page.locator('[data-ckan-summary]').textContent()) ?? '';
+    if (!strSummary.includes('-63%')) {
+      failures.push(`interactive/home-atlas: Card 03 STR summary did not update ("${strSummary}")`);
+    }
+    await page.locator('[data-ckan-scenario="rentsafe"]').click();
+
+    // Verify Plate 04 (Canadian Retail Turnover & Profit) toggle (Trend -> Cohorts -> Trend)
+    await page.locator('.atlas-plate-ticks [data-atlas-jump="3"]').click();
+    await page.waitForFunction(
+      () =>
+        document.querySelector('[data-atlas-active-title]')?.textContent?.trim() ===
+        'Canadian Retail Turnover & Profit',
+      null,
+      { timeout: 5000 },
+    );
+    await page.locator('[data-retail-view="cohorts"]').click();
+    const cohortsPressed = await page
+      .locator('[data-retail-view="cohorts"]')
+      .getAttribute('aria-pressed');
+    if (cohortsPressed !== 'true') {
+      failures.push('interactive/home-atlas: Card 04 Retail Cohorts view toggle failed');
+    }
+    await page.locator('[data-retail-view="trend"]').click();
+
+    // Verify Plate 05 (Toronto Bike Theft & Rack Gaps) view toggle
+    await page.locator('.atlas-plate-ticks [data-atlas-jump="4"]').click();
+    await page.waitForFunction(
+      () =>
+        document.querySelector('[data-atlas-active-title]')?.textContent?.trim() ===
+        'Toronto Bike Theft & Rack Gaps',
+      null,
+      { timeout: 5000 },
+    );
     await page.locator('[data-bikes-view="forecast"]').click();
     const forecastPressed = await page
       .locator('[data-bikes-view="forecast"]')
       .getAttribute('aria-pressed');
     if (forecastPressed !== 'true') {
-      failures.push('interactive/home-atlas: Card 03 Holt Forecast view toggle failed');
+      failures.push('interactive/home-atlas: Card 05 Ridership Forecast view toggle failed');
     }
     await page.locator('[data-bikes-view="wards"]').click();
 
-    // Exercise continuous range slider scrubbing to plate 07 and back to plate 01
+    // Exercise continuous range slider scrubbing to plate 07 (Low-Risk Equity Monitor) and back to plate 01
     await page.locator('#atlas-carousel-slider').fill('1000');
     await page.locator('#atlas-carousel-slider').dispatchEvent('input');
     await page.locator('#atlas-carousel-slider').dispatchEvent('change');
@@ -744,24 +785,10 @@ async function runInteractiveChecks(browser, baseUrl) {
       () =>
         document
           .querySelector('[data-atlas-active-title]')
-          ?.textContent?.includes('CKAN MCP Server'),
+          ?.textContent?.includes('Low-Risk Equity Monitor'),
       null,
       { timeout: 5000 },
     );
-
-    // Toggle Card 07 scenario (RentSafeTO -> Short-Term Rentals -> RentSafeTO)
-    await page.locator('[data-ckan-scenario="str"]').click();
-    const strPressed = await page
-      .locator('[data-ckan-scenario="str"]')
-      .getAttribute('aria-pressed');
-    if (strPressed !== 'true') {
-      failures.push('interactive/home-atlas: Card 07 STR scenario toggle failed');
-    }
-    const strSummary = (await page.locator('[data-ckan-summary]').textContent()) ?? '';
-    if (!strSummary.includes('-63%')) {
-      failures.push(`interactive/home-atlas: Card 07 STR summary did not update ("${strSummary}")`);
-    }
-    await page.locator('[data-ckan-scenario="rentsafe"]').click();
 
     // Verify centered Card 07 geometry on desktop (scroll-snap wrapper prevents 3D transform drift)
     await page.waitForTimeout(700);
@@ -815,7 +842,7 @@ async function runInteractiveChecks(browser, baseUrl) {
     await page.waitForFunction(
       () =>
         document.querySelector('[data-atlas-active-title]')?.textContent?.trim() ===
-        'Toronto Civic Heartbeat',
+        'Canadian Marine Freight Flow',
       null,
       { timeout: 5000 },
     );
@@ -900,7 +927,9 @@ async function runInteractiveChecks(browser, baseUrl) {
     const searchInput = page.locator('#command-palette-input');
     await searchInput.fill('CKAN');
 
-    const ckanResult = dialog.getByRole('button', { name: /CKAN MCP Server/i }).first();
+    const ckanResult = dialog
+      .getByRole('button', { name: /Toronto Open Data AI Assistant/i })
+      .first();
     await ckanResult.waitFor({ state: 'visible', timeout: 10000 });
 
     // WCAG 2.1 A/AA axe check while CommandPalette is open with search results rendered
@@ -1244,18 +1273,18 @@ async function runInteractiveChecks(browser, baseUrl) {
 
     // 7. /projects/ domain filter + URL sync
     await page.goto(`${baseUrl}/projects/`, { waitUntil: 'networkidle' });
-    const analyticsFilterBtn = page.locator('[data-filter-btn="analytics"]');
-    await analyticsFilterBtn.waitFor({ state: 'visible', timeout: 5000 });
-    await analyticsFilterBtn.click();
+    const biFilterBtn = page.locator('[data-filter-btn="bi"]');
+    await biFilterBtn.waitFor({ state: 'visible', timeout: 5000 });
+    await biFilterBtn.click();
     const visibleCardsAfterFilter = await page.locator('[data-project-card]:not(.hidden)').count();
-    if (visibleCardsAfterFilter < 4) {
+    if (visibleCardsAfterFilter !== 6) {
       failures.push(
-        `interactive/projects-filter: expected >= 4 analytics cards, got ${visibleCardsAfterFilter}`,
+        `interactive/projects-filter: expected 6 Data & BI cards, got ${visibleCardsAfterFilter}`,
       );
     }
-    if (!page.url().includes('category=analytics')) {
+    if (!page.url().includes('category=bi')) {
       failures.push(
-        `interactive/projects-filter: expected URL sync with category=analytics, got ${page.url()}`,
+        `interactive/projects-filter: expected URL sync with category=bi, got ${page.url()}`,
       );
     }
 

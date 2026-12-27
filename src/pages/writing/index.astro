@@ -18,8 +18,8 @@ const AUDITED_LEDGERS: Record<string, AuditedLedger> = {
   'deleting-46-percent-ai-codebase': {
     caption: 'Dec 5 -> Dec 15 audited shrink · 18 packages intact',
     rows: [
-      { surface: 'Production Python', change: '212,626 -> 114,104 LOC', delta: '-46.3%' },
-      { surface: 'Python tests', change: '259,694 -> 99,304 LOC', delta: '-61.8%' },
+      { surface: 'Production Python', change: '212,626 -> 114,104 lines', delta: '-46.3%' },
+      { surface: 'Python tests', change: '259,694 -> 99,304 lines', delta: '-61.8%' },
       { surface: 'Test functions', change: '10,146 -> 1,806 tests', delta: '-82.2%' },
       { surface: 'Test / prod ratio', change: '1.22x -> 0.87x', delta: '-462 files' },
     ],
@@ -27,9 +27,9 @@ const AUDITED_LEDGERS: Record<string, AuditedLedger> = {
   'multi-agent-build-week-4-lanes': {
     caption: '46-hour Build Week audit · Dec 3 to Dec 5',
     rows: [
-      { surface: 'Build lanes', change: '9 tangled -> 4 disjoint', delta: '80m AST' },
+      { surface: 'Build lanes', change: '9 tangled -> 4 isolated', delta: '80m import audit' },
       { surface: 'Ownership map', change: '557 rules · 1,163 files', delta: '0 unmapped' },
-      { surface: 'Verified merges', change: 'L1–L4 + Shared / Ops', delta: '129 total' },
+      { surface: 'Verified merges', change: '4 isolated lanes + ops', delta: '129 total' },
       { surface: 'Day-2 overlap', change: 'Final 21 merges', delta: '21 / 21 clean' },
     ],
   },
@@ -57,10 +57,11 @@ const writingJsonLd = {
     <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
       <div class="space-y-2.5">
         <p class="atlas-coord-tag">
-          Field Notes &middot; {posts.length} Published Engineering Monographs
+          Governance &amp; Reliability Notes &middot; {posts.length} Audited Field Studies
         </p>
         <h1 class="font-display text-4xl leading-[1.08] font-medium tracking-[-0.022em] text-ink-primary sm:text-[2.9rem]">
-          Notes from operating <em class="italic text-accent-primary">real AI systems.</em>
+          Data governance, <em class="italic text-accent-primary">AI reliability</em> &amp; field
+          notes.
         </h1>
         <p class="max-w-[46rem] text-sm leading-relaxed text-ink-secondary sm:text-[0.98rem]">
           {WRITING_PAGE.intro}
@@ -147,7 +148,12 @@ const writingJsonLd = {
                   <span class="atlas-meta-mono">{ledger.caption}</span>
                 </div>
 
-                <div class="atlas-well-tile overflow-x-auto p-2.5">
+                <div
+                  class="atlas-well-tile overflow-x-auto p-2.5"
+                  tabindex="0"
+                  role="region"
+                  aria-label={`Audited evidence ledger for ${post.data.title}`}
+                >
                   <table class="writing-ledger">
                     <thead>
                       <tr>

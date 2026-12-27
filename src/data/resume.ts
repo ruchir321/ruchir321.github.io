@@ -63,12 +63,12 @@ export interface ResumeData {
 export const RESUME: ResumeData = {
   basics: {
     name: 'Ruchir Attri',
-    label: 'AI, ML & Data Systems Engineer',
+    label: 'Data Science, BI, Risk Analytics & Applied AI',
     email: 'ruchir.attri99@gmail.com',
     url: 'https://ruchir321.github.io',
     location: 'Toronto, ON',
     summary:
-      'AI and ML engineer with 2+ years of industry ML and data science experience at Accenture and CIBC, alongside independent LLM and agentic systems. Builds agentic workflows, RAG pipelines, and Model Context Protocol (MCP) tool servers with automated evaluations, observability, and human review. Shipped spaCy and BERT NLP models for Fortune 500 clients and modeled 14 million CIBC client records with SHAP.',
+      'Data Scientist and Analytics Engineer focused on Business Intelligence (BI), Risk Analytics, and Applied AI. Brings 2+ years of industry work at Accenture (Jul 2021–Jul 2023) and CIBC (Sep–Dec 2024), plus a UBC Sauder Master of Business Analytics (3.8/4.0). Built a 250+ variable SAS and SQL dataset across 14M CIBC client records, explainable credit models, and a live Tableau dashboard. Automated reporting across 10+ sources at Accenture, raising sensitive-data detection recall 60% and saving ~$3K/mo on AWS.',
     profiles: [
       {
         network: 'GitHub',
@@ -91,10 +91,11 @@ export const RESUME: ResumeData = {
       startDate: '2024-09',
       endDate: '2024-12',
       summary:
-        'Modeled customer behavior across 14 million CIBC client records and built SHAP-explainable classifiers to guide credit product acquisition and retention strategy.',
+        'Modeled customer behavior across 14 million CIBC client records, built SHAP-explainable credit classifiers, and wired a live Tableau dashboard to monthly modeling tables for marketing and internal stakeholders.',
       highlights: [
-        'Modeled customer behavior in SAS Enterprise Miner and Python and recommended high-signal predictive attributes to marketing to guide credit product acquisition and retention strategy.',
+        'Modeled customer behavior in SAS Enterprise Miner and Python (supporting SAS-to-Python workflow migration) and recommended high-signal predictive attributes to marketing to guide credit product acquisition and retention strategy.',
         'Synthesized a 250+ feature training dataset from Environics, Manifold, Netezza payments, and 14 million CIBC client records in SAS SQL via joins across 10+ Customer Information Warehouse (CIW) tables.',
+        'Built a live Tableau dashboard wired directly to monthly aggregated modeling datasets, making credit acquisition and retention drivers continuously available to marketing and internal stakeholders.',
         'Applied SHAP analysis to scikit-learn decision tree, random forest, and gradient boosted classifiers to clarify decision variables and client segment drivers for marketing stakeholders.',
       ],
     },
@@ -106,9 +107,9 @@ export const RESUME: ResumeData = {
       startDate: '2021-07',
       endDate: '2023-07',
       summary:
-        'Built production NLP sensitive-data detection pipelines, enterprise cloud data connectors, and cost-optimized AWS architecture for a Fortune 500 data governance platform.',
+        'Built production NLP sensitive-data detection pipelines, enterprise cloud data connectors across 10+ sources, and cost-optimized AWS architecture for a Fortune 500 data governance platform.',
       highlights: [
-        'Improved sensitive data detection accuracy by 60% by integrating spaCy and BERT NLP models with custom regex and exact-match rules in a data governance platform for Fortune 500 clients.',
+        'Improved sensitive-data detection recall by 60% by integrating spaCy and BERT NLP models with custom regex and exact-match rules in a data governance platform for Fortune 500 clients.',
         'Automated enterprise reporting across 10+ client data sources by building connectors for platforms including AWS Redshift, DynamoDB, Azure CosmosDB, Hadoop, SAS, and Snowflake.',
         'Saved an estimated $3,000 in monthly AWS cloud expenses by reorganizing software architecture and selecting optimal EC2 compute resources and S3 data storage solutions.',
         'Elevated team velocity by 50% through streamlined team goals and accurate time estimates as Scrum master for a product team of 8 software engineers and data scientists.',
@@ -153,53 +154,53 @@ export const RESUME: ResumeData = {
   ],
   skills: [
     {
-      name: 'AI & Agentic Systems',
+      name: 'Data Analytics, BI & SQL',
+      keywords: [
+        'SQL (SAS SQL, BigQuery, PostgreSQL)',
+        'Python',
+        'Pandas',
+        'Tableau',
+        'Looker Studio',
+        'Data Warehousing',
+        'NumPy',
+        'Excel Modeling',
+      ],
+    },
+    {
+      name: 'Risk, Forecasting & ML',
+      keywords: [
+        'Scikit-learn',
+        'Explainable AI (SHAP)',
+        'Time-Series Forecasting',
+        'Statistical Modeling',
+        'Natural Language Processing (NLP)',
+        'PyTorch',
+        'TensorFlow',
+      ],
+    },
+    {
+      name: 'Applied AI & Governance',
       keywords: [
         'Agentic Workflows',
-        'RAG',
-        'LLM Evals (LangSmith)',
-        'LLMs',
-        'LangChain',
+        'LLM Evals',
         'FastMCP',
+        'Data Governance',
+        'RAG',
+        'LangChain',
         'Hugging Face',
         'Ollama',
       ],
     },
     {
-      name: 'ML & NLP',
-      keywords: [
-        'Machine Learning',
-        'Natural Language Processing (NLP)',
-        'PyTorch',
-        'Scikit-learn',
-        'Explainable AI (SHAP)',
-        'Statistical Modeling',
-        'TensorFlow',
-      ],
-    },
-    {
-      name: 'Languages & Data',
-      keywords: [
-        'Python (FastAPI, Pydantic)',
-        'SQL',
-        'NoSQL',
-        'Java',
-        'Pandas',
-        'NumPy',
-        'Data Warehousing',
-        'Tableau',
-      ],
-    },
-    {
-      name: 'Cloud & Production',
+      name: 'Cloud & Delivery',
       keywords: [
         'AWS (EC2, S3, Redshift)',
         'Azure (Blob Storage, VM, CosmosDB)',
-        'Docker',
+        'Snowflake',
+        'Databricks',
+        'FastAPI & Pydantic',
         'CI/CD',
         'Git',
-        'Databricks',
-        'BigQuery',
         'Agile/Scrum Master',
       ],
     },
@@ -212,23 +213,58 @@ export const RESUME: ResumeData = {
   ],
   projects: [
     {
-      name: 'Agentic Job-Search & Resume Platform',
+      name: 'Toronto Open Data AI Assistant (CKAN MCP)',
       summary:
-        'Self-hosted multi-agent career platform (Architect & Sole Developer) with deterministic orchestration, provenance-grounded resume curation, offline LLM evaluations, and read-only MCP access.',
+        'Plain-English open-data query assistant built on FastMCP with read-only safeguards and source-cited answers; Toronto Open Data Awards 2025 Honorable Mention for Innovation.',
       highlights: [
-        'Built an intake and screening pipeline across 40+ alert senders and 230+ employer boards (10 ATS providers), collecting 9,400+ postings and filtering 860+ target roles for review.',
-        'Architected a self-hosted multi-agent platform across 18 Python packages in a strict 4-layer DAG that eliminated 19 circular dependencies and isolated credentials behind Unix domain sockets.',
-        'Designed a role-separated multi-agent runtime (relevance judge, employer scout, resume curator) on a leased SQLite worker queue that pauses in Telegram for human review on uncertain decisions.',
-        'Implemented offline and runtime LLM evaluation gates (schema checks, paired baselines, human labeling, 2,000+ scrubbed runs, 2-run release canaries, 48h guards) and Landlock-sandboxed PDF compilation.',
-        'Built 3-provider LLM failover (Anthropic, Gemini, Claude CLI) with cooldowns, file-locked spend caps, Langfuse traces, and Prometheus/Grafana alerts.',
+        'Earned a Toronto Open Data Awards 2025 Honorable Mention for Innovation and demonstrated a live proof of concept to the City of Toronto Open Data Team for natural-language civic data access.',
+        'Engineered 8 read-only default async FastMCP tools (16 total with opt-in), trimming raw portal metadata by 62–63% behind an SSRF-safe crawler and pure-Python BM25 document grounding.',
+      ],
+      startDate: '2025-11',
+      endDate: '2026-01',
+      url: 'https://github.com/ruchir321/ckan-mcp-server',
+    },
+    {
+      name: 'Canadian Marine Freight Flow Analytics',
+      summary:
+        'Live interactive BI dashboard and monthly Statistics Canada WDS pipeline tracking 9+ years of Canadian marine trade (+13.95% YoY in 2026 YTD, CAD) and rail container volume across four major ports (4.73% 6-month MAPE).',
+      highlights: [
+        'Automated a zero-auth Statistics Canada WDS monthly pipeline via GitHub Actions unifying 118 months of customs marine trade ($331.6B vs. $291.0B YTD), 117 months of rail intermodal containers, and 93 archival 4-port container months.',
+        'Applied statsmodels seasonal decomposition and damped Holt-Winters forecasting (4.73% 6-month MAPE) to separate recurring shipping cycles from port strike shocks (Jul 2023 BC strike: -74.03k residual).',
+      ],
+      startDate: '2025-10',
+      endDate: 'Present',
+      url: 'https://github.com/ruchir321/freight-flow',
+    },
+    {
+      name: 'Canadian Retail Turnover & Store Performance',
+      summary:
+        'Store-level KPI scorecards and regression analysis across 591 Canadian retail stores (13,002 store-months) and 8,798 employee records benchmarked against public FY2019 Canadian Tire filings.',
+      highlights: [
+        'Found voluntary turnover peaks every August (7.07% in 2018, 7.47% in 2019) while correlating at r = 0.0158 with store EBITDA, supporting targeted seasonal retention over blanket wage hikes.',
+        'Segmented 8,798 employee records via k-means clustering and cohort analysis, surfacing early exits among 241 top-rated associates vs. 155 retained.',
+      ],
+      startDate: '2024-01',
+      endDate: '2024-01',
+      url: '/projects/hr-analytics-canada-retail/',
+    },
+    {
+      name: 'Auditable AI Workflow & Source-Cited Drafting System',
+      summary:
+        'Self-hosted Python AI engineering testbed (Architect & Sole Developer) screening 9,400+ job postings into 860+ target roles with deterministic orchestration, source-cited drafting rules, and offline evaluations.',
+      highlights: [
+        'Built an intake and screening pipeline across 40+ alert senders and 230+ employer boards (10 ATS providers), collecting 9,400+ job postings and filtering 860+ target roles for owner review.',
+        'Architected a 4-layer DAG across 18 Python packages eliminating 19 circular dependencies and isolating credentials behind Unix domain sockets (SO_PEERCRED).',
+        'Implemented offline and runtime evaluation gates (2,000+ scrubbed runs, 240s inline Telegram Q&A, bounded 5–10m attended browser handoffs, Landlock-sandboxed PDF builds) with local TranscriptLogger, RuntimeGauges, and 5-minute systemd alert-only monitors.',
       ],
       startDate: '2026-06',
       endDate: 'Present',
+      url: '/projects/agentic-job-search-platform/',
     },
     {
-      name: 'Toronto on Two Wheels',
+      name: 'Toronto Bike Theft & Rack Gap Atlas',
       summary:
-        'Interactive public cycling analytics web app and offline Python pipeline uniting 39,969 Toronto Police bicycle theft records, 17,137 municipal bike parking assets, live Bike Share feeds, and 2028 ridership forecasts.',
+        'Interactive municipal map dashboard and offline Python pipeline uniting 39,969 recorded Toronto Police bicycle thefts, 17,137 city racks, live Bike Share feeds, and a 10.14M-trip 2028 ridership forecast.',
       highlights: [
         'Mapped 39,593 of 39,969 Toronto Police bicycle theft records and 17,128 of 17,137 bike parking assets across 25 wards in Python, forecasting 10.14M annual trips by 2028 via Holt smoothing.',
         'Shipped a zero-build ES6 web app (Leaflet.js, Chart.js) pairing live Bike Share GBFS feeds with a client-side Naive Bayes theft risk scorer across 17 police divisions.',
@@ -238,41 +274,16 @@ export const RESUME: ResumeData = {
       url: 'https://github.com/ruchir321/world-bicycle-day',
     },
     {
-      name: 'CKAN MCP Server',
+      name: 'Low-Risk Equity Monitor (1930–2026)',
       summary:
-        'Python Model Context Protocol (MCP) server bridging LLMs with CKAN civic open-data portals; Toronto Open Data Awards Honorable Mention for Innovation.',
+        'Dual-track asset-pricing monitor pairing a frozen 1930–2023 CRSP replication (2,981,527 stock-months) with a live monthly AQR and Kenneth French U.S. and Canadian factor tracker.',
       highlights: [
-        'Earned a Toronto Open Data Awards Honorable Mention for Innovation and demonstrated a live proof of concept to the City of Toronto Open Data Team for natural-language civic data access.',
-        'Engineered a Python MCP server with 8 read-only default async FastMCP tools (16 total with opt-in), an SSRF-safe web/PDF crawler, pure-Python BM25 grounding, and 78 offline pytest tests.',
+        'Validated 96 years of U.S. Betting Against Beta factor spreads (+8.51%/yr pre-cost CAPM alpha, 0.70 Sharpe) alongside a monthly GitHub Actions out-of-sample tracker (+2.32%/yr U.S., +19.98%/yr Canada pre-cost across 34 months).',
       ],
-      startDate: '2026-01',
-      endDate: '2026-01',
-      url: 'https://github.com/ruchir321/ckan-mcp-server',
-    },
-    {
-      name: 'Freight Flow Analytics Dashboard',
-      summary:
-        'Interactive Streamlit and Plotly analytics dashboard monitoring 7+ years of Canadian marine trade and port throughput data.',
-      highlights: [
-        'Built an interactive Streamlit web application to monitor 7+ years of Canadian marine trade data and identify seasonal trends and growth vectors.',
-        'Synthesized logistics data with dynamic Plotly visualizations to track shifts in US vs. International trade volumes, port throughput, and TEU fluctuations.',
-        'Cleaned 3,000+ trade records in Python (Pandas) and applied StatsModels time-series decomposition to report supply chain resilience and post-2020 recovery patterns.',
-      ],
-      startDate: '2025-10',
-      endDate: '2025-10',
-      url: 'https://github.com/ruchir321/freight-flow',
-    },
-    {
-      name: 'WikiHow RAG Application',
-      summary:
-        'Retrieval-Augmented Generation (RAG) chatbot over wikiHow articles built with pgvector, LangChain, Gemma 3, Redis caching, and LangSmith evaluations.',
-      highlights: [
-        'Created a wikiHow chatbot by developing a Retrieval-Augmented Generation (RAG) application using pgvector, LangChain, and Gemma 3.',
-        'Improved output quality and retrieval latency by integrating Redis for LLM memory and caching.',
-        'Defined an evaluation framework in LangSmith that rated LLM output on recall and coherence to validate RAG answer quality.',
-      ],
-      startDate: '2025-10',
-      endDate: '2025-10',
+      startDate: '2024-02',
+      endDate: 'Present',
+      url: '/projects/betting-against-beta/',
+      includeInPdf: false,
     },
     {
       name: 'Canada Renewable Energy Forecasts',

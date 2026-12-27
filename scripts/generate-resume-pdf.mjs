@@ -743,6 +743,7 @@ function compileWithLocalTex(texSource, outputPath) {
         PATH: process.env.PATH ?? '/usr/local/bin:/usr/bin:/bin',
         LANG: 'C.UTF-8',
         HOME: staging,
+        XDG_CACHE_HOME: process.env.XDG_CACHE_HOME || join(process.env.HOME || '', '.cache'),
         TMPDIR: staging,
         openin_any: 'p',
         openout_any: 'p',

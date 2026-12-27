@@ -1,9 +1,11 @@
 ---
-title: 'CanadaRetail HR & Store Turnover Analysis'
-summary: 'Examines high sales-associate turnover and its link to store earnings across 591 Canadian retail stores (13,002 store-month observations over 22 months) and 8,798 employee records. Applies regression and clustering to employee and store records, and benchmarks store economics against public FY2019 Canadian Tire filings.'
-tier: 'lab'
-featured: false
-order: 10
+title: 'Canadian Retail Turnover & Store Performance'
+summary: 'Built store-level KPI scorecards across 591 Canadian retail stores and 8,798 employee records over 22 months of turnover and store-profit data. Found voluntary turnover peaks every August (7.47%) yet shows near-zero link to store profit, helping retail leaders curb August hiring replacement costs with targeted retention.'
+impact: 'Retail executives often assume high store turnover directly depresses store earnings and respond with broad wage hikes. Analyzing 591 Canadian retail stores (13,002 store-months) and 8,798 employee records revealed that voluntary turnover spikes predictably every August (7.07% in 2018, 7.47% in 2019) while correlating at r = 0.0158 with store EBITDA. Focusing retention budgets on August seasonal attrition and top-rated early exits (241 departed vs. 155 retained) protects replacement budgets without over-spending across unaffected months.'
+byline: 'Team Co-author (UBC Sauder Immersion) · Store KPI scorecard & people analytics'
+tier: 'flagship'
+featured: true
+order: 3
 periodStart: '2024-01'
 periodEnd: '2024-01'
 publishedAt: 2024-01-12
@@ -16,25 +18,35 @@ stack:
 domains:
   - 'People Analytics'
   - 'Retail Operations'
+  - 'Business Intelligence'
+lenses:
+  - 'bi'
 metrics:
   - label: 'Retail Stores'
     value: '591'
     context: '13,002 store-month observations across 22 months (2018-01 to 2019-10)'
-  - label: 'Employee Records'
-    value: '8,798'
-    context: 'Cleaned personnel dataset with turnover and overall performance cohorts'
+  - label: 'Aug Peak Turnover'
+    value: '7.47%'
+    context: 'Recurring August voluntary spike (7.07% in Aug 2018, 7.47% in Aug 2019)'
   - label: 'Turnover-EBITDA r'
     value: 'r = 0.016'
     context: 'Near-zero Pearson correlation (0.0158) between store voluntary turnover and EBITDA'
 repoUrl: 'https://github.com/ruchir321/HR-Analytics-Canada-Retail'
+architectureSummary: 'Python store-level KPI scorecard and personnel analytics pipeline across 591 Canadian retail stores (13,002 store-month observations) and 8,798 employee records using pandas, scikit-learn regression, and k-means clustering benchmarked against public FY2019 Canadian Tire filings.'
 draft: false
 ---
 
 import AnalyticsLabChart from '../../components/interactive/AnalyticsLabChart.astro';
 
-## Scope
+## Scope and verified findings
 
-Built during UBC Sauder Business Analytics Immersion Week, this team study investigates high sales-associate turnover and employer branding tradeoffs for a Canadian retail chain. Financial comparisons benchmark store performance against publicly available FY2019 Canadian Tire filings.
+Built during UBC Sauder Business Analytics Immersion Week, this team study investigates high sales-associate turnover and employer retention tradeoffs across 591 Canadian retail stores (13,002 store-month observations) and 8,798 employee records, benchmarked against publicly available FY2019 Canadian Tire filings.
+
+Three verified operational findings anchor the recommendation:
+
+- **Predictable August attrition spikes:** Monthly mean voluntary turnover climbed to `7.07%` in August 2018 and `7.47%` in August 2019 (compared to a `4.33%`–`5.99%` range across non-August months), pointing to seasonal student and summer-staff transitions.
+- **Near-zero correlation with store profit:** Store-level voluntary turnover correlated with store EBITDA at `r = 0.0158`, showing that blanket year-round wage increases are unlikely to lift store profit margins.
+- **Early exits among top-rated associates:** Cohort segmentation identified `241` top-rated associates who departed early (`Best` cohort) versus `155` top-rated associates retained (`Retained Best`), focusing retention efforts on high-performing staff ahead of the August turnover peak.
 
 <AnalyticsLabChart variant="hr" />
 

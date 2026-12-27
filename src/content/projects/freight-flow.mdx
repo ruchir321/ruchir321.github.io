@@ -1,11 +1,11 @@
 ---
 title: 'Canadian Marine Freight Flow Analytics'
-summary: 'Live monthly StatCan WDS pipeline tracking 118 months of Canadian marine trade (2017-01 to 2026-10), 117 months of rail intermodal TEUs, and 93 archival months of 4-port container throughput.'
+summary: 'Live interactive BI dashboard and monthly Python pipeline tracking 9+ years of Canadian marine trade value (+13.95% YoY in 2026 YTD, CAD) and rail container volume across four major ports (4.73% 6-month forecast error / MAPE). Separates recurring seasonal swings from port strike shocks to guide capacity planning and disruption buffers.'
 impact: 'Supply chain analysts and trade planners tracking Canadian maritime capacity need recurring shipping cycles separated from sudden port disruptions and current trade shifts. A zero-auth Statistics Canada Web Data Service (WDS) pipeline refreshes monthly via GitHub Actions, combining 118 months of customs-based marine trade (Table 12-10-0177-01, 2017-01 to 2026-10, +13.95% YTD YoY at $331.6B vs $291.0B) with 117 months of railway carloadings intermodal TEUs (Table 23-10-0216-01 through 2026-09, 353.4k TEUs, 4.73% MAPE Holt-Winters forecast) and the archival 93-month 4-port container series (Table 23-10-0269-01, 51,237.9k cumulative TEUs across Halifax, Montreal, Prince Rupert, and Vancouver).'
 byline: 'Dashboard & Live Pipeline Author · Automated StatCan WDS GitHub Actions refresh and interactive web dashboard'
 tier: 'flagship'
-featured: false
-order: 4
+featured: true
+order: 2
 periodStart: '2025-10'
 periodEnd: 'Present'
 publishedAt: 2025-10-28
@@ -21,16 +21,19 @@ domains:
   - 'Supply Chain Analytics'
   - 'Time Series'
   - 'Data Visualization'
+lenses:
+  - 'bi'
+  - 'forecasting'
 metrics:
   - label: 'Live YTD Marine Trade'
     value: '+13.95%'
     context: 'Jan-Oct 2026 vs Jan-Oct 2025 across 118 months of StatCan Table 12-10-0177-01 ($331.6B vs $291.0B CAD)'
-  - label: 'Intermodal MAPE'
-    value: '4.73%'
-    context: 'Holt-Winters 6-month forecast on 117 months of StatCan Table 23-10-0216-01 rail TEUs (353.4k in 2026-09)'
-  - label: 'Live StatCan WDS'
+  - label: '6-Mo Forecast Error'
+    value: '4.73% MAPE'
+    context: 'Holt-Winters 6-month forecast on 117 months of StatCan Table 23-10-0216-01 rail containers (353.4k in 2026-09)'
+  - label: 'Live StatCan Pipeline'
     value: '2017–2026'
-    context: 'Monthly GitHub Actions refresh across live trade (118 mo), rail intermodal (117 mo), and archival 4-port TEUs (93 mo)'
+    context: 'Monthly GitHub Actions refresh across live trade (118 mo), rail intermodal (117 mo), and archival 4-port containers (93 mo)'
 repoUrl: 'https://github.com/ruchir321/freight-flow'
 demoUrl: 'https://ruchir321.github.io/freight-flow/'
 architectureSummary: 'Zero-auth Statistics Canada WDS JSON pipeline refreshed monthly by GitHub Actions, unifying live Tables 12-10-0177-01 (merchandise trade by mode) and 23-10-0216-01 (rail intermodal TEUs) with archival Table 23-10-0269-01 (4-port container TEUs) into a static JSON payload for GitHub Pages and a local Streamlit explorer.'

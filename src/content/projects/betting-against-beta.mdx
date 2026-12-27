@@ -1,9 +1,9 @@
 ---
-title: 'Betting Against Beta & Factor Replication'
-summary: 'Pairs a frozen 1930-2023 CRSP replication (2,981,527 stock-months, 0.50% monthly mean, 0.0059 FF3 alpha) with a live monthly AQR and Kenneth French out-of-sample monitor through 2026-10.'
-tier: 'lab'
+title: 'Low-Risk Equity Monitor (1930–2026)'
+summary: 'Live monthly risk dashboard testing 96 years of U.S. stock returns (+8.51%/yr low- vs high-risk return gap) alongside a live 34-month U.S. (+2.32%/yr) and Canadian (+19.98%/yr) tracker (paper spreads before trading and shorting costs). Helps risk and investment teams monitor benchmarks and evaluate lower-volatility stock allocations.'
+tier: 'flagship'
 featured: false
-order: 7
+order: 6
 periodStart: '2024-02'
 periodEnd: 'Present'
 publishedAt: 2024-04-06
@@ -20,16 +20,19 @@ domains:
   - 'Quantitative Finance'
   - 'Empirical Asset Pricing'
   - 'Econometrics'
+lenses:
+  - 'risk'
+  - 'forecasting'
 metrics:
-  - label: 'Frozen BAFI-508 FF3 Alpha'
-    value: '0.0059/mo'
-    context: 'Frozen 1930-2023 CRSP replication (t = 5.208, p < 0.001, 0.50% monthly excess mean across 1,123 months)'
-  - label: 'Live AQR USA CAPM Alpha'
+  - label: '96-Yr US Return Gap'
     value: '+8.51%/yr'
-    context: 'Full-sample 1930-12 to 2026-10 (1,151 months, t = 7.49, 0.70 annualized Sharpe)'
-  - label: 'Post-2023 OOS (2024-2026)'
+    context: 'Pre-cost AQR USA CAPM alpha from 1930-12 to 2026-10 (1,151 months, t = 7.49, 0.70 annualized Sharpe)'
+  - label: '34-Mo Live Tracker'
     value: '+2.32% US / +19.98% CA'
-    context: 'Live 34-month out-of-sample window (2024-01 to 2026-10) updated monthly via GitHub Actions'
+    context: 'Post-2023 out-of-sample pre-cost factor spreads (2024-01 to 2026-10) refreshed monthly via GitHub Actions'
+  - label: 'CRSP Replication'
+    value: '2.98M rows'
+    context: 'Frozen 1930-2023 BAFI-508 study (2,981,527 stock-months, 0.0059/mo FF3 alpha, t = 5.208)'
 repoUrl: 'https://github.com/ruchir321/Betting-Against-Beta'
 demoUrl: 'https://ruchir321.github.io/Betting-Against-Beta/'
 architectureSummary: 'Dual-track asset-pricing pipeline: a frozen BAFI-508 CRSP econometric notebook (60-month rolling betas, equal-weighted quintiles, CAPM and FF3 OLS) paired with a monthly GitHub Actions refresh ingesting AQR BAB factors and Kenneth French beta quintiles into docs/data/bab-live.json for GitHub Pages.'

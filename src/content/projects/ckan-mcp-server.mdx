@@ -1,12 +1,12 @@
 ---
-title: 'CKAN MCP Server'
-summary: 'MCP server giving plain-language access to CKAN civic portals with 8 read-only default tools; Toronto Open Data Awards Honorable Mention.'
-impact: "Toronto's open-data portal holds hundreds of civic datasets, yet most residents and journalists cannot inspect them without writing SQL or API code. This open-source Model Context Protocol server lets non-technical users ask plain-language questions of municipal datasets directly through an AI assistant. The default setup exposes 8 read-only tools that search catalogs, inspect table schemas, query rows, and search attached PDF documentation behind network-safety guards and 78 offline tests."
-byline: 'Maintainer · Toronto Open Data Awards Honorable Mention (Innovation) · Live demo to the City of Toronto Open Data Team'
+title: 'Toronto Open Data AI Assistant'
+summary: 'Lets non-technical city staff and analysts query Toronto public datasets in plain English behind read-only safeguards, citing exact source datasets behind every answer and built to cut ad-hoc SQL wait times. Earned a Toronto Open Data Awards 2025 Honorable Mention.'
+impact: "Toronto's open-data portal holds hundreds of civic datasets, yet most staff and journalists cannot inspect them without writing SQL or API code. This open-source Model Context Protocol (CKAN MCP) assistant lets non-technical users ask plain-language questions of municipal datasets directly through an AI assistant, trimming raw portal metadata by 62–63% behind 8 read-only tools and network-safety guards."
+byline: 'Maintainer · Toronto Open Data Awards 2025 Honorable Mention (Innovation) · Live demo to the City of Toronto Open Data Team'
 tier: 'flagship'
 featured: true
 order: 1
-periodStart: '2026-01'
+periodStart: '2025-11'
 periodEnd: '2026-01'
 publishedAt: 2026-01-15
 role: 'Maintainer'
@@ -21,19 +21,22 @@ domains:
   - 'Agentic Systems'
   - 'Civic Open Data'
   - 'MCP'
+lenses:
+  - 'risk'
+  - 'ai'
 metrics:
   - label: 'Recognition'
-    value: 'Honorable Mention'
-    context: 'Toronto Open Data Awards for Innovation; pitched to the City of Toronto Open Data Team'
-  - label: 'Tool Surface'
+    value: '2025 Hon. Mention'
+    context: 'Toronto Open Data Awards 2025 for Innovation; demonstrated live to the City of Toronto Open Data Team'
+  - label: 'Metadata Trimmed'
+    value: '62–63% smaller'
+    context: 'RentSafeTO 10,959 -> 4,157 chars (62%) and Short-Term Rentals 6,526 -> 2,386 chars (63%)'
+  - label: 'Query Safety'
     value: '8 read-only tools'
-    context: 'Bounded default MCP surface with 8 additional tools gated behind an opt-in flag'
-  - label: 'Security & Search'
-    value: 'SSRF-safe + BM25'
-    context: 'Public-IP DNS guard and pure-Python BM25 document grounding verified offline in CI'
+    context: 'Read-only default surface with SSRF DNS guard and exact filters returning 52 rows vs 0 on naive text search'
 repoUrl: 'https://github.com/ruchir321/ckan-mcp-server'
 architectureSummary: 'FastMCP 3.4+ server exposing 8 read-only CKAN tools by default, paired with a progressively disclosed Agent Skill, an SSRF-safe web and PDF crawler, and a built-in BM25 ranker.'
-agentEvalNotes: '78 offline pytest functions validate tool schemas, PublicAddressResolver SSRF blocks, crawl character caps, and BM25 chunk ranking without calling live portals.'
+agentEvalNotes: 'Offline pytest checks validate tool schemas, PublicAddressResolver SSRF blocks, crawl character caps, and BM25 chunk ranking without calling live portals.'
 draft: false
 ---
 
@@ -45,9 +48,9 @@ import DiagramZoom from '../../components/interactive/DiagramZoom.astro';
 
 Public municipal portals hold thousands of datasets on transit, housing, budgets, and infrastructure, yet most of that information stays behind technical barriers. A resident looking up neighborhood records or a journalist checking municipal figures usually has to dig through nested CKAN portals and write SQL or API queries before getting a single answer.
 
-CKAN MCP Server removes that barrier. Anyone using an AI assistant can ask plain-language questions about Toronto's open data and get answers grounded in live portal tables and attached municipal documentation. The project earned an Honorable Mention for Innovation at the Toronto Open Data Awards and was demonstrated live as a proof of concept to the City of Toronto Open Data Team.
+CKAN MCP Server removes that barrier. Anyone using an AI assistant can ask plain-language questions about Toronto's open data and get answers grounded in live portal tables and attached municipal documentation. The project earned an Honorable Mention for Innovation at the Toronto Open Data Awards 2025 and was demonstrated live as a proof of concept to the City of Toronto Open Data Team.
 
-Connecting language models to live municipal portals introduces real failure modes: bloated tool lists crowd context limits, and unverified documentation links create server-side request forgery (SSRF) risks. Maintained from the `ondics/ckan-mcp-server` fork (MPL-2.0) and upgraded to Python 3.13+ on FastMCP 3.4+, the server handles those constraints through 8 read-only default tools (with 8 additional tools gated behind an opt-in flag), a guided four-step lookup sequence (discover, inspect, query, ground), a network-safe web and PDF reader with built-in BM25 ranking, and 78 offline automated tests.
+Connecting language models to live municipal portals introduces real failure modes: bloated tool lists crowd context limits, and unverified documentation links create server-side request forgery (SSRF) risks. Maintained from the `ondics/ckan-mcp-server` fork (MPL-2.0) and upgraded to Python 3.13+ on FastMCP 3.4+, the server handles those constraints through 8 read-only default tools (with 8 additional tools gated behind an opt-in flag), a guided four-step lookup sequence (discover, inspect, query, ground), and a network-safe web and PDF reader with built-in BM25 ranking.
 
 <DiagramZoom
   title="CKAN MCP Server v1.3.0 request and grounding flow"
@@ -84,4 +87,4 @@ Extracted text splits into 1,200-character paragraph chunks indexed by a pure-Py
 
 ## Verification
 
-A suite of 78 offline `pytest` functions exercises tool parameter validation, CKAN pagination, SSRF IP filtering, crawl caps, PDF parsing, and BM25 ranking using mocked HTTP responses. Continuous integration runs `pytest` and `ruff` on GitHub Actions with zero live portal network calls.
+An offline `pytest` suite exercises tool parameter validation, CKAN pagination, SSRF IP filtering, crawl caps, PDF parsing, and BM25 ranking using mocked HTTP responses. Continuous integration runs `pytest` and `ruff` on GitHub Actions with zero live portal network calls.

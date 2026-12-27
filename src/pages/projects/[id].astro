@@ -35,7 +35,9 @@ const isPdfDemo = Boolean(entry.data.demoUrl?.toLowerCase().endsWith('.pdf'));
 const hasInteractiveLab = INTERACTIVE_LAB_IDS.has(entry.id);
 const labAnchor = PROJECT_LAB_ANCHORS[entry.id];
 const labJumpLabel =
-  entry.id === 'agentic-job-search-platform' ? 'Explore DAG Lab' : 'Explore Interactive Lab';
+  entry.id === 'agentic-job-search-platform'
+    ? 'Explore Architecture Lab'
+    : 'Explore Interactive Lab';
 
 interface PrimaryAction {
   href: string;

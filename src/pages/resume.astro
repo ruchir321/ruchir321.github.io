@@ -19,15 +19,22 @@ function externalLinkLabel(url: string): string {
 }
 
 const CASE_STUDY_MATCHERS: Array<{ pattern: RegExp; href: string }> = [
-  { pattern: /ckan\s+mcp/i, href: '/projects/ckan-mcp-server/' },
+  { pattern: /ckan\s+mcp|open\s+data\s+ai\s+assistant/i, href: '/projects/ckan-mcp-server/' },
   {
-    pattern: /toronto\s+on\s+two\s+wheels|world\s+bicycle\s+day/i,
+    pattern: /toronto\s+on\s+two\s+wheels|world\s+bicycle\s+day|bike\s+theft/i,
     href: '/projects/world-bicycle-day/',
   },
-  { pattern: /agentic\s+job-search/i, href: '/projects/agentic-job-search-platform/' },
+  {
+    pattern: /agentic\s+job-search|auditable\s+ai\s+workflow/i,
+    href: '/projects/agentic-job-search-platform/',
+  },
+  { pattern: /retail\s+turnover/i, href: '/projects/hr-analytics-canada-retail/' },
   { pattern: /colorization/i, href: '/projects/image-colorization-gan/' },
-  { pattern: /betting\s+against\s+beta/i, href: '/projects/betting-against-beta/' },
-  { pattern: /kidney\s+paired\s+donation/i, href: '/projects/kidney-paired-donation/' },
+  {
+    pattern: /betting\s+against\s+beta|low-risk\s+equity/i,
+    href: '/projects/betting-against-beta/',
+  },
+  { pattern: /kidney\s+paired\s+donation|transplant/i, href: '/projects/kidney-paired-donation/' },
   { pattern: /freight\s+flow/i, href: '/projects/freight-flow/' },
 ];
 
@@ -44,10 +51,10 @@ const leadProjects = RESUME.projects.slice(0, 3);
 const earlierProjects = RESUME.projects.slice(3);
 
 const careerKpis = [
-  { value: '2+ yrs', label: 'Industry ML & DS', sub: 'Accenture · CIBC' },
-  { value: '14M', label: 'Client records', sub: '250+ features · SHAP' },
-  { value: '+60%', label: 'NLP accuracy lift', sub: 'spaCy + BERT · ~$3K/mo' },
-  { value: '3.8 / 4.0', label: 'UBC Sauder MBAN', sub: 'BTech 8.45 / 10' },
+  { value: '2+ yrs', label: 'Industry Data & ML', sub: 'Accenture · CIBC' },
+  { value: '14M', label: 'CIBC client records', sub: 'SAS/SQL credit & Tableau BI' },
+  { value: '+60%', label: 'Detection recall lift', sub: '10+ sources · ~$3K/mo saved' },
+  { value: '3.8 / 4.0', label: 'Master of Business Analytics', sub: 'UBC Sauder · BTech 8.45/10' },
 ];
 
 const resumeJsonLd = {
@@ -62,7 +69,7 @@ const resumeJsonLd = {
 
 <BaseLayout
   title={`Resume | ${SITE.name}`}
-  description={`Resume of ${RESUME.basics.name}: machine learning experience at CIBC and Accenture, selected AI and LLM projects, technical skills, and UBC Sauder MBAN education.`}
+  description={`Resume of ${RESUME.basics.name}: Data Science, Business Intelligence, Risk Analytics, and Applied AI experience at CIBC and Accenture, selected projects, skills, and UBC Sauder MBAN education.`}
   containerSize="wide"
   ogImage="/og/resume.png"
   jsonLd={resumeJsonLd}
@@ -85,12 +92,12 @@ const resumeJsonLd = {
       <div class="flex flex-wrap items-center gap-x-4 gap-y-2.5 pt-1" data-resume-pdf-slot>
         <Button
           href="/assets/pdf/Resume_Ruchir_Attri.pdf"
-          download="Resume_Ruchir_Attri.pdf"
+          target="_blank"
           variant="primary"
           size="md"
-          ariaLabel="Download Letter PDF resume for Ruchir Attri"
+          ariaLabel="View Resume PDF for Ruchir Attri in browser"
         >
-          Download Letter PDF
+          View Resume PDF
         </Button>
 
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs">
@@ -210,7 +217,7 @@ const resumeJsonLd = {
               id="experience-heading"
               class="mt-0.5 font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary sm:text-[1.75rem]"
             >
-              Production ML &amp; Data Science Roles
+              Industry Data Science, Analytics &amp; ML Roles
             </h2>
           </div>
           <span class="atlas-meta-mono">Banking &amp; Enterprise Governance</span>

@@ -62,6 +62,21 @@ interface CkanCompactScenario {
   };
 }
 
+interface RetailTurnoverPoint {
+  label: string;
+  year: number;
+  month: number;
+  meanVoluntaryTurnover: number;
+}
+
+interface RetailCohortRecord {
+  id: string;
+  label: string;
+  count: number;
+  rule: string;
+  detail: string;
+}
+
 interface AtlasPayload {
   ttc: TtcPayload;
   bikes: {
@@ -91,7 +106,18 @@ interface AtlasPayload {
     };
     portfolios: BabPortfolioSummary[];
   };
-  kpd: {
+  retail?: {
+    counts: {
+      uniqueStores: number;
+      storeMonthObservations: number;
+      months: number;
+      employeeRecords: number;
+    };
+    turnoverEbitdaPearsonR: number;
+    monthlyTurnover: RetailTurnoverPoint[];
+    cohorts: RetailCohortRecord[];
+  };
+  kpd?: {
     gridSizes: number[];
     surfaceMeans: number[][];
     surfaceMin: number;
@@ -1641,8 +1667,8 @@ function initBikesCanvas(bikes: AtlasPayload['bikes']): void {
     ctx.textBaseline = 'top';
     ctx.fillText(
       compact
-        ? '25 Wards · Racks vs Thefts (log)'
-        : '25 Toronto Wards · Log(Racks + 1) vs Log(Thefts)',
+        ? '25 Wards · Bike Thefts vs Racks'
+        : 'Where Bike Thefts Outpace City Racks (25 Toronto Wards)',
       compact ? 12 : padL,
       10,
       w - 24,
@@ -2185,8 +2211,8 @@ function initFreightCanvas(freight: AtlasPayload['freight']): void {
     ctx.textBaseline = 'top';
     ctx.fillText(
       compact
-        ? '4-Port TEUs (k) · Trend + 6-Mo Fan'
-        : '4-Port Monthly TEUs (k) · Observed + 12-Mo Trend + 6-Mo Forecast Fan',
+        ? '4-Port Containers (k) · 6-Mo Forecast'
+        : 'Canadian 4-Port Containers (thousands) · 12-Mo Trend & 6-Mo Capacity Forecast',
       compact ? 12 : padL,
       10,
       w - 24,
@@ -2197,9 +2223,9 @@ function initFreightCanvas(freight: AtlasPayload['freight']): void {
       ctx.textAlign = 'right';
       ctx.textBaseline = 'top';
       ctx.fillStyle = palette.accentText;
-      ctx.fillText('--- 6-Mo 80/95% Fan', padL + plotW, 11);
+      ctx.fillText('--- 6-Mo Forecast Range', padL + plotW, 11);
       ctx.fillStyle = palette.teal;
-      ctx.fillText('━━ 12-Mo Trend', padL + plotW - 146, 11);
+      ctx.fillText('━━ 12-Mo Trend', padL + plotW - 160, 11);
     }
 
     // Horizontal grid
@@ -2409,18 +2435,18 @@ function initFreightCanvas(freight: AtlasPayload['freight']): void {
           ctx.stroke();
 
           if (statusEl) {
-            statusEl.textContent = `${f.date} (H+${f.horizon} forecast): ${f.point.toFixed(1)}k TEUs · 80% CI [${f.lo80.toFixed(0)}k, ${f.hi80.toFixed(0)}k]`;
+            statusEl.textContent = `${f.date} (+${f.horizon} mo forecast): ${f.point.toFixed(1)}k containers · 80% range [${f.lo80.toFixed(0)}k, ${f.hi80.toFixed(0)}k]`;
           }
           drawTooltip(
             ctx,
             {
               x: hx,
               y: hy,
-              title: `${f.date} · Holt-Winters H+${f.horizon}`,
+              title: `${f.date} · +${f.horizon} Mo Forecast`,
               lines: [
-                `Point:  ${f.point.toFixed(1)}k TEUs`,
-                `80% CI: ${f.lo80.toFixed(1)}k – ${f.hi80.toFixed(1)}k`,
-                `95% CI: ${f.lo95.toFixed(1)}k – ${f.hi95.toFixed(1)}k`,
+                `Point:     ${f.point.toFixed(1)}k containers`,
+                `80% range: ${f.lo80.toFixed(1)}k – ${f.hi80.toFixed(1)}k`,
+                `95% range: ${f.lo95.toFixed(1)}k – ${f.hi95.toFixed(1)}k`,
               ],
               accentColor: palette.accent,
             },
@@ -2502,27 +2528,27 @@ function initBabCanvas(bab: AtlasPayload['bab']): void {
     ctx.fillStyle = palette.accentText;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText('2024–2026 LIVE OOS (34 MO)', x + 12, y + 10);
+    ctx.fillText('2024–2026 LIVE TRACKER (34 MO)', x + 12, y + 10);
 
     const rows = [
       {
-        label: 'AQR Canada',
+        label: 'Canada (pre-cost)',
         val: `+${oos.canAnn.toFixed(2)}%/yr`,
-        sub: `CAPM α +${oos.canAlpha.toFixed(2)}%`,
+        sub: `Market-adj +${oos.canAlpha.toFixed(2)}%`,
         pct: 1,
         col: palette.teal,
       },
       {
-        label: 'AQR Global',
+        label: 'Global (pre-cost)',
         val: `+${oos.globalAnn.toFixed(2)}%/yr`,
-        sub: `Sharpe ${oos.globalSharpe.toFixed(2)}`,
+        sub: `Risk-adj ratio ${oos.globalSharpe.toFixed(2)}`,
         pct: oos.globalAnn / 20,
         col: palette.slate,
       },
       {
-        label: 'AQR USA',
+        label: 'U.S. (pre-cost)',
         val: `+${oos.usaAnn.toFixed(2)}%/yr`,
-        sub: `CAPM α +${oos.usaAlpha.toFixed(2)}%`,
+        sub: `Market-adj +${oos.usaAlpha.toFixed(2)}%`,
         pct: oos.usaAnn / 20,
         col: palette.accent,
       },
@@ -2578,8 +2604,8 @@ function initBabCanvas(bab: AtlasPayload['bab']): void {
     ctx.textBaseline = 'top';
     ctx.fillText(
       compact
-        ? 'Empirical vs CAPM Security Market Line'
-        : 'Security Market Line · Flattened Empirical Slope vs CAPM Prediction',
+        ? 'Risk vs. Return · Real Slope vs Theory'
+        : 'Risk vs. Return · Real Market Slope vs. Textbook Finance Theory',
       compact ? 12 : padL,
       10,
       w - 24,
@@ -2736,7 +2762,7 @@ function initBabCanvas(bab: AtlasPayload['bab']): void {
       const pos = hoveredPos as { x: number; y: number };
       if (p) {
         if (statusEl) {
-          statusEl.textContent = `${p.label}: CAPM β=${p.capm.beta.toFixed(3)} · Mean ${(p.excess.meanExact * 100).toFixed(2)}%/mo · FF3 α=${(p.ff3.alpha * 100).toFixed(3)}%/mo (t=${p.ff3.alphaT.toFixed(2)})`;
+          statusEl.textContent = `${p.label}: Market risk (beta) ${p.capm.beta.toFixed(2)} · Mean ${(p.excess.meanExact * 100).toFixed(2)}%/mo · Excess return ${(p.ff3.alpha * 100).toFixed(3)}%/mo (t=${p.ff3.alphaT.toFixed(2)})`;
         }
         drawTooltip(
           ctx,
@@ -2781,8 +2807,8 @@ function initBabCanvas(bab: AtlasPayload['bab']): void {
     ctx.textBaseline = 'top';
     ctx.fillText(
       compact
-        ? 'FF3 Monthly Alphas (%/mo) · P1–P5 + BAB'
-        : 'Fama-French 3-Factor Monthly Alphas (%/mo) · Monotonic Decay P1 → P5 + BAB',
+        ? 'Monthly Excess Return · Low-Risk to High-Risk'
+        : 'Monthly Risk-Adjusted Excess Return (%/mo) · Low-Risk (P1) to High-Risk (P5)',
       compact ? 12 : padL,
       10,
       w - 24,
@@ -2861,7 +2887,7 @@ function initBabCanvas(bab: AtlasPayload['bab']): void {
         const cx = padL + (hovIdx + 0.5) * stepW;
         const pct = p.ff3.alpha * 100;
         if (statusEl) {
-          statusEl.textContent = `${p.label}: FF3 α=${pct >= 0 ? '+' : ''}${pct.toFixed(3)}%/mo (t=${p.ff3.alphaT.toFixed(2)}) · β_MKT=${p.ff3.betaMkt.toFixed(2)}, β_SMB=${p.ff3.betaSmb.toFixed(2)}, β_HML=${p.ff3.betaHml.toFixed(2)}`;
+          statusEl.textContent = `${p.label}: Excess return ${pct >= 0 ? '+' : ''}${pct.toFixed(3)}%/mo (t=${p.ff3.alphaT.toFixed(2)}) · Market beta ${p.ff3.betaMkt.toFixed(2)}`;
         }
         drawTooltip(
           ctx,
@@ -2927,7 +2953,7 @@ function initBabCanvas(bab: AtlasPayload['bab']): void {
 // CANVAS 6: Kidney Paired Donation MILP (11x11 Surface + Marginal-Gain Curve)
 // ============================================================================
 
-function initKpdCanvas(kpd: AtlasPayload['kpd']): void {
+function initKpdCanvas(kpd: NonNullable<AtlasPayload['kpd']>): void {
   const rawCanvas = document.getElementById('atlas-canvas-kpd');
   if (!(rawCanvas instanceof HTMLCanvasElement)) return;
   const ctx = rawCanvas.getContext('2d');
@@ -3480,14 +3506,14 @@ function initCkanCanvas(ckan: AtlasPayload['ckan']): void {
 
     const savePct = Math.round((1 - sc.compactPayloadChars / sc.rawPayloadChars) * 100);
     if (summaryEl) {
-      summaryEl.textContent = `-${savePct}% compaction · 9,400+ → 860+ roles`;
+      summaryEl.textContent = `-${savePct}% smaller metadata · 8 read-only tools`;
     }
     ctx.font = `600 ${compact ? 10 : 11}px ${FONT_MONO}`;
     ctx.fillStyle = palette.ink;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.fillText(
-      `Context Payload Compaction (-${savePct}% saved)`,
+      `City Portal Metadata Trimmed (-${savePct}% smaller)`,
       padX + 14,
       botTop + 11,
       panelW - 28,
@@ -3504,8 +3530,8 @@ function initCkanCanvas(ckan: AtlasPayload['ckan']): void {
     ctx.fillStyle = palette.muted;
     ctx.fillText(
       compact
-        ? `Raw CKAN · ${sc.rawPayloadChars.toLocaleString('en-US')} chars (+${sc.rawPackageExtraFieldCount} fields)`
-        : `Raw CKAN package_show · ${sc.rawPayloadChars.toLocaleString('en-US')} chars (+${sc.rawPackageExtraFieldCount} noisy fields)`,
+        ? `Raw city export · ${sc.rawPayloadChars.toLocaleString('en-US')} chars (+${sc.rawPackageExtraFieldCount} fields)`
+        : `Raw city portal export · ${sc.rawPayloadChars.toLocaleString('en-US')} chars (+${sc.rawPackageExtraFieldCount} unused fields)`,
       padX + 14,
       row1Y - 14,
       barMaxW,
@@ -3517,7 +3543,7 @@ function initCkanCanvas(ckan: AtlasPayload['ckan']): void {
     // Compact bar
     ctx.fillStyle = palette.teal;
     ctx.fillText(
-      `MCP compact summary · ${sc.compactPayloadChars.toLocaleString('en-US')} chars`,
+      `Cleaned read-only summary · ${sc.compactPayloadChars.toLocaleString('en-US')} chars`,
       padX + 14,
       row2Y - 14,
       barMaxW,
@@ -3530,8 +3556,8 @@ function initCkanCanvas(ckan: AtlasPayload['ckan']): void {
       ctx.fillStyle = palette.accentText;
       ctx.fillText(
         sc.id === 'rentsafe'
-          ? 'filters: 52 exact · q: 0 false-zero'
-          : 'Structured filters avoid 0-row q traps',
+          ? 'Exact filters: 52 rows · keyword: 0'
+          : 'Exact filters avoid 0-row keyword misses',
         padX + 14,
         row2Y + barH + 10,
         barMaxW,
@@ -3551,7 +3577,7 @@ function initCkanCanvas(ckan: AtlasPayload['ckan']): void {
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       ctx.fillText(
-        `Saved ${savedChars.toLocaleString('en-US')} chars · ${sc.rawPackageExtraFieldCount} noisy CKAN keys stripped · readOnlyHint=true`,
+        `Trimmed ${savedChars.toLocaleString('en-US')} chars · ${sc.rawPackageExtraFieldCount} unused fields removed · Read-only lock`,
         padX + 14,
         metaY,
         barMaxW,
@@ -3593,7 +3619,7 @@ function initCkanCanvas(ckan: AtlasPayload['ckan']): void {
       ctx.fillStyle = palette.ink;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText('Structured filters vs Full-Text q (DataStore)', rx + 14, botTop + 11);
+      ctx.fillText('Exact Column Filter vs. Plain Text Search', rx + 14, botTop + 11);
 
       const qBars =
         sc.id === 'rentsafe'
@@ -3678,7 +3704,7 @@ function initCkanCanvas(ckan: AtlasPayload['ckan']): void {
         activeTip = {
           x: pointer.x,
           y: pointer.y,
-          title: 'PostgreSQL plainto_tsquery Trap',
+          title: 'Why Plain Text Search Misses Multi-Column Queries',
           lines:
             sc.id === 'rentsafe'
               ? [
@@ -3767,6 +3793,373 @@ function initCkanCanvas(ckan: AtlasPayload['ckan']): void {
 }
 
 // ============================================================================
+// CANVAS 8 (Option B Plate 04): Canadian Retail Turnover & Store Profit BI
+// ============================================================================
+
+function initRetailCanvas(retail: NonNullable<AtlasPayload['retail']>): void {
+  const rawCanvas = document.getElementById('atlas-canvas-retail');
+  if (!(rawCanvas instanceof HTMLCanvasElement)) return;
+  const ctx = rawCanvas.getContext('2d');
+  if (!ctx) return;
+
+  const { counts, turnoverEbitdaPearsonR, monthlyTurnover, cohorts } = retail;
+  const viewBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-retail-view]'));
+  const statusEl = document.querySelector<HTMLElement>('[data-retail-status]');
+
+  let view: 'trend' | 'cohorts' = 'trend';
+  let pointer = { x: 0, y: 0, active: false };
+
+  const meanTurnover =
+    monthlyTurnover.reduce((acc, row) => acc + row.meanVoluntaryTurnover, 0) /
+    Math.max(1, monthlyTurnover.length);
+
+  const drawTrendView = (w: number, h: number): void => {
+    const compact = w < 620;
+    const padL = compact ? 44 : 62;
+    const padR = compact ? 18 : 28;
+    const padT = 40;
+    const padB = 42;
+    const plotW = Math.max(120, w - padL - padR);
+    const plotH = Math.max(100, h - padT - padB);
+
+    const minY = 0;
+    const maxY = 8.5;
+    const mapX = (idx: number): number =>
+      padL + (idx / Math.max(1, monthlyTurnover.length - 1)) * plotW;
+    const mapY = (val: number): number => padT + plotH - ((val - minY) / (maxY - minY)) * plotH;
+
+    // Header
+    ctx.font = `600 ${compact ? 10 : 11.5}px ${FONT_MONO}`;
+    ctx.fillStyle = palette.ink;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(
+      compact
+        ? 'Monthly Voluntary Turnover (%) · 591 Stores'
+        : 'Monthly Voluntary Turnover Rate (%) · 591 Canadian Stores (Aug Peaks Highlighted)',
+      compact ? 12 : padL,
+      10,
+      w - 24,
+    );
+
+    // Zero-baseline horizontal grid
+    for (const v of [0, 2, 4, 6, 8]) {
+      const gy = mapY(v);
+      ctx.strokeStyle = v === 0 ? palette.ruleStrong : palette.rule;
+      ctx.lineWidth = v === 0 ? 1.2 : 0.8;
+      ctx.beginPath();
+      ctx.moveTo(padL, gy);
+      ctx.lineTo(padL + plotW, gy);
+      ctx.stroke();
+
+      ctx.font = `500 9.5px ${FONT_MONO}`;
+      ctx.fillStyle = palette.muted;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${v}%`, padL - 8, gy);
+    }
+
+    // 22-month average dashed line
+    const avgY = mapY(meanTurnover);
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = palette.slate;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(padL, avgY);
+    ctx.lineTo(padL + plotW, avgY);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.font = `500 9px ${FONT_MONO}`;
+    ctx.fillStyle = palette.muted;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(`22-mo avg ${meanTurnover.toFixed(2)}%`, padL + plotW, avgY - 4);
+
+    // Area fill under curve
+    ctx.beginPath();
+    monthlyTurnover.forEach((pt, idx) => {
+      const x = mapX(idx);
+      const y = mapY(pt.meanVoluntaryTurnover);
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.lineTo(mapX(monthlyTurnover.length - 1), mapY(0));
+    ctx.lineTo(mapX(0), mapY(0));
+    ctx.closePath();
+    ctx.fillStyle = withAlpha(palette.teal, palette.isDark ? 0.18 : 0.12);
+    ctx.fill();
+
+    // Line stroke
+    ctx.beginPath();
+    monthlyTurnover.forEach((pt, idx) => {
+      const x = mapX(idx);
+      const y = mapY(pt.meanVoluntaryTurnover);
+      if (idx === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = palette.teal;
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    // Points + August seasonal peak callouts
+    let hoveredIdx: number | null = null;
+    if (
+      pointer.active &&
+      pointer.x >= padL - 10 &&
+      pointer.x <= padL + plotW + 10 &&
+      pointer.y >= padT - 10 &&
+      pointer.y <= padT + plotH + 10
+    ) {
+      let bestDist = Number.POSITIVE_INFINITY;
+      monthlyTurnover.forEach((_, idx) => {
+        const d = Math.abs(pointer.x - mapX(idx));
+        if (d < bestDist) {
+          bestDist = d;
+          hoveredIdx = idx;
+        }
+      });
+    }
+
+    monthlyTurnover.forEach((pt, idx) => {
+      const x = mapX(idx);
+      const y = mapY(pt.meanVoluntaryTurnover);
+      const isAug = pt.month === 8;
+      const isHov = hoveredIdx === idx;
+
+      ctx.beginPath();
+      ctx.arc(x, y, isHov ? 6 : isAug ? 4.8 : 3, 0, TWO_PI);
+      ctx.fillStyle = isAug ? palette.accent : palette.teal;
+      ctx.fill();
+      if (isAug || isHov) {
+        ctx.strokeStyle = palette.surface;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+
+      if (isAug && !compact) {
+        ctx.font = `600 9.5px ${FONT_MONO}`;
+        ctx.fillStyle = palette.accentText;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`Aug ${pt.year}: ${pt.meanVoluntaryTurnover.toFixed(2)}%`, x, y - 8);
+      }
+
+      // X-axis ticks every 3 months (or 6 on compact)
+      const step = compact ? 5 : 3;
+      if (idx % step === 0 || idx === monthlyTurnover.length - 1) {
+        ctx.font = `500 9px ${FONT_MONO}`;
+        ctx.fillStyle = palette.muted;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(pt.label, x, padT + plotH + 9);
+      }
+    });
+
+    // Near-zero profit correlation insight pill (bottom-left inside plot above zero)
+    if (!compact) {
+      const badgeW = 248;
+      const badgeH = 38;
+      const bx = padL + 12;
+      const by = padT + plotH - badgeH - 12;
+      drawRoundedRect(ctx, bx, by, badgeW, badgeH, 6);
+      ctx.fillStyle = palette.surface;
+      ctx.fill();
+      ctx.strokeStyle = palette.ruleStrong;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.font = `600 9.5px ${FONT_MONO}`;
+      ctx.fillStyle = palette.ink;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(
+        `Turnover vs. Store Profit: r = ${turnoverEbitdaPearsonR.toFixed(4)}`,
+        bx + 10,
+        by + 7,
+      );
+      ctx.font = `400 8.8px ${FONT_SANS}`;
+      ctx.fillStyle = palette.muted;
+      ctx.fillText('Near-zero profit link · target Aug retention', bx + 10, by + 21);
+    }
+
+    if (hoveredIdx !== null) {
+      const pt = monthlyTurnover[hoveredIdx];
+      if (pt) {
+        const hx = mapX(hoveredIdx);
+        const hy = mapY(pt.meanVoluntaryTurnover);
+        const delta = pt.meanVoluntaryTurnover - meanTurnover;
+        if (statusEl) {
+          statusEl.textContent = `${pt.label}: ${pt.meanVoluntaryTurnover.toFixed(2)}% voluntary turnover (${delta >= 0 ? '+' : ''}${delta.toFixed(2)} pts vs 22-mo avg) across ${counts.uniqueStores} stores.`;
+        }
+        drawTooltip(
+          ctx,
+          {
+            x: hx,
+            y: hy,
+            title: `${pt.label}${pt.month === 8 ? ' · August Peak' : ''}`,
+            lines: [
+              `Voluntary turnover: ${pt.meanVoluntaryTurnover.toFixed(2)}%`,
+              `Vs. 22-mo average:  ${delta >= 0 ? '+' : ''}${delta.toFixed(2)} pts`,
+              `Profit correlation: r = ${turnoverEbitdaPearsonR.toFixed(4)}`,
+            ],
+            accentColor: pt.month === 8 ? palette.accent : palette.teal,
+          },
+          w,
+          h,
+        );
+      }
+    }
+  };
+
+  const drawCohortsView = (w: number, h: number): void => {
+    const compact = w < 620;
+    const padL = compact ? 102 : 148;
+    const padR = compact ? 22 : 84;
+    const padT = 44;
+    const padB = 34;
+    const plotW = Math.max(100, w - padL - padR);
+    const plotH = Math.max(100, h - padT - padB);
+    const maxCount = 2000;
+
+    ctx.font = `600 ${compact ? 10 : 11.5}px ${FONT_MONO}`;
+    ctx.fillStyle = palette.ink;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(
+      compact
+        ? 'Employee Cohorts (8,798 records)'
+        : 'Employee Rating & Turnover Cohorts (8,798 Records · 591 Stores)',
+      compact ? 12 : 20,
+      10,
+      w - 24,
+    );
+
+    const paletteByCohort = [palette.slate, palette.ochre, palette.accent, palette.teal];
+    const rowStep = plotH / cohorts.length;
+    const barH = Math.min(34, rowStep * 0.56);
+    let hovIdx: number | null = null;
+
+    // Vertical gridlines
+    for (const v of [0, 500, 1000, 1500, 2000]) {
+      const gx = padL + (v / maxCount) * plotW;
+      ctx.strokeStyle = v === 0 ? palette.ruleStrong : palette.rule;
+      ctx.lineWidth = v === 0 ? 1.2 : 0.8;
+      ctx.beginPath();
+      ctx.moveTo(gx, padT);
+      ctx.lineTo(gx, padT + plotH);
+      ctx.stroke();
+
+      ctx.font = `500 9px ${FONT_MONO}`;
+      ctx.fillStyle = palette.muted;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(v.toLocaleString('en-US'), gx, padT + plotH + 8);
+    }
+
+    cohorts.forEach((c, idx) => {
+      const cy = padT + (idx + 0.5) * rowStep;
+      const by = cy - barH / 2;
+      const bw = Math.max(10, (c.count / maxCount) * plotW);
+      const col = paletteByCohort[idx] ?? palette.teal;
+
+      if (
+        pointer.active &&
+        pointer.x >= padL - 90 &&
+        pointer.x <= padL + plotW + 60 &&
+        pointer.y >= by - 6 &&
+        pointer.y <= by + barH + 6
+      ) {
+        hovIdx = idx;
+      }
+
+      ctx.font = `600 ${compact ? 10 : 11}px ${FONT_SANS}`;
+      ctx.fillStyle = hovIdx === idx ? palette.ink : palette.ink2;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      const displayLabel = c.id === 'best' ? 'Top-Rated Exits' : c.label;
+      ctx.fillText(displayLabel, padL - 12, cy);
+
+      ctx.fillStyle = hovIdx === idx ? col : withAlpha(col, 0.84);
+      drawRoundedRect(ctx, padL, by, bw, barH, 4);
+      ctx.fill();
+
+      ctx.font = `600 10px ${FONT_MONO}`;
+      ctx.fillStyle = palette.ink;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${c.count.toLocaleString('en-US')}`, padL + bw + 8, cy);
+    });
+
+    if (hovIdx !== null) {
+      const c = cohorts[hovIdx];
+      if (c) {
+        const cy = padT + (hovIdx + 0.5) * rowStep;
+        if (statusEl) {
+          statusEl.textContent = `${c.label} (${c.count.toLocaleString('en-US')} employees): ${c.detail}`;
+        }
+        drawTooltip(
+          ctx,
+          {
+            x: padL + (c.count / maxCount) * plotW,
+            y: cy,
+            title: `${c.label} Cohort`,
+            lines: [`Count: ${c.count.toLocaleString('en-US')} associates`, c.detail],
+            accentColor: paletteByCohort[hovIdx] ?? palette.teal,
+          },
+          w,
+          h,
+        );
+      }
+    }
+  };
+
+  const draw = (): void => {
+    const { width: w, height: h } = sizeCanvasToBox(rawCanvas, ctx);
+    if (w < 40 || h < 40) return;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = palette.well;
+    ctx.fillRect(0, 0, w, h);
+    if (view === 'trend') {
+      drawTrendView(w, h);
+    } else {
+      drawCohortsView(w, h);
+    }
+  };
+
+  viewBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = btn.dataset.retailView as 'trend' | 'cohorts' | undefined;
+      if (!next) return;
+      view = next;
+      viewBtns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+      if (statusEl) {
+        statusEl.textContent =
+          next === 'trend'
+            ? 'Hover any month to inspect voluntary turnover spikes (Aug 7.47%) vs. store profit (r = 0.0158).'
+            : 'Hover any cohort bar to inspect employee rating and early-departure patterns (241 top-rated exits vs. 155 retained).';
+      }
+      draw();
+    });
+  });
+
+  rawCanvas.addEventListener('pointermove', (ev) => {
+    const pt = getCanvasPointer(rawCanvas, ev);
+    pointer = { x: pt.x, y: pt.y, active: true };
+    draw();
+  });
+  rawCanvas.addEventListener('pointerleave', () => {
+    pointer.active = false;
+    draw();
+  });
+
+  new ResizeObserver(() => draw()).observe(rawCanvas);
+  canvasRegistry.push({ draw });
+  draw();
+}
+
+// ============================================================================
 // BOOTSTRAP
 // ============================================================================
 
@@ -3790,7 +4183,8 @@ function initHomeAtlas(): void {
   initBikesCanvas(data.bikes);
   initFreightCanvas(data.freight);
   initBabCanvas(data.bab);
-  initKpdCanvas(data.kpd);
+  if (data.retail) initRetailCanvas(data.retail);
+  if (data.kpd) initKpdCanvas(data.kpd);
   initCkanCanvas(data.ckan);
 }
 

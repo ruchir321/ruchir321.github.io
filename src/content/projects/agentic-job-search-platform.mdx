@@ -1,11 +1,11 @@
 ---
-title: 'Agentic Job-Search & Resume Platform'
-summary: 'Self-hosted multi-agent career platform that filtered 9,400+ postings into 860+ target roles, with Telegram review gates and provenance-grounded resume curation.'
-impact: 'Job seekers lose hours sorting fragmented career alerts, and unconstrained AI writing tools often invent credentials or break document layouts. This self-hosted platform monitors 40+ alert senders and 230+ employer boards across 10 hiring systems. It has collected 9,400+ postings and filtered 860+ target roles for owner review. Role-separated agents pause in Telegram for human sign-off on uncertain calls and tie every resume edit to verified career records and exact job-posting passages. Offline evaluations across 2,000+ scrubbed runs catch model regressions early, while sandboxed PDF compilation isolates final document builds.'
-byline: 'Architect & Sole Developer · Self-hosted multi-agent career platform'
-tier: 'flagship'
-featured: true
-order: 2
+title: 'Auditable AI Workflow & Source-Cited Drafting System'
+summary: 'Core engineering build testing automated AI safety controls across 9,400+ job-posting records in Python. Uses human approval checkpoints and source-cited drafting rules to prevent unsupported AI claims.'
+impact: 'Unconstrained AI drafting tools frequently fabricate credentials or break document layouts at scale. This self-hosted Python testbed monitors 40+ alert senders and 230+ employer boards across 10 hiring systems, filtering 9,400+ job postings into 860+ target roles. Targeted human review checkpoints (240-second inline Telegram Q&A and bounded 5-to-10-minute attended browser handoffs) handle uncertain calls while tying every resume edit to verified career records and exact job-posting passages.'
+byline: 'Architect & Sole Developer · Core AI engineering & safety testbed'
+tier: 'lab'
+featured: false
+order: 12
 periodStart: '2026-06'
 periodEnd: 'Present'
 publishedAt: 2026-06-15
@@ -17,24 +17,25 @@ stack:
   - 'SQLite'
   - 'Playwright'
   - 'FastMCP'
-  - 'Langfuse'
-  - 'Prometheus & Grafana'
-  - 'Docker'
+  - 'systemd'
 domains:
   - 'Agentic Systems'
   - 'LLM Evaluations'
   - 'Backend Engineering'
-  - 'Observability'
+  - 'AI Governance'
+lenses:
+  - 'risk'
+  - 'ai'
 metrics:
-  - label: 'Roles Screened'
+  - label: 'Records Screened'
     value: '9,400+ → 860+'
-    context: 'Postings collected across 40+ alert senders and 230+ employer boards, filtered to 860+ target roles'
+    context: 'Job postings collected across 40+ alert senders and 230+ employer boards, filtered to 860+ target roles'
   - label: 'Architecture'
     value: '4-layer DAG'
-    context: '18 Python packages total: 17 runtime DAG packages plus 1 offline evaluation package'
+    context: '18 Python packages total: 17 runtime DAG packages plus 1 offline evaluation package (0 cycles)'
   - label: 'Evaluation Gates'
     value: '2,000+ runs'
-    context: 'Offline scrubbed runs, provenance-bound resume checks, Langfuse traces, and Prometheus/Grafana metrics'
+    context: 'Offline scrubbed runs, source-cited resume checks, local TranscriptLogger, and 5-minute alert-only monitors'
 architectureSummary: 'Strict four-layer Python package DAG running fixed-role LLM agents (relevance judge, resume curator, Q&A drafter) through a shared inference boundary, strict Pydantic v2 owner config, Landlock-sandboxed LaTeX compilation, and read-only MCP access.'
 agentEvalNotes: 'Every item-level resume proposal must cite verified career evidence IDs and exact substrings of the source job description before passing deterministic prose, chronology, and ATS extraction checks.'
 draft: false
@@ -50,9 +51,9 @@ import DiagramZoom from '../../components/interactive/DiagramZoom.astro';
 
 A serious job search means tracking hundreds of employer portals and alert emails while customizing applications without losing factual accuracy. Manual tracking burns hours every week. Generic AI resume tools create a worse problem: unconstrained models invent credentials or produce broken layouts that fail applicant screening.
 
-I built this self-hosted platform to handle job discovery and resume tailoring under strict human control. The intake pipeline monitors 40+ alert senders and 230+ employer boards across 10 hiring systems. It has collected 9,400+ postings and narrowed them to 860+ target roles for owner review. Whenever a role fit or application question is ambiguous, the system pauses in Telegram so a human makes the final call. Every proposed resume edit must cite a verified career record and an exact passage from the job description before entering a draft.
+I built this self-hosted platform to handle job discovery and resume tailoring under strict human control. The intake pipeline monitors 40+ alert senders and 230+ employer boards across 10 hiring systems. It has collected 9,400+ job postings and narrowed them to 860+ target roles for owner review. Whenever a role fit or application question is ambiguous, the system pauses in Telegram so a human makes the final call. Every proposed resume edit must cite a verified career record and an exact passage from the job description before entering a draft.
 
-Single-script prototypes fail once real rate limits, portal changes, and secret boundaries enter the picture. To stay maintainable, the codebase enforces a four-layer dependency graph across 18 Python packages (17 runtime packages plus 1 offline evaluation package) that removed 19 circular dependencies. Automated prose and screening checks, Linux-sandboxed PDF compilation, offline evaluations over 2,000+ scrubbed runs, and telemetry via Langfuse traces plus Prometheus and Grafana metrics keep production behavior observable and repeatable.
+Single-script prototypes fail once real rate limits, portal changes, and secret boundaries enter the picture. To stay maintainable, the codebase enforces a four-layer dependency graph across 18 Python packages (17 runtime packages plus 1 offline evaluation package) that removed 19 circular dependencies. Automated prose and screening checks, Linux-sandboxed PDF compilation, offline evaluations over 2,000+ scrubbed runs, and local telemetry (`TranscriptLogger`, `RuntimeGauges`, and 5-minute `systemd` alert-only monitors) keep production behavior observable and repeatable.
 
 <DiagramZoom
   title="Agentic Job-Search and Resume Platform architecture"
@@ -81,6 +82,6 @@ Generated resumes pass a multi-stage verification pipeline before any file is pu
 
 Operational reliability and trust boundaries sit at the platform layer:
 
-- **Process-isolated credentials:** Model API keys, read-only mail OAuth tokens, and bot credentials stay outside the web container and worker environment behind Unix domain sockets.
-- **Human-in-the-loop escalation:** A local FastAPI review interface and interactive messaging bot handle owner approvals, ambiguous form questions, and bounded attended browser sessions for authentication or anti-bot checks.
-- **Telemetry and read-only MCP:** Prometheus and Grafana track worker throughput, alert relay health, and error rates; Langfuse captures prompt traces for offline evaluation regressions; and a read-only FastMCP stdio server exposes structured query tools for inspection.
+- **Process-isolated credentials:** Model API keys, read-only mail OAuth tokens, and bot credentials stay outside the web process and worker environment behind Unix domain sockets (`SO_PEERCRED`).
+- **Targeted human escalation:** A local FastAPI review interface and interactive messaging bot handle owner approvals, 240-second inline Q&A replies on uncertain fields, and bounded 5-to-10-minute attended browser handoffs for authentication or anti-bot checks.
+- **Local telemetry and read-only MCP:** Local `TranscriptLogger` and `RuntimeGauges` modules paired with 5-minute `systemd` alert-only monitors track worker throughput, alert relay health, and error rates (replacing earlier self-hosted Docker, Langfuse, and Prometheus/Grafana stacks retired in Dec 2026), while a read-only FastMCP stdio server exposes structured query tools for inspection.

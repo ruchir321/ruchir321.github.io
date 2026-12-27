@@ -27,6 +27,7 @@ const projects = defineCollection({
     role: z.string().optional(),
     stack: z.array(z.string()).min(1),
     domains: z.array(z.string()).default([]),
+    lenses: z.array(z.enum(['bi', 'risk', 'forecasting', 'ai'])).default([]),
     metrics: z.array(metricSchema).default([]),
     repoUrl: z.url({ protocol: /^https?$/ }).optional(),
     demoUrl: z.url({ protocol: /^https?$/ }).optional(),

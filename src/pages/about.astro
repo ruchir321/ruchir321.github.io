@@ -44,13 +44,13 @@ const trajectoryStops = [
     shortOrg: 'Accenture',
     role: 'Machine Learning Engineer',
     headlineMetric: '+60%',
-    headlineLabel: 'NLP sensitive-data accuracy · ~$3K/mo AWS saved',
+    headlineLabel: 'Sensitive-data detection recall · ~$3K/mo AWS saved',
     summary:
-      'Shipped production NLP governance models, enterprise data connectors across 10+ cloud sources, and Scrum delivery for Fortune 500 clients.',
+      'Automated enterprise reporting across 10+ cloud data sources and built sensitive-data governance pipelines for Fortune 500 clients.',
     highlights: [
-      'Lifted sensitive-data detection accuracy by 60% by pairing spaCy and BERT NLP models with custom regex and exact-match rules.',
-      'Built automated connectors across AWS Redshift, DynamoDB, Azure CosmosDB, Hadoop, SAS, and Snowflake.',
-      'Reduced monthly AWS compute and storage spend by ~$3,000 and lifted 8-person team velocity by 50% as Scrum master.',
+      'Improved sensitive-data detection recall by 60% by combining spaCy and BERT NLP models with custom pattern rules across enterprise governance pipelines.',
+      'Automated enterprise reporting across 10+ client sources including Snowflake, AWS Redshift, DynamoDB, Azure CosmosDB, Hadoop, and SAS.',
+      'Reduced monthly AWS compute and storage spend by ~$3,000 and lifted 8-person team delivery velocity by 50% as Scrum master.',
     ],
     nx: 0.39,
     ny: 0.38,
@@ -90,15 +90,15 @@ const trajectoryStops = [
     endYear: 2027.0,
     org: 'CIBC & Open Civic Systems',
     shortOrg: 'CIBC · Civic',
-    role: 'Data Scientist · AI & Civic Systems Engineer',
+    role: 'Data Scientist · BI & Applied AI',
     headlineMetric: '14M',
-    headlineLabel: 'CIBC client records · Toronto Open Data Hon. Mention',
+    headlineLabel: 'CIBC client records · Toronto Open Data Hon. Mention (2025)',
     summary:
-      'Modeled retail banking credit portfolios with SHAP at CIBC, then built open-source MCP civic tooling and evaluated multi-agent platforms in Toronto.',
+      'Built SAS/SQL credit modeling datasets and live Tableau dashboards at CIBC, then shipped award-winning open-data AI and forecasting tools in Toronto.',
     highlights: [
-      'Synthesized a 250+ feature training dataset across 14M CIBC client records and 10+ CIW tables with SHAP-explainable classifiers.',
-      'Earned a Toronto Open Data Awards Honorable Mention for Innovation for CKAN MCP Server and pitched live to the City of Toronto Open Data Team.',
-      'Engineered a self-hosted 18-package multi-agent career platform (9,400+ postings screened, 2,000+ scrubbed eval runs) and Toronto civic instruments.',
+      'Built a 250+ variable SAS and SQL dataset across 14M CIBC client records (10+ CIW tables), explainable credit acquisition and retention models, a live Tableau dashboard wired to monthly modeling tables, and SAS-to-Python workflows.',
+      'Earned a Toronto Open Data Awards 2025 Honorable Mention for Innovation for the Toronto Open Data AI Assistant (CKAN MCP) and demonstrated it live to the City of Toronto Open Data Team.',
+      'Built live forecasting, retail turnover BI, transit data-quality audits, and a self-hosted Python AI workflow testbed (9,400+ postings screened, 2,000+ scrubbed eval runs).',
     ],
     nx: 0.87,
     ny: 0.3,
@@ -108,30 +108,30 @@ const trajectoryStops = [
 
 const engineeringCommitments = [
   {
-    index: 'Architecture',
-    title: 'Deterministic package boundaries over ad-hoc glue',
-    body: 'Multi-agent and ML repositories stay maintainable when boundaries are enforced mechanically. Refactoring the Agentic Job-Search Platform into a strict 4-layer DAG across 18 Python packages removed 19 circular dependencies and isolated credentials behind Unix domain sockets.',
+    index: 'Governance',
+    title: 'Auditable Controls',
+    body: 'Automated analytics and AI workflows stay trustworthy when boundaries are enforced mechanically. Separating 18 Python packages into a strict 4-layer DAG eliminated 19 circular dependencies and isolated credentials behind Unix domain sockets.',
     href: '/projects/agentic-job-search-platform/',
-    linkLabel: 'Inspect DAG case study',
+    linkLabel: 'Inspect architecture case study',
   },
   {
-    index: 'Evaluation',
-    title: 'Offline baselines and runtime guards before shipping prompts',
-    body: 'LLM workflows carry the same release bar as conventional backend code: typed schemas, paired baseline comparisons across 2,000+ scrubbed runs, human review queues for uncertain calls, release canaries, and file-locked spend caps.',
+    index: 'Verification',
+    title: 'Tested Before Release',
+    body: 'Models and AI assistants carry the same release bar as financial reporting pipelines: typed schemas, paired baseline checks across 2,000+ scrubbed runs, human review queues for uncertain calls, and file-locked spend caps.',
     href: '/writing/deleting-46-percent-ai-codebase/',
     linkLabel: 'Read reliability field note',
   },
   {
-    index: 'Provenance',
-    title: 'Every figure traced directly to verifiable source records',
-    body: 'Whether joining 14 million CIBC client records for SHAP attribution, wrapping CKAN portals in an SSRF-safe FastMCP server, or auditing 189,335 TTC delay logs, every published chart and claim ties back to inspectable raw inputs.',
+    index: 'Traceability',
+    title: 'Full Data Lineage (Source to Output)',
+    body: 'Whether joining 14 million CIBC client records for Tableau reporting and SHAP attribution, wrapping civic portals behind read-only safeguards, or auditing 189,335 transit delay logs, every published figure ties back to inspectable raw inputs.',
     href: '/projects/ckan-mcp-server/',
-    linkLabel: 'Inspect CKAN MCP server',
+    linkLabel: 'Inspect Open Data AI Assistant',
   },
   {
-    index: 'Operations',
-    title: 'Explainable systems built for human operators',
-    body: 'Model lifts turn into real decisions only when operators can read why a system fired: +60% sensitive-data recall with spaCy + BERT at Accenture, ~$3K/mo AWS architecture savings, and transparent SHAP drivers for banking teams.',
+    index: 'Business Impact',
+    title: 'Built for Business Teams',
+    body: 'Analytics turns into action only when stakeholders can read why a signal fired: +60% sensitive-data detection recall and ~$3K/mo AWS savings at Accenture, plus live Tableau dashboards and explainable credit drivers at CIBC.',
     href: '/resume/',
     linkLabel: 'View industry track record',
   },
@@ -142,7 +142,7 @@ const ecosystemGroups = [
     label: 'Industry & Academic',
     items: [
       'CIBC (Data Scientist · Retail Banking)',
-      'Accenture (ML Engineer · Fortune 500 Governance)',
+      'Accenture (ML Engineer · Fortune 500 Data Governance)',
       'UBC Sauder School of Business (MBAN · 3.8 / 4.0)',
       'University of Mumbai (BTech · 8.45 / 10)',
       'IRJET (Peer-Reviewed Computer Vision Publication)',
@@ -151,9 +151,9 @@ const ecosystemGroups = [
   {
     label: 'Toronto Civic & Transit Open Data',
     items: [
-      'City of Toronto Open Data (Honorable Mention · Innovation)',
+      'City of Toronto Open Data Awards 2025 (Honorable Mention · Innovation)',
       'Toronto Police Service (39,969 bicycle theft records)',
-      'TTC (189,335 hourly delay records · Civic Heartbeat)',
+      'TTC (189,335 hourly delay records · Transit Delay Audit)',
       'Bike Share Toronto & Toronto Parking Authority',
     ],
   },
@@ -225,8 +225,8 @@ const aboutJsonLd = [
           id="about-heading"
           class="font-display text-4xl leading-[1.06] font-medium tracking-[-0.024em] text-ink-primary sm:text-[3.1rem]"
         >
-          Production ML, evaluated agents, and{' '}
-          <em class="italic text-accent-primary">civic data.</em>
+          Turning complex data into decisions teams can{' '}
+          <em class="italic text-accent-primary">audit.</em>
         </h1>
 
         <p class="max-w-[44rem] text-[0.98rem] leading-[1.72] text-ink-secondary sm:text-[1.03rem]">
@@ -234,10 +234,9 @@ const aboutJsonLd = [
         </p>
 
         <p class="max-w-[44rem] text-sm leading-[1.68] text-ink-muted">
-          From production NLP governance pipelines at Accenture in Bengaluru and a Master of
-          Business Analytics at UBC Sauder in Vancouver, to retail banking models at CIBC and
-          open-source civic data tooling in Toronto, I focus on systems that stay inspectable under
-          real production load.
+          Across CIBC in Toronto, Accenture in Bengaluru, and UBC Sauder in Vancouver, I bridge
+          business teams and raw data. Every dashboard, forecast, and AI tool I ship is built for
+          clear human decisions and full audit trails.
         </p>
       </div>
 
@@ -253,7 +252,7 @@ const aboutJsonLd = [
             href="/assets/pdf/Resume_Ruchir_Attri.pdf"
             variant="secondary"
             size="md"
-            download="Resume_Ruchir_Attri.pdf"
+            target="_blank"
           >
             Resume PDF
           </Button>

@@ -1,9 +1,9 @@
 ---
-title: 'SEC 10-K Industry Text Analytics'
-summary: 'Analyzes 2020 SEC 10-K business disclosures for Miscellaneous Retail (SIC 59, filtered from 68 two-digit industry groups) alongside company financial ratios. Pairs TF-IDF term analysis with Word2Vec embeddings to extract recurring operating themes across annual filings.'
+title: 'Retail Annual Filing & Crisis Risk Analytics'
+summary: 'Pairs 27 years of retail financial history across 387 public firms with text analysis of 2020 annual filings. Benchmarks worst-hit 2008 retail stock drops (-94% to -98%) alongside core merchandise and customer disclosures for sector watchlist screening.'
 tier: 'lab'
 featured: false
-order: 8
+order: 10
 periodStart: '2024-01'
 periodEnd: '2024-01'
 publishedAt: 2024-01-12
@@ -17,6 +17,9 @@ stack:
 domains:
   - 'NLP'
   - 'Financial Text Analysis'
+lenses:
+  - 'risk'
+  - 'ai'
 metrics:
   - label: 'Industry Filter'
     value: '68 SIC groups'
@@ -33,9 +36,11 @@ draft: false
 
 import AnalyticsLabChart from '../../components/interactive/AnalyticsLabChart.astro';
 
-## Scope
+## Scope and 2008 crisis benchmark
 
-This BAIT-508 team notebook (`code/BAIT_508_Group_10.ipynb`) filters 68 two-digit Standard Industrial Classification (SIC) groups down to Miscellaneous Retail (SIC 59) for 2020 Item 1 disclosure analysis alongside firm-level financial ratios.
+This BAIT-508 team notebook (`code/BAIT_508_Group_10.ipynb`) filters 68 two-digit Standard Industrial Classification (SIC) groups down to Miscellaneous Retail (SIC 59), pairing a 27-year financial panel (`1994–2020`, `387` unique public firms) with text analysis of `7` overlapping 2020 SEC 10-K Item 1 business disclosures.
+
+Across the historical financial panel, the sharpest 2008 retail equity drawdowns reached `-94.07%` to `-98.04%` (`Finlay Enterprises -98.04%`, `Borders Group -96.24%`, `Xponential -95.12%`, `iMedia Brands -94.75%`, `Sport Chalet -94.07%`), establishing a tail-risk stress benchmark alongside the 2020 operating theme vectors (`merchandise`, `marijuana`, and `customer`).
 
 <AnalyticsLabChart variant="sec10k" />
 
