@@ -757,10 +757,55 @@ async function runInteractiveChecks(browser, baseUrl) {
     if (strPressed !== 'true') {
       failures.push('interactive/home-atlas: Card 07 STR scenario toggle failed');
     }
+    const strSummary = (await page.locator('[data-ckan-summary]').textContent()) ?? '';
+    if (!strSummary.includes('-63%')) {
+      failures.push(`interactive/home-atlas: Card 07 STR summary did not update ("${strSummary}")`);
+    }
     await page.locator('[data-ckan-scenario="rentsafe"]').click();
 
-    // Jump back to Card 01 and test Pause / Play toggle
+    // Verify centered Card 07 geometry on desktop (scroll-snap wrapper prevents 3D transform drift)
+    await page.waitForTimeout(700);
+    const deskCard7Center = await page.evaluate(() => {
+      const track = document.querySelector('[data-atlas-track]');
+      const card = document.querySelectorAll('[data-atlas-card]')[6];
+      if (!track || !card) return { ok: false };
+      const tr = track.getBoundingClientRect();
+      const cr = card.getBoundingClientRect();
+      const leftGap = Math.round(cr.left - tr.left);
+      const rightGap = Math.round(tr.right - cr.right);
+      return {
+        ok: Math.abs(leftGap - rightGap) <= 4 && cr.left >= tr.left - 1 && cr.right <= tr.right + 1,
+        leftGap,
+        rightGap,
+      };
+    });
+    if (!deskCard7Center.ok) {
+      failures.push(
+        `interactive/home-atlas-center(desktop): Card 07 off-center (${JSON.stringify(deskCard7Center)})`,
+      );
+    }
+
+    // Jump back to Card 01, verify slider ArrowRight/ArrowLeft keyboard navigation, and test Pause / Play toggle
     await page.locator('.atlas-plate-ticks [data-atlas-jump="0"]').click();
+    await page.waitForFunction(
+      () =>
+        document.querySelector('[data-atlas-active-title]')?.textContent?.trim() ===
+        'Toronto Weekly Civic Pulse',
+      null,
+      { timeout: 5000 },
+    );
+
+    const sliderEl = page.locator('#atlas-carousel-slider');
+    await sliderEl.focus();
+    await page.keyboard.press('ArrowRight');
+    await page.waitForFunction(
+      () =>
+        document.querySelector('[data-atlas-active-title]')?.textContent?.trim() ===
+        'Toronto Civic Heartbeat',
+      null,
+      { timeout: 5000 },
+    );
+    await page.keyboard.press('ArrowLeft');
     await page.waitForFunction(
       () =>
         document.querySelector('[data-atlas-active-title]')?.textContent?.trim() ===
@@ -1350,7 +1395,34 @@ async function runMobileInteractiveChecks(browser, baseUrl) {
     const mobileSummary = page.locator('[data-mobile-nav] > summary');
     await mobileSummary.waitFor({ state: 'visible', timeout: 5000 });
 
-    // 1. Mobile nav Escape closes drawer and returns focus to <summary>
+    // 1. Mobile carousel centering check on Card 02 & Card 06 (zero right-edge clipping)
+    for (const cardIdx of [1, 5]) {
+      await page.locator(`.atlas-plate-ticks [data-atlas-jump="${cardIdx}"]`).click();
+      await page.waitForTimeout(800);
+      const mobCenter = await page.evaluate((idx) => {
+        const track = document.querySelector('[data-atlas-track]');
+        const card = document.querySelectorAll('[data-atlas-card]')[idx];
+        if (!track || !card) return { ok: false, idx };
+        const tr = track.getBoundingClientRect();
+        const cr = card.getBoundingClientRect();
+        const leftGap = Math.round(cr.left - tr.left);
+        const rightGap = Math.round(tr.right - cr.right);
+        return {
+          idx,
+          ok:
+            Math.abs(leftGap - rightGap) <= 4 && cr.left >= tr.left - 1 && cr.right <= tr.right + 1,
+          leftGap,
+          rightGap,
+        };
+      }, cardIdx);
+      if (!mobCenter.ok) {
+        failures.push(`mobile/home-atlas-center: card off-center (${JSON.stringify(mobCenter)})`);
+      }
+    }
+    await page.locator('.atlas-plate-ticks [data-atlas-jump="0"]').click();
+    await page.waitForTimeout(500);
+
+    // 2. Mobile nav Escape closes drawer and returns focus to <summary>
     await mobileSummary.click();
     const firstMobileLink = page.locator('[data-mobile-nav] nav a').first();
     await firstMobileLink.waitFor({ state: 'visible', timeout: 5000 });

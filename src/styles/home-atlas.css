@@ -226,7 +226,6 @@
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
   padding: 6px max(12px, calc(50% - var(--atlas-card-w) / 2)) 20px;
-  scroll-padding-inline: max(12px, calc(50% - var(--atlas-card-w) / 2));
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
   cursor: grab;
@@ -251,13 +250,19 @@
   border-radius: var(--atlas-radius-pill);
 }
 
-.atlas-card {
+/* Untransformed scroll-snap wrapper so scroll-snap-align: center never fights 3D card transforms */
+.atlas-slide {
   flex: 0 0 var(--atlas-card-w);
   width: var(--atlas-card-w);
   max-width: calc(100vw - 24px);
   min-width: 0;
   scroll-snap-align: center;
   scroll-snap-stop: normal;
+}
+
+.atlas-card {
+  width: 100%;
+  min-width: 0;
   background-color: var(--bg-card);
   border: 1px solid var(--border-hairline);
   border-radius: var(--atlas-radius-card);

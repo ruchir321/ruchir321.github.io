@@ -385,6 +385,7 @@ function initThemeRepaintObserver(): void {
 function initCarousel(): void {
   const track = document.querySelector<HTMLElement>('[data-atlas-track]');
   const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-atlas-card]'));
+  const slides = cards.map((card) => card.closest<HTMLElement>('[data-atlas-slide]') ?? card);
   const slider = document.getElementById('atlas-carousel-slider') as HTMLInputElement | null;
   const tickBtns = Array.from(
     document.querySelectorAll<HTMLButtonElement>('.atlas-plate-ticks [data-atlas-jump]'),
@@ -406,9 +407,9 @@ function initCarousel(): void {
   const getMaxScroll = (): number => Math.max(1, track.scrollWidth - track.clientWidth);
 
   const getCardCenterScroll = (index: number): number => {
-    const card = cards[index];
-    if (!card) return 0;
-    const centered = card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2;
+    const slide = slides[index];
+    if (!slide) return 0;
+    const centered = slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2;
     return clamp(centered, 0, getMaxScroll());
   };
 
@@ -416,10 +417,10 @@ function initCarousel(): void {
     const viewCenter = scrollPos + track.clientWidth * 0.5;
     let bestIdx = 0;
     let bestDist = Number.POSITIVE_INFINITY;
-    for (let i = 0; i < cards.length; i += 1) {
-      const c = cards[i];
-      if (!c) continue;
-      const center = c.offsetLeft + c.offsetWidth * 0.5;
+    for (let i = 0; i < slides.length; i += 1) {
+      const s = slides[i];
+      if (!s) continue;
+      const center = s.offsetLeft + s.offsetWidth * 0.5;
       const dist = Math.abs(center - viewCenter);
       if (dist < bestDist) {
         bestDist = dist;
@@ -449,6 +450,14 @@ function initCarousel(): void {
     if (card && titleEl && metaEl) {
       titleEl.textContent = card.dataset.title ?? '';
       metaEl.textContent = card.dataset.meta ?? '';
+    }
+    if (slider && card) {
+      const num = String(clamped + 1).padStart(2, '0');
+      const total = String(cards.length).padStart(2, '0');
+      slider.setAttribute(
+        'aria-valuetext',
+        `Plate ${num} of ${total}: ${card.dataset.title ?? ''}`,
+      );
     }
   };
 
@@ -530,6 +539,21 @@ function initCarousel(): void {
 
     slider.addEventListener('pointerup', endSliderScrub);
     slider.addEventListener('pointercancel', endSliderScrub);
+    slider.addEventListener('keydown', (ev) => {
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowUp') {
+        ev.preventDefault();
+        scrollToCard(activeIndex + 1);
+      } else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowDown') {
+        ev.preventDefault();
+        scrollToCard(activeIndex - 1);
+      } else if (ev.key === 'Home') {
+        ev.preventDefault();
+        scrollToCard(0);
+      } else if (ev.key === 'End') {
+        ev.preventDefault();
+        scrollToCard(cards.length - 1);
+      }
+    });
     slider.addEventListener('change', () => {
       if (isScrubbing) {
         endSliderScrub();
@@ -1628,8 +1652,8 @@ function initBikesCanvas(bikes: AtlasPayload['bikes']): void {
         string,
         { label: string; dx: number; dy: number; align: CanvasTextAlign }
       > = {
-        '24': { label: 'W24 Scarborough (0 racks)', dx: 6, dy: -36, align: 'left' },
-        '02': { label: 'W02 Etobicoke Ctr', dx: 12, dy: -46, align: 'left' },
+        '24': { label: 'W24 Scarborough (0 racks)', dx: 6, dy: -74, align: 'left' },
+        '02': { label: 'W02 Etobicoke Ctr', dx: 18, dy: -32, align: 'left' },
         '13': { label: 'W13 Toronto Centre', dx: -30, dy: -16, align: 'right' },
         '10': { label: 'W10 Spadina', dx: -26, dy: 24, align: 'right' },
       };
@@ -2594,20 +2618,25 @@ function initBabCanvas(bab: AtlasPayload['bab']): void {
       ctx.lineWidth = isHov ? 2.6 : 2.1;
       ctx.stroke();
 
-      // Place P4 label cleanly above-left with a subtle backdrop so it clears both SML lines
+      // Place P4 cleanly to the left of its dot in the open gap between Empirical and CAPM SML lines
       const isP4 = p.shortLabel === 'P4';
       ctx.font = `600 10px ${FONT_MONO}`;
-      ctx.fillStyle = p.isBab ? palette.accentText : palette.ink;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'bottom';
-      const ly = isP4 ? py - rad - 10 : py - rad - 5;
       if (isP4) {
+        const lx = px - rad - 7;
+        const ly = py + 2;
         const tw = ctx.measureText(p.shortLabel).width;
         ctx.fillStyle = withAlpha(palette.well, 0.9);
-        ctx.fillRect(px - tw * 0.5 - 3, ly - 11, tw + 6, 12);
+        ctx.fillRect(lx - tw - 3, ly - 7, tw + 6, 14);
         ctx.fillStyle = palette.ink;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.shortLabel, lx, ly);
+      } else {
+        ctx.fillStyle = p.isBab ? palette.accentText : palette.ink;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(p.shortLabel, px, py - rad - 5);
       }
-      ctx.fillText(p.shortLabel, px, ly);
     });
 
     if (!compact && oosW > 140) {
@@ -3152,6 +3181,7 @@ function initCkanCanvas(ckan: AtlasPayload['ckan']): void {
   const scenBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-ckan-scenario]'));
   const playBtn = document.querySelector<HTMLButtonElement>('[data-ckan-play]');
   const statusEl = document.querySelector<HTMLElement>('[data-ckan-status]');
+  const summaryEl = document.querySelector<HTMLElement>('[data-ckan-summary]');
 
   let scenarioId: CkanScenarioId = 'rentsafe';
   let paused = prefersReducedMedia.matches;
@@ -3361,6 +3391,9 @@ function initCkanCanvas(ckan: AtlasPayload['ckan']): void {
     ctx.stroke();
 
     const savePct = Math.round((1 - sc.compactPayloadChars / sc.rawPayloadChars) * 100);
+    if (summaryEl) {
+      summaryEl.textContent = `-${savePct}% compaction · 9,400+ → 860+ roles`;
+    }
     ctx.font = `600 ${compact ? 10 : 11}px ${FONT_MONO}`;
     ctx.fillStyle = palette.ink;
     ctx.textAlign = 'left';
@@ -3413,6 +3446,26 @@ function initCkanCanvas(ckan: AtlasPayload['ckan']): void {
           : 'Structured filters avoid 0-row q traps',
         padX + 14,
         row2Y + barH + 10,
+        barMaxW,
+      );
+    } else {
+      const savedChars = sc.rawPayloadChars - sc.compactPayloadChars;
+      const metaY = Math.min(botTop + botH - 22, row2Y + barH + 18);
+      ctx.strokeStyle = palette.rule;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padX + 14, metaY - 9);
+      ctx.lineTo(padX + panelW - 14, metaY - 9);
+      ctx.stroke();
+
+      ctx.font = `500 9.5px ${FONT_MONO}`;
+      ctx.fillStyle = palette.muted;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(
+        `Saved ${savedChars.toLocaleString('en-US')} chars · ${sc.rawPackageExtraFieldCount} noisy CKAN keys stripped · readOnlyHint=true`,
+        padX + 14,
+        metaY,
         barMaxW,
       );
     }

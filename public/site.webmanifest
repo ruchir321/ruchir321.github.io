@@ -4,8 +4,8 @@
   "description": "Portfolio of Ruchir Attri, a Toronto-based AI, machine learning, and data systems engineer.",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#090A0E",
-  "theme_color": "#090A0E",
+  "background_color": "#F4F3EE",
+  "theme_color": "#F4F3EE",
   "icons": [
     {
       "src": "/favicon.svg",

@@ -22,25 +22,25 @@ export function readEditorialPalette(): EditorialPalette {
   const styles = getComputedStyle(document.documentElement);
   const read = (name: string, fallback: string): string =>
     styles.getPropertyValue(name).trim() || fallback;
-  const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
 
   return {
-    bgCanvas: read('--bg-canvas', isDark ? '#090a0e' : '#f6f7fb'),
-    bgSurface: read('--bg-surface', isDark ? '#12141b' : '#eceff6'),
-    bgElevated: read('--bg-elevated', isDark ? '#1a1d27' : '#ffffff'),
-    inkPrimary: read('--ink-primary', isDark ? '#f4f6fa' : '#0b0d14'),
-    inkSecondary: read('--ink-secondary', isDark ? '#b8c0d0' : '#3b4254'),
-    inkMuted: read('--ink-muted', isDark ? '#8892a6' : '#596277'),
-    ruleHairline: read('--rule-hairline', isDark ? '#232735' : '#dce1ee'),
-    ruleStrong: read('--rule-strong', isDark ? '#e4e8f2' : '#0b0d14'),
-    accentPrimary: read('--accent-primary', isDark ? '#6e9bff' : '#1d4ed8'),
-    accentDeep: read('--accent-deep', isDark ? '#93b5ff' : '#1e3a8a'),
-    accentSoft: read('--accent-soft', isDark ? '#141e36' : '#e3ebfe'),
-    vizFocal: read('--viz-focal', isDark ? '#6e9bff' : '#1d4ed8'),
-    vizSeries2: read('--viz-series-2', isDark ? '#38bdf8' : '#0369a1'),
-    vizSeries3: read('--viz-series-3', isDark ? '#4ade80' : '#166534'),
-    vizSeries4: read('--viz-series-4', isDark ? '#94a3b8' : '#596277'),
-    vizGrid: read('--viz-grid', isDark ? '#232735' : '#dce1ee'),
+    bgCanvas: read('--bg-canvas', isDark ? 'rgb(13, 14, 16)' : 'rgb(244, 243, 238)'),
+    bgSurface: read('--bg-surface', isDark ? 'rgb(16, 17, 21)' : 'rgb(236, 234, 226)'),
+    bgElevated: read('--bg-elevated', isDark ? 'rgb(21, 22, 26)' : 'rgb(255, 255, 255)'),
+    inkPrimary: read('--ink-primary', isDark ? 'rgb(244, 243, 238)' : 'rgb(17, 17, 17)'),
+    inkSecondary: read('--ink-secondary', isDark ? 'rgb(201, 200, 192)' : 'rgb(59, 58, 54)'),
+    inkMuted: read('--ink-muted', isDark ? 'rgb(154, 152, 144)' : 'rgb(89, 87, 81)'),
+    ruleHairline: read('--rule-hairline', isDark ? 'rgb(38, 40, 48)' : 'rgb(218, 215, 206)'),
+    ruleStrong: read('--rule-strong', isDark ? 'rgb(228, 227, 220)' : 'rgb(17, 17, 17)'),
+    accentPrimary: read('--accent-primary', isDark ? 'rgb(245, 138, 103)' : 'rgb(169, 52, 18)'),
+    accentDeep: read('--accent-deep', isDark ? 'rgb(248, 164, 135)' : 'rgb(133, 39, 11)'),
+    accentSoft: read('--accent-soft', isDark ? 'rgb(43, 26, 21)' : 'rgb(247, 230, 223)'),
+    vizFocal: read('--viz-focal', isDark ? 'rgb(240, 113, 72)' : 'rgb(169, 52, 18)'),
+    vizSeries2: read('--viz-series-2', isDark ? 'rgb(45, 212, 191)' : 'rgb(15, 118, 110)'),
+    vizSeries3: read('--viz-series-3', isDark ? 'rgb(245, 158, 11)' : 'rgb(154, 85, 7)'),
+    vizSeries4: read('--viz-series-4', isDark ? 'rgb(148, 163, 184)' : 'rgb(51, 65, 85)'),
+    vizGrid: read('--viz-grid', isDark ? 'rgb(38, 40, 48)' : 'rgb(218, 215, 206)'),
     isDark,
   };
 }
