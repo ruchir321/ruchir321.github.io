@@ -304,6 +304,22 @@ class SharedDepthRenderer {
     }
   }
 
+  public forceDeactivate(): void {
+    this.stopLoop();
+    this.attachToken += 1;
+    this.targetX = 0;
+    this.targetY = 0;
+    this.curX = 0;
+    this.curY = 0;
+    this.hoverTarget = 0;
+    this.hoverCur = 0;
+    if (this.activeHost) {
+      this.activeHost.dataset.active = 'false';
+    }
+    this.activeHost = null;
+    this.activePair = null;
+  }
+
   public detach(host: HTMLElement): void {
     if (this.activeHost !== host) return;
     this.targetX = 0;
@@ -360,19 +376,34 @@ class SharedDepthRenderer {
 }
 
 let sharedRenderer: SharedDepthRenderer | null = null;
+let globalGuardsBound = false;
 
 export function initDepthGalleryPlates(): void {
-  const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (reducedMotionMq.matches) return;
   if (window.matchMedia('(pointer: coarse)').matches) return;
 
   const plates = Array.from(document.querySelectorAll<HTMLElement>('[data-depth-plate]'));
   if (plates.length === 0) return;
 
+  const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+
   if (!sharedRenderer) {
     sharedRenderer = new SharedDepthRenderer();
   }
   const renderer = sharedRenderer;
+
+  if (!globalGuardsBound) {
+    globalGuardsBound = true;
+    reducedMotionMq.addEventListener('change', (event) => {
+      if (event.matches) {
+        renderer.forceDeactivate();
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        renderer.forceDeactivate();
+      }
+    });
+  }
 
   for (const plate of plates) {
     if (plate.dataset.depthBound === 'true') continue;

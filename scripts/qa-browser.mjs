@@ -767,6 +767,56 @@ async function runInteractiveChecks(browser, baseUrl) {
       );
     }
 
+    // Verify stable sr-only role exposure, offscreen caret pause, and WebGL context restore
+    const roleA11yAndRecovery = await page.evaluate(() => {
+      const line = document.querySelector('.hero-role-line');
+      const srOnly = line?.querySelector('.sr-only')?.textContent?.trim() ?? '';
+      const activeHidden =
+        document.querySelector('[data-kinetic-role]')?.getAttribute('aria-hidden') ?? '';
+      const canvas = document.querySelector('[data-pulse-canvas]');
+      canvas?.dispatchEvent(new window.Event('webglcontextlost', { cancelable: true }));
+      const lostPhase =
+        document.querySelector('[data-kinetic-role]')?.getAttribute('data-phase') ?? '';
+      canvas?.dispatchEvent(new window.Event('webglcontextrestored'));
+      const restoredPhase =
+        document.querySelector('[data-kinetic-role]')?.getAttribute('data-phase') ?? '';
+      return { srOnly, activeHidden, lostPhase, restoredPhase };
+    });
+    if (
+      !verifiedTitles.has(roleA11yAndRecovery.srOnly) ||
+      roleA11yAndRecovery.activeHidden !== 'true' ||
+      roleA11yAndRecovery.lostPhase !== 'paused' ||
+      roleA11yAndRecovery.restoredPhase !== 'hold'
+    ) {
+      failures.push(
+        `interactive/toronto-pulse-hero: invalid sr-only or WebGL context recovery (${JSON.stringify(roleA11yAndRecovery)})`,
+      );
+    }
+
+    await page.evaluate(() => window.scrollTo(0, 2200));
+    await page.waitForFunction(
+      () => document.querySelector('[data-kinetic-role]')?.getAttribute('data-phase') === 'paused',
+      null,
+      { timeout: 5000 },
+    );
+    const offscreenCaretAnims = await page.evaluate(() => {
+      const textEl = document.querySelector('[data-kinetic-role-text]');
+      if (!textEl) return -1;
+      return textEl.getAnimations({ subtree: true }).filter((a) => a.playState === 'running')
+        .length;
+    });
+    if (offscreenCaretAnims !== 0) {
+      failures.push(
+        `interactive/toronto-pulse-hero: expected 0 running caret animations offscreen, got ${offscreenCaretAnims}`,
+      );
+    }
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForFunction(
+      () => document.querySelector('[data-kinetic-role]')?.getAttribute('data-phase') === 'hold',
+      null,
+      { timeout: 5000 },
+    );
+
     // 1c. Bespoke Lusion-style 2.5D Depth Gallery Plates (.webp + *_depth.webp) eager load (no scroll required) + HTTP 206 Range checks
     const eagerLoadedBeforeScroll = await page.evaluate(() => {
       const imgs = Array.from(document.querySelectorAll('[data-depth-plate] img'));
@@ -942,8 +992,25 @@ async function runInteractiveChecks(browser, baseUrl) {
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden', timeout: 5000 });
 
-    // 2b. Projects category filtering (All -> Featured -> All) and title-over-metric hierarchy
+    // 2b. Projects eager plate load + category filtering (All -> Featured -> All) and title-over-metric hierarchy
     await page.goto(`${baseUrl}/projects/`, { waitUntil: 'networkidle' });
+    const projectsEagerPlates = await page.evaluate(() => {
+      const imgs = Array.from(document.querySelectorAll('[data-depth-plate] img'));
+      return {
+        total: imgs.length,
+        eagerAttrCount: imgs.filter((i) => i.getAttribute('loading') === 'eager').length,
+        loadedCount: imgs.filter((i) => i.complete && i.naturalWidth >= 800).length,
+      };
+    });
+    if (
+      projectsEagerPlates.total < 6 ||
+      projectsEagerPlates.eagerAttrCount < 6 ||
+      projectsEagerPlates.loadedCount < 6
+    ) {
+      failures.push(
+        `interactive/projects-plates: expected all 6 flagship plates eagerly loaded before scroll (${JSON.stringify(projectsEagerPlates)})`,
+      );
+    }
     const allCardCount = await page.locator('[data-project-card]:not(.hidden)').count();
     await page.locator('[data-filter-btn="featured"]').click();
     const featuredCardCount = await page.locator('[data-project-card]:not(.hidden)').count();
@@ -1408,6 +1475,28 @@ async function runReducedMotionChecks(browser, baseUrl) {
         `reduced-motion/depth-plate: expected data-active="false" under reduced motion, got "${plateActive}"`,
       );
     }
+
+    // Dynamic prefers-reduced-motion toggle: disabling reduced motion enables depth parallax, re-enabling deactivates it
+    await page.mouse.move(10, 10);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await firstPlate.hover();
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelector('[data-depth-plate] [data-depth-canvas-host]')
+          ?.getAttribute('data-active') === 'true',
+      null,
+      { timeout: 5000 },
+    );
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelector('[data-depth-plate] [data-depth-canvas-host]')
+          ?.getAttribute('data-active') === 'false',
+      null,
+      { timeout: 5000 },
+    );
 
     for (const issue of runtimeIssues) {
       failures.push(`reduced-motion: ${issue}`);

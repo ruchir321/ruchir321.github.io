@@ -99,14 +99,14 @@ const githubUrl =
       <h1 class="studio-hero-name uppercase">{SITE.name}</h1>
 
       <p class="hero-role-line mt-4 font-display text-xl leading-snug font-medium tracking-[-0.01em] text-ink-primary sm:text-2xl lg:text-[1.75rem]">
+        <span class="sr-only">{HOME_HERO.role}</span>
         {HOME_HERO.roles.map((roleTitle) => (
           <span class="hero-role-sizer" aria-hidden="true">
             {roleTitle}
           </span>
         ))}
-        <span class="hero-role-active" data-kinetic-role="" data-phase="hold">
+        <span class="hero-role-active" data-kinetic-role="" data-phase="hold" aria-hidden="true">
           <span data-kinetic-role-text="">{HOME_HERO.role}</span>
-          <span class="hero-role-caret" aria-hidden="true"></span>
         </span>
       </p>
 

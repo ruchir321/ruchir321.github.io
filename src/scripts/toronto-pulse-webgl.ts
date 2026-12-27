@@ -411,54 +411,91 @@ export function initTorontoPulseHero(root: HTMLElement, payload: TorontoPulsePay
 
   let renderFrame: (dt: number, forceUpload?: boolean) => void;
   let resizeCanvas: () => void;
+  let restoreGlResources: (() => boolean) | null = null;
 
   if (gl) {
-    const program = createProgram(gl, SURFACE_VS, SURFACE_FS);
-    if (!program) {
+    interface GlResources {
+      program: WebGLProgram;
+      vao: WebGLVertexArrayObject | null;
+      elevBuf: WebGLBuffer | null;
+      triBuf: WebGLBuffer | null;
+      wireBuf: WebGLBuffer | null;
+      nodeBuf: WebGLBuffer | null;
+      uMvp: WebGLUniformLocation | null;
+      uTime: WebGLUniformLocation | null;
+      uPointer: WebGLUniformLocation | null;
+      uPulseOrigin: WebGLUniformLocation | null;
+      uPulseAge: WebGLUniformLocation | null;
+      uLowColor: WebGLUniformLocation | null;
+      uHighColor: WebGLUniformLocation | null;
+      uPeakColor: WebGLUniformLocation | null;
+      uAlpha: WebGLUniformLocation | null;
+      uMode: WebGLUniformLocation | null;
+    }
+
+    let resources: GlResources | null = null;
+
+    const initGlResources = (): boolean => {
+      if (gl.isContextLost()) return false;
+      const program = createProgram(gl, SURFACE_VS, SURFACE_FS);
+      if (!program) return false;
+
+      const vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+
+      const gridBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, gridBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, gridCoords, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+      const elevBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, elevBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, currentElev, gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(1);
+      gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 0, 0);
+
+      const triBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, triBuf);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(triIndices), gl.STATIC_DRAW);
+
+      const wireBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, wireBuf);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(wireIndices), gl.STATIC_DRAW);
+
+      const nodeBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, nodeBuf);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(nodeIndices), gl.STATIC_DRAW);
+
+      gl.bindVertexArray(null);
+
+      resources = {
+        program,
+        vao,
+        elevBuf,
+        triBuf,
+        wireBuf,
+        nodeBuf,
+        uMvp: gl.getUniformLocation(program, 'uMvp'),
+        uTime: gl.getUniformLocation(program, 'uTime'),
+        uPointer: gl.getUniformLocation(program, 'uPointer'),
+        uPulseOrigin: gl.getUniformLocation(program, 'uPulseOrigin'),
+        uPulseAge: gl.getUniformLocation(program, 'uPulseAge'),
+        uLowColor: gl.getUniformLocation(program, 'uLowColor'),
+        uHighColor: gl.getUniformLocation(program, 'uHighColor'),
+        uPeakColor: gl.getUniformLocation(program, 'uPeakColor'),
+        uAlpha: gl.getUniformLocation(program, 'uAlpha'),
+        uMode: gl.getUniformLocation(program, 'uMode'),
+      };
+      return true;
+    };
+
+    if (!initGlResources()) {
       root.dataset.pulseRenderer = 'error';
       return;
     }
     root.dataset.pulseRenderer = 'webgl2';
-
-    const vao = gl.createVertexArray();
-    gl.bindVertexArray(vao);
-
-    const gridBuf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, gridBuf);
-    gl.bufferData(gl.ARRAY_BUFFER, gridCoords, gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-
-    const elevBuf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, elevBuf);
-    gl.bufferData(gl.ARRAY_BUFFER, currentElev, gl.DYNAMIC_DRAW);
-    gl.enableVertexAttribArray(1);
-    gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 0, 0);
-
-    const triBuf = gl.createBuffer();
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, triBuf);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(triIndices), gl.STATIC_DRAW);
-
-    const wireBuf = gl.createBuffer();
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, wireBuf);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(wireIndices), gl.STATIC_DRAW);
-
-    const nodeBuf = gl.createBuffer();
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, nodeBuf);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(nodeIndices), gl.STATIC_DRAW);
-
-    gl.bindVertexArray(null);
-
-    const uMvp = gl.getUniformLocation(program, 'uMvp');
-    const uTime = gl.getUniformLocation(program, 'uTime');
-    const uPointer = gl.getUniformLocation(program, 'uPointer');
-    const uPulseOrigin = gl.getUniformLocation(program, 'uPulseOrigin');
-    const uPulseAge = gl.getUniformLocation(program, 'uPulseAge');
-    const uLowColor = gl.getUniformLocation(program, 'uLowColor');
-    const uHighColor = gl.getUniformLocation(program, 'uHighColor');
-    const uPeakColor = gl.getUniformLocation(program, 'uPeakColor');
-    const uAlpha = gl.getUniformLocation(program, 'uAlpha');
-    const uMode = gl.getUniformLocation(program, 'uMode');
+    restoreGlResources = initGlResources;
 
     resizeCanvas = () => {
       if (contextLost || gl.isContextLost()) return;
@@ -474,7 +511,7 @@ export function initTorontoPulseHero(root: HTMLElement, payload: TorontoPulsePay
     };
 
     renderFrame = (dt: number, forceUpload = false) => {
-      if (contextLost || gl.isContextLost()) return;
+      if (contextLost || gl.isContextLost() || !resources) return;
       const pal = readPalette();
       if (dt > 0) {
         pointerX += (pointerTargetX - pointerX) * Math.min(1, dt * 5.0);
@@ -494,7 +531,7 @@ export function initTorontoPulseHero(root: HTMLElement, payload: TorontoPulsePay
         }
       }
       if (dirtyElev) {
-        gl.bindBuffer(gl.ARRAY_BUFFER, elevBuf);
+        gl.bindBuffer(gl.ARRAY_BUFFER, resources.elevBuf);
         gl.bufferSubData(gl.ARRAY_BUFFER, 0, currentElev);
       }
 
@@ -516,35 +553,35 @@ export function initTorontoPulseHero(root: HTMLElement, payload: TorontoPulsePay
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.disable(gl.DEPTH_TEST);
 
-      gl.useProgram(program);
-      gl.bindVertexArray(vao);
-      gl.uniformMatrix4fv(uMvp, false, mvp);
-      gl.uniform1f(uTime, elapsed);
-      gl.uniform2f(uPointer, pointerX, pointerY);
-      gl.uniform2f(uPulseOrigin, pulseOriginX, pulseOriginY);
-      gl.uniform1f(uPulseAge, pulseAge);
-      gl.uniform3fv(uLowColor, pal.surfaceLow);
-      gl.uniform3fv(uHighColor, pal.surfaceHigh);
-      gl.uniform3fv(uPeakColor, pal.peak);
+      gl.useProgram(resources.program);
+      gl.bindVertexArray(resources.vao);
+      gl.uniformMatrix4fv(resources.uMvp, false, mvp);
+      gl.uniform1f(resources.uTime, elapsed);
+      gl.uniform2f(resources.uPointer, pointerX, pointerY);
+      gl.uniform2f(resources.uPulseOrigin, pulseOriginX, pulseOriginY);
+      gl.uniform1f(resources.uPulseAge, pulseAge);
+      gl.uniform3fv(resources.uLowColor, pal.surfaceLow);
+      gl.uniform3fv(resources.uHighColor, pal.surfaceHigh);
+      gl.uniform3fv(resources.uPeakColor, pal.peak);
 
       // 1. Subtle translucent elevation surface
-      gl.uniform1i(uMode, 0);
-      gl.uniform1f(uAlpha, 0.52);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, triBuf);
+      gl.uniform1i(resources.uMode, 0);
+      gl.uniform1f(resources.uAlpha, 0.52);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, resources.triBuf);
       gl.drawElements(gl.TRIANGLES, triIndices.length, gl.UNSIGNED_SHORT, 0);
 
       // 2. Sculpted wireframe contour mesh
-      gl.uniform1i(uMode, 1);
-      gl.uniform3fv(uHighColor, pal.wire);
-      gl.uniform1f(uAlpha, pal.alphaWire);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, wireBuf);
+      gl.uniform1i(resources.uMode, 1);
+      gl.uniform3fv(resources.uHighColor, pal.wire);
+      gl.uniform1f(resources.uAlpha, pal.alphaWire);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, resources.wireBuf);
       gl.drawElements(gl.LINES, wireIndices.length, gl.UNSIGNED_SHORT, 0);
 
       // 3. Luminous civic pulse nodes along Toronto corridors
-      gl.uniform1i(uMode, 2);
-      gl.uniform3fv(uHighColor, pal.corridor);
-      gl.uniform1f(uAlpha, 0.9);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, nodeBuf);
+      gl.uniform1i(resources.uMode, 2);
+      gl.uniform3fv(resources.uHighColor, pal.corridor);
+      gl.uniform1f(resources.uAlpha, 0.9);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, resources.nodeBuf);
       gl.drawElements(gl.POINTS, nodeIndices.length, gl.UNSIGNED_SHORT, 0);
 
       gl.bindVertexArray(null);
@@ -779,6 +816,21 @@ export function initTorontoPulseHero(root: HTMLElement, payload: TorontoPulsePay
     event.preventDefault();
     contextLost = true;
     stopLoop();
+  });
+
+  canvas.addEventListener('webglcontextrestored', () => {
+    if (restoreGlResources && !restoreGlResources()) {
+      root.dataset.pulseRenderer = 'error';
+      return;
+    }
+    contextLost = false;
+    resizeCanvas();
+    renderFrame(0, true);
+    if (shouldAnimate()) {
+      startLoop();
+    } else {
+      pauseKineticRole();
+    }
   });
 
   root.addEventListener(
