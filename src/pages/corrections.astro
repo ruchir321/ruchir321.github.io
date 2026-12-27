@@ -1,0 +1,80 @@
+---
+import CivicSubnav from '../components/civic/CivicSubnav.astro';
+import { SITE } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Corrections Ledger | TOtheData"
+  description="Public corrections ledger, 3-tier 24-hour correction policy, and right-of-reply contact for tothedata.org."
+  containerSize="narrow"
+  section="civic"
+  ogImage="/og/civic-legal.png"
+>
+  <CivicSubnav activePath="/corrections/" />
+
+  <article class="atlas-page-card prose-editorial p-6 sm:p-8">
+    <p class="atlas-coord-tag">Last Verified: December 27, 2026 &middot; Public Record</p>
+    <h1 class="mt-2 font-display text-3xl font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl">
+      Corrections Ledger
+    </h1>
+
+    <div class="atlas-well mt-4 border-l-[3px] border-l-accent-fill p-4">
+      <p class="m-0 text-sm text-ink-primary">
+        <strong>Current Status:</strong> No material corrections logged to date.
+      </p>
+    </div>
+
+    <h2>Three-Tier 24-Hour Correction Policy</h2>
+    <p>
+      Accuracy is audited against locked municipal CKAN exports prior to publication. When an error
+      is verified after publication, TOtheData classifies and resolves it within 24 hours under
+      three transparent tiers:
+    </p>
+    <ol>
+      <li>
+        <strong>Tier 1 (Clarification or Typographical Fix):</strong> Spelling, label clarity, or
+        formatting fixes that do not alter a calculated figure or ranking. Updated inline with a
+        revised timestamp.
+      </li>
+      <li>
+        <strong>Tier 2 (Substantive Data or Calculation Correction):</strong> Any verified
+        discrepancy in a number, percentage, ranking, or denominator. Corrected on{' '}
+        <code>tothedata.org</code> within 24 hours, appended as a dated entry on this ledger
+        describing the original figure and corrected figure, and noted in the pinned comment of any
+        affected social episode.
+      </li>
+      <li>
+        <strong>Tier 3 (Material Retraction or Re-Issue):</strong> Any methodological defect that
+        changes an episode's headline conclusion. Affected video posts are archived or re-issued,
+        the downloadable PDF is rebuilt with a bumped revision stamp, and a full postmortem entry is
+        published on this ledger within 24 hours.
+      </li>
+    </ol>
+
+    <h2>Right of Reply &amp; Error Submission</h2>
+    <p>
+      Municipal officials, civic researchers, building representatives, and Toronto residents can
+      submit source evidence, data challenges, or right-of-reply statements directly to:
+    </p>
+    <dl class="civic-spec-list">
+      <div class="civic-spec-row">
+        <dt>Corrections &amp; Right-of-Reply Desk</dt>
+        <dd>
+          <a href={`mailto:${SITE.civicEmail}`}>{SITE.civicEmail}</a>
+        </dd>
+      </div>
+      <div class="civic-spec-row">
+        <dt>What to include</dt>
+        <dd>
+          The affected page or episode ID, the specific figure in question, and the official CKAN
+          dataset resource or public record supporting the correction.
+        </dd>
+      </div>
+      <div class="civic-spec-row">
+        <dt>Response commitment</dt>
+        <dd>Acknowledgment and audit review within 24 hours of receipt.</dd>
+      </div>
+    </dl>
+  </article>
+</BaseLayout>

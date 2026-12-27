@@ -5,7 +5,10 @@ import { inflateRawSync, inflateSync } from 'node:zlib';
 const DIST_DIR = resolve(process.cwd(), 'dist');
 const LOCAL_DENYLIST_PATH = resolve(process.cwd(), '.pii-denylist.local.json');
 
-const ALLOWED_PUBLIC_PDFS = new Set(['assets/pdf/Resume_Ruchir_Attri.pdf']);
+const ALLOWED_PUBLIC_PDFS = new Set([
+  'assets/pdf/Resume_Ruchir_Attri.pdf',
+  'downloads/2026-Toronto-25-Ward-Data-Receipt.pdf',
+]);
 
 const SKIP_EXTENSIONS = new Set([
   '.png',

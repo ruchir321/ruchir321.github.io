@@ -1,0 +1,95 @@
+---
+import CivicSubnav from '../components/civic/CivicSubnav.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Editorial Standards | TOtheData"
+  description="Non-partisan civic mission, sponsor conflict-of-interest firewall, Canadian disclosure rules, and zero paid social boosting policy for TOtheData."
+  containerSize="narrow"
+  section="civic"
+  ogImage="/og/civic-legal.png"
+>
+  <CivicSubnav activePath="/editorial-standards/" />
+
+  <article class="atlas-page-card prose-editorial p-6 sm:p-8">
+    <p class="atlas-coord-tag">
+      Effective Date: December 24, 2026 &middot; Public Governance Charter
+    </p>
+    <h1 class="mt-2 font-display text-3xl font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl">
+      Editorial Standards
+    </h1>
+
+    <h2>1. Non-Partisan Civic Mission</h2>
+    <p>
+      TOtheData is an independent, non-partisan Toronto civic open-data project created by Ruchir
+      Attri. Every audit starts from public municipal datasets, states its pull date and denominator
+      openly, and avoids partisan endorsements or campaign advocacy. Visuals and episode scripts are
+      checked against locked JSON receipts before release.
+    </p>
+
+    <h2>2. Sponsor Conflict-of-Interest Firewall</h2>
+    <p>
+      Editorial selection, dataset analysis, and published conclusions remain strictly independent
+      of any future sponsorship or reader support. To protect public trust, TOtheData maintains a
+      permanent ban on accepting sponsorships, paid integrations, or affiliate fees from the
+      following categories:
+    </p>
+    <ul>
+      <li>
+        Municipal political candidates, political parties, third-party election advertisers, and
+        registered municipal lobbyists.
+      </li>
+      <li>
+        Real estate developers, corporate residential landlords, short-term rental operators or
+        booking platforms, and condominium management firms whose properties or sectors are audited
+        in our receipts.
+      </li>
+      <li>
+        Private transit contractors or municipal vendors actively bidding on City of Toronto or TTC
+        procurements covered by TOtheData.
+      </li>
+      <li>
+        Gambling operators, payday lenders, speculative cryptocurrency promotions, and unregulated
+        financial schemes.
+      </li>
+    </ul>
+
+    <h2>3. Competition Bureau &amp; Ad Standards Guideline #5 Disclosures</h2>
+    <p>
+      Any future sponsored partnership, brand collaboration, or affiliate link will comply fully
+      with Canada's Competition Act deceptive marketing provisions and Ad Standards Influencer
+      Marketing Steering Committee Disclosure Guidelines (Guideline #5):
+    </p>
+    <ul>
+      <li>
+        Clear, prominent, plain-language disclosure (such as <code>#ad</code> or{' '}
+        <code>Sponsored by [Partner]</code>) placed before any truncation fold in social captions
+        and at the top of any web page or newsletter issue.
+      </li>
+      <li>
+        Platform-native paid-partnership tags enabled alongside visual and spoken disclosures in
+        video formats.
+      </li>
+      <li>
+        Zero editorial veto: partners may verify factual accuracy of their own product description
+        only and hold zero review authority over municipal data analysis.
+      </li>
+    </ul>
+
+    <h2>4. Zero Paid Social Boosting Policy</h2>
+    <p>
+      TOtheData does not purchase paid social boosting, follower packages, or artificial engagement
+      on Instagram or other platforms. Audience reach and retention metrics are measured strictly on
+      organic distribution so civic feedback remains authentic.
+    </p>
+
+    <h2>5. AI Production Transparency</h2>
+    <p>
+      Where generative or synthetic media tools assist 3D scene textures, voiceover synthesis, or
+      visual illustration, episodes carry platform AI disclosures (such as Instagram's{' '}
+      <code>Add AI label</code>) while all underlying numbers remain computed deterministically from
+      City of Toronto Open Data files.
+    </p>
+  </article>
+</BaseLayout>

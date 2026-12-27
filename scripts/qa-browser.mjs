@@ -34,6 +34,19 @@ function discoverWritingRoutes() {
   return routes.sort();
 }
 
+const CIVIC_ROUTES = [
+  '/atlas/',
+  '/wards/',
+  '/towers/',
+  '/episodes/',
+  '/episodes/ep04-1987-zombie-permits/',
+  '/methodology/',
+  '/corrections/',
+  '/editorial-standards/',
+  '/privacy/',
+  '/terms/',
+];
+
 const ROUTES = Array.from(
   new Set([
     '/',
@@ -48,6 +61,7 @@ const ROUTES = Array.from(
     '/writing/',
     ...discoverWritingRoutes(),
     '/resume/',
+    ...CIVIC_ROUTES,
     '/design-system/',
   ]),
 );
@@ -127,8 +141,62 @@ function resolveBrowserExecutable() {
   return undefined;
 }
 
+function parseCloudflareHeadersFile(headersPath) {
+  if (!existsSync(headersPath)) return [];
+  const rules = [];
+  let current = null;
+  for (const rawLine of readFileSync(headersPath, 'utf8').split(/\r?\n/)) {
+    const trimmed = rawLine.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    if (!/^\s/.test(rawLine)) {
+      const escaped = trimmed.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*');
+      current = { pattern: new RegExp(`^${escaped}$`), ops: [] };
+      rules.push(current);
+    } else if (current) {
+      if (trimmed.startsWith('!')) {
+        current.ops.push({ remove: trimmed.slice(1).trim().toLowerCase() });
+      } else {
+        const colonIdx = trimmed.indexOf(':');
+        if (colonIdx > 0) {
+          current.ops.push({
+            name: trimmed.slice(0, colonIdx).trim(),
+            value: trimmed.slice(colonIdx + 1).trim(),
+          });
+        }
+      }
+    }
+  }
+  return rules;
+}
+
+function resolveResponseHeaders(urlPath, headerRules) {
+  const map = new Map();
+  for (const rule of headerRules) {
+    if (!rule.pattern.test(urlPath)) continue;
+    for (const op of rule.ops) {
+      if ('remove' in op) {
+        map.delete(op.remove);
+      } else {
+        const key = op.name.toLowerCase();
+        const existing = map.get(key);
+        if (existing) {
+          existing.values.push(op.value);
+        } else {
+          map.set(key, { name: op.name, values: [op.value] });
+        }
+      }
+    }
+  }
+  const out = {};
+  for (const { name, values } of map.values()) {
+    out[name] = values.length === 1 ? values[0] : values;
+  }
+  return out;
+}
+
 function startStaticServer() {
   const axeSource = readFileSync(AXE_MIN_PATH, 'utf8');
+  const headerRules = parseCloudflareHeadersFile(join(DIST_DIR, '_headers'));
 
   const server = createServer((req, res) => {
     const rawUrl = req.url ?? '/';
@@ -174,6 +242,7 @@ function startStaticServer() {
     const ext = extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] ?? 'application/octet-stream';
     const fileBuf = readFileSync(filePath);
+    const customHeaders = resolveResponseHeaders(decodedPath, headerRules);
     const rangeHeader = req.headers.range;
     if (rangeHeader) {
       const match = rangeHeader.match(/^bytes=(\d*)-(\d*)$/);
@@ -209,6 +278,7 @@ function startStaticServer() {
         if (start >= 0 && end >= start && end < total) {
           const chunk = fileBuf.subarray(start, end + 1);
           res.writeHead(206, {
+            ...customHeaders,
             'Content-Type': contentType,
             'Content-Range': `bytes ${start}-${end}/${total}`,
             'Accept-Ranges': 'bytes',
@@ -223,6 +293,7 @@ function startStaticServer() {
       }
     }
     res.writeHead(200, {
+      ...customHeaders,
       'Content-Type': contentType,
       'Accept-Ranges': 'bytes',
       'Content-Length': String(fileBuf.length),
@@ -271,12 +342,28 @@ async function collectCspViolations(page) {
   });
 }
 
-async function runAxeCheck(page, baseUrl, label, failures) {
+async function ensureAxeLoaded(page, baseUrl) {
   const hasAxe = await page.evaluate(() => Boolean(window.axe));
-  if (!hasAxe) {
-    // Load axe-core from same-origin ('self') so strict CSP remains enforced
-    await page.addScriptTag({ url: `${baseUrl}/__qa__/axe.min.js` });
-  }
+  if (hasAxe) return;
+  await page.evaluate(async (axeUrl) => {
+    const policy =
+      window.trustedTypes && typeof window.trustedTypes.createPolicy === 'function'
+        ? window.trustedTypes.createPolicy('qa-axe-loader', {
+            createScriptURL: (u) => u,
+          })
+        : null;
+    await new Promise((resolvePromise, rejectPromise) => {
+      const script = document.createElement('script');
+      script.src = policy ? policy.createScriptURL(axeUrl) : axeUrl;
+      script.onload = () => resolvePromise();
+      script.onerror = () => rejectPromise(new Error(`Failed to load ${axeUrl}`));
+      document.head.appendChild(script);
+    });
+  }, `${baseUrl}/__qa__/axe.min.js`);
+}
+
+async function runAxeCheck(page, baseUrl, label, failures) {
+  await ensureAxeLoaded(page, baseUrl);
 
   const axeResults = await page.evaluate(async () => {
     return window.axe.run(document, {
@@ -533,8 +620,8 @@ async function runAuditMatrix(browser, baseUrl, screenshotsDir) {
             );
           }
 
-          // Load axe-core from same-origin ('self') so strict CSP remains enforced
-          await page.addScriptTag({ url: `${baseUrl}/__qa__/axe.min.js` });
+          // Load axe-core from same-origin ('self') so strict CSP + Trusted Types remain enforced
+          await ensureAxeLoaded(page, baseUrl);
           const axeResults = await page.evaluate(async () => {
             return window.axe.run(document, {
               runOnly: {
@@ -1711,6 +1798,181 @@ async function runMobileScrolledHeaderCheck(browser, baseUrl) {
   return failures;
 }
 
+async function runCivicInteractiveChecks(browser, baseUrl) {
+  const failures = [];
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+  });
+
+  await context.addInitScript(() => {
+    window.__qaCspViolations = [];
+    document.addEventListener('securitypolicyviolation', (event) => {
+      window.__qaCspViolations.push({
+        directive: event.violatedDirective,
+        effectiveDirective: event.effectiveDirective,
+        blockedURI: event.blockedURI,
+      });
+    });
+  });
+
+  const page = await context.newPage();
+  const runtimeIssues = attachPageMonitors(page);
+
+  try {
+    // 1. /atlas/ choropleth, layer switching, ward selector, footer email & OGLT
+    await page.goto(`${baseUrl}/atlas/`, { waitUntil: 'networkidle' });
+    await page.waitForFunction(
+      () => document.querySelectorAll('#toronto-map .ward-poly').length === 25,
+      null,
+      { timeout: 5000 },
+    );
+
+    const atlasChecks = await page.evaluate(() => ({
+      wardCount: document.querySelectorAll('#toronto-map .ward-poly').length,
+      miniTowers: document.querySelectorAll('#home-tower-list .civic-tower-mini-row').length,
+      footerText: document.querySelector('[data-site-footer]')?.textContent ?? '',
+    }));
+    if (atlasChecks.wardCount !== 25) {
+      failures.push(`civic/atlas: expected 25 ward polygons, got ${atlasChecks.wardCount}`);
+    }
+    if (atlasChecks.miniTowers !== 6) {
+      failures.push(`civic/atlas: expected 6 preview towers, got ${atlasChecks.miniTowers}`);
+    }
+    if (!atlasChecks.footerText.includes('contact@tothedata.org')) {
+      failures.push('civic/atlas: civic footer missing contact@tothedata.org');
+    }
+    if (
+      !atlasChecks.footerText.includes(
+        'Contains information licensed under the Open Government Licence - Toronto.',
+      )
+    ) {
+      failures.push('civic/atlas: civic footer missing verbatim OGLT attribution');
+    }
+
+    await page.locator('[data-atlas-layer="str"]').click();
+    const strHigh = (await page.locator('#atlas-legend-high').textContent()) ?? '';
+    if (strHigh.trim() !== '2,555') {
+      failures.push(`civic/atlas: STR layer legend expected 2,555, got "${strHigh}"`);
+    }
+
+    await page.locator('#home-ward-select').selectOption('10');
+    const ward10Name = (await page.locator('#atlas-d-name').textContent()) ?? '';
+    if (!ward10Name.includes('Spadina-Fort York')) {
+      failures.push(`civic/atlas: selecting Ward 10 did not update dossier ("${ward10Name}")`);
+    }
+
+    // 2. /wards/?ward=14 spotlight, filter, and column focus
+    await page.goto(`${baseUrl}/wards/?ward=14`, { waitUntil: 'networkidle' });
+    await page.waitForFunction(
+      () => document.querySelectorAll('#ward-table tbody tr').length === 25,
+      null,
+      { timeout: 5000 },
+    );
+    const spotlightHidden = await page.locator('#ward-spotlight').isHidden();
+    if (spotlightHidden) {
+      failures.push('civic/wards: ?ward=14 did not open ward spotlight');
+    }
+    await page.locator('#ward-search').fill('Spadina');
+    const visibleWards = await page.evaluate(
+      () =>
+        Array.from(document.querySelectorAll('#ward-table tbody tr')).filter((r) => !r.hidden)
+          .length,
+    );
+    if (visibleWards !== 1) {
+      failures.push(`civic/wards: filter "Spadina" expected 1 visible row, got ${visibleWards}`);
+    }
+
+    // 3. /towers/ 15 rows and filter
+    await page.goto(`${baseUrl}/towers/`, { waitUntil: 'networkidle' });
+    await page.waitForFunction(
+      () => document.querySelectorAll('#tower-table tbody tr').length === 15,
+      null,
+      { timeout: 5000 },
+    );
+    const firstTower = (await page.locator('#tower-table tbody tr th').first().textContent()) ?? '';
+    if (!firstTower.includes('251 JARVIS ST')) {
+      failures.push(`civic/towers: expected #1 tower 251 JARVIS ST, got "${firstTower}"`);
+    }
+
+    // 4. /episodes/ & EP04 receipt + cross-links
+    await page.goto(`${baseUrl}/episodes/`, { waitUntil: 'networkidle' });
+    const epLinksOk = await page.evaluate(() => {
+      const ep04Link = document.querySelector('a[href="/episodes/ep04-1987-zombie-permits/"]');
+      const ttcLink = document.querySelector('a[href="/projects/civic-heartbeat-ttc/"]');
+      const igEp04 = document.querySelector(
+        'a[href="https://www.instagram.com/reel/DhYzpiUy_n0/"]',
+      );
+      return Boolean(ep04Link && ttcLink && igEp04);
+    });
+    if (!epLinksOk) {
+      failures.push(
+        'civic/episodes: missing EP04 receipt link, Reel DhYzpiUy_n0, or TTC cross-link',
+      );
+    }
+
+    // 5. Scoped PDF HTTP headers (Resume inline vs 25-Ward receipt attachment) & Resume zero download attr
+    const pdfHeaders = await page.evaluate(async () => {
+      const resumeRes = await fetch('/assets/pdf/Resume_Ruchir_Attri.pdf', { method: 'GET' });
+      const receiptRes = await fetch('/downloads/2026-Toronto-25-Ward-Data-Receipt.pdf', {
+        method: 'GET',
+      });
+      return {
+        resumeStatus: resumeRes.status,
+        resumeDisp: resumeRes.headers.get('content-disposition'),
+        resumeCsp: resumeRes.headers.get('content-security-policy'),
+        receiptStatus: receiptRes.status,
+        receiptDisp: receiptRes.headers.get('content-disposition'),
+        receiptCsp: receiptRes.headers.get('content-security-policy'),
+      };
+    });
+    if (pdfHeaders.resumeStatus !== 200 || pdfHeaders.resumeDisp !== 'inline') {
+      failures.push(
+        `civic/pdf: Resume PDF expected 200 + inline, got ${JSON.stringify(pdfHeaders)}`,
+      );
+    }
+    if (
+      pdfHeaders.receiptStatus !== 200 ||
+      pdfHeaders.receiptDisp !== 'attachment; filename="2026-Toronto-25-Ward-Data-Receipt.pdf"'
+    ) {
+      failures.push(
+        `civic/pdf: 25-Ward PDF expected 200 + attachment filename, got ${JSON.stringify(pdfHeaders)}`,
+      );
+    }
+
+    await page.goto(`${baseUrl}/resume/`, { waitUntil: 'networkidle' });
+    const resumePdfAttrs = await page.evaluate(() => {
+      const links = Array.from(
+        document.querySelectorAll('a[href="/assets/pdf/Resume_Ruchir_Attri.pdf"]'),
+      );
+      return {
+        count: links.length,
+        anyDownload: links.some((a) => a.hasAttribute('download')),
+      };
+    });
+    if (resumePdfAttrs.count === 0 || resumePdfAttrs.anyDownload) {
+      failures.push(
+        `civic/resume-pdf: Resume PDF links must exist with zero download attr (${JSON.stringify(resumePdfAttrs)})`,
+      );
+    }
+
+    const cspViolations = await collectCspViolations(page);
+    for (const csp of cspViolations) {
+      failures.push(
+        `civic/interactive: CSP violation (${csp.effectiveDirective || csp.directive}) blocked "${csp.blockedURI}"`,
+      );
+    }
+    for (const issue of runtimeIssues) {
+      failures.push(`civic/interactive: ${issue}`);
+    }
+  } catch (err) {
+    failures.push(`civic/interactive: ${err instanceof Error ? err.message : String(err)}`);
+  } finally {
+    await context.close();
+  }
+
+  return failures;
+}
+
 async function main() {
   const { screenshotsDir } = parseArgs(process.argv.slice(2));
 
@@ -1737,6 +1999,7 @@ async function main() {
     const perf = await measureHomeLabPerformance(browser, baseUrl);
     const matrix = await runAuditMatrix(browser, baseUrl, screenshotsDir);
     const interactiveFailures = await runInteractiveChecks(browser, baseUrl);
+    const civicInteractiveFailures = await runCivicInteractiveChecks(browser, baseUrl);
     const reducedMotionFailures = await runReducedMotionChecks(browser, baseUrl);
     const mobileInteractiveFailures = await runMobileInteractiveChecks(browser, baseUrl);
     const mobileHeaderFailures = await runMobileScrolledHeaderCheck(browser, baseUrl);
@@ -1744,6 +2007,7 @@ async function main() {
       ...perf.failures,
       ...matrix.failures,
       ...interactiveFailures,
+      ...civicInteractiveFailures,
       ...reducedMotionFailures,
       ...mobileInteractiveFailures,
       ...mobileHeaderFailures,

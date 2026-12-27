@@ -1,0 +1,413 @@
+---
+import CivicSubnav from '../../components/civic/CivicSubnav.astro';
+import { EP04 } from '../../data/ep04';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Published Episodes & Receipts | TOtheData"
+  description="Published @to.the.data episodes paired with locked City of Toronto CKAN open-data receipts covering 1987 zombie building permits, condo short-term rentals, TTC operational delays, and 311 requests."
+  containerSize="wide"
+  section="civic"
+  ogImage="/og/episodes.png"
+>
+  <CivicSubnav activePath="/episodes/" />
+
+  <header class="atlas-page-card flex flex-col justify-between gap-3 p-5 sm:flex-row sm:items-end sm:p-6">
+    <div class="space-y-1.5">
+      <p class="atlas-coord-tag">@to.the.data &middot; Verified Reels Archive</p>
+      <h1 class="font-display text-3xl font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl">
+        Published Episodes &amp; Receipts
+      </h1>
+      <p class="max-w-3xl text-sm leading-relaxed text-ink-secondary">
+        Every published <code>@to.the.data</code> video maps directly to a locked JSON evidence
+        receipt audited against City of Toronto Open Data CKAN exports.
+      </p>
+    </div>
+    <a
+      href="/methodology/"
+      class="inline-flex min-h-10 shrink-0 items-center font-mono text-xs font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
+    >
+      Audit source timestamps &rarr;
+    </a>
+  </header>
+
+  <div class="mt-6 space-y-6">
+    {/* EP04 */}
+    <article id="ep04" class="atlas-page-card civic-episode-dossier">
+      <div class="atlas-well p-3.5" aria-hidden="true">
+        <svg class="civic-svg-plate" viewBox="0 0 360 136" xmlns="http://www.w3.org/2000/svg">
+          <line x1="12" y1="106" x2="348" y2="106" class="svg-rule"></line>
+          <rect x="18" y="102" width="42" height="4" rx="2" class="svg-focal"></rect>
+          <text x="39" y="96" text-anchor="middle" class="svg-label-strong">
+            1,192
+          </text>
+          <text x="39" y="121" text-anchor="middle" class="svg-label-muted">
+            Pre-2000
+          </text>
+          <rect x="74" y="72" width="42" height="34" rx="2" class="svg-focal"></rect>
+          <text x="95" y="66" text-anchor="middle" class="svg-label">
+            20.5k
+          </text>
+          <text x="95" y="121" text-anchor="middle" class="svg-label-muted">
+            2000-09
+          </text>
+          <rect x="130" y="62" width="42" height="44" rx="2" class="svg-focal-soft"></rect>
+          <text x="151" y="56" text-anchor="middle" class="svg-label">
+            26.6k
+          </text>
+          <text x="151" y="121" text-anchor="middle" class="svg-label-muted">
+            2010-14
+          </text>
+          <rect x="186" y="42" width="42" height="64" rx="2" class="svg-focal-soft"></rect>
+          <text x="207" y="36" text-anchor="middle" class="svg-label">
+            38.5k
+          </text>
+          <text x="207" y="121" text-anchor="middle" class="svg-label-muted">
+            2015-19
+          </text>
+          <rect x="242" y="21" width="42" height="85" rx="2" class="svg-teal"></rect>
+          <text x="263" y="15" text-anchor="middle" class="svg-label-strong">
+            51.2k
+          </text>
+          <text x="263" y="121" text-anchor="middle" class="svg-label-muted">
+            2020-24
+          </text>
+          <rect x="298" y="28" width="42" height="78" rx="2" class="svg-muted-fill"></rect>
+          <text x="319" y="22" text-anchor="middle" class="svg-label">
+            46.9k
+          </text>
+          <text x="319" y="121" text-anchor="middle" class="svg-label-muted">
+            2025-26
+          </text>
+        </svg>
+      </div>
+
+      <div class="space-y-3">
+        <p class="atlas-coord-tag">
+          EP04 &middot; Published {EP04.publishedDate} &middot; {EP04.pillar}
+        </p>
+        <h2 class="font-display text-2xl font-medium text-ink-primary">
+          <a
+            href="/episodes/ep04-1987-zombie-permits/"
+            class="transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary"
+          >
+            {EP04.title}
+          </a>
+        </h2>
+        <p class="text-sm leading-relaxed text-ink-secondary">{EP04.summary}</p>
+        <dl class="civic-kpi-row">
+          <div class="civic-kpi-tile">
+            <dt class="civic-kpi-label">Active Permits</dt>
+            <dd class="civic-kpi-val civic-kpi-val--focal">184,792</dd>
+          </div>
+          <div class="civic-kpi-tile">
+            <dt class="civic-kpi-label">Pre-2020 Share</dt>
+            <dd class="civic-kpi-val">46.96%</dd>
+          </div>
+          <div class="civic-kpi-tile">
+            <dt class="civic-kpi-label">Oldest Active</dt>
+            <dd class="civic-kpi-val civic-kpi-val--teal">39.69y</dd>
+          </div>
+        </dl>
+        <div class="flex flex-wrap items-center gap-4 pt-1 font-mono text-xs">
+          <a
+            href="/episodes/ep04-1987-zombie-permits/"
+            class="font-semibold text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
+          >
+            Open Full EP04 Receipt &rarr;
+          </a>
+          <a
+            href={EP04.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary"
+          >
+            Watch on Instagram (DhYzpiUy_n0)
+          </a>
+        </div>
+      </div>
+    </article>
+
+    {/* EP03 */}
+    <article id="ep03" class="atlas-page-card civic-episode-dossier">
+      <div class="atlas-well p-3.5" aria-hidden="true">
+        <svg class="civic-svg-plate" viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg">
+          <line x1="12" y1="104" x2="348" y2="104" class="svg-rule"></line>
+          <rect x="20" y="18" width="32" height="86" rx="2" class="svg-focal"></rect>
+          <text x="36" y="13" text-anchor="middle" class="svg-label-strong">
+            267
+          </text>
+          <text x="36" y="118" text-anchor="middle" class="svg-label-muted">
+            251 Jarvis
+          </text>
+          <rect x="77" y="27" width="32" height="77" rx="2" class="svg-focal-soft"></rect>
+          <text x="93" y="22" text-anchor="middle" class="svg-label">
+            238
+          </text>
+          <text x="93" y="118" text-anchor="middle" class="svg-label-muted">
+            300 Front
+          </text>
+          <rect x="134" y="43" width="32" height="61" rx="2" class="svg-focal-soft"></rect>
+          <text x="150" y="38" text-anchor="middle" class="svg-label">
+            188
+          </text>
+          <text x="150" y="118" text-anchor="middle" class="svg-label-muted">
+            21 Iceboat
+          </text>
+          <rect x="191" y="43" width="32" height="61" rx="2" class="svg-focal-soft"></rect>
+          <text x="207" y="38" text-anchor="middle" class="svg-label">
+            188
+          </text>
+          <text x="207" y="118" text-anchor="middle" class="svg-label-muted">
+            14 York
+          </text>
+          <rect x="248" y="54" width="32" height="50" rx="2" class="svg-focal-soft"></rect>
+          <text x="264" y="49" text-anchor="middle" class="svg-label">
+            154
+          </text>
+          <text x="264" y="118" text-anchor="middle" class="svg-label-muted">
+            101 Peter
+          </text>
+          <rect x="305" y="59" width="32" height="45" rx="2" class="svg-muted-fill"></rect>
+          <text x="321" y="54" text-anchor="middle" class="svg-label">
+            139
+          </text>
+          <text x="321" y="118" text-anchor="middle" class="svg-label-muted">
+            12 York
+          </text>
+        </svg>
+      </div>
+
+      <div class="space-y-3">
+        <p class="atlas-coord-tag">EP03 &middot; Published 2026-12-24 &middot; Your Block</p>
+        <h2 class="font-display text-2xl font-medium text-ink-primary">
+          Toronto's Vertical Condo Hotels
+        </h2>
+        <p class="text-sm leading-relaxed text-ink-secondary">
+          Three downtown wards hold 50.40% of all active Toronto short-term rentals (4,279
+          registrations), led by Spadina-Fort York (2,555) and 251 JARVIS ST (267 strict condo STRs,
+          286 total across property types).
+        </p>
+        <dl class="civic-kpi-row">
+          <div class="civic-kpi-tile">
+            <dt class="civic-kpi-label">Active STRs</dt>
+            <dd class="civic-kpi-val civic-kpi-val--focal">8,490</dd>
+          </div>
+          <div class="civic-kpi-tile">
+            <dt class="civic-kpi-label">Towers (10+)</dt>
+            <dd class="civic-kpi-val">57</dd>
+          </div>
+          <div class="civic-kpi-tile">
+            <dt class="civic-kpi-label">Top 3 Wards</dt>
+            <dd class="civic-kpi-val civic-kpi-val--teal">50.40%</dd>
+          </div>
+        </dl>
+        <div class="flex flex-wrap items-center gap-4 pt-1 font-mono text-xs">
+          <a
+            href="/towers/"
+            class="font-semibold text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
+          >
+            Inspect Top 15 Towers &rarr;
+          </a>
+          <a
+            href="https://www.instagram.com/reel/DhTwuPzMwKu/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary"
+          >
+            Watch on Instagram
+          </a>
+        </div>
+      </div>
+    </article>
+
+    {/* EP02 */}
+    <article id="ep02" class="atlas-page-card civic-episode-dossier">
+      <div class="atlas-well p-3.5" aria-hidden="true">
+        <svg class="civic-svg-plate" viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg">
+          <text x="12" y="34" class="svg-label-strong">
+            Bus
+          </text>
+          <rect x="78" y="21" width="184" height="18" rx="2" class="svg-focal"></rect>
+          <text x="270" y="34" class="svg-label-strong">
+            1.24M min
+          </text>
+          <text x="12" y="70" class="svg-label">
+            Streetcar
+          </text>
+          <rect x="78" y="57" width="38" height="18" rx="2" class="svg-amber"></rect>
+          <text x="124" y="70" class="svg-label">
+            241k min (10m med.)
+          </text>
+          <text x="12" y="106" class="svg-label">
+            Subway
+          </text>
+          <rect x="78" y="93" width="14" height="18" rx="2" class="svg-teal"></rect>
+          <text x="100" y="106" class="svg-label">
+            80k min (65.9% zero-min)
+          </text>
+        </svg>
+      </div>
+
+      <div class="space-y-3">
+        <p class="atlas-coord-tag">EP02 &middot; Published 2026-12-22 &middot; Getting Around</p>
+        <h2 class="font-display text-2xl font-medium text-ink-primary">The TTC Delay Illusion</h2>
+        <p class="text-sm leading-relaxed text-ink-secondary">
+          Across 189,335 logged TTC rows (Jan 2025 to Oct 2026), 65.87% of subway rows record 0
+          minutes. Excluding trauma emergencies (21,320 rows) and separating 10,400 diversions,
+          surface buses and streetcars absorb 94.9% of operational delay minutes.
+        </p>
+
+        <div
+          class="civic-table-wrap"
+          tabindex="0"
+          role="region"
+          aria-label="TTC operational delays by mode"
+        >
+          <table class="civic-table">
+            <thead>
+              <tr>
+                <th scope="col">Mode</th>
+                <th scope="col" class="num">
+                  Incidents
+                </th>
+                <th scope="col" class="num">
+                  Minutes
+                </th>
+                <th scope="col" class="num">
+                  Median
+                </th>
+                <th scope="col" class="num">
+                  0-Min
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Bus</th>
+                <td class="num">80,121</td>
+                <td class="num">1,240,937</td>
+                <td class="num">12 min</td>
+                <td class="num">12.91%</td>
+              </tr>
+              <tr>
+                <th scope="row">Streetcar</th>
+                <td class="num">13,177</td>
+                <td class="num">241,037</td>
+                <td class="num">10 min</td>
+                <td class="num">22.38%</td>
+              </tr>
+              <tr>
+                <th scope="row">Subway</th>
+                <td class="num">10,582</td>
+                <td class="num">80,113</td>
+                <td class="num">4 min</td>
+                <td class="num">65.87%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 pt-1 font-mono text-xs">
+          <a
+            href="/projects/civic-heartbeat-ttc/"
+            class="font-semibold text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
+          >
+            Open Interactive TTC Web Audio Lab &rarr;
+          </a>
+          <a
+            href="/methodology/"
+            class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary"
+          >
+            Audit TTC Filters
+          </a>
+          <a
+            href="https://www.instagram.com/reel/DhP6I7jMtt6/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary"
+          >
+            Watch on Instagram
+          </a>
+        </div>
+      </div>
+    </article>
+
+    {/* EP01 */}
+    <article id="ep01" class="atlas-page-card civic-episode-dossier">
+      <div class="atlas-well p-3.5" aria-hidden="true">
+        <svg class="civic-svg-plate" viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg">
+          <line x1="24" y1="104" x2="336" y2="104" class="svg-rule"></line>
+          <line x1="24" y1="54" x2="336" y2="54" class="svg-dash"></line>
+          <text x="334" y="46" text-anchor="end" class="svg-label-muted">
+            Citywide 1,822 / 10k
+          </text>
+          <rect x="44" y="24" width="52" height="80" rx="2" class="svg-focal"></rect>
+          <text x="70" y="17" text-anchor="middle" class="svg-label-strong">
+            2,934
+          </text>
+          <text x="70" y="119" text-anchor="middle" class="svg-label">
+            W14 Danforth
+          </text>
+          <rect x="154" y="54" width="52" height="50" rx="2" class="svg-focal-soft"></rect>
+          <text x="180" y="47" text-anchor="middle" class="svg-label">
+            1,822
+          </text>
+          <text x="180" y="119" text-anchor="middle" class="svg-label">
+            25-Ward Avg
+          </text>
+          <rect x="264" y="73" width="52" height="31" rx="2" class="svg-muted-fill"></rect>
+          <text x="290" y="67" text-anchor="middle" class="svg-label">
+            1,145
+          </text>
+          <text x="290" y="119" text-anchor="middle" class="svg-label">
+            W07 Black Creek
+          </text>
+        </svg>
+      </div>
+
+      <div class="space-y-3">
+        <p class="atlas-coord-tag">EP01 &middot; Published 2026-12-15 &middot; Your Block</p>
+        <h2 class="font-display text-2xl font-medium text-ink-primary">
+          What Your Ward Actually Complained About
+        </h2>
+        <p class="text-sm leading-relaxed text-ink-secondary">
+          Ward 14 Toronto-Danforth logged 2,934.1 requests per 10,000 residents (30,677 raw
+          requests), compared with 1,144.7 per 10,000 in Ward 7 Humber River-Black Creek across
+          January to November 2026.
+        </p>
+        <dl class="civic-kpi-row">
+          <div class="civic-kpi-tile">
+            <dt class="civic-kpi-label">Total 311 Rows</dt>
+            <dd class="civic-kpi-val civic-kpi-val--focal">503,139</dd>
+          </div>
+          <div class="civic-kpi-tile">
+            <dt class="civic-kpi-label">Highest / Lowest</dt>
+            <dd class="civic-kpi-val">2.56x</dd>
+          </div>
+          <div class="civic-kpi-tile">
+            <dt class="civic-kpi-label">Citywide Rate</dt>
+            <dd class="civic-kpi-val civic-kpi-val--teal">1,822.1</dd>
+          </div>
+        </dl>
+        <div class="flex flex-wrap items-center gap-4 pt-1 font-mono text-xs">
+          <a
+            href="/wards/?sort=311"
+            class="font-semibold text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
+          >
+            Inspect 25-Ward Lookup &rarr;
+          </a>
+          <a
+            href="https://www.instagram.com/reel/Dg_MkQjsm3H/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary"
+          >
+            Watch on Instagram
+          </a>
+        </div>
+      </div>
+    </article>
+  </div>
+</BaseLayout>

@@ -65,7 +65,7 @@ export const RESUME: ResumeData = {
     name: 'Ruchir Attri',
     label: 'Data Science, BI, Risk Analytics & Applied AI',
     email: 'ruchir.attri99@gmail.com',
-    url: 'https://ruchir321.github.io',
+    url: 'https://tothedata.org',
     location: 'Toronto, ON',
     summary:
       'Data Scientist and Analytics Engineer focused on Business Intelligence (BI), Risk Analytics, and Applied AI. Brings 2+ years of industry work at Accenture (Jul 2021–Jul 2023) and CIBC (Sep–Dec 2024), plus a UBC Sauder Master of Business Analytics (3.8/4.0). Built a 250+ variable SAS and SQL dataset across 14M CIBC client records, explainable credit models, and a live Tableau dashboard. Automated reporting across 10+ sources at Accenture, raising sensitive-data detection recall 60% and saving ~$3K/mo on AWS.',

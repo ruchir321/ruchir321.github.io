@@ -1,0 +1,131 @@
+---
+import CivicSubnav from '../components/civic/CivicSubnav.astro';
+import { SITE } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Privacy Policy | TOtheData"
+  description="PIPEDA and Quebec Law 25 Privacy Policy for tothedata.org and go.tothedata.org."
+  containerSize="narrow"
+  section="civic"
+  ogImage="/og/civic-legal.png"
+>
+  <CivicSubnav activePath="/privacy/" />
+
+  <article class="atlas-page-card prose-editorial p-6 sm:p-8">
+    <p class="atlas-coord-tag">
+      Effective Date: December 27, 2026 &middot; tothedata.org &amp; go.tothedata.org
+    </p>
+    <h1 class="mt-2 font-display text-3xl font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl">
+      Privacy Policy
+    </h1>
+
+    <p>
+      TOtheData is built for minimal data collection and complies with Canada's Personal Information
+      Protection and Electronic Documents Act (PIPEDA) and Quebec's Act respecting the protection of
+      personal information in the private sector (Law 25).
+    </p>
+
+    <h2>1. Privacy Officer Contact</h2>
+    <dl class="civic-spec-list">
+      <div class="civic-spec-row">
+        <dt>Designated Privacy Officer</dt>
+        <dd>Ruchir Attri (TOtheData Privacy Officer)</dd>
+      </div>
+      <div class="civic-spec-row">
+        <dt>Email</dt>
+        <dd>
+          <a href={`mailto:${SITE.civicEmail}`}>{SITE.civicEmail}</a>
+        </dd>
+      </div>
+      <div class="civic-spec-row">
+        <dt>Response Target</dt>
+        <dd>Written response within 30 calendar days under PIPEDA and Law 25.</dd>
+      </div>
+    </dl>
+
+    <h2>2. Zero Cookies, Zero Ad Pixels, Cookieless Aggregated Analytics</h2>
+    <ul>
+      <li>
+        <strong>No cookies or tracking storage:</strong> <code>tothedata.org</code> and{' '}
+        <code>go.tothedata.org</code> set zero tracking cookies, zero advertising pixels, and zero
+        third-party fingerprinting scripts. If you manually toggle dark/light theme or animation
+        preferences, your browser stores only that local display preference in{' '}
+        <code>localStorage</code> on your device.
+      </li>
+      <li>
+        <strong>Aggregated operational metrics:</strong> Shortlink redirects on{' '}
+        <code>go.tothedata.org</code> record only the matched campaign slug, destination route, HTTP
+        status, and aggregate request counts via Cloudflare Workers observability logs. Arbitrary
+        query strings and personal identifiers are excluded from redirect logs.
+      </li>
+      <li>
+        <strong>Direct correspondence:</strong> When you email <code>{SITE.civicEmail}</code> for a
+        data correction, right-of-reply inquiry, or privacy request, your email address and message
+        contents are retained solely to process and document that correspondence.
+      </li>
+    </ul>
+
+    <h2>3. Third-Party Service Providers &amp; Cross-Border Transfers</h2>
+    <p>
+      TOtheData uses specialized third-party infrastructure providers when you visit the site or
+      voluntarily subscribe to optional external platforms:
+    </p>
+    <ul>
+      <li>
+        <strong>Cloudflare, Inc.</strong> hosts static assets, edge TLS termination, DDoS
+        protection, and shortlink routing for <code>tothedata.org</code> and{' '}
+        <code>go.tothedata.org</code>.
+      </li>
+      <li>
+        <strong>Substack, Inc.</strong> (optional external newsletter links, when enabled) processes
+        email addresses only when you choose to subscribe directly on Substack under Substack's
+        privacy policy.
+      </li>
+      <li>
+        <strong>Gumroad, Inc.</strong> (optional external digital-product storefront links, when
+        enabled) processes checkout details only when you voluntarily complete a transaction on
+        Gumroad under Gumroad's privacy policy.
+      </li>
+    </ul>
+    <p>
+      <strong>Notice of transfers outside Quebec:</strong> Infrastructure operated by Cloudflare,
+      Substack, and Gumroad may store or process limited technical connection metadata or voluntary
+      subscription data on servers located outside Quebec, including in the United States and other
+      jurisdictions. Those providers apply contractual and technical safeguards aligned with
+      applicable privacy standards, though data processed outside Canada may be subject to the
+      lawful access laws of the host jurisdiction.
+    </p>
+
+    <h2>4. Your Rights Under PIPEDA and Quebec Law 25</h2>
+    <p>You have the right to:</p>
+    <ul>
+      <li>
+        <strong>Access:</strong> Request confirmation of whether TOtheData holds personal
+        information about you and receive a copy in a portable, commonly used electronic format.
+      </li>
+      <li>
+        <strong>Correction:</strong> Request correction of inaccurate or incomplete personal
+        information held in correspondence records.
+      </li>
+      <li>
+        <strong>Deletion &amp; De-indexation:</strong> Request deletion of correspondence records no
+        longer required for legal or correction-ledger verification.
+      </li>
+      <li>
+        <strong>Unsubscribe &amp; Consent Withdrawal:</strong> Unsubscribe at any time from optional
+        external newsletter services via the one-click unsubscribe link or by emailing{' '}
+        <a href={`mailto:${SITE.civicEmail}`}>{SITE.civicEmail}</a>.
+      </li>
+    </ul>
+
+    <h2>5. Incident Response &amp; Updates</h2>
+    <p>
+      In the event of a confidentiality incident presenting a real risk of significant harm or
+      serious injury, TOtheData will notify affected individuals and the appropriate Canadian or
+      Quebec privacy regulator as required by law. Material updates to this policy will carry a
+      revised effective date at the top of this page.
+    </p>
+  </article>
+</BaseLayout>

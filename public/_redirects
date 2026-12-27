@@ -1,0 +1,4 @@
+# Legacy sitemap redirect to Astro @astrojs/sitemap index.
+# Trailing slashes are handled natively by Cloudflare Workers Static Assets (htmlHandling: auto-trailing-slash)
+# so no trailing-slash rules appear here (avoids redirect loops).
+/sitemap.xml /sitemap-index.xml 301

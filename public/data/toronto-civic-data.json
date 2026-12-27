@@ -1,0 +1,1117 @@
+{
+	"generated_at": "2026-12-24T17:00:00Z",
+	"attribution": {
+		"oglt": "Contains information licensed under the Open Government Licence - Toronto.",
+		"non_affiliation": "Independent civic open-data project. Not affiliated with or endorsed by the City of Toronto, TTC, or any municipal agency."
+	},
+	"sources": {
+		"sr_311": {
+			"title": "Toronto 311 Per-Capita Ward Map (2026 YTD Evidence)",
+			"dataset_slug": "311-service-requests-customer-initiated",
+			"resource_name": "311 Service Requests 2026",
+			"pull_timestamp_utc": "2026-12-10T17:52:17Z",
+			"coverage": "2026-01-01 to 2026-11-30"
+		},
+		"short_term_rentals": {
+			"title": "Toronto's Vertical Condo Hotels: Short-Term Rental Registration Audit",
+			"dataset_slug": "short-term-rentals-registration",
+			"resource_name": "short-term-rental-registrations-data.csv",
+			"pull_timestamp_utc": "2026-12-23T13:31:39Z",
+			"pull_date": "2026-12-23"
+		},
+		"rentsafe": {
+			"title": "The RentSafeTO 75% Score Trap",
+			"dataset_slug": "apartment-building-evaluation",
+			"resource_name": "Apartment Building Evaluations 2023 - current.csv",
+			"pull_timestamp_utc": "2026-12-23T00:06:09Z",
+			"pull_date": "2026-12-23",
+			"evaluation_window": "2023-06-05 to 2026-12-17"
+		},
+		"ttc_delays": {
+			"title": "Three Pulses, One Commute: TTC Civic Heartbeat (2025-01-01 to 2026-10-31)",
+			"dataset_slugs": [
+				"ttc-subway-delay-data",
+				"ttc-streetcar-delay-data",
+				"ttc-bus-delay-data"
+			],
+			"pull_timestamp_utc": "2026-12-12T15:44:23Z",
+			"coverage": "2025-01-01 to 2026-10-31"
+		}
+	},
+	"citywide": {
+		"requests_311_2026_ytd": 503139,
+		"requests_311_assigned": 503122,
+		"requests_311_per_10k": 1822.1,
+		"population_2021": 2761285,
+		"highest_311_ward": {
+			"ward_number": 14,
+			"ward_name": "Toronto-Danforth",
+			"requests_per_10k": 2934.1,
+			"raw_requests": 30677,
+			"population_2021": 104555
+		},
+		"lowest_311_ward": {
+			"ward_number": 7,
+			"ward_name": "Humber River-Black Creek",
+			"requests_per_10k": 1144.7,
+			"raw_requests": 12729,
+			"population_2021": 111200
+		},
+		"highest_to_lowest_311_ratio": 2.56,
+		"str_total_active": 8490,
+		"str_condo_total": 3529,
+		"str_condo_share_pct": 41.57,
+		"str_unique_condo_addresses": 432,
+		"str_strict_towers_ge_10": 57,
+		"str_strict_towers_ge_10_pct_condo": 81.86,
+		"str_top10_condo_count": 1590,
+		"str_top10_condo_pct": 45.06,
+		"str_top15_condo_count": 1934,
+		"str_top15_condo_pct": 54.8,
+		"str_top3_wards_pct": 50.4,
+		"rentsafe_unique_buildings": 3612,
+		"rentsafe_confirmed_units": 330292,
+		"rentsafe_dedup_median_score": 92,
+		"rentsafe_dedup_mean_score": 90.94,
+		"rentsafe_pct_ge_90": 67.97,
+		"rentsafe_count_le_75": 121,
+		"rentsafe_pct_le_75": 3.35,
+		"rentsafe_pre2023_median": 81,
+		"rentsafe_paired_median_jump": 10,
+		"ttc_total_logged_rows": 189335,
+		"ttc_zero_minute_rows": 53735,
+		"ttc_zero_minute_pct": 28.38,
+		"ttc_operational_incidents": 103880,
+		"ttc_operational_minutes": 1562087,
+		"ttc_operational_days": 1084.78,
+		"ttc_diversions_incidents": 10400,
+		"ttc_diversions_minutes": 1136688,
+		"ttc_modes": {
+			"subway": {
+				"operational_incidents": 10582,
+				"operational_minutes": 80113,
+				"median_minutes": 4,
+				"zero_minute_pct": 65.87,
+				"top_line": "Line 1 Yonge-University (YU)"
+			},
+			"streetcar": {
+				"operational_incidents": 13177,
+				"operational_minutes": 241037,
+				"median_minutes": 10,
+				"zero_minute_pct": 22.38,
+				"top_line": "504 KING"
+			},
+			"bus": {
+				"operational_incidents": 80121,
+				"operational_minutes": 1240937,
+				"median_minutes": 12,
+				"zero_minute_pct": 12.91,
+				"top_line": "52 LAWRENCE WEST"
+			}
+		}
+	},
+	"wards": [
+		{
+			"ward_number": 1,
+			"ward_name": "Etobicoke North",
+			"population_2021": 115120,
+			"sr_311": {
+				"raw_requests": 14926,
+				"requests_per_10k": 1296.6,
+				"rank_per_10k": 20,
+				"rank_raw": 19,
+				"share_of_assigned_pct": 2.97,
+				"top_category": "Road Pothole / Road Damage",
+				"top_category_count": 933,
+				"standout_category": "Residential Bin Wheel Damaged",
+				"standout_lift": 3.34
+			},
+			"str": {
+				"active_total": 86,
+				"condo_count": 4,
+				"city_share_pct": 1.01,
+				"condo_share_of_ward_pct": 4.65,
+				"rank": 20
+			},
+			"rentsafe": {
+				"evaluated_buildings": 82,
+				"confirmed_units": 9602,
+				"median_score": 93,
+				"mean_score": 92.45,
+				"count_le_75": 0,
+				"pct_le_75": 0,
+				"pct_ge_90": 78.05
+			}
+		},
+		{
+			"ward_number": 2,
+			"ward_name": "Etobicoke Centre",
+			"population_2021": 117200,
+			"sr_311": {
+				"raw_requests": 21095,
+				"requests_per_10k": 1799.9,
+				"rank_per_10k": 12,
+				"rank_raw": 11,
+				"share_of_assigned_pct": 4.19,
+				"top_category": "Road Pothole / Road Damage",
+				"top_category_count": 1138,
+				"standout_category": "Culverts - Blocked",
+				"standout_lift": 7.32
+			},
+			"str": {
+				"active_total": 145,
+				"condo_count": 19,
+				"city_share_pct": 1.71,
+				"condo_share_of_ward_pct": 13.1,
+				"rank": 14
+			},
+			"rentsafe": {
+				"evaluated_buildings": 134,
+				"confirmed_units": 13064,
+				"median_score": 96,
+				"mean_score": 94.3,
+				"count_le_75": 1,
+				"pct_le_75": 0.75,
+				"pct_ge_90": 86.57
+			}
+		},
+		{
+			"ward_number": 3,
+			"ward_name": "Etobicoke-Lakeshore",
+			"population_2021": 139920,
+			"sr_311": {
+				"raw_requests": 25626,
+				"requests_per_10k": 1831.5,
+				"rank_per_10k": 11,
+				"rank_raw": 5,
+				"share_of_assigned_pct": 5.09,
+				"top_category": "Road Pothole / Road Damage",
+				"top_category_count": 1576,
+				"standout_category": "Culverts - Blocked",
+				"standout_lift": 6.18
+			},
+			"str": {
+				"active_total": 359,
+				"condo_count": 117,
+				"city_share_pct": 4.23,
+				"condo_share_of_ward_pct": 32.59,
+				"rank": 7
+			},
+			"rentsafe": {
+				"evaluated_buildings": 250,
+				"confirmed_units": 13968,
+				"median_score": 94,
+				"mean_score": 92.8,
+				"count_le_75": 3,
+				"pct_le_75": 1.2,
+				"pct_ge_90": 80.4
+			}
+		},
+		{
+			"ward_number": 4,
+			"ward_name": "Parkdale-High Park",
+			"population_2021": 104715,
+			"sr_311": {
+				"raw_requests": 25308,
+				"requests_per_10k": 2416.8,
+				"rank_per_10k": 5,
+				"rank_raw": 7,
+				"share_of_assigned_pct": 5.03,
+				"top_category": "Injured - Wildlife",
+				"top_category_count": 1100,
+				"standout_category": "Res / Garbage / Multiple Addresses Not Picked Up",
+				"standout_lift": 3.52
+			},
+			"str": {
+				"active_total": 402,
+				"condo_count": 16,
+				"city_share_pct": 4.73,
+				"condo_share_of_ward_pct": 3.98,
+				"rank": 5
+			},
+			"rentsafe": {
+				"evaluated_buildings": 207,
+				"confirmed_units": 17492,
+				"median_score": 92,
+				"mean_score": 91.02,
+				"count_le_75": 5,
+				"pct_le_75": 2.42,
+				"pct_ge_90": 68.12
+			}
+		},
+		{
+			"ward_number": 5,
+			"ward_name": "York South-Weston",
+			"population_2021": 115675,
+			"sr_311": {
+				"raw_requests": 20541,
+				"requests_per_10k": 1775.8,
+				"rank_per_10k": 13,
+				"rank_raw": 14,
+				"share_of_assigned_pct": 4.08,
+				"top_category": "Property Standards and Maintenance Violations",
+				"top_category_count": 1035,
+				"standout_category": "Water Meter Strong Leak or Burst",
+				"standout_lift": 2.19
+			},
+			"str": {
+				"active_total": 159,
+				"condo_count": 13,
+				"city_share_pct": 1.87,
+				"condo_share_of_ward_pct": 8.18,
+				"rank": 12
+			},
+			"rentsafe": {
+				"evaluated_buildings": 238,
+				"confirmed_units": 18354,
+				"median_score": 89,
+				"mean_score": 88.05,
+				"count_le_75": 15,
+				"pct_le_75": 6.3,
+				"pct_ge_90": 48.32
+			}
+		},
+		{
+			"ward_number": 6,
+			"ward_name": "York Centre",
+			"population_2021": 107355,
+			"sr_311": {
+				"raw_requests": 20925,
+				"requests_per_10k": 1949.1,
+				"rank_per_10k": 10,
+				"rank_raw": 12,
+				"share_of_assigned_pct": 4.16,
+				"top_category": "Moving Motor Vehicle Noise",
+				"top_category_count": 3053,
+				"standout_category": "Moving Motor Vehicle Noise",
+				"standout_lift": 18.64
+			},
+			"str": {
+				"active_total": 138,
+				"condo_count": 19,
+				"city_share_pct": 1.63,
+				"condo_share_of_ward_pct": 13.77,
+				"rank": 15
+			},
+			"rentsafe": {
+				"evaluated_buildings": 236,
+				"confirmed_units": 15939,
+				"median_score": 94,
+				"mean_score": 92.12,
+				"count_le_75": 7,
+				"pct_le_75": 2.97,
+				"pct_ge_90": 78.39
+			}
+		},
+		{
+			"ward_number": 7,
+			"ward_name": "Humber River-Black Creek",
+			"population_2021": 111200,
+			"sr_311": {
+				"raw_requests": 12729,
+				"requests_per_10k": 1144.7,
+				"rank_per_10k": 25,
+				"rank_raw": 22,
+				"share_of_assigned_pct": 2.53,
+				"top_category": "Road Pothole / Road Damage",
+				"top_category_count": 1006,
+				"standout_category": "Stray - At Large",
+				"standout_lift": 2.57
+			},
+			"str": {
+				"active_total": 74,
+				"condo_count": 5,
+				"city_share_pct": 0.87,
+				"condo_share_of_ward_pct": 6.76,
+				"rank": 22
+			},
+			"rentsafe": {
+				"evaluated_buildings": 103,
+				"confirmed_units": 15116,
+				"median_score": 92,
+				"mean_score": 90.74,
+				"count_le_75": 4,
+				"pct_le_75": 3.88,
+				"pct_ge_90": 66.99
+			}
+		},
+		{
+			"ward_number": 8,
+			"ward_name": "Eglinton-Lawrence",
+			"population_2021": 114820,
+			"sr_311": {
+				"raw_requests": 25525,
+				"requests_per_10k": 2223,
+				"rank_per_10k": 6,
+				"rank_raw": 6,
+				"share_of_assigned_pct": 5.07,
+				"top_category": "Road Pothole / Road Damage",
+				"top_category_count": 1353,
+				"standout_category": "Restoration Related",
+				"standout_lift": 2.46
+			},
+			"str": {
+				"active_total": 148,
+				"condo_count": 19,
+				"city_share_pct": 1.74,
+				"condo_share_of_ward_pct": 12.84,
+				"rank": 13
+			},
+			"rentsafe": {
+				"evaluated_buildings": 242,
+				"confirmed_units": 14424,
+				"median_score": 94,
+				"mean_score": 92.41,
+				"count_le_75": 3,
+				"pct_le_75": 1.24,
+				"pct_ge_90": 73.14
+			}
+		},
+		{
+			"ward_number": 9,
+			"ward_name": "Davenport",
+			"population_2021": 104730,
+			"sr_311": {
+				"raw_requests": 28392,
+				"requests_per_10k": 2711,
+				"rank_per_10k": 3,
+				"rank_raw": 2,
+				"share_of_assigned_pct": 5.64,
+				"top_category": "Property Standards and Maintenance Violations",
+				"top_category_count": 1156,
+				"standout_category": "Residential - Garbage Night Collection - Not Picked Up",
+				"standout_lift": 4.61
+			},
+			"str": {
+				"active_total": 566,
+				"condo_count": 30,
+				"city_share_pct": 6.67,
+				"condo_share_of_ward_pct": 5.3,
+				"rank": 4
+			},
+			"rentsafe": {
+				"evaluated_buildings": 95,
+				"confirmed_units": 6859,
+				"median_score": 89,
+				"mean_score": 87.71,
+				"count_le_75": 6,
+				"pct_le_75": 6.32,
+				"pct_ge_90": 49.47
+			}
+		},
+		{
+			"ward_number": 10,
+			"ward_name": "Spadina-Fort York",
+			"population_2021": 135400,
+			"sr_311": {
+				"raw_requests": 22414,
+				"requests_per_10k": 1655.4,
+				"rank_per_10k": 16,
+				"rank_raw": 9,
+				"share_of_assigned_pct": 4.45,
+				"top_category": "Amplified or Musical Instrument Noise",
+				"top_category_count": 1041,
+				"standout_category": "Staff Service - Complaint - 311 Toronto",
+				"standout_lift": 22.45
+			},
+			"str": {
+				"active_total": 2555,
+				"condo_count": 2088,
+				"city_share_pct": 30.09,
+				"condo_share_of_ward_pct": 81.72,
+				"rank": 1
+			},
+			"rentsafe": {
+				"evaluated_buildings": 62,
+				"confirmed_units": 10610,
+				"median_score": 93,
+				"mean_score": 90.97,
+				"count_le_75": 2,
+				"pct_le_75": 3.23,
+				"pct_ge_90": 62.9
+			}
+		},
+		{
+			"ward_number": 11,
+			"ward_name": "University-Rosedale",
+			"population_2021": 102385,
+			"sr_311": {
+				"raw_requests": 28030,
+				"requests_per_10k": 2737.7,
+				"rank_per_10k": 2,
+				"rank_raw": 3,
+				"share_of_assigned_pct": 5.57,
+				"top_category": "Property Standards and Maintenance Violations",
+				"top_category_count": 1118,
+				"standout_category": "Traffic Signal Equipment - Graffiti Complaint",
+				"standout_lift": 8.22
+			},
+			"str": {
+				"active_total": 795,
+				"condo_count": 333,
+				"city_share_pct": 9.36,
+				"condo_share_of_ward_pct": 41.89,
+				"rank": 3
+			},
+			"rentsafe": {
+				"evaluated_buildings": 149,
+				"confirmed_units": 13744,
+				"median_score": 91,
+				"mean_score": 89.22,
+				"count_le_75": 13,
+				"pct_le_75": 8.72,
+				"pct_ge_90": 59.06
+			}
+		},
+		{
+			"ward_number": 12,
+			"ward_name": "Toronto-St. Paul's",
+			"population_2021": 114095,
+			"sr_311": {
+				"raw_requests": 24197,
+				"requests_per_10k": 2120.8,
+				"rank_per_10k": 7,
+				"rank_raw": 8,
+				"share_of_assigned_pct": 4.81,
+				"top_category": "Road Pothole / Road Damage",
+				"top_category_count": 1474,
+				"standout_category": "Multi-residential Front-end Loaded Organics Not Picked Up",
+				"standout_lift": 2.7
+			},
+			"str": {
+				"active_total": 224,
+				"condo_count": 55,
+				"city_share_pct": 2.64,
+				"condo_share_of_ward_pct": 24.55,
+				"rank": 10
+			},
+			"rentsafe": {
+				"evaluated_buildings": 340,
+				"confirmed_units": 27478,
+				"median_score": 93,
+				"mean_score": 90.81,
+				"count_le_75": 9,
+				"pct_le_75": 2.65,
+				"pct_ge_90": 66.76
+			}
+		},
+		{
+			"ward_number": 13,
+			"ward_name": "Toronto Centre",
+			"population_2021": 116930,
+			"sr_311": {
+				"raw_requests": 20753,
+				"requests_per_10k": 1774.8,
+				"rank_per_10k": 14,
+				"rank_raw": 13,
+				"share_of_assigned_pct": 4.12,
+				"top_category": "Property Standards and Maintenance Violations",
+				"top_category_count": 1253,
+				"standout_category": "Biohazard Human Waste Removal",
+				"standout_lift": 8.25
+			},
+			"str": {
+				"active_total": 929,
+				"condo_count": 632,
+				"city_share_pct": 10.94,
+				"condo_share_of_ward_pct": 68.03,
+				"rank": 2
+			},
+			"rentsafe": {
+				"evaluated_buildings": 214,
+				"confirmed_units": 29436,
+				"median_score": 92,
+				"mean_score": 90.15,
+				"count_le_75": 7,
+				"pct_le_75": 3.27,
+				"pct_ge_90": 61.68
+			}
+		},
+		{
+			"ward_number": 14,
+			"ward_name": "Toronto-Danforth",
+			"population_2021": 104555,
+			"sr_311": {
+				"raw_requests": 30677,
+				"requests_per_10k": 2934.1,
+				"rank_per_10k": 1,
+				"rank_raw": 1,
+				"share_of_assigned_pct": 6.1,
+				"top_category": "Road Pothole / Road Damage",
+				"top_category_count": 1234,
+				"standout_category": "Animal Noise",
+				"standout_lift": 5.85
+			},
+			"str": {
+				"active_total": 398,
+				"condo_count": 19,
+				"city_share_pct": 4.69,
+				"condo_share_of_ward_pct": 4.77,
+				"rank": 6
+			},
+			"rentsafe": {
+				"evaluated_buildings": 151,
+				"confirmed_units": 9985,
+				"median_score": 92,
+				"mean_score": 89.56,
+				"count_le_75": 13,
+				"pct_le_75": 8.61,
+				"pct_ge_90": 66.23
+			}
+		},
+		{
+			"ward_number": 15,
+			"ward_name": "Don Valley West",
+			"population_2021": 101025,
+			"sr_311": {
+				"raw_requests": 19882,
+				"requests_per_10k": 1968,
+				"rank_per_10k": 9,
+				"rank_raw": 15,
+				"share_of_assigned_pct": 3.95,
+				"top_category": "Road Pothole / Road Damage",
+				"top_category_count": 1455,
+				"standout_category": "Res / Garbage / Not Picked Up",
+				"standout_lift": 2.09
+			},
+			"str": {
+				"active_total": 113,
+				"condo_count": 4,
+				"city_share_pct": 1.33,
+				"condo_share_of_ward_pct": 3.54,
+				"rank": 17
+			},
+			"rentsafe": {
+				"evaluated_buildings": 171,
+				"confirmed_units": 16696,
+				"median_score": 94,
+				"mean_score": 93.11,
+				"count_le_75": 0,
+				"pct_le_75": 0,
+				"pct_ge_90": 83.63
+			}
+		},
+		{
+			"ward_number": 16,
+			"ward_name": "Don Valley East",
+			"population_2021": 94335,
+			"sr_311": {
+				"raw_requests": 11617,
+				"requests_per_10k": 1231.5,
+				"rank_per_10k": 21,
+				"rank_raw": 24,
+				"share_of_assigned_pct": 2.31,
+				"top_category": "Road Pothole / Road Damage",
+				"top_category_count": 977,
+				"standout_category": "Dead Animal On Expressway",
+				"standout_lift": 7.08
+			},
+			"str": {
+				"active_total": 73,
+				"condo_count": 16,
+				"city_share_pct": 0.86,
+				"condo_share_of_ward_pct": 21.92,
+				"rank": 23
+			},
+			"rentsafe": {
+				"evaluated_buildings": 159,
+				"confirmed_units": 16412,
+				"median_score": 93,
+				"mean_score": 91.5,
+				"count_le_75": 5,
+				"pct_le_75": 3.14,
+				"pct_ge_90": 70.44
+			}
+		},
+		{
+			"ward_number": 17,
+			"ward_name": "Don Valley North",
+			"population_2021": 112590,
+			"sr_311": {
+				"raw_requests": 12894,
+				"requests_per_10k": 1145.2,
+				"rank_per_10k": 24,
+				"rank_raw": 21,
+				"share_of_assigned_pct": 2.56,
+				"top_category": "Road Pothole / Road Damage",
+				"top_category_count": 622,
+				"standout_category": "Catch Basin - Debris / Litter",
+				"standout_lift": 5.14
+			},
+			"str": {
+				"active_total": 127,
+				"condo_count": 12,
+				"city_share_pct": 1.5,
+				"condo_share_of_ward_pct": 9.45,
+				"rank": 16
+			},
+			"rentsafe": {
+				"evaluated_buildings": 74,
+				"confirmed_units": 11901,
+				"median_score": 92.5,
+				"mean_score": 91.91,
+				"count_le_75": 0,
+				"pct_le_75": 0,
+				"pct_ge_90": 70.27
+			}
+		},
+		{
+			"ward_number": 18,
+			"ward_name": "Willowdale",
+			"population_2021": 117130,
+			"sr_311": {
+				"raw_requests": 15249,
+				"requests_per_10k": 1301.9,
+				"rank_per_10k": 19,
+				"rank_raw": 18,
+				"share_of_assigned_pct": 3.03,
+				"top_category": "Road Pothole / Road Damage",
+				"top_category_count": 942,
+				"standout_category": "Non-residential Garbage Bag/s Not Picked Up",
+				"standout_lift": 5.48
+			},
+			"str": {
+				"active_total": 279,
+				"condo_count": 81,
+				"city_share_pct": 3.29,
+				"condo_share_of_ward_pct": 29.03,
+				"rank": 9
+			},
+			"rentsafe": {
+				"evaluated_buildings": 47,
+				"confirmed_units": 7222,
+				"median_score": 93,
+				"mean_score": 90.91,
+				"count_le_75": 3,
+				"pct_le_75": 6.38,
+				"pct_ge_90": 70.21
+			}
+		},
+		{
+			"ward_number": 19,
+			"ward_name": "Beaches-East York",
+			"population_2021": 108500,
+			"sr_311": {
+				"raw_requests": 26525,
+				"requests_per_10k": 2444.7,
+				"rank_per_10k": 4,
+				"rank_raw": 4,
+				"share_of_assigned_pct": 5.27,
+				"top_category": "Road Plowing Request",
+				"top_category_count": 1460,
+				"standout_category": "Disabled Persons' Parking Space",
+				"standout_lift": 3.35
+			},
+			"str": {
+				"active_total": 315,
+				"condo_count": 8,
+				"city_share_pct": 3.71,
+				"condo_share_of_ward_pct": 2.54,
+				"rank": 8
+			},
+			"rentsafe": {
+				"evaluated_buildings": 202,
+				"confirmed_units": 13110,
+				"median_score": 93,
+				"mean_score": 91.56,
+				"count_le_75": 6,
+				"pct_le_75": 2.97,
+				"pct_ge_90": 73.76
+			}
+		},
+		{
+			"ward_number": 20,
+			"ward_name": "Scarborough Southwest",
+			"population_2021": 110095,
+			"sr_311": {
+				"raw_requests": 21735,
+				"requests_per_10k": 1974.2,
+				"rank_per_10k": 8,
+				"rank_raw": 10,
+				"share_of_assigned_pct": 4.32,
+				"top_category": "Property Standards and Maintenance Violations",
+				"top_category_count": 979,
+				"standout_category": "Multi-Tenant Houses Licensing and Violations",
+				"standout_lift": 3.53
+			},
+			"str": {
+				"active_total": 185,
+				"condo_count": 8,
+				"city_share_pct": 2.18,
+				"condo_share_of_ward_pct": 4.32,
+				"rank": 11
+			},
+			"rentsafe": {
+				"evaluated_buildings": 163,
+				"confirmed_units": 13186,
+				"median_score": 91,
+				"mean_score": 89.83,
+				"count_le_75": 7,
+				"pct_le_75": 4.29,
+				"pct_ge_90": 61.35
+			}
+		},
+		{
+			"ward_number": 21,
+			"ward_name": "Scarborough Centre",
+			"population_2021": 111560,
+			"sr_311": {
+				"raw_requests": 17582,
+				"requests_per_10k": 1576,
+				"rank_per_10k": 17,
+				"rank_raw": 17,
+				"share_of_assigned_pct": 3.49,
+				"top_category": "Road Pothole / Road Damage",
+				"top_category_count": 869,
+				"standout_category": "Long Grass and Prohibited Plants on Private Property",
+				"standout_lift": 2.38
+			},
+			"str": {
+				"active_total": 102,
+				"condo_count": 6,
+				"city_share_pct": 1.2,
+				"condo_share_of_ward_pct": 5.88,
+				"rank": 18
+			},
+			"rentsafe": {
+				"evaluated_buildings": 136,
+				"confirmed_units": 11835,
+				"median_score": 90,
+				"mean_score": 88.85,
+				"count_le_75": 7,
+				"pct_le_75": 5.15,
+				"pct_ge_90": 53.68
+			}
+		},
+		{
+			"ward_number": 22,
+			"ward_name": "Scarborough-Agincourt",
+			"population_2021": 103690,
+			"sr_311": {
+				"raw_requests": 12352,
+				"requests_per_10k": 1191.2,
+				"rank_per_10k": 23,
+				"rank_raw": 23,
+				"share_of_assigned_pct": 2.46,
+				"top_category": "Road Pothole / Road Damage",
+				"top_category_count": 1373,
+				"standout_category": "Multi-residential Front End Loaded Oversized Items Not Picked Up",
+				"standout_lift": 3.19
+			},
+			"str": {
+				"active_total": 94,
+				"condo_count": 16,
+				"city_share_pct": 1.11,
+				"condo_share_of_ward_pct": 17.02,
+				"rank": 19
+			},
+			"rentsafe": {
+				"evaluated_buildings": 42,
+				"confirmed_units": 7592,
+				"median_score": 93.5,
+				"mean_score": 92.6,
+				"count_le_75": 0,
+				"pct_le_75": 0,
+				"pct_ge_90": 80.95
+			}
+		},
+		{
+			"ward_number": 23,
+			"ward_name": "Scarborough North",
+			"population_2021": 94025,
+			"sr_311": {
+				"raw_requests": 11530,
+				"requests_per_10k": 1226.3,
+				"rank_per_10k": 22,
+				"rank_raw": 25,
+				"share_of_assigned_pct": 2.29,
+				"top_category": "Road Pothole / Road Damage",
+				"top_category_count": 1043,
+				"standout_category": "Walkway Snow Clearing/Salting Request",
+				"standout_lift": 4.46
+			},
+			"str": {
+				"active_total": 66,
+				"condo_count": 1,
+				"city_share_pct": 0.78,
+				"condo_share_of_ward_pct": 1.52,
+				"rank": 25
+			},
+			"rentsafe": {
+				"evaluated_buildings": 9,
+				"confirmed_units": 1649,
+				"median_score": 94,
+				"mean_score": 94.11,
+				"count_le_75": 0,
+				"pct_le_75": 0,
+				"pct_ge_90": 100
+			}
+		},
+		{
+			"ward_number": 24,
+			"ward_name": "Scarborough-Guildwood",
+			"population_2021": 102755,
+			"sr_311": {
+				"raw_requests": 14907,
+				"requests_per_10k": 1450.7,
+				"rank_per_10k": 18,
+				"rank_raw": 20,
+				"share_of_assigned_pct": 2.96,
+				"top_category": "Property Standards and Maintenance Violations",
+				"top_category_count": 746,
+				"standout_category": "Election Signs",
+				"standout_lift": 8.39
+			},
+			"str": {
+				"active_total": 73,
+				"condo_count": 4,
+				"city_share_pct": 0.86,
+				"condo_share_of_ward_pct": 5.48,
+				"rank": 24
+			},
+			"rentsafe": {
+				"evaluated_buildings": 78,
+				"confirmed_units": 12515,
+				"median_score": 90,
+				"mean_score": 89.17,
+				"count_le_75": 5,
+				"pct_le_75": 6.41,
+				"pct_ge_90": 53.85
+			}
+		},
+		{
+			"ward_number": 25,
+			"ward_name": "Scarborough-Rouge Park",
+			"population_2021": 101485,
+			"sr_311": {
+				"raw_requests": 17711,
+				"requests_per_10k": 1745.2,
+				"rank_per_10k": 15,
+				"rank_raw": 16,
+				"share_of_assigned_pct": 3.52,
+				"top_category": "Road Pothole / Road Damage",
+				"top_category_count": 948,
+				"standout_category": "Boulevards-Grass Cutting",
+				"standout_lift": 2.93
+			},
+			"str": {
+				"active_total": 85,
+				"condo_count": 4,
+				"city_share_pct": 1,
+				"condo_share_of_ward_pct": 4.71,
+				"rank": 21
+			},
+			"rentsafe": {
+				"evaluated_buildings": 28,
+				"confirmed_units": 2103,
+				"median_score": 86,
+				"mean_score": 85.96,
+				"count_le_75": 0,
+				"pct_le_75": 0,
+				"pct_ge_90": 25
+			}
+		}
+	],
+	"top_15_condo_towers": [
+		{
+			"rank": 1,
+			"address": "251 JARVIS ST",
+			"ward_number": 13,
+			"ward_name": "Toronto Centre",
+			"postal_code_fsa": "M5B",
+			"condominium_registrations": 267,
+			"all_registrations_at_address": 286,
+			"pct_of_city": 3.14,
+			"pct_of_condo_strs": 7.57
+		},
+		{
+			"rank": 2,
+			"address": "300 FRONT ST W",
+			"ward_number": 10,
+			"ward_name": "Spadina-Fort York",
+			"postal_code_fsa": "M5V",
+			"condominium_registrations": 238,
+			"all_registrations_at_address": 254,
+			"pct_of_city": 2.8,
+			"pct_of_condo_strs": 6.74
+		},
+		{
+			"rank": 3,
+			"address": "21 ICEBOAT TERR",
+			"ward_number": 10,
+			"ward_name": "Spadina-Fort York",
+			"postal_code_fsa": "M5V",
+			"condominium_registrations": 188,
+			"all_registrations_at_address": 200,
+			"pct_of_city": 2.21,
+			"pct_of_condo_strs": 5.33
+		},
+		{
+			"rank": 4,
+			"address": "14 YORK ST",
+			"ward_number": 10,
+			"ward_name": "Spadina-Fort York",
+			"postal_code_fsa": "M5J",
+			"condominium_registrations": 188,
+			"all_registrations_at_address": 194,
+			"pct_of_city": 2.21,
+			"pct_of_condo_strs": 5.33
+		},
+		{
+			"rank": 5,
+			"address": "101 PETER ST",
+			"ward_number": 10,
+			"ward_name": "Spadina-Fort York",
+			"postal_code_fsa": "M5V",
+			"condominium_registrations": 154,
+			"all_registrations_at_address": 165,
+			"pct_of_city": 1.81,
+			"pct_of_condo_strs": 4.36
+		},
+		{
+			"rank": 6,
+			"address": "12 YORK ST",
+			"ward_number": 10,
+			"ward_name": "Spadina-Fort York",
+			"postal_code_fsa": "M5J",
+			"condominium_registrations": 139,
+			"all_registrations_at_address": 145,
+			"pct_of_city": 1.64,
+			"pct_of_condo_strs": 3.94
+		},
+		{
+			"rank": 7,
+			"address": "155 YORKVILLE AVE",
+			"ward_number": 11,
+			"ward_name": "University-Rosedale",
+			"postal_code_fsa": "M5R",
+			"condominium_registrations": 137,
+			"all_registrations_at_address": 140,
+			"pct_of_city": 1.61,
+			"pct_of_condo_strs": 3.88
+		},
+		{
+			"rank": 8,
+			"address": "151 DAN LECKIE WAY",
+			"ward_number": 10,
+			"ward_name": "Spadina-Fort York",
+			"postal_code_fsa": "M5V",
+			"condominium_registrations": 128,
+			"all_registrations_at_address": 148,
+			"pct_of_city": 1.51,
+			"pct_of_condo_strs": 3.63
+		},
+		{
+			"rank": 9,
+			"address": "65 BREMNER BLVD",
+			"ward_number": 10,
+			"ward_name": "Spadina-Fort York",
+			"postal_code_fsa": "M5J",
+			"condominium_registrations": 76,
+			"all_registrations_at_address": 79,
+			"pct_of_city": 0.9,
+			"pct_of_condo_strs": 2.15
+		},
+		{
+			"rank": 10,
+			"address": "231 FORT YORK BLVD",
+			"ward_number": 10,
+			"ward_name": "Spadina-Fort York",
+			"postal_code_fsa": "M5V",
+			"condominium_registrations": 75,
+			"all_registrations_at_address": 77,
+			"pct_of_city": 0.88,
+			"pct_of_condo_strs": 2.13
+		},
+		{
+			"rank": 11,
+			"address": "832 BAY ST",
+			"ward_number": 11,
+			"ward_name": "University-Rosedale",
+			"postal_code_fsa": "M5S",
+			"condominium_registrations": 74,
+			"all_registrations_at_address": 83,
+			"pct_of_city": 0.87,
+			"pct_of_condo_strs": 2.1
+		},
+		{
+			"rank": 12,
+			"address": "215 FORT YORK BLVD",
+			"ward_number": 10,
+			"ward_name": "Spadina-Fort York",
+			"postal_code_fsa": "M5V",
+			"condominium_registrations": 68,
+			"all_registrations_at_address": 71,
+			"pct_of_city": 0.8,
+			"pct_of_condo_strs": 1.93
+		},
+		{
+			"rank": 13,
+			"address": "55 BREMNER BLVD",
+			"ward_number": 10,
+			"ward_name": "Spadina-Fort York",
+			"postal_code_fsa": "M5J",
+			"condominium_registrations": 68,
+			"all_registrations_at_address": 68,
+			"pct_of_city": 0.8,
+			"pct_of_condo_strs": 1.93
+		},
+		{
+			"rank": 14,
+			"address": "30 NELSON ST",
+			"ward_number": 10,
+			"ward_name": "Spadina-Fort York",
+			"postal_code_fsa": "M5V",
+			"condominium_registrations": 67,
+			"all_registrations_at_address": 73,
+			"pct_of_city": 0.79,
+			"pct_of_condo_strs": 1.9
+		},
+		{
+			"rank": 15,
+			"address": "955 BAY ST",
+			"ward_number": 13,
+			"ward_name": "Toronto Centre",
+			"postal_code_fsa": "M5S",
+			"condominium_registrations": 67,
+			"all_registrations_at_address": 71,
+			"pct_of_city": 0.79,
+			"pct_of_condo_strs": 1.9
+		}
+	],
+	"tower_caveats": [
+		"Legal registered floor only: only active, City-registered short-term rentals appear in this dataset. Unregistered or non-compliant listings on booking platforms are absent, so these counts give the legal registered floor of short-term rental supply.",
+		"Active snapshot only: the registry publishes current active registrations without nightly prices, occupancy rates, nights booked, or host revenue. Registration timing is inferred only from the STR-YYMM prefix in operator_registration_number.",
+		"Principal-residence host structure: multiple rows sharing a condominium tower street address are separate principal-residence unit registrations filed by different hosts, which does not imply a single commercial operator.",
+		"Self-reported property_type overlap at condo towers: some hosts inside high-rise condominium buildings select 'Apartment' instead of 'Condominium' (for example, 251 JARVIS ST has 267 rows tagged Condominium and 19 rows tagged Apartment, 286 total). Both strict Condominium counts and whole-building totals are reported for top condo towers."
+	],
+	"episodes": [
+		{
+			"id": "EP01",
+			"title": "What Your Ward Actually Complained About",
+			"published_date": "2026-12-15",
+			"instagram_url": "https://www.instagram.com/reel/Dg_MkQjsm3H/",
+			"headline_metric": "503,139 311 requests (Jan-Nov 2026)",
+			"summary": "Ward 14 Toronto-Danforth logged 2934.1 requests per 10,000 residents, 2.56x higher than Ward 7 Humber River-Black Creek (1144.7).",
+			"anchor": "#lookup"
+		},
+		{
+			"id": "EP02",
+			"title": "The TTC Delay Illusion",
+			"published_date": "2026-12-22",
+			"instagram_url": "https://www.instagram.com/reel/DhP6I7jMtt6/",
+			"headline_metric": "103,880 operational incidents (1,084.78 days)",
+			"summary": "Across 189,335 logged TTC rows (2025-01 to 2026-10), 65.87% of subway rows are 0-minute entries, while surface bus and streetcar routes absorb 94.9% of operational delay minutes.",
+			"anchor": "#episodes"
+		},
+		{
+			"id": "EP03",
+			"title": "Toronto's Vertical Condo Hotels",
+			"published_date": "2026-12-24",
+			"instagram_url": "https://www.instagram.com/reel/DhTwuPzMwKu/",
+			"headline_metric": "8,490 active STRs, 57 towers with 10+ condo STRs",
+			"summary": "Half of all active short-term rentals (50.4%) sit inside three downtown wards, led by 251 JARVIS ST with 267 condo registrations (286 total across property types).",
+			"anchor": "#towers"
+		}
+	]
+}

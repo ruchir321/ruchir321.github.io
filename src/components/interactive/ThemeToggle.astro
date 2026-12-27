@@ -118,6 +118,7 @@ const { showLabel = false, pill = false, class: className = '' } = Astro.props;
     document.documentElement.dataset.theme = next;
     try {
       window.localStorage.setItem('theme', next);
+      window.localStorage.setItem('tothedata-theme', next);
     } catch {
       // Ignore storage errors in restricted contexts.
     }

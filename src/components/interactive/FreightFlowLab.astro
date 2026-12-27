@@ -1317,9 +1317,7 @@ function formatCompactDollars(valM: number): string {
 
   async function hydrateLiveFreight(root: HTMLElement): Promise<void> {
     const host = window.location.hostname;
-    const isLocalHost =
-      host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0' || host === '[::1]';
-    if (isLocalHost) return;
+    if (host !== 'ruchir321.github.io') return;
 
     try {
       const response = await fetch('/freight-flow/data/freight-data.json', {

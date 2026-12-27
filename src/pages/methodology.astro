@@ -1,0 +1,227 @@
+---
+import CivicSubnav from '../components/civic/CivicSubnav.astro';
+import { EP04 } from '../data/ep04';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Methodology & Data Sources | TOtheData"
+  description="Exact City of Toronto Open Data CKAN datasets, pull dates, address normalization, deduplication rules, survivorship-bias corrections, and caveats behind tothedata.org."
+  containerSize="narrow"
+  section="civic"
+  ogImage="/og/methodology.png"
+>
+  <CivicSubnav activePath="/methodology/" />
+
+  <article class="atlas-page-card prose-editorial p-6 sm:p-8">
+    <p class="atlas-coord-tag">
+      Last Audited: December 27, 2026 &middot; Locked CKAN Portal Receipts
+    </p>
+    <h1 class="mt-2 font-display text-3xl font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl">
+      Methodology &amp; Data Sources
+    </h1>
+
+    <p>
+      Every number published on <code>tothedata.org</code> civic pages is generated from locked JSON
+      evidence receipts built directly from official City of Toronto Open Data CKAN exports. Zero
+      figures are extrapolated or manually estimated.
+    </p>
+
+    <h2>1. Locked CKAN Source Datasets &amp; Pull Timestamps</h2>
+    <dl class="civic-spec-list">
+      <div class="civic-spec-row">
+        <dt>311 Service Requests - Customer Initiated (EP01)</dt>
+        <dd>
+          Dataset slug: <code>311-service-requests-customer-initiated</code> &middot; Resource:{' '}
+          <code>311 Service Requests 2026</code> (<code>SR2026.csv</code>)<br />
+          Coverage: 2026-01-01 to 2026-11-30 (11 complete months, 503,139 total rows; 503,122
+          ward-assigned, 17 unassigned)
+          <br />
+          Pull timestamp: <code>2026-12-10T17:52:17Z</code> &middot; Denominator:{' '}
+          <code>ward-profiles-25-ward-model</code> (2021 Census private-household population,
+          2,761,285 citywide).
+        </dd>
+      </div>
+
+      <div class="civic-spec-row">
+        <dt>TTC Subway, Streetcar &amp; Bus Delay Data (EP02)</dt>
+        <dd>
+          Dataset slugs: <code>ttc-subway-delay-data</code>, <code>ttc-streetcar-delay-data</code>,{' '}
+          <code>ttc-bus-delay-data</code>, joined to <code>ttc-routes-and-schedules</code> (GTFS)
+          <br />
+          Coverage: 2025-01-01 to 2026-10-31 (22 complete months, 189,335 logged rows across all
+          three modes)
+          <br />
+          Pull timestamp: <code>2026-12-12T15:44:23Z</code>.
+        </dd>
+      </div>
+
+      <div class="civic-spec-row">
+        <dt>Short-Term Rentals Registration (EP03)</dt>
+        <dd>
+          Dataset slug: <code>short-term-rentals-registration</code> &middot; Resource:{' '}
+          <code>short-term-rental-registrations-data.csv</code>
+          <br />
+          Snapshot rows: 8,490 active registrations (0 duplicate registration numbers, 0 missing
+          wards)
+          <br />
+          Pull date: <code>2026-12-23</code> (<code>2026-12-23T13:31:39Z</code>).
+        </dd>
+      </div>
+
+      <div class="civic-spec-row">
+        <dt>Building Permits: Active &amp; Cleared (EP04)</dt>
+        <dd>
+          Dataset slugs: <code>building-permits-active-permits</code> (184,792 rows, 1987-04-08 to
+          2026-12-11) and <code>building-permits-cleared-permits</code> (468,052 rows since 2017 +
+          448,093 rows 2000-2016; 916,128 combined after removing 17 cross-file exact duplicates)
+          <br />
+          Total analyzed: 1,100,920 rows &middot; Pull timestamp: <code>
+            {EP04.generatedAtUtc}
+          </code>{' '}
+          &middot; Ward lookup: <code>ward-profiles-25-ward-model</code>.
+        </dd>
+      </div>
+
+      <div class="civic-spec-row">
+        <dt>Apartment Building Evaluation / RentSafeTO (EP06)</dt>
+        <dd>
+          Dataset slug: <code>apartment-building-evaluation</code> &middot; Resources:{' '}
+          <code>Apartment Building Evaluations 2023 - current.csv</code> (7,162 raw rows, 2023-06-05
+          to 2026-12-17) and <code>Pre-2023 Apartment Building Evaluations.csv</code> (11,760 raw
+          rows, 2017-09-13 to 2023-05-30)
+          <br />
+          Pull date: <code>2026-12-23</code> (<code>2026-12-23T00:06:09Z</code>).
+        </dd>
+      </div>
+    </dl>
+
+    <h2>2. Short-Term Rental Address Normalization &amp; Thresholds</h2>
+    <ul>
+      <li>
+        <strong>Canonical address normalization:</strong> Raw street strings in the STR export
+        contain casing, edge-whitespace, internal-whitespace, and street-suffix variants (for
+        example, <code>251 Jarvis St</code>, <code>251 JARVIS ST</code>, and{' '}
+        <code>251 Jarvis st</code>). Normalizing case, whitespace, and standard street suffixes
+        merges 24 fragmented strings across 20 canonical addresses (806 rows), reducing 4,894 raw
+        strings to 4,870 canonical addresses.
+      </li>
+      <li>
+        <strong>Strict threshold selection (&gt;= 10 vs. &gt;= 5 condo STRs):</strong> Using a lower
+        cutoff such as &gt;= 5 registrations captures smaller mid-rise and boutique residential
+        buildings alongside major towers. TOtheData uses the stricter{' '}
+        <strong>&gt;= 10 Condominium registrations</strong> threshold to isolate high-rise vertical
+        concentration: <strong>57 towers</strong> meet &gt;= 10 strict condo STRs and hold{' '}
+        <strong>2,889</strong> registrations (81.86% of all 3,529 condo STRs and 34.03% of all 8,490
+        active STRs citywide).
+      </li>
+      <li>
+        <strong>Property-type overlap:</strong> Some hosts inside condo towers select{' '}
+        <code>Apartment</code> when registering (for example, 251 JARVIS ST contains 267 rows tagged
+        <code>Condominium</code> and 19 tagged <code>Apartment</code>, totaling 286). Our{' '}
+        <a href="/towers/">tower ledger</a> reports both strict condo counts and whole-address
+        totals.
+      </li>
+      <li>
+        <strong>Legal registered floor caveat:</strong> Only active City-registered operators appear
+        in the public dataset. Unregistered platform listings are absent, and multiple rows at one
+        street address reflect separate principal-residence host filings.
+      </li>
+    </ul>
+
+    <h2>3. Building Permit Survivorship Bias &amp; Unit Deduplication (EP04)</h2>
+    <ul>
+      <li>
+        <strong>Survivorship-bias correction:</strong> Measuring 2025-2026 issuance wait times from
+        active permits alone (n = 42,174) yields a 32.0-day median (p90 210.0 days) because faster
+        projects clear out of the active ledger. Combining active and cleared permits issued in
+        2025-2026 (n = 73,505) yields the unbiased <strong>28.0-day median</strong> (p90 164.0
+        days).
+      </li>
+      <li>
+        <strong>Administrative closure status:</strong> Open permits are unclosed administrative
+        files, not necessarily active construction sites. Exactly 72.46% (62,881) of the 86,781
+        pre-2020 active permits sit in <code>Inspection</code> status, and 26,337 permits cleared
+        since 2017 were closed as <code>Closed - Dormant</code> at a median age of 22.07 years.
+      </li>
+      <li>
+        <strong>Project-stem dwelling unit deduplication:</strong> Summing raw active permit rows
+        double-counts dwelling units across plumbing, mechanical, drain, and revision records
+        (282,356 raw sum). Taking the maximum per project stem (<code>YY NNNNNN</code>) yields{' '}
+        <strong>278,358 proposed dwelling units</strong> across 96,920 unique active projects. Full
+        tables are published on the <a href="/episodes/ep04-1987-zombie-permits/">EP04 receipt</a>.
+      </li>
+      <li>
+        <strong>Privacy anonymization:</strong> Private residential street numbers, street names,
+        and <code>GEO_ID</code> values are stripped from all public EP04 outputs; records are
+        identified strictly by permit metadata, official 25-ward model, and 3-character postal FSA.
+      </li>
+    </ul>
+
+    <h2>4. RentSafeTO Deduplication &amp; Scope Caveat</h2>
+    <ul>
+      <li>
+        <strong>Deduplicating repeat inspections by RSN:</strong> Under RentSafeTO rules,
+        lower-scoring buildings are inspected annually while high-scoring buildings are inspected
+        every two to three years. Counting all 7,162 raw 2023-2026 rows overstates low scores (5.78%
+        at or below 75%) and double-counts rental units (650,753 naive units). Deduplicating
+        strictly to the latest evaluation per unique building <code>RSN</code> yields{' '}
+        <strong>3,612 unique buildings</strong>, <strong>330,292 confirmed units</strong>, a{' '}
+        <strong>92.0% median score</strong>, <strong>67.97%</strong> scoring 90%+, and{' '}
+        <strong>121 buildings (3.35%)</strong> at or below 75%.
+      </li>
+      <li>
+        <strong>2023 rubric shift:</strong> Across 3,445 buildings evaluated under both pre-2023 and
+        2023+ rubrics, the paired median score rose by <strong>+10.0 points</strong> (from 81.0% to
+        92.0%, with 86.33% of buildings increasing).
+      </li>
+      <li>
+        <strong>Ward-only public reporting:</strong> To protect tenant context and prevent unfair
+        single-building shaming from administrative point-in-time scores, <code>tothedata.org</code>{' '}
+        publishes RentSafeTO scores strictly at the 25-ward aggregate level.
+      </li>
+    </ul>
+
+    <h2>5. TTC Operational Delay Separation</h2>
+    <ul>
+      <li>
+        <strong>Zero-minute rows separated:</strong> Out of 189,335 logged rows across subway,
+        streetcar, and bus feeds (Jan 2025 to Oct 2026), 53,735 rows (28.38%) record 0 delay minutes
+        (including 65.87% of subway rows) and are separated before duration totals.
+      </li>
+      <li>
+        <strong>Trauma &amp; emergency exclusions:</strong> 21,320 trauma and passenger-emergency
+        incidents (315,586 minutes) are excluded from operational performance comparisons.
+      </li>
+      <li>
+        <strong>Diversions separated:</strong> 10,400 surface diversion logs (1,136,688 minutes) are
+        tracked separately from standard operational delays so planned construction reroutes do not
+        inflate point-delay averages.
+      </li>
+      <li>
+        <strong>Standard operational baseline:</strong> The remaining 103,880 operational standard
+        incidents total 1,562,087 minutes (1,084.78 days): 80,113 subway minutes, 241,037 streetcar
+        minutes, and 1,240,937 bus minutes. Explore the interactive companion instrument in{' '}
+        <a href="/projects/civic-heartbeat-ttc/">Toronto Transit Delay Audit</a>.
+      </li>
+    </ul>
+
+    <h2>6. Open Government Licence Attribution</h2>
+    <div class="atlas-well mt-4 border-l-[3px] border-l-accent-fill p-4">
+      <p class="m-0 font-semibold text-ink-primary">
+        Contains information licensed under the Open Government Licence - Toronto.
+      </p>
+      <p class="mt-2 mb-0 text-sm">
+        Full municipal licence terms:{' '}
+        <a
+          href="https://open.toronto.ca/open-data-license/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          open.toronto.ca/open-data-license/
+        </a>
+        .
+      </p>
+    </div>
+  </article>
+</BaseLayout>

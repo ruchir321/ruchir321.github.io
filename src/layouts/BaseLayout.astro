@@ -1,5 +1,4 @@
 ---
-import { createHash } from 'node:crypto';
 import '../styles/global.css';
 import CommandPalette from '../components/interactive/CommandPalette.astro';
 import ThemeToggle from '../components/interactive/ThemeToggle.astro';
@@ -12,6 +11,7 @@ interface Props {
   noindex?: boolean;
   containerSize?: 'narrow' | 'default' | 'wide' | 'full';
   flushMain?: boolean;
+  section?: 'portfolio' | 'civic';
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   ogImage?: string;
   ogType?: 'website' | 'article';
@@ -25,6 +25,7 @@ const {
   noindex = false,
   containerSize = 'default',
   flushMain = false,
+  section = 'portfolio',
   jsonLd,
   ogImage = '/og/default.png',
   ogType = 'website',
@@ -34,12 +35,33 @@ const {
 
 const serializedJsonLd = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : null;
 
+const CIVIC_ROUTE_PREFIXES = [
+  '/atlas',
+  '/wards',
+  '/towers',
+  '/episodes',
+  '/methodology',
+  '/corrections',
+  '/editorial-standards',
+  '/privacy',
+  '/terms',
+];
+
 const normalizePath = (path: string) => (path === '/' ? '/' : path.replace(/\/+$/, ''));
 const currentPath = normalizePath(Astro.url.pathname);
+const isCivicRoute =
+  section === 'civic' ||
+  CIVIC_ROUTE_PREFIXES.some(
+    (prefix) => currentPath === prefix || currentPath.startsWith(`${prefix}/`),
+  );
+
 const isActiveNav = (href: string) => {
   const target = normalizePath(href);
   if (target === '/') {
     return currentPath === '/';
+  }
+  if (target === '/atlas' && isCivicRoute) {
+    return true;
   }
   return currentPath === target || currentPath.startsWith(`${target}/`);
 };
@@ -52,12 +74,6 @@ const githubUrl =
 const linkedinUrl =
   SITE.socials.find((s) => s.label === 'LinkedIn')?.href ??
   'https://www.linkedin.com/in/ruchirattri/';
-
-const themeInitScript =
-  "(() => { try { const saved = window.localStorage.getItem('theme') || window.localStorage.getItem('v11-theme'); if (saved === 'dark') { document.documentElement.dataset.theme = 'dark'; } if (window.localStorage.getItem('atlas-motion') === 'on') { document.documentElement.dataset.motion = 'on'; } } catch {} })();";
-const themeInitHash =
-  `sha256-${createHash('sha256').update(themeInitScript).digest('base64')}` as const;
-Astro.csp?.insertScriptHash(themeInitHash);
 ---
 
 <!doctype html>
@@ -96,7 +112,7 @@ Astro.csp?.insertScriptHash(themeInitHash);
     )}
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     {serializedJsonLd && <script type="application/ld+json" set:html={serializedJsonLd} />}
-    <script is:inline set:html={themeInitScript} />
+    <script is:inline src="/scripts/theme-init.js"></script>
   </head>
   <body class="relative flex min-h-screen flex-col bg-bg-canvas text-ink-primary antialiased">
     <div
@@ -253,69 +269,181 @@ Astro.csp?.insertScriptHash(themeInitHash);
     {/* Clean Dual-Theme Footer (Zero White-Footer Bug in Dark Mode) */}
     <footer data-site-footer="" class="border-t border-rule-hairline bg-bg-card text-ink-primary">
       <Container size="wide" class="py-5 sm:py-6">
-        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div class="space-y-0.5">
-            <p class="font-display text-[1.12rem] font-medium tracking-[-0.01em] text-ink-primary">
-              {SITE.name} <span class="text-ink-muted">&middot;</span> {SITE.location}
-            </p>
-            <p class="text-[0.82rem] text-ink-muted">
-              Open to Data Science, Business Intelligence, Risk Analytics, and Applied AI roles
-              across Canada.
-            </p>
-          </div>
+        {isCivicRoute ? (
+          <div class="space-y-4">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+              <div class="space-y-1">
+                <p class="font-display text-[1.12rem] font-medium tracking-[-0.01em] text-ink-primary">
+                  {SITE.brandCivic} <span class="text-ink-muted">&middot;</span> Toronto Civic Atlas
+                </p>
+                <p class="max-w-xl text-[0.82rem] text-ink-muted">
+                  Independent Toronto civic open-data audits, 25-ward receipts, and public
+                  methodology records by{' '}
+                  <a
+                    href="/"
+                    class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary"
+                  >
+                    {SITE.name}
+                  </a>
+                  .
+                </p>
+                <p class="font-mono text-xs text-ink-muted">
+                  Civic &amp; legal desk:{' '}
+                  <a
+                    href={`mailto:${SITE.civicEmail}`}
+                    class="text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
+                  >
+                    {SITE.civicEmail}
+                  </a>
+                </p>
+              </div>
 
-          <div class="flex flex-col gap-2 sm:items-end">
-            <div class="flex flex-wrap items-center gap-2.5 text-[0.82rem]">
-              <a
-                href={`mailto:${SITE.email}`}
-                class="inline-flex min-h-9 items-center rounded-sm border border-border-strong bg-bg-canvas px-3 py-1.5 font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:text-accent-primary"
-              >
-                Email
-              </a>
-              <a
-                href={githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex min-h-9 items-center rounded-sm border border-border-strong bg-bg-canvas px-3 py-1.5 font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:text-accent-primary"
-              >
-                GitHub
-              </a>
-              <a
-                href={linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex min-h-9 items-center rounded-sm border border-border-strong bg-bg-canvas px-3 py-1.5 font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:text-accent-primary"
-              >
-                LinkedIn
-              </a>
-              <a
-                href="/assets/pdf/Resume_Ruchir_Attri.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex min-h-9 items-center rounded-sm border border-border-strong bg-bg-canvas px-3 py-1.5 font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:text-accent-primary"
-              >
-                Resume PDF
-              </a>
+              <div class="flex flex-col gap-2 sm:items-end">
+                <nav
+                  aria-label="Civic footer navigation"
+                  class="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[0.82rem]"
+                >
+                  <a href="/atlas/" class="text-ink-secondary hover:text-accent-primary">
+                    Atlas
+                  </a>
+                  <a href="/wards/" class="text-ink-secondary hover:text-accent-primary">
+                    Wards
+                  </a>
+                  <a href="/towers/" class="text-ink-secondary hover:text-accent-primary">
+                    Towers
+                  </a>
+                  <a href="/episodes/" class="text-ink-secondary hover:text-accent-primary">
+                    Episodes
+                  </a>
+                  <a href="/methodology/" class="text-ink-secondary hover:text-accent-primary">
+                    Methodology
+                  </a>
+                  <a href="/corrections/" class="text-ink-secondary hover:text-accent-primary">
+                    Corrections
+                  </a>
+                  <a
+                    href="/editorial-standards/"
+                    class="text-ink-secondary hover:text-accent-primary"
+                  >
+                    Standards
+                  </a>
+                  <a href="/privacy/" class="text-ink-secondary hover:text-accent-primary">
+                    Privacy
+                  </a>
+                  <a href="/terms/" class="text-ink-secondary hover:text-accent-primary">
+                    Terms
+                  </a>
+                  <a
+                    href={SITE.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-ink-secondary hover:text-accent-primary"
+                  >
+                    Instagram
+                  </a>
+                </nav>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-0 font-mono text-xs text-ink-muted">
+                  <a href="/" class="hover:text-ink-primary">
+                    Portfolio
+                  </a>
+                  <span aria-hidden="true">/</span>
+                  <a href="/data/toronto-civic-data.json" class="hover:text-ink-primary">
+                    JSON Receipt
+                  </a>
+                  <span aria-hidden="true">/</span>
+                  <a
+                    href="/downloads/2026-Toronto-25-Ward-Data-Receipt.pdf"
+                    download
+                    class="hover:text-ink-primary"
+                  >
+                    25-Ward PDF
+                  </a>
+                </div>
+              </div>
             </div>
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-0 font-mono text-xs text-ink-muted">
-              <a
-                href="/llms.txt"
-                class="inline-flex min-h-9 items-center py-1 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary sm:min-h-0"
-                title="Machine-readable site summary (llms.txt)"
-              >
-                /llms.txt
-              </a>
-              <span aria-hidden="true">/</span>
-              <a
-                href="/rss.xml"
-                class="inline-flex min-h-9 items-center py-1 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary sm:min-h-0"
-                title="RSS feed for flagship projects"
-              >
-                /rss.xml
-              </a>
+
+            <div class="space-y-1 border-t border-rule-hairline pt-3 text-xs text-ink-muted">
+              <p>Contains information licensed under the Open Government Licence - Toronto.</p>
+              <p>
+                Independent civic open-data project. Not affiliated with or endorsed by the City of
+                Toronto, TTC, or any municipal agency.
+              </p>
+              <p>&copy; 2026 TOtheData.</p>
             </div>
           </div>
-        </div>
+        ) : (
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div class="space-y-0.5">
+              <p class="font-display text-[1.12rem] font-medium tracking-[-0.01em] text-ink-primary">
+                {SITE.name} <span class="text-ink-muted">&middot;</span> {SITE.location}
+              </p>
+              <p class="text-[0.82rem] text-ink-muted">
+                Open to Data Science, Business Intelligence, Risk Analytics, and Applied AI roles
+                across Canada.
+              </p>
+            </div>
+
+            <div class="flex flex-col gap-2 sm:items-end">
+              <div class="flex flex-wrap items-center gap-2.5 text-[0.82rem]">
+                <a
+                  href={`mailto:${SITE.email}`}
+                  class="inline-flex min-h-9 items-center rounded-sm border border-border-strong bg-bg-canvas px-3 py-1.5 font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:text-accent-primary"
+                >
+                  Email
+                </a>
+                <a
+                  href={githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex min-h-9 items-center rounded-sm border border-border-strong bg-bg-canvas px-3 py-1.5 font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:text-accent-primary"
+                >
+                  GitHub
+                </a>
+                <a
+                  href={linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex min-h-9 items-center rounded-sm border border-border-strong bg-bg-canvas px-3 py-1.5 font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:text-accent-primary"
+                >
+                  LinkedIn
+                </a>
+                <a
+                  href="/assets/pdf/Resume_Ruchir_Attri.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex min-h-9 items-center rounded-sm border border-border-strong bg-bg-canvas px-3 py-1.5 font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:text-accent-primary"
+                >
+                  Resume PDF
+                </a>
+              </div>
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-0 font-mono text-xs text-ink-muted">
+                <a
+                  href="/atlas/"
+                  class="inline-flex min-h-9 items-center py-1 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary sm:min-h-0"
+                  title="TOtheData Toronto Civic Atlas"
+                >
+                  /atlas
+                </a>
+                <span aria-hidden="true">/</span>
+                <a
+                  href="/llms.txt"
+                  class="inline-flex min-h-9 items-center py-1 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary sm:min-h-0"
+                  title="Machine-readable site summary (llms.txt)"
+                >
+                  /llms.txt
+                </a>
+                <span aria-hidden="true">/</span>
+                <a
+                  href="/rss.xml"
+                  class="inline-flex min-h-9 items-center py-1 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary sm:min-h-0"
+                  title="RSS feed for flagship projects"
+                >
+                  /rss.xml
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
       </Container>
     </footer>
 

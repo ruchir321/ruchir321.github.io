@@ -52,6 +52,9 @@ jobs:
       - name: Verify internal links and llms.txt targets
         run: npm run qa:links
 
+      - name: Build GitHub Pages redirect stub and run Worker tests
+        run: npm run build:gh-redirect && npm run test:workers
+
       - name: Run headless browser, CSP, and accessibility QA
         run: npm run qa:browser
 

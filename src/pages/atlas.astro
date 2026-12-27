@@ -1,0 +1,466 @@
+---
+import CivicSubnav from '../components/civic/CivicSubnav.astro';
+import { EP04 } from '../data/ep04';
+import { SITE } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const atlasJsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${SITE.url}/#organization`,
+      name: SITE.brandCivic,
+      url: `${SITE.url}/atlas/`,
+      email: SITE.civicEmail,
+      founder: {
+        '@type': 'Person',
+        name: SITE.name,
+        url: `${SITE.url}/`,
+      },
+      sameAs: [SITE.instagram],
+      description:
+        'Independent civic open-data project auditing City of Toronto municipal datasets.',
+    },
+    {
+      '@type': 'Dataset',
+      '@id': `${SITE.url}/atlas/#dataset`,
+      name: 'Toronto 25-Ward Civic Open-Data Receipt (2026)',
+      description:
+        'Merged ward-level summary of City of Toronto 311 Service Requests (Jan-Nov 2026), Short-Term Rental Registrations (Dec 2026 snapshot), RentSafeTO 2023-2026 Apartment Building Evaluations (deduplicated per building RSN), TTC Operational Delay feeds (Jan 2025-Oct 2026), and Building Permits (1987-2026).',
+      url: `${SITE.url}/wards/`,
+      license: 'https://open.toronto.ca/open-data-license/',
+      creator: {
+        '@id': `${SITE.url}/#organization`,
+      },
+      spatialCoverage: {
+        '@type': 'Place',
+        name: 'Toronto, Ontario, Canada',
+      },
+      distribution: [
+        {
+          '@type': 'DataDownload',
+          encodingFormat: 'application/json',
+          contentUrl: `${SITE.url}/data/toronto-civic-data.json`,
+        },
+        {
+          '@type': 'DataDownload',
+          encodingFormat: 'application/pdf',
+          contentUrl: `${SITE.url}/downloads/2026-Toronto-25-Ward-Data-Receipt.pdf`,
+        },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${SITE.url}/atlas/#faq`,
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'Where do TOtheData figures come from?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Every number is computed directly from City of Toronto Open Data CKAN exports under the Open Government Licence - Toronto, with exact pull timestamps and methodology documented on tothedata.org/methodology/.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Do short-term rental tower counts include unregistered Airbnb listings?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'No. The City of Toronto Short-Term Rentals Registration dataset lists only active, City-registered operators and represents a legal registered floor of supply.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Why are RentSafeTO scores shown only at the ward level?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'TOtheData publishes RentSafeTO 2023-2026 metrics strictly aggregated by ward after deduplicating to the latest evaluation per unique building RSN so readers can inspect structural scoring patterns without individual building targeting.',
+          },
+        },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title="Toronto Civic Atlas | TOtheData"
+  description="Interactive 25-ward Toronto Civic Atlas built from locked City of Toronto Open Data exports: 311 requests, short-term rental condo towers, RentSafeTO scores, TTC delays, and 1987 building permits."
+  containerSize="wide"
+  section="civic"
+  ogImage="/og/atlas.png"
+  jsonLd={atlasJsonLd}
+>
+  <CivicSubnav activePath="/atlas/" />
+
+  <section class="atlas-page-card civic-hero-strip" aria-labelledby="atlas-hero-title">
+    <div class="space-y-2.5">
+      <p class="atlas-coord-tag">TOtheData &middot; 25-Ward Toronto Civic Atlas</p>
+      <h1
+        id="atlas-hero-title"
+        class="font-display text-3xl leading-[1.08] font-medium tracking-[-0.022em] text-ink-primary sm:text-[2.6rem]"
+      >
+        Tap any Toronto ward to open its <span class="text-accent-primary">City Hall receipt.</span>
+      </h1>
+      <p class="max-w-2xl text-sm leading-relaxed text-ink-secondary">
+        Locked City of Toronto Open Data CKAN exports uniting 311 requests, active short-term rental
+        registrations, ward-aggregated RentSafeTO evaluations, TTC operational delays, and building
+        permits.
+      </p>
+    </div>
+
+    <dl class="civic-kpi-row" aria-label="Citywide headline receipts">
+      <div class="civic-kpi-tile">
+        <dt class="civic-kpi-label">311 YTD Rows</dt>
+        <dd class="civic-kpi-val civic-kpi-val--focal">503,139</dd>
+      </div>
+      <div class="civic-kpi-tile">
+        <dt class="civic-kpi-label">Active STRs</dt>
+        <dd class="civic-kpi-val">8,490</dd>
+      </div>
+      <div class="civic-kpi-tile">
+        <dt class="civic-kpi-label">Active Permits</dt>
+        <dd class="civic-kpi-val civic-kpi-val--teal">184,792</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section
+    class="civic-atlas-grid mt-6"
+    id="lookup"
+    aria-label="Interactive 25-Ward Toronto Civic Atlas"
+  >
+    <div class="atlas-page-card civic-map-pane">
+      <div class="civic-map-toolbar">
+        <div class="atlas-pill-group" role="group" aria-label="Choropleth data layer">
+          <button type="button" class="atlas-pill-btn" data-atlas-layer="sr311" aria-pressed="true">
+            311 / 10k
+          </button>
+          <button type="button" class="atlas-pill-btn" data-atlas-layer="str" aria-pressed="false">
+            Active STRs
+          </button>
+          <button
+            type="button"
+            class="atlas-pill-btn"
+            data-atlas-layer="rentsafe"
+            aria-pressed="false"
+          >
+            RentSafeTO
+          </button>
+        </div>
+
+        <div class="civic-map-legend">
+          <span id="atlas-legend-low">1,145</span>
+          <span
+            class="civic-legend-ramp"
+            id="atlas-legend-ramp"
+            data-layer="sr311"
+            aria-hidden="true"
+          >
+            <i class="ramp-1"></i>
+            <i class="ramp-2"></i>
+            <i class="ramp-3"></i>
+            <i class="ramp-4"></i>
+            <i class="ramp-5"></i>
+          </span>
+          <span id="atlas-legend-high">2,934</span>
+        </div>
+      </div>
+
+      <div class="civic-map-stage">
+        <svg
+          id="toronto-map"
+          class="civic-toronto-svg"
+          data-layer="sr311"
+          viewBox="0 0 800 500"
+          role="group"
+          aria-label="City of Toronto 25-ward choropleth map"
+        ></svg>
+      </div>
+
+      <div class="civic-map-foot">
+        <span id="atlas-hover-readout">Selected: W14 Toronto-Danforth (2,934.1 / 10k)</span>
+        <span>City of Toronto 25-Ward GeoJSON &middot; Locked CKAN Exports</span>
+      </div>
+    </div>
+
+    <aside class="atlas-page-card civic-dossier-pane" aria-label="Selected ward dossier">
+      <div class="space-y-4">
+        <div class="space-y-1.5">
+          <label
+            for="home-ward-select"
+            class="block font-mono text-xs tracking-[0.06em] text-ink-muted uppercase"
+          >
+            Jump directly to your ward
+          </label>
+          <select id="home-ward-select" class="civic-select">
+            <option value="14">W14 Toronto-Danforth</option>
+          </select>
+        </div>
+
+        <div class="border-b border-rule-hairline pb-3">
+          <p class="atlas-coord-tag" id="atlas-d-code">
+            Ward 14 &middot; #1 of 25 on 311 Rate
+          </p>
+          <h2
+            class="mt-1 font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary"
+            id="atlas-d-name"
+          >
+            Toronto-Danforth
+          </h2>
+          <p class="mt-0.5 font-mono text-xs text-ink-muted" id="atlas-d-pop">
+            2021 Census Pop: 104,555 &middot; 30,677 YTD 311 requests
+          </p>
+        </div>
+
+        <div class="space-y-3.5">
+          <div class="space-y-1.5">
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="text-xs font-medium text-ink-secondary">
+                311 Requests / 10k residents
+              </span>
+              <span
+                class="font-mono text-sm font-semibold text-accent-primary tabular-nums"
+                id="atlas-d-311"
+              >
+                2,934.1
+              </span>
+            </div>
+            <svg
+              class="civic-inline-bar"
+              viewBox="0 0 100 8"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <rect x="0" y="0" width="100" height="8" rx="1.5" class="civic-bar-track"></rect>
+              <rect
+                id="atlas-bar-311"
+                x="0"
+                y="0"
+                width="100"
+                height="8"
+                rx="1.5"
+                class="civic-bar-fill--accent"
+              ></rect>
+            </svg>
+            <p class="text-xs text-ink-muted" id="atlas-d-311-note">
+              Top complaint: Road Pothole / Road Damage (Standout: Animal Noise 5.85x)
+            </p>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="text-xs font-medium text-ink-secondary">Active Short-Term Rentals</span>
+              <span
+                class="font-mono text-sm font-semibold text-ink-primary tabular-nums"
+                id="atlas-d-str"
+              >
+                398
+              </span>
+            </div>
+            <svg
+              class="civic-inline-bar"
+              viewBox="0 0 100 8"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <rect x="0" y="0" width="100" height="8" rx="1.5" class="civic-bar-track"></rect>
+              <rect
+                id="atlas-bar-str"
+                x="0"
+                y="0"
+                width="16"
+                height="8"
+                rx="1.5"
+                class="civic-bar-fill--slate"
+              ></rect>
+            </svg>
+            <p class="text-xs text-ink-muted" id="atlas-d-str-note">
+              19 condo units &middot; 4.69% of Toronto active STRs
+            </p>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="text-xs font-medium text-ink-secondary">
+                RentSafeTO Ward Median (2023-2026)
+              </span>
+              <span
+                class="font-mono text-sm font-semibold text-status-positive-text tabular-nums"
+                id="atlas-d-rent"
+              >
+                92.0%
+              </span>
+            </div>
+            <svg
+              class="civic-inline-bar"
+              viewBox="0 0 100 8"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <rect x="0" y="0" width="100" height="8" rx="1.5" class="civic-bar-track"></rect>
+              <rect
+                id="atlas-bar-rent"
+                x="0"
+                y="0"
+                width="92"
+                height="8"
+                rx="1.5"
+                class="civic-bar-fill--teal"
+              ></rect>
+            </svg>
+            <p class="text-xs text-ink-muted" id="atlas-d-rent-note">
+              151 deduplicated buildings (9,985 units) &middot; Ward-aggregated only
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-2">
+        <a
+          id="hero-ward-cta"
+          href="/wards/?ward=14"
+          class="inline-flex min-h-11 w-full items-center justify-center rounded-sm bg-accent-fill px-4 py-2 font-mono text-xs font-semibold text-ink-on-accent transition-colors duration-[var(--duration-fast)] ease-editorial hover:bg-accent-hover"
+        >
+          Open Ward 14 in 25-Ward Ledger &rarr;
+        </a>
+      </div>
+    </aside>
+  </section>
+
+  <p class="sr-only" id="data-load-status" role="status"></p>
+
+  <section class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+    <article class="atlas-page-card p-5" id="towers" aria-labelledby="home-towers-heading">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule-hairline pb-3">
+        <div>
+          <p class="atlas-coord-tag">EP03 Registry Snapshot</p>
+          <h2
+            id="home-towers-heading"
+            class="mt-0.5 font-display text-xl font-medium text-ink-primary"
+          >
+            Top Condo STR Towers
+          </h2>
+        </div>
+        <a
+          href="/towers/"
+          class="font-mono text-xs font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
+        >
+          All 15 towers &rarr;
+        </a>
+      </div>
+      <p class="mt-2.5 text-xs text-ink-muted">
+        Dec 23, 2026 active snapshot &middot; 57 towers (10+ STRs) hold 81.86% of condo supply.
+      </p>
+      <div class="mt-3" id="home-tower-list"></div>
+    </article>
+
+    <article class="atlas-page-card p-5" id="episodes" aria-labelledby="home-episodes-heading">
+      <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule-hairline pb-3">
+        <div>
+          <p class="atlas-coord-tag">@to.the.data Archive</p>
+          <h2
+            id="home-episodes-heading"
+            class="mt-0.5 font-display text-xl font-medium text-ink-primary"
+          >
+            Published Reels Audits
+          </h2>
+        </div>
+        <a
+          href="/episodes/"
+          class="font-mono text-xs font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
+        >
+          All receipts &rarr;
+        </a>
+      </div>
+
+      <ol class="mt-3 space-y-2.5">
+        <li class="atlas-well p-3">
+          <a href="/episodes/ep04-1987-zombie-permits/" class="block space-y-1">
+            <span class="block font-mono text-[0.7rem] text-accent-primary">
+              EP04 &middot; 1.10M Permit Rows &middot; 46.96% Pre-2020
+            </span>
+            <strong class="block font-display text-base font-medium text-ink-primary">
+              {EP04.title}
+            </strong>
+            <span class="block text-xs leading-relaxed text-ink-secondary">
+              86,781 of 184,792 active building permits predate 2020, led by an unclosed 1987
+              residential addition permit open 39.69 years.
+            </span>
+          </a>
+        </li>
+        <li class="atlas-well p-3">
+          <a href="/episodes/#ep03" class="block space-y-1">
+            <span class="block font-mono text-[0.7rem] text-ink-muted">
+              EP03 &middot; 8,490 STRs &middot; 57 Towers
+            </span>
+            <strong class="block font-display text-base font-medium text-ink-primary">
+              Toronto's Vertical Condo Hotels
+            </strong>
+            <span class="block text-xs leading-relaxed text-ink-secondary">
+              Three downtown wards hold 50.40% of active registrations, led by 251 JARVIS ST (267
+              condo STRs).
+            </span>
+          </a>
+        </li>
+        <li class="atlas-well p-3">
+          <a href="/episodes/#ep02" class="block space-y-1">
+            <span class="block font-mono text-[0.7rem] text-ink-muted">
+              EP02 &middot; 103,880 Incidents &middot; 1.56M Min
+            </span>
+            <strong class="block font-display text-base font-medium text-ink-primary">
+              The TTC Delay Illusion
+            </strong>
+            <span class="block text-xs leading-relaxed text-ink-secondary">
+              65.87% of logged subway rows record 0 minutes; buses and streetcars absorb 94.9% of
+              operational delay time.
+            </span>
+          </a>
+        </li>
+        <li class="atlas-well p-3">
+          <a href="/episodes/#ep01" class="block space-y-1">
+            <span class="block font-mono text-[0.7rem] text-ink-muted">
+              EP01 &middot; 503,139 Requests &middot; 2.56x Gap
+            </span>
+            <strong class="block font-display text-base font-medium text-ink-primary">
+              What Your Ward Actually Complained About
+            </strong>
+            <span class="block text-xs leading-relaxed text-ink-secondary">
+              Ward 14 Toronto-Danforth logged 2,934.1 requests per 10k residents vs. 1,144.7 in Ward
+              7 Humber River-Black Creek.
+            </span>
+          </a>
+        </li>
+      </ol>
+    </article>
+  </section>
+
+  <aside
+    class="atlas-page-card mt-6 flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
+    aria-labelledby="pdf-heading"
+  >
+    <div class="space-y-1">
+      <p class="atlas-coord-tag">Offline Reference Receipt</p>
+      <h2 id="pdf-heading" class="font-display text-xl font-medium text-ink-primary">
+        2026 Toronto 25-Ward Data Receipt (Offline PDF)
+      </h2>
+      <p class="max-w-2xl text-sm text-ink-secondary">
+        Print-ready reference covering all 25 wards, locked CKAN pull dates, and Open Government
+        Licence attribution. Zero sign-up required.
+      </p>
+    </div>
+    <a
+      href="/downloads/2026-Toronto-25-Ward-Data-Receipt.pdf"
+      download
+      class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-sm bg-accent-fill px-4 py-2 font-mono text-xs font-semibold text-ink-on-accent transition-colors duration-[var(--duration-fast)] ease-editorial hover:bg-accent-hover"
+    >
+      Download 25-Ward PDF &darr;
+    </a>
+  </aside>
+</BaseLayout>
+
+<script>
+  import { bootstrapCivicAtlas } from '../scripts/civic-atlas';
+  bootstrapCivicAtlas();
+</script>

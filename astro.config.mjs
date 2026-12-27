@@ -29,7 +29,10 @@ function stripLongWasmProbe() {
 
 export default defineConfig({
   output: 'static',
-  site: 'https://ruchir321.github.io',
+  site: 'https://tothedata.org',
+  build: {
+    inlineStylesheets: 'never',
+  },
   prefetch: {
     prefetchAll: true,
     defaultStrategy: 'hover',

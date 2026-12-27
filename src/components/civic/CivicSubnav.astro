@@ -1,0 +1,47 @@
+---
+import { SITE } from '../../data/site';
+
+interface Props {
+  activePath?: string;
+}
+
+const { activePath = Astro.url.pathname } = Astro.props;
+const normalize = (p: string) => (p === '/' ? '/' : p.replace(/\/+$/, ''));
+const current = normalize(activePath);
+
+const isCurrent = (href: string) => {
+  const target = normalize(href);
+  if (target === '/episodes') {
+    return current === '/episodes' || current.startsWith('/episodes/');
+  }
+  return current === target;
+};
+---
+
+<nav aria-label="Toronto Civic Atlas navigation" class="civic-subnav">
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="civic-subnav-brand">TOtheData</span>
+    <span class="font-mono text-xs text-ink-muted" aria-hidden="true">
+      /
+    </span>
+    <div class="civic-subnav-links">
+      {SITE.civicNav.map((item) => (
+        <a
+          href={item.href}
+          aria-current={isCurrent(item.href) ? 'page' : undefined}
+          class="civic-subnav-link"
+        >
+          {item.label}
+        </a>
+      ))}
+    </div>
+  </div>
+
+  <a
+    href="/downloads/2026-Toronto-25-Ward-Data-Receipt.pdf"
+    download
+    class="inline-flex min-h-9 items-center rounded-sm border border-border-strong bg-bg-canvas px-3 py-1 font-mono text-xs font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:text-accent-primary"
+  >
+    25-Ward PDF &darr;
+  </a>
+</nav>

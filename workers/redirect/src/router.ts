@@ -1,0 +1,114 @@
+const CANONICAL_ORIGIN = 'https://tothedata.org';
+const FALLBACK_SHORTLINK_TARGET = 'https://tothedata.org/?utm_source=shortlink&utm_medium=fallback';
+
+/**
+ * Campaign shortlinks for go.tothedata.org (21 original slugs + 7 EP04 slugs).
+ * `/ig` targets the Toronto Civic Atlas hub at `/atlas`; all other legacy campaign
+ * slugs are preserved verbatim so existing Instagram/social links never break.
+ */
+export const SHORTLINK_MAP: Readonly<Record<string, string>> = Object.freeze({
+  '/': 'https://tothedata.org/?utm_source=shortlink&utm_medium=go&utm_campaign=home',
+  '/ig': 'https://tothedata.org/atlas?utm_source=instagram&utm_medium=bio&utm_campaign=profile',
+  '/wards':
+    'https://tothedata.org/wards?utm_source=social&utm_medium=link&utm_campaign=ward-lookup',
+  '/towers':
+    'https://tothedata.org/towers?utm_source=social&utm_medium=link&utm_campaign=condo-towers',
+  '/episodes':
+    'https://tothedata.org/episodes?utm_source=social&utm_medium=link&utm_campaign=episodes',
+  '/pdf': 'https://tothedata.org/downloads/2026-Toronto-25-Ward-Data-Receipt.pdf',
+  '/ep01':
+    'https://tothedata.org/wards?utm_source=social&utm_medium=social&utm_campaign=ep01-311-wrapped',
+  '/ep01-ig':
+    'https://tothedata.org/wards?utm_source=instagram&utm_medium=social&utm_campaign=ep01-311-wrapped',
+  '/ep01-yt':
+    'https://tothedata.org/wards?utm_source=youtube&utm_medium=social&utm_campaign=ep01-311-wrapped',
+  '/ep02':
+    'https://tothedata.org/episodes?utm_source=social&utm_medium=social&utm_campaign=ep02-ttc-delays#ep02',
+  '/ep02-ig':
+    'https://tothedata.org/episodes?utm_source=instagram&utm_medium=social&utm_campaign=ep02-ttc-delays#ep02',
+  '/ep02-yt':
+    'https://tothedata.org/episodes?utm_source=youtube&utm_medium=social&utm_campaign=ep02-ttc-delays#ep02',
+  '/ep03':
+    'https://tothedata.org/towers?utm_source=social&utm_medium=social&utm_campaign=ep03-vertical-condo-hotels',
+  '/ep03-ig':
+    'https://tothedata.org/towers?utm_source=instagram&utm_medium=social&utm_campaign=ep03-vertical-condo-hotels',
+  '/ep03-yt':
+    'https://tothedata.org/towers?utm_source=youtube&utm_medium=social&utm_campaign=ep03-vertical-condo-hotels',
+  '/ep03-bsky':
+    'https://tothedata.org/towers?utm_source=bluesky&utm_medium=social&utm_campaign=ep03-vertical-condo-hotels',
+  '/ep04':
+    'https://tothedata.org/episodes/ep04-1987-zombie-permits?utm_source=social&utm_medium=social&utm_campaign=ep04-1987-zombie-permits',
+  '/ep04-ig':
+    'https://tothedata.org/episodes/ep04-1987-zombie-permits?utm_source=instagram&utm_medium=social&utm_campaign=ep04-1987-zombie-permits',
+  '/ep04-yt':
+    'https://tothedata.org/episodes/ep04-1987-zombie-permits?utm_source=youtube&utm_medium=social&utm_campaign=ep04-1987-zombie-permits',
+  '/ep04-bsky':
+    'https://tothedata.org/episodes/ep04-1987-zombie-permits?utm_source=bluesky&utm_medium=social&utm_campaign=ep04-1987-zombie-permits',
+  '/ep04-th':
+    'https://tothedata.org/episodes/ep04-1987-zombie-permits?utm_source=threads&utm_medium=social&utm_campaign=ep04-1987-zombie-permits',
+  '/ep04-pin':
+    'https://tothedata.org/episodes/ep04-1987-zombie-permits?utm_source=pinterest&utm_medium=social&utm_campaign=ep04-1987-zombie-permits',
+  '/ep04-sub':
+    'https://tothedata.org/episodes/ep04-1987-zombie-permits?utm_source=substack&utm_medium=newsletter&utm_campaign=ep04-1987-zombie-permits',
+  '/privacy': 'https://tothedata.org/privacy',
+  '/terms': 'https://tothedata.org/terms',
+  '/methodology': 'https://tothedata.org/methodology',
+  '/corrections': 'https://tothedata.org/corrections',
+  '/editorial-standards': 'https://tothedata.org/editorial-standards',
+});
+
+function normalizeShortlinkPath(pathname: string): string {
+  const lowered = pathname.toLowerCase();
+  if (lowered === '/' || lowered === '') {
+    return '/';
+  }
+  return lowered.replace(/\/+$/, '');
+}
+
+function redirectResponse(location: string, status: 301 | 302): Response {
+  return new Response(null, {
+    status,
+    headers: {
+      Location: location,
+      'Cache-Control': status === 301 ? 'public, max-age=86400' : 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+      'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
+      'Cross-Origin-Resource-Policy': 'same-origin',
+    },
+  });
+}
+
+export function handleRedirectRequest(request: Request): Response {
+  const url = new URL(request.url);
+  const hostname = url.hostname.toLowerCase();
+
+  if (hostname === 'go.tothedata.org') {
+    const slug = normalizeShortlinkPath(url.pathname);
+    const matchedTarget = Object.hasOwn(SHORTLINK_MAP, slug) ? SHORTLINK_MAP[slug] : undefined;
+    const destination = matchedTarget ?? FALLBACK_SHORTLINK_TARGET;
+
+    console.log(
+      JSON.stringify({
+        event: 'shortlink_redirect',
+        host: 'go.tothedata.org',
+        slug: matchedTarget ? slug : 'fallback',
+        matched: Boolean(matchedTarget),
+        destination,
+        status: 302,
+        method: request.method,
+      }),
+    );
+
+    return redirectResponse(destination, 302);
+  }
+
+  if (hostname === 'www.tothedata.org') {
+    const destination = `${CANONICAL_ORIGIN}${url.pathname}${url.search}`;
+    return redirectResponse(destination, 301);
+  }
+
+  return redirectResponse(`${CANONICAL_ORIGIN}/`, 302);
+}

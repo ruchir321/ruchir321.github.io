@@ -1,0 +1,81 @@
+---
+import CivicSubnav from '../components/civic/CivicSubnav.astro';
+import { SITE } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Terms of Use | TOtheData"
+  description="Terms of Use, informational disclaimer, municipal data snapshot caveats, and Open Government Licence - Toronto preservation for tothedata.org."
+  containerSize="narrow"
+  section="civic"
+  ogImage="/og/civic-legal.png"
+>
+  <CivicSubnav activePath="/terms/" />
+
+  <article class="atlas-page-card prose-editorial p-6 sm:p-8">
+    <p class="atlas-coord-tag">
+      Effective Date: December 27, 2026 &middot; tothedata.org &amp; go.tothedata.org
+    </p>
+    <h1 class="mt-2 font-display text-3xl font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl">
+      Terms of Use
+    </h1>
+
+    <h2>1. Informational Purposes Only</h2>
+    <p>
+      All tables, charts, episode summaries, JSON files, and downloadable PDF receipts published on{' '}
+      <code>tothedata.org</code> are provided for general civic education and public-interest
+      informational purposes only. Nothing on this site constitutes legal, real estate, financial,
+      housing, or regulatory compliance advice.
+    </p>
+
+    <h2>2. As-Is Municipal Snapshot Caveat</h2>
+    <p>
+      Underlying datasets originate from public City of Toronto Open Data CKAN exports pulled on
+      specific dates listed on our <a href="/methodology/">Methodology</a> page. Municipal
+      registries update continuously, and source agencies may retroactively amend or revise
+      historical rows. All figures are provided on an "as-is" and "as-available" basis without
+      warranty of completeness, real-time currency, or fitness for a particular commercial purpose.
+    </p>
+    <p>
+      Specifically, Short-Term Rental registration counts reflect active City-registered operators
+      at the snapshot timestamp (a legal registered floor) and exclude unregistered listings.
+      RentSafeTO metrics reflect ward-level aggregates from deduplicated 2023-2026 inspections and
+      do not represent a live safety inspection of any individual unit. Active building permit
+      records reflect administrative open files rather than verified ongoing construction.
+    </p>
+
+    <h2>3. Copyright &amp; Open Government Licence Preservation</h2>
+    <p>
+      &copy; 2026 TOtheData / Ruchir Attri. Original editorial commentary, visual design, table
+      layouts, scripts, and compiled PDF presentation are copyright TOtheData.
+    </p>
+    <p>
+      Underlying municipal records remain governed by the{' '}
+      <a
+        href="https://open.toronto.ca/open-data-license/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Open Government Licence - Toronto
+      </a>
+      . Any downstream reuse of municipal data exported from this site must retain the verbatim
+      attribution notice:{' '}
+      <strong>Contains information licensed under the Open Government Licence - Toronto.</strong>
+    </p>
+
+    <h2>4. Non-Affiliation Notice</h2>
+    <p>
+      Independent civic open-data project. Not affiliated with or endorsed by the City of Toronto,
+      TTC, or any municipal agency. Municipal names, ward names, transit route designations, and
+      official program titles are used purely for factual civic identification.
+    </p>
+
+    <h2>5. Reporting Errors</h2>
+    <p>
+      If you spot a calculation discrepancy, stale snapshot label, or source citation issue, email{' '}
+      <a href={`mailto:${SITE.civicEmail}`}>{SITE.civicEmail}</a>. Verified fixes are logged
+      publicly on the <a href="/corrections/">Corrections Ledger</a>.
+    </p>
+  </article>
+</BaseLayout>

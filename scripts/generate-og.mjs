@@ -224,6 +224,76 @@ function buildCardSpecs(projects, writing) {
       metaLine: 'CIBC · Accenture · UBC Sauder MBAN',
       footerMeta: '/resume/',
     },
+    {
+      outPath: join(OG_OUT_DIR, 'atlas.png'),
+      eyebrow: 'TOtheData · Toronto Civic Atlas',
+      topMeta: '25 Wards · Locked CKAN Exports',
+      title: 'Toronto 25-Ward Civic Atlas & Open-Data Receipts',
+      subtitle:
+        'Interactive 25-ward choropleth uniting 503,139 YTD 311 requests, 8,490 active short-term rentals, RentSafeTO medians, TTC operational delays, and 184,792 active building permits.',
+      metaLine: '311 Requests · Short-Term Rentals · RentSafeTO · TTC · Building Permits',
+      footerMeta: '/atlas/',
+    },
+    {
+      outPath: join(OG_OUT_DIR, 'wards.png'),
+      eyebrow: 'TOtheData · 25-Ward Ledger',
+      topMeta: '503,139 311 Rows · 8,490 STRs',
+      title: '25-Ward Civic Lookup',
+      subtitle:
+        'Merged ward-level receipt across 2026 YTD 311 requests, active short-term rentals, and deduplicated RentSafeTO 2023-2026 evaluations.',
+      metaLine: 'W01 to W25 · 2021 Census Denominators · Open Government Licence - Toronto',
+      footerMeta: '/wards/',
+    },
+    {
+      outPath: join(OG_OUT_DIR, 'towers.png'),
+      eyebrow: 'TOtheData · EP03 Registry Audit',
+      topMeta: 'Dec 23, 2026 Snapshot · 57 Towers',
+      title: 'Top 15 Condo STR Towers',
+      subtitle:
+        'Normalized Toronto condominium addresses ranked by active City-registered short-term rentals, led by 251 JARVIS ST (267 condo STRs).',
+      metaLine: '8,490 Active STRs · 3,529 Condo Units · Legal Registered Floor',
+      footerMeta: '/towers/',
+    },
+    {
+      outPath: join(OG_OUT_DIR, 'episodes.png'),
+      eyebrow: 'TOtheData · @to.the.data Archive',
+      topMeta: 'EP01 to EP04 · Verified Receipts',
+      title: 'Published Episodes & Open-Data Receipts',
+      subtitle:
+        'Published @to.the.data civic audits mapped to locked City of Toronto CKAN evidence receipts across permits, STRs, TTC delays, and 311 requests.',
+      metaLine: 'EP04 Zombie Permits · EP03 Condo Hotels · EP02 TTC Delays · EP01 311',
+      footerMeta: '/episodes/',
+    },
+    {
+      outPath: join(OG_OUT_DIR, 'ep04.png'),
+      eyebrow: 'TOtheData · EP04 Evidence Receipt',
+      topMeta: '1,100,920 Permit Rows · 1987-2026',
+      title: 'The 1987 Zombie Permit Tower',
+      subtitle:
+        '86,781 of 184,792 active Toronto building permits predate 2020 (46.96%), led by an unclosed 1987 residential addition permit open 39.69 years.',
+      metaLine: '72.46% Inspection Status · 28.0d Unbiased Wait · 278,358 Dedup Units',
+      footerMeta: '/episodes/ep04-1987-zombie-permits/',
+    },
+    {
+      outPath: join(OG_OUT_DIR, 'methodology.png'),
+      eyebrow: 'TOtheData · Methodology & Sources',
+      topMeta: 'CKAN Slugs · Pull Timestamps',
+      title: 'Methodology, Deduplication & Source Receipts',
+      subtitle:
+        'Exact City of Toronto Open Data CKAN exports, pull timestamps, address normalization, survivorship-bias corrections, and Open Government Licence attribution.',
+      metaLine: '311 · TTC · Short-Term Rentals · Building Permits · RentSafeTO',
+      footerMeta: '/methodology/',
+    },
+    {
+      outPath: join(OG_OUT_DIR, 'civic-legal.png'),
+      eyebrow: 'TOtheData · Governance & Policy',
+      topMeta: 'PIPEDA · Quebec Law 25 · OGLT',
+      title: 'Editorial Standards, Corrections, Privacy & Terms',
+      subtitle:
+        'Zero cookies, zero ad pixels, 24-hour 3-tier corrections ledger, non-partisan sponsor firewall, and Open Government Licence - Toronto preservation.',
+      metaLine: 'contact@tothedata.org · Independent Civic Open-Data Project',
+      footerMeta: '/privacy/',
+    },
   ];
 
   for (const project of projects) {
@@ -469,7 +539,7 @@ const OG_TEMPLATE_HTML = `<!doctype html>
           <div class="brand">
             <span class="brand-name" id="og-brand-name"></span>
             <span class="brand-sep">&middot;</span>
-            <span class="brand-host">ruchir321.github.io</span>
+            <span class="brand-host">tothedata.org</span>
           </div>
           <div class="footer-meta" id="og-footer-meta"></div>
         </div>

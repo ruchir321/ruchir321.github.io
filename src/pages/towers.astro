@@ -1,0 +1,206 @@
+---
+import CivicSubnav from '../components/civic/CivicSubnav.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Top 15 Condo STR Towers | TOtheData"
+  description="Top 15 Toronto condominium addresses ranked by active City-registered short-term rentals from the Dec 23, 2026 municipal registry snapshot."
+  containerSize="wide"
+  section="civic"
+  ogImage="/og/towers.png"
+>
+  <CivicSubnav activePath="/towers/" />
+
+  <header class="atlas-page-card space-y-4 p-5 sm:p-6">
+    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+      <div class="space-y-1.5">
+        <p class="atlas-coord-tag">EP03 Registry Audit &middot; Dec 23, 2026</p>
+        <h1 class="font-display text-3xl font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl">
+          Top 15 Condo STR Towers
+        </h1>
+        <p class="max-w-3xl text-sm leading-relaxed text-ink-secondary">
+          Normalized street addresses ranked by strict <code>Condominium</code> registrations from
+          the December 23, 2026 City of Toronto Short-Term Rentals Registration export. These 15
+          addresses hold 1,934 condo STRs (54.80% of all registered condo STRs citywide).
+        </p>
+      </div>
+      <a
+        href="/episodes/#ep03"
+        class="inline-flex min-h-10 shrink-0 items-center font-mono text-xs font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
+      >
+        Read EP03 Receipt &rarr;
+      </a>
+    </div>
+
+    <dl class="civic-kpi-four" aria-label="Short-term rental concentration metrics">
+      <div class="civic-kpi-tile">
+        <dt class="civic-kpi-label">Active Citywide STRs</dt>
+        <dd class="civic-kpi-val civic-kpi-val--focal">8,490</dd>
+        <dd class="atlas-meta-mono">Dec 23, 2026 active snapshot</dd>
+      </div>
+      <div class="civic-kpi-tile">
+        <dt class="civic-kpi-label">Condo Registrations</dt>
+        <dd class="civic-kpi-val">3,529</dd>
+        <dd class="atlas-meta-mono">41.57% across 432 addresses</dd>
+      </div>
+      <div class="civic-kpi-tile">
+        <dt class="civic-kpi-label">Towers with 10+ STRs</dt>
+        <dd class="civic-kpi-val civic-kpi-val--teal">57</dd>
+        <dd class="atlas-meta-mono">Holding 81.86% of condo STRs</dd>
+      </div>
+      <div class="civic-kpi-tile">
+        <dt class="civic-kpi-label">Highest Single Address</dt>
+        <dd class="civic-kpi-val">267</dd>
+        <dd class="atlas-meta-mono">251 JARVIS ST (286 all types)</dd>
+      </div>
+    </dl>
+  </header>
+
+  <div class="civic-tool-bar mt-6">
+    <div class="min-w-[220px] flex-1 space-y-1">
+      <label
+        for="tower-search"
+        class="block font-mono text-xs tracking-[0.06em] text-ink-muted uppercase"
+      >
+        Filter towers by street address, ward, or postal FSA
+      </label>
+      <input
+        id="tower-search"
+        type="search"
+        placeholder="e.g. Jarvis, York, M5V, Spadina"
+        autocomplete="off"
+        class="civic-search-input"
+      />
+    </div>
+
+    <div class="min-w-[210px] space-y-1">
+      <label
+        for="tower-mobile-sort"
+        class="block font-mono text-xs tracking-[0.06em] text-ink-muted uppercase"
+      >
+        Sort towers by
+      </label>
+      <select id="tower-mobile-sort" class="civic-select">
+        <option value="1:ascending">Rank (#1 to #15)</option>
+        <option value="4:descending">Condo STRs (highest first)</option>
+        <option value="5:descending">All STRs (highest first)</option>
+        <option value="6:descending">% of City (highest first)</option>
+        <option value="2:ascending">Ward (A to Z)</option>
+        <option value="0:ascending">Address (A to Z)</option>
+      </select>
+    </div>
+
+    <p class="atlas-meta-mono" id="tower-count">
+      Loading top 15 towers...
+    </p>
+  </div>
+
+  <p class="sr-only" id="tower-status" role="status"></p>
+  <p class="sr-only" id="data-load-status" role="status"></p>
+
+  <div
+    class="civic-table-wrap mt-4"
+    tabindex="0"
+    role="region"
+    aria-labelledby="tower-table-caption"
+  >
+    <table class="civic-table" id="tower-table">
+      <caption id="tower-table-caption">
+        Top 15 Toronto Condominium Addresses by Active Short-Term Rental Registrations (Dec 23,
+        2026)
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col" data-type="string">
+            <button type="button" data-sort-col="" aria-description="Sortable">
+              Address
+            </button>
+          </th>
+          <th scope="col" class="num" data-type="number" aria-sort="ascending">
+            <button type="button" data-sort-col="" aria-description="Sortable">
+              Rank
+            </button>
+          </th>
+          <th scope="col" data-type="string">
+            <button type="button" data-sort-col="" aria-description="Sortable">
+              Ward
+            </button>
+          </th>
+          <th scope="col" class="num" data-type="string">
+            <button type="button" data-sort-col="" aria-description="Sortable">
+              FSA
+            </button>
+          </th>
+          <th scope="col" class="num" data-type="number" data-default-sort="descending">
+            <button type="button" data-sort-col="" aria-description="Sortable">
+              Condo STRs
+            </button>
+          </th>
+          <th scope="col" class="num" data-type="number" data-default-sort="descending">
+            <button type="button" data-sort-col="" aria-description="Sortable">
+              All STRs
+            </button>
+          </th>
+          <th scope="col" class="num" data-type="number" data-default-sort="descending">
+            <button type="button" data-sort-col="" aria-description="Sortable">
+              % of City
+            </button>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Loading locked tower data...</th>
+          <td class="num"></td>
+          <td></td>
+          <td class="num"></td>
+          <td class="num"></td>
+          <td class="num"></td>
+          <td class="num"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <details class="atlas-well mt-6 p-4">
+    <summary class="cursor-pointer font-mono text-xs font-semibold text-accent-primary">
+      Legal-floor &amp; address normalization caveats
+    </summary>
+    <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-secondary">
+      <li>
+        <strong class="text-ink-primary">Legal registered floor only:</strong> Counts reflect
+        active, City-registered operators only. Unregistered listings on booking platforms do not
+        appear in municipal records.
+      </li>
+      <li>
+        <strong class="text-ink-primary">Principal-residence host structure:</strong> Multiple
+        registrations at one street address represent separate principal-residence filings by
+        individual hosts and do not imply a single commercial operator.
+      </li>
+      <li>
+        <strong class="text-ink-primary">Self-reported property-type overlap:</strong> Some condo
+        hosts select <code>Apartment</code> when registering (for example, 251 JARVIS ST has 267
+        <code>Condominium</code> rows and 19 <code>Apartment</code> rows, totaling 286). Both strict
+        condo counts and whole-address totals are shown above.
+      </li>
+      <li>
+        <strong class="text-ink-primary">Address normalization:</strong> Standardizing casing,
+        spacing, and street suffixes merges 24 fragmented strings across 20 canonical addresses.
+        Full rules are documented on{' '}
+        <a
+          href="/methodology/"
+          class="text-accent-primary underline decoration-rule-accent underline-offset-4"
+        >
+          Methodology
+        </a>
+        .
+      </li>
+    </ul>
+  </details>
+</BaseLayout>
+
+<script>
+  import { bootstrapCivicAtlas } from '../scripts/civic-atlas';
+  bootstrapCivicAtlas();
+</script>

@@ -5,6 +5,7 @@
 @import '@fontsource-variable/jetbrains-mono';
 @import './tokens.css';
 @import './atlas-pages.css';
+@import './civic-atlas.css';
 
 @theme inline {
   --color-bg-canvas: var(--bg-canvas);

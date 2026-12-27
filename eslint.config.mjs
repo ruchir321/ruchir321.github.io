@@ -4,17 +4,44 @@ import tseslint from 'typescript-eslint';
 
 export default [
   {
-    ignores: ['dist/**', '.astro/**', 'node_modules/**', 'design-workspace/**'],
+    ignores: ['dist/**', 'dist-gh-pages/**', '.astro/**', 'node_modules/**', 'design-workspace/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   ...eslintPluginAstro.configs['flat/recommended'],
   {
-    files: ['scripts/**/*.mjs'],
+    files: ['public/scripts/**/*.js'],
+    languageOptions: {
+      globals: {
+        window: 'readonly',
+        document: 'readonly',
+      },
+    },
+  },
+  {
+    files: ['scripts/**/*.mjs', 'cloudflare.config.ts'],
     languageOptions: {
       globals: {
         console: 'readonly',
         process: 'readonly',
+      },
+    },
+    rules: {
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
+    },
+  },
+  {
+    files: ['workers/**/*.ts'],
+    languageOptions: {
+      globals: {
+        console: 'readonly',
+        process: 'readonly',
+        Request: 'readonly',
+        Response: 'readonly',
+        URL: 'readonly',
       },
     },
     rules: {

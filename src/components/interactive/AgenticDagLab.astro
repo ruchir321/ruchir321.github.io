@@ -467,7 +467,8 @@
       const [title, description, items] = spec;
       const down: string[] = [];
       const up: string[] = [];
-      let wires = '';
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const wireNodes: SVGGElement[] = [];
 
       layers.forEach((btn, j) => {
         const baseY = 32 + i * 88;
@@ -482,13 +483,30 @@
         const x = allowed ? 18 + dist * 16 : 24 + dist * 14;
         (allowed ? down : up).push(`L${4 - j}`);
         const stroke = allowed ? 'var(--viz-series-3)' : 'var(--ink-muted)';
-        const dashAttr = allowed ? '' : 'stroke-dasharray="4 4"';
         const marker = allowed ? `M15 ${endY - 5}l-6 5 6 5` : `M15 ${endY - 5}l-10 10m0-10 10 10`;
-        wires += `<g stroke="${stroke}" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path ${dashAttr} d="M0 ${startY}H${x}V${endY}H10"/><path d="${marker}"/></g>`;
+
+        const group = document.createElementNS(SVG_NS, 'g');
+        group.setAttribute('stroke', stroke);
+        group.setAttribute('fill', 'none');
+        group.setAttribute('stroke-width', '1.6');
+        group.setAttribute('stroke-linecap', 'round');
+        group.setAttribute('stroke-linejoin', 'round');
+
+        const linePath = document.createElementNS(SVG_NS, 'path');
+        if (!allowed) {
+          linePath.setAttribute('stroke-dasharray', '4 4');
+        }
+        linePath.setAttribute('d', `M0 ${startY}H${x}V${endY}H10`);
+
+        const markerPath = document.createElementNS(SVG_NS, 'path');
+        markerPath.setAttribute('d', marker);
+
+        group.append(linePath, markerPath);
+        wireNodes.push(group);
       });
 
       if (wiresSvg) {
-        wiresSvg.innerHTML = wires;
+        wiresSvg.replaceChildren(...wireNodes);
       }
 
       if (readout) {

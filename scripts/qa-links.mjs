@@ -3,9 +3,9 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, posix, resolve, sep } from 'node:path';
 
 const DIST_DIR = resolve(process.cwd(), 'dist');
-const SITE_ORIGIN = 'https://ruchir321.github.io';
+const SITE_ORIGIN = 'https://tothedata.org';
 
-// Sibling GitHub Pages project sites hosted under the same origin from separate repositories.
+// Sibling GitHub Pages project sites hosted under ruchir321.github.io from separate repositories.
 const SIBLING_GH_PAGES_PREFIXES = [
   '/world-bicycle-day/',
   '/freight-flow/',
@@ -13,6 +13,8 @@ const SIBLING_GH_PAGES_PREFIXES = [
 ];
 
 const REQUIRED_FILES = [
+  '_headers',
+  '_redirects',
   'llms.txt',
   'llms-full.txt',
   'resume.md',
@@ -21,9 +23,15 @@ const REQUIRED_FILES = [
   'sitemap-0.xml',
   'site.webmanifest',
   'apple-touch-icon.png',
+  'scripts/theme-init.js',
   'og/default.png',
+  'og/atlas.png',
+  'og/ep04.png',
   'pagefind/pagefind.js',
   'assets/pdf/Resume_Ruchir_Attri.pdf',
+  'data/toronto-civic-data.json',
+  'data/toronto-wards-map.json',
+  'downloads/2026-Toronto-25-Ward-Data-Receipt.pdf',
 ];
 
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -199,7 +207,7 @@ function extractXmlTagValues(xml, tagName) {
 
 function extractLlmsUrls(llmsContent) {
   const urls = [];
-  const urlRegex = /https:\/\/ruchir321\.github\.io[^\s)"'<>]*/g;
+  const urlRegex = /https:\/\/tothedata\.org[^\s)"'<>]*/g;
   let match = urlRegex.exec(llmsContent);
   while (match !== null) {
     const cleaned = match[0].replace(/[.,;:]+$/, '');
@@ -320,7 +328,7 @@ function main() {
     const llmsContent = readFileSync(llmsPath, 'utf8');
     const urls = extractLlmsUrls(llmsContent);
     if (urls.length === 0) {
-      errors.push('llms.txt: contains zero https://ruchir321.github.io URLs');
+      errors.push('llms.txt: contains zero https://tothedata.org URLs');
     }
     for (const url of urls) {
       const targetPath = url.slice(SITE_ORIGIN.length) || '/';

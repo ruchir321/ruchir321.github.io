@@ -59,6 +59,25 @@
   --kpd-4: #2c8c83;
   --kpd-5: #0f6860;
 
+  /* Civic Atlas 5-step choropleth ramps (Terracotta, Slate, Teal) */
+  --choropleth-sr311-1: #f7e6df;
+  --choropleth-sr311-2: #ecc1b1;
+  --choropleth-sr311-3: #d98d73;
+  --choropleth-sr311-4: #c8431b;
+  --choropleth-sr311-5: #85270b;
+
+  --choropleth-str-1: #e2e8f0;
+  --choropleth-str-2: #cbd5e1;
+  --choropleth-str-3: #94a3b8;
+  --choropleth-str-4: #475569;
+  --choropleth-str-5: #1e293b;
+
+  --choropleth-rent-1: #cce0dc;
+  --choropleth-rent-2: #9bc8c1;
+  --choropleth-rent-3: #63aba2;
+  --choropleth-rent-4: #2c8c83;
+  --choropleth-rent-5: #0f6860;
+
   --stack-plate-paper: #eceae2;
   --card-shadow: 0 18px 40px -28px rgba(17, 17, 17, 0.22), 0 2px 6px rgba(17, 17, 17, 0.05);
   --card-shadow-active:
@@ -129,6 +148,25 @@
   --kpd-3: #176a63;
   --kpd-4: #199488;
   --kpd-5: #2dd4bf;
+
+  /* Civic Atlas 5-step choropleth ramps (Dark charcoal -> luminous accent) */
+  --choropleth-sr311-1: #2b1a15;
+  --choropleth-sr311-2: #4d291d;
+  --choropleth-sr311-3: #8f4831;
+  --choropleth-sr311-4: #c85a36;
+  --choropleth-sr311-5: #f07148;
+
+  --choropleth-str-1: #1e2430;
+  --choropleth-str-2: #2d3748;
+  --choropleth-str-3: #475569;
+  --choropleth-str-4: #64748b;
+  --choropleth-str-5: #94a3b8;
+
+  --choropleth-rent-1: #1a2f2e;
+  --choropleth-rent-2: #194945;
+  --choropleth-rent-3: #176a63;
+  --choropleth-rent-4: #199488;
+  --choropleth-rent-5: #2dd4bf;
 
   --stack-plate-paper: #15161a;
   --card-shadow: 0 22px 48px -28px rgba(0, 0, 0, 0.72), 0 2px 8px rgba(0, 0, 0, 0.4);
