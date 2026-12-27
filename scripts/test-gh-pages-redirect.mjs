@@ -2,10 +2,29 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
+import vm from 'node:vm';
 
 const ROOT_DIR = process.cwd();
 const STUB_DIR = resolve(ROOT_DIR, 'dist-gh-pages');
 const DIST_DIR = resolve(ROOT_DIR, 'dist');
+
+function runRedirectScript(scriptSource, pathname, search = '', hash = '') {
+  let replacedWith = null;
+  const sandbox = {
+    window: {
+      location: {
+        pathname,
+        search,
+        hash,
+        replace(url) {
+          replacedWith = url;
+        },
+      },
+    },
+  };
+  vm.runInNewContext(scriptSource, sandbox);
+  return replacedWith;
+}
 
 void test('dist-gh-pages redirect stub preserves cname: null and canonical portfolio/civic routes', () => {
   assert.ok(existsSync(STUB_DIR), 'dist-gh-pages/ must exist (run npm run build:gh-redirect)');
@@ -28,6 +47,41 @@ void test('dist-gh-pages redirect stub preserves cname: null and canonical portf
       `dist-gh-pages/ must not overwrite sibling path ${sibling}`,
     );
   }
+
+  // Runtime redirect.js behavior: preserve path + query + hash and never redirect sibling project sites
+  assert.equal(
+    runRedirectScript(redirectJs, '/wards/', '?ward=14', ''),
+    'https://tothedata.org/wards/?ward=14',
+  );
+  assert.equal(
+    runRedirectScript(redirectJs, '/episodes/', '?utm_source=ig', '#ep02'),
+    'https://tothedata.org/episodes/?utm_source=ig#ep02',
+  );
+  assert.equal(
+    runRedirectScript(redirectJs, '/projects/freight-flow/', '', ''),
+    'https://tothedata.org/projects/freight-flow/',
+  );
+  assert.equal(runRedirectScript(redirectJs, '/freight-flow/', '', ''), null);
+  assert.equal(runRedirectScript(redirectJs, '/freight-flow/data/freight-data.json', '', ''), null);
+  assert.equal(runRedirectScript(redirectJs, '/world-bicycle-day/', '', ''), null);
+  assert.equal(runRedirectScript(redirectJs, '/Betting-Against-Beta', '', ''), null);
+
+  // 404.html must not unconditionally meta-refresh or declare root canonical (avoids racing redirect.js or breaking sibling 404s)
+  const notFoundHtml = readFileSync(join(STUB_DIR, '404.html'), 'utf8');
+  assert.ok(
+    notFoundHtml.includes('<script src="/redirect.js"></script>'),
+    '404.html missing redirect.js',
+  );
+  assert.equal(
+    notFoundHtml.includes('http-equiv="refresh"'),
+    false,
+    '404.html must rely on redirect.js rather than an unconditional meta refresh to /',
+  );
+  assert.equal(
+    notFoundHtml.includes('rel="canonical"'),
+    false,
+    '404.html must not mark arbitrary 404 URLs canonical to /',
+  );
 
   const expectedRoutes = [
     ['index.html', 'https://tothedata.org/'],
@@ -57,8 +111,10 @@ void test('dist-gh-pages redirect stub preserves cname: null and canonical portf
       `${relFile} missing canonical link to ${canonical}`,
     );
     assert.ok(
-      html.includes(`<meta http-equiv="refresh" content="0; url=${canonical}" />`),
-      `${relFile} missing meta refresh to ${canonical}`,
+      html.includes(
+        `<noscript>\n      <meta http-equiv="refresh" content="0; url=${canonical}" />\n    </noscript>`,
+      ),
+      `${relFile} missing <noscript> meta refresh fallback to ${canonical}`,
     );
     assert.ok(
       html.includes('<script src="/redirect.js"></script>'),

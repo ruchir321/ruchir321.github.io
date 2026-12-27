@@ -10,6 +10,7 @@
     "dev": "astro dev",
     "build": "astro build && node scripts/generate-agent-outputs.mjs && node scripts/generate-og.mjs && npx --no-install pagefind --site dist",
     "build:gh-redirect": "node scripts/build-gh-pages-redirect.mjs",
+    "build:redirect-worker": "node scripts/build-redirect-worker.mjs",
     "preview": "astro preview",
     "check": "astro check && tsc --noEmit",
     "lint": "eslint .",

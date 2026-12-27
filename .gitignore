@@ -2,6 +2,7 @@ node_modules/
 dist/
 dist-gh-pages/
 .astro/
+.cloudflare/
 .env
 .env.*
 .pii-denylist.local.json

@@ -4,7 +4,14 @@ import tseslint from 'typescript-eslint';
 
 export default [
   {
-    ignores: ['dist/**', 'dist-gh-pages/**', '.astro/**', 'node_modules/**', 'design-workspace/**'],
+    ignores: [
+      'dist/**',
+      'dist-gh-pages/**',
+      '.astro/**',
+      '**/.cloudflare/**',
+      'node_modules/**',
+      'design-workspace/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

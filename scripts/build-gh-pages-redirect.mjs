@@ -43,6 +43,13 @@ function renderStubHtml(route, isNotFound = false) {
   const title = isNotFound
     ? 'Redirecting to tothedata.org'
     : `Moved permanently to ${canonicalUrl}`;
+  const headRedirectTags = isNotFound
+    ? '    <script src="/redirect.js"></script>'
+    : `    <link rel="canonical" href="${escapedUrl}" />
+    <script src="/redirect.js"></script>
+    <noscript>
+      <meta http-equiv="refresh" content="0; url=${escapedUrl}" />
+    </noscript>`;
 
   return `<!doctype html>
 <html lang="en">
@@ -51,9 +58,7 @@ function renderStubHtml(route, isNotFound = false) {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <title>${escapeHtmlAttr(title)}</title>
-    <link rel="canonical" href="${escapedUrl}" />
-    <meta http-equiv="refresh" content="0; url=${escapedUrl}" />
-    <script src="/redirect.js"></script>
+${headRedirectTags}
   </head>
   <body>
     <main>

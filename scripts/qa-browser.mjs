@@ -1,4 +1,4 @@
-/* global document, window, localStorage, fetch, performance, PerformanceObserver, URL, HTMLCanvasElement */
+/* global document, window, localStorage, fetch, performance, PerformanceObserver, URL, HTMLCanvasElement, SVGElement */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -1861,6 +1861,30 @@ async function runCivicInteractiveChecks(browser, baseUrl) {
       failures.push(`civic/atlas: selecting Ward 10 did not update dossier ("${ward10Name}")`);
     }
 
+    // Keyboard activation on a ward polygon must retain focus inside the choropleth map
+    const mapFocusState = await page.evaluate(() => {
+      const target = document.querySelector('#toronto-map .ward-poly[data-ward="11"]');
+      if (!(target instanceof SVGElement)) return { ok: false, reason: 'missing ward 11 path' };
+      target.focus();
+      target.dispatchEvent(
+        new window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
+      );
+      const active = document.activeElement;
+      return {
+        ok:
+          active instanceof SVGElement &&
+          active.getAttribute('data-ward') === '11' &&
+          active.getAttribute('aria-pressed') === 'true',
+        activeTag: active?.tagName ?? 'null',
+        activeWard: active?.getAttribute('data-ward') ?? null,
+      };
+    });
+    if (!mapFocusState.ok) {
+      failures.push(
+        `civic/atlas: keyboard Enter on Ward 11 lost focus (${JSON.stringify(mapFocusState)})`,
+      );
+    }
+
     // 2. /wards/?ward=14 spotlight, filter, and column focus
     await page.goto(`${baseUrl}/wards/?ward=14`, { waitUntil: 'networkidle' });
     await page.waitForFunction(
@@ -1925,17 +1949,23 @@ async function runCivicInteractiveChecks(browser, baseUrl) {
         receiptCsp: receiptRes.headers.get('content-security-policy'),
       };
     });
-    if (pdfHeaders.resumeStatus !== 200 || pdfHeaders.resumeDisp !== 'inline') {
+    const expectedPdfCsp = "default-src 'self'; base-uri 'none'; frame-ancestors 'none'";
+    if (
+      pdfHeaders.resumeStatus !== 200 ||
+      pdfHeaders.resumeDisp !== 'inline' ||
+      pdfHeaders.resumeCsp !== expectedPdfCsp
+    ) {
       failures.push(
-        `civic/pdf: Resume PDF expected 200 + inline, got ${JSON.stringify(pdfHeaders)}`,
+        `civic/pdf: Resume PDF expected 200 + inline + PDF CSP, got ${JSON.stringify(pdfHeaders)}`,
       );
     }
     if (
       pdfHeaders.receiptStatus !== 200 ||
-      pdfHeaders.receiptDisp !== 'attachment; filename="2026-Toronto-25-Ward-Data-Receipt.pdf"'
+      pdfHeaders.receiptDisp !== 'attachment; filename="2026-Toronto-25-Ward-Data-Receipt.pdf"' ||
+      pdfHeaders.receiptCsp !== expectedPdfCsp
     ) {
       failures.push(
-        `civic/pdf: 25-Ward PDF expected 200 + attachment filename, got ${JSON.stringify(pdfHeaders)}`,
+        `civic/pdf: 25-Ward PDF expected 200 + attachment filename + PDF CSP, got ${JSON.stringify(pdfHeaders)}`,
       );
     }
 

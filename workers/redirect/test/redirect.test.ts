@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import test from 'node:test';
+import { pathToFileURL } from 'node:url';
 import worker from '../src/index.ts';
 import { SHORTLINK_MAP, handleRedirectRequest } from '../src/router.ts';
 
@@ -160,4 +163,40 @@ void test('unexpected host safely redirects to apex root without echoing host or
   const res = handleRedirectRequest(new Request('https://unexpected.example/some/path?x=1'));
   assert.equal(res.status, 302);
   assert.equal(res.headers.get('location'), 'https://tothedata.org/');
+});
+
+void test('prebuilt Cloudflare Worker output bundle exists and serves verified redirects', async () => {
+  const outRoot = resolve(process.cwd(), 'workers/redirect/.cloudflare/output/v1');
+  const workerConfigPath = resolve(outRoot, 'workers/default/worker.config.json');
+  const bundleEntryPath = resolve(outRoot, 'workers/default/bundle/index.js');
+
+  assert.ok(
+    existsSync(workerConfigPath),
+    'Missing prebuilt worker.config.json (run npm run build:redirect-worker)',
+  );
+  assert.ok(
+    existsSync(bundleEntryPath),
+    'Missing prebuilt bundle/index.js (run npm run build:redirect-worker)',
+  );
+
+  const workerConfig = JSON.parse(readFileSync(workerConfigPath, 'utf8'));
+  assert.equal(workerConfig.name, 'tothedata-redirect');
+  assert.deepEqual(workerConfig.domains, ['www.tothedata.org', 'go.tothedata.org']);
+  assert.equal(workerConfig.manifest?.mainModule, 'index.js');
+
+  const bundledMod = (await import(pathToFileURL(bundleEntryPath).href)) as {
+    default: { fetch: (req: Request) => Promise<Response> };
+  };
+  const igRes = await bundledMod.default.fetch(new Request('https://go.tothedata.org/ig'));
+  assert.equal(igRes.status, 302);
+  assert.equal(
+    igRes.headers.get('location'),
+    'https://tothedata.org/atlas?utm_source=instagram&utm_medium=bio&utm_campaign=profile',
+  );
+  const ep04Res = await bundledMod.default.fetch(new Request('https://go.tothedata.org/ep04-ig'));
+  assert.equal(ep04Res.status, 302);
+  assert.equal(
+    ep04Res.headers.get('location'),
+    'https://tothedata.org/episodes/ep04-1987-zombie-permits?utm_source=instagram&utm_medium=social&utm_campaign=ep04-1987-zombie-permits',
+  );
 });

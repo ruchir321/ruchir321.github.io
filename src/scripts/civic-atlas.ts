@@ -336,12 +336,15 @@ function initCivicAtlas(
 
   function renderMap(): void {
     if (!mapGeo?.wards) return;
+    const hadFocusInMap =
+      document.activeElement instanceof Element && atlasMapEl.contains(document.activeElement);
     const meta = LAYER_META[activeLayer];
     atlasMapEl.dataset.layer = activeLayer;
     atlasMapEl.replaceChildren();
 
     const polyGroup = document.createElementNS(SVG_NS, 'g');
     const labelGroup = document.createElementNS(SVG_NS, 'g');
+    let selectedPathEl: SVGPathElement | null = null;
 
     for (const w of data.wards) {
       const geom = mapGeo.wards[String(w.ward_number)];
@@ -352,6 +355,7 @@ function initCivicAtlas(
 
       const path = document.createElementNS(SVG_NS, 'path');
       path.setAttribute('d', geom.d);
+      path.dataset.ward = String(w.ward_number);
       path.setAttribute(
         'class',
         isSel ? `ward-poly step-${step} is-selected` : `ward-poly step-${step}`,
@@ -383,6 +387,9 @@ function initCivicAtlas(
         }
       });
 
+      if (isSel) {
+        selectedPathEl = path;
+      }
       polyGroup.append(path);
 
       const lbl = document.createElementNS(SVG_NS, 'text');
@@ -394,6 +401,9 @@ function initCivicAtlas(
     }
 
     atlasMapEl.append(polyGroup, labelGroup);
+    if (hadFocusInMap && selectedPathEl) {
+      selectedPathEl.focus({ preventScroll: true });
+    }
   }
 
   function renderDossier(): void {
@@ -465,6 +475,14 @@ function initCivicAtlas(
   homeWardSelect.addEventListener('change', () => {
     selectedWard = Number(homeWardSelect.value) || 14;
     syncAtlas();
+  });
+
+  atlasMapEl.addEventListener('mouseleave', () => {
+    const w = data.wards.find((item) => item.ward_number === selectedWard);
+    if (w && readoutEl) {
+      const meta = LAYER_META[activeLayer];
+      readoutEl.textContent = `Selected: W${String(w.ward_number).padStart(2, '0')} ${w.ward_name} (${meta.fmt(meta.get(w))})`;
+    }
   });
 
   if (homeTowerList) {

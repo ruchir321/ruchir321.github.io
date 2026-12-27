@@ -43,8 +43,8 @@ jobs:
       - name: Verify internal links and build outputs
         run: npm run qa:links
 
-      - name: Build GitHub Pages canonical redirect stub (cname null)
-        run: npm run build:gh-redirect
+      - name: Build GitHub Pages canonical redirect stub (cname null) and redirect Worker bundle
+        run: npm run build:gh-redirect && npm run build:redirect-worker
 
       - name: Verify redirect worker and GitHub Pages stub
         run: npm run test:workers
