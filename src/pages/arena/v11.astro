@@ -1,0 +1,1240 @@
+---
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/newsreader';
+import '@fontsource-variable/newsreader/opsz-italic.css';
+import '@fontsource-variable/plus-jakarta-sans';
+import '../../styles/arena-v11.css';
+import { BAB_LIVE_SNAPSHOT, BAB_SAMPLE_META } from '../../data/labs/bab-verified';
+import { BICYCLE_META, WARD_INFRASTRUCTURE_GAP } from '../../data/labs/bicycle-verified';
+import { CKAN_SCENARIOS } from '../../data/labs/ckan-snapshots';
+import { FREIGHT_META } from '../../data/labs/freight-verified';
+import { KPD_PEAK_MEAN, KPD_PEAK_TRIAL } from '../../data/labs/kpd-surface';
+import { RESUME } from '../../data/resume';
+import { SITE } from '../../data/site';
+
+interface TtcTrack {
+  totalIncidents: number;
+  maxSlotCount: number;
+  counts: number[];
+  norm: number[];
+}
+
+interface TtcJson {
+  coverage: { windowStart: string; windowEnd: string; totalMonths: number };
+  systemSummary: {
+    totalLoggedRows: number;
+    totalOperationalIncidents: number;
+    totalOperationalMinutes: number;
+    totalOperationalDays: number;
+    totalZeroMinuteRows: number;
+    totalDiversionIncidents: number;
+    totalExcludedTraumaIncidents: number;
+  };
+  modes: {
+    subway: { zeroMinutePct: number; operational: { incidents: number; minutes: number } };
+    streetcar: { operational: { incidents: number; minutes: number } };
+    bus: { operational: { incidents: number; minutes: number } };
+  };
+  days: string[];
+  tracks: {
+    subway: TtcTrack;
+    streetcar: TtcTrack;
+    bus: TtcTrack;
+    noOperator: TtcTrack;
+  };
+}
+
+const ttcRaw = readFileSync(
+  resolve(process.cwd(), 'public/data/civic-heartbeat/issue-01-ttc.json'),
+  'utf8',
+);
+const ttcData = JSON.parse(ttcRaw) as TtcJson;
+
+const sortedWards = [...WARD_INFRASTRUCTURE_GAP].sort(
+  (a, b) => Number(a.wardNum) - Number(b.wardNum),
+);
+
+const ttcPayload = {
+  days: ttcData.days,
+  totalOperationalIncidents: ttcData.systemSummary.totalOperationalIncidents,
+  tracks: {
+    subway: {
+      counts: ttcData.tracks.subway.counts,
+      norm: ttcData.tracks.subway.norm,
+      max: ttcData.tracks.subway.maxSlotCount,
+    },
+    streetcar: {
+      counts: ttcData.tracks.streetcar.counts,
+      norm: ttcData.tracks.streetcar.norm,
+      max: ttcData.tracks.streetcar.maxSlotCount,
+    },
+    bus: {
+      counts: ttcData.tracks.bus.counts,
+      norm: ttcData.tracks.bus.norm,
+      max: ttcData.tracks.bus.maxSlotCount,
+    },
+    noOperator: {
+      counts: ttcData.tracks.noOperator.counts,
+      norm: ttcData.tracks.noOperator.norm,
+      max: ttcData.tracks.noOperator.maxSlotCount,
+    },
+  },
+};
+
+const serializedTtc = JSON.stringify(ttcPayload).replace(/</g, '\\u003c');
+
+// Initial Wed 17:00 peak slot (slot 65 = 2 * 24 + 17)
+const initSlot = 65;
+const initWard =
+  sortedWards[Math.floor((initSlot / 168) * sortedWards.length) % sortedWards.length] ??
+  sortedWards[0];
+
+const rentsafe = CKAN_SCENARIOS.rentsafe;
+const rentsafeReductionPct = Math.round(
+  (1 - rentsafe.compactPayloadChars / rentsafe.rawPayloadChars) * 100,
+);
+
+const plateIndex = [
+  { num: '01', short: 'Pulse', title: 'Toronto Weekly Civic Pulse' },
+  { num: '02', short: 'TTC', title: 'Toronto Civic Heartbeat' },
+  { num: '03', short: 'Cycling', title: 'Toronto on Two Wheels' },
+  { num: '04', short: 'Freight', title: 'Canadian Marine Freight Flow' },
+  { num: '05', short: 'BAB', title: 'Betting Against Beta, 1930–2026' },
+  { num: '06', short: 'KPD', title: 'Kidney Paired Donation MILP' },
+  { num: '07', short: 'MCP', title: 'CKAN MCP Server & Agentic Systems' },
+] as const;
+
+const cibcWork = RESUME.work.find((w) => w.organization === 'CIBC')!;
+const accentureWork = RESUME.work.find((w) => w.organization === 'Accenture')!;
+const ubcEdu = RESUME.education.find((e) => e.institution.includes('UBC'))!;
+
+const credentials = [
+  {
+    org: cibcWork.organization,
+    year: '2024',
+    role: `${cibcWork.position} · ${cibcWork.location}`,
+    fact: '14M client records joined across 10+ CIW tables into 250+ features with SHAP-explainable credit classifiers.',
+  },
+  {
+    org: accentureWork.organization,
+    year: '2021–2023',
+    role: `${accentureWork.position} · Bengaluru`,
+    fact: '+60% NLP sensitive-data detection accuracy (spaCy + BERT), ~$3K/mo AWS saved, and +50% 8-person team velocity.',
+  },
+  {
+    org: 'Toronto Open Data',
+    year: '2026',
+    role: 'Honorable Mention · Innovation',
+    fact: 'CKAN MCP Server demonstrated live to the City of Toronto Open Data Team with 8 read-only tools and SSRF-safe BM25 grounding.',
+  },
+  {
+    org: 'UBC Sauder',
+    year: '2023–2024',
+    role: `${ubcEdu.degree} · GPA ${ubcEdu.gpa}`,
+    fact: 'Applied ML, time-series forecasting, optimization, and data systems · BTech University of Mumbai (8.45 / 10).',
+  },
+] as const;
+
+const githubUrl =
+  SITE.socials.find((s) => s.label === 'GitHub')?.href ?? 'https://github.com/ruchir321';
+const linkedinUrl =
+  SITE.socials.find((s) => s.label === 'LinkedIn')?.href ??
+  'https://www.linkedin.com/in/ruchirattri/';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{SITE.title}</title>
+    <meta name="description" content={SITE.description} />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <a class="v11-skip-link" href="#exhibition-main">
+      Skip to interactive exhibition
+    </a>
+
+    <!-- 1. Quiet Uncluttered 56px Top Bar (Zero Portrait) -->
+    <header class="v11-header">
+      <a class="v11-brand" href="/">
+        <span class="v11-brand-name">{SITE.name}</span>
+        <span class="v11-brand-loc">{SITE.location}</span>
+      </a>
+
+      <div class="v11-header-right">
+        <nav class="v11-nav" aria-label="Primary navigation">
+          <a class="v11-nav-link" href="/projects/">
+            Projects
+          </a>
+          <a class="v11-nav-link" href="/about/">
+            About
+          </a>
+          <a class="v11-nav-link" href="/writing/">
+            Writing
+          </a>
+          <a class="v11-nav-link" href="/resume/">
+            Resume
+          </a>
+        </nav>
+
+        <button
+          type="button"
+          class="v11-theme-btn"
+          data-v11-theme-toggle
+          aria-label="Toggle dark and light theme"
+          aria-pressed="false"
+        >
+          <svg
+            class="v11-theme-icon v11-icon-moon"
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M12.9 10.4A5.5 5.5 0 0 1 5.6 3.1a5.5 5.5 0 1 0 7.3 7.3Z"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+          <svg
+            class="v11-theme-icon v11-icon-sun"
+            viewBox="0 0 16 16"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5"></circle>
+            <path
+              d="M8 1.5V3M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+            ></path>
+          </svg>
+          <span data-v11-theme-label>Dark</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 2. Silky Continuous Carousel Slider Bar -->
+    <section class="v11-scrubber" aria-label="Exhibition carousel controls">
+      <div class="v11-scrubber-inner">
+        <div class="v11-scrubber-meta" aria-live="polite">
+          <span class="v11-active-title" data-v11-active-title>
+            Toronto Weekly Civic Pulse
+          </span>
+          <span class="v11-active-sub" data-v11-active-meta>
+            189,335 TTC rows &amp; 25 cycling wards · Drag slider or use arrows
+          </span>
+        </div>
+
+        <div class="v11-slider-cluster">
+          <input
+            id="v11-carousel-slider"
+            class="v11-slider"
+            type="range"
+            min="0"
+            max="1000"
+            step="1"
+            value="0"
+            aria-label="Scrub continuously across all 7 interactive exhibition plates"
+          />
+          <div class="v11-plate-ticks" role="group" aria-label="Jump to plate">
+            {plateIndex.map((item, idx) => (
+              <button
+                type="button"
+                class="v11-plate-btn"
+                data-v11-jump={idx}
+                aria-current={idx === 0 ? 'true' : undefined}
+                title={item.title}
+              >
+                <span class="v11-plate-num">{item.num}</span>{' '}
+                <span class="v11-plate-name">{item.short}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="v11-scrubber-arrows">
+          <span class="v11-kbd-hint">Keys &larr; &rarr;</span>
+          <button
+            type="button"
+            class="v11-circle-btn"
+            data-v11-prev
+            aria-label="Previous carousel plate"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path
+                d="M10 3.5L5.5 8L10 12.5"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="v11-circle-btn"
+            data-v11-next
+            aria-label="Next carousel plate"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path
+                d="M6 3.5L10.5 8L6 12.5"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Full-Viewport 3D Rotating Perspective Carousel -->
+    <main id="exhibition-main">
+      <section class="v11-carousel-stage" aria-label="Interactive civic and ML exhibition carousel">
+        <div
+          class="v11-track"
+          data-v11-track
+          data-scrubbing="false"
+          tabindex="0"
+          aria-label="Horizontal 3D exhibition carousel"
+        >
+          <!-- PLATE 1: Opening Signature Tile — Radial Toronto Weekly Civic Pulse (NO portrait) -->
+          <article
+            class="v11-card"
+            data-v11-card
+            data-index="0"
+            data-active="true"
+            data-title="Toronto Weekly Civic Pulse"
+            data-meta="189,335 TTC rows & 25 cycling wards · Radial live clock"
+          >
+            <div class="v11-hero-split">
+              <div class="v11-hero-left">
+                <div class="v11-hero-intro">
+                  <p class="v11-role-tag">AI, ML &amp; Data Systems Engineer · Toronto</p>
+                  <h1 class="v11-hero-headline">
+                    Production ML, evaluated agents, and <em>civic data.</em>
+                  </h1>
+                  <p class="v11-hero-lead">
+                    Former Machine Learning Engineer at Accenture and Data Scientist at CIBC. I
+                    build evaluated multi-agent workflows, open-source MCP tool servers, and
+                    reproducible public data systems.
+                  </p>
+                  <div class="v11-hero-actions">
+                    <a class="v11-btn-primary" href="/projects/">
+                      Explore projects &rarr;
+                    </a>
+                    <a
+                      class="v11-btn-secondary"
+                      href="/assets/pdf/Resume_Ruchir_Attri.pdf"
+                      download="Resume_Ruchir_Attri.pdf"
+                    >
+                      Resume PDF &darr;
+                    </a>
+                  </div>
+                </div>
+
+                <div class="v11-telemetry" aria-live="polite">
+                  <div class="v11-telemetry-head">
+                    <span class="v11-telemetry-slot" id="v11-pulse-slot">
+                      WED · 17:00
+                    </span>
+                    <span class="v11-telemetry-state" id="v11-pulse-state">
+                      Live weekly sweep
+                    </span>
+                  </div>
+
+                  <div class="v11-telemetry-grid">
+                    <div class="v11-stat-pill v11-stat-pill--accent">
+                      <span class="v11-stat-k">Bus</span>
+                      <span class="v11-stat-v" id="v11-pulse-bus">
+                        {(ttcData.tracks.bus.counts[initSlot] ?? 0).toLocaleString('en-US')}
+                      </span>
+                    </div>
+                    <div class="v11-stat-pill v11-stat-pill--teal">
+                      <span class="v11-stat-k">Tram</span>
+                      <span class="v11-stat-v" id="v11-pulse-streetcar">
+                        {(ttcData.tracks.streetcar.counts[initSlot] ?? 0).toLocaleString('en-US')}
+                      </span>
+                    </div>
+                    <div class="v11-stat-pill v11-stat-pill--slate">
+                      <span class="v11-stat-k">Subway</span>
+                      <span class="v11-stat-v" id="v11-pulse-subway">
+                        {(ttcData.tracks.subway.counts[initSlot] ?? 0).toLocaleString('en-US')}
+                      </span>
+                    </div>
+                    <div class="v11-stat-pill v11-stat-pill--ochre">
+                      <span class="v11-stat-k">No-op</span>
+                      <span class="v11-stat-v" id="v11-pulse-noop">
+                        {(ttcData.tracks.noOperator.counts[initSlot] ?? 0).toLocaleString('en-US')}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div
+                    class="v11-ward-readout"
+                    id="v11-pulse-ward-box"
+                    data-severity={
+                      initWard && initWard.theftsPerRack >= 25
+                        ? 'high'
+                        : initWard && initWard.theftsPerRack >= 5
+                          ? 'mid'
+                          : 'low'
+                    }
+                  >
+                    <div class="v11-ward-top">
+                      <span class="v11-ward-name" id="v11-pulse-ward-name">
+                        Ward {initWard?.wardNum} · {initWard?.name}
+                      </span>
+                      <span class="v11-ward-ratio" id="v11-pulse-ward-ratio">
+                        {initWard?.racks === 0
+                          ? '0 racks'
+                          : `${initWard?.theftsPerRack.toFixed(2)} / rack`}
+                      </span>
+                    </div>
+                    <span class="v11-ward-meta" id="v11-pulse-ward-meta">
+                      {initWard?.thefts.toLocaleString('en-US')} thefts ·{' '}
+                      {initWard?.racks.toLocaleString('en-US')} municipal racks
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="v11-stage-well">
+                <div class="v11-stage-bar">
+                  <div class="v11-legend-row">
+                    <span class="v11-legend-chip">
+                      <span class="v11-swatch v11-swatch--accent" aria-hidden="true"></span>Bus
+                    </span>
+                    <span class="v11-legend-chip">
+                      <span class="v11-swatch v11-swatch--teal" aria-hidden="true"></span>Streetcar
+                    </span>
+                    <span class="v11-legend-chip">
+                      <span class="v11-swatch v11-swatch--slate" aria-hidden="true"></span>Subway
+                    </span>
+                    <span class="v11-legend-chip">
+                      <span class="v11-swatch v11-swatch--ochre" aria-hidden="true"></span>25 Wards
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="v11-motion-btn"
+                    data-v11-pulse-toggle
+                    aria-pressed="false"
+                    aria-label="Pause or play radial weekly sweep"
+                  >
+                    <span data-v11-pulse-label>Pause</span>
+                  </button>
+                </div>
+
+                <div class="v11-canvas-box">
+                  <canvas
+                    id="v11-canvas-pulse"
+                    class="v11-canvas"
+                    tabindex="0"
+                    role="img"
+                    aria-label="Concentric radial chart of 168-hour Toronto TTC delays and 25-ward bicycle theft to rack gaps. Hover to inspect hours and wards."
+                  ></canvas>
+                </div>
+
+                <div class="v11-stage-foot">
+                  <span>Hover inner rings for 168h TTC delays · outer ring for 25 wards</span>
+                  <span>
+                    {ttcData.systemSummary.totalLoggedRows.toLocaleString('en-US')} TTC rows · TPS
+                  </span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- PLATE 2: Toronto Civic Heartbeat -->
+          <article
+            class="v11-card"
+            data-v11-card
+            data-index="1"
+            data-active="false"
+            data-title="Toronto Civic Heartbeat"
+            data-meta="189,335 TTC delay rows · 168-hour 3-track interactive waveform"
+          >
+            <div class="v11-stage-well">
+              <div class="v11-stage-bar">
+                <div class="v11-stage-caption">
+                  <span class="v11-stage-source">
+                    City of Toronto Open Data · {ttcData.coverage.windowStart} to{' '}
+                    {ttcData.coverage.windowEnd} (168h weekly fold)
+                  </span>
+                </div>
+                <div class="v11-controls" role="group" aria-label="TTC track controls">
+                  <button type="button" class="v11-seg-btn" data-ttc-mode="all" aria-pressed="true">
+                    All 3
+                  </button>
+                  <button
+                    type="button"
+                    class="v11-seg-btn"
+                    data-ttc-mode="bus"
+                    aria-pressed="false"
+                  >
+                    Bus
+                  </button>
+                  <button
+                    type="button"
+                    class="v11-seg-btn"
+                    data-ttc-mode="streetcar"
+                    aria-pressed="false"
+                  >
+                    Streetcar
+                  </button>
+                  <button
+                    type="button"
+                    class="v11-seg-btn"
+                    data-ttc-mode="subway"
+                    aria-pressed="false"
+                  >
+                    Subway
+                  </button>
+                  <button type="button" class="v11-seg-btn" data-ttc-scale aria-pressed="false">
+                    Raw counts
+                  </button>
+                  <button
+                    type="button"
+                    class="v11-motion-btn"
+                    data-ttc-play
+                    aria-pressed="false"
+                    aria-label="Pause or play TTC weekly playhead"
+                  >
+                    Pause
+                  </button>
+                </div>
+              </div>
+
+              <div class="v11-canvas-box">
+                <canvas
+                  id="v11-canvas-ttc"
+                  class="v11-canvas"
+                  role="img"
+                  aria-label="Interactive 168-hour three-track waveform for TTC Bus, Streetcar, and Subway operational delays"
+                ></canvas>
+              </div>
+
+              <div class="v11-stage-foot">
+                <span class="v11-stage-status" data-ttc-status>
+                  Hover across Mon–Sun to scrub exact hourly Bus, Streetcar, Subway, and no-operator
+                  counts.
+                </span>
+                <span>103,880 operational delays · 1,562,087 min</span>
+              </div>
+            </div>
+
+            <div class="v11-card-foot">
+              <div class="v11-card-title-group">
+                <h2 class="v11-card-title">
+                  <a href="/projects/civic-heartbeat-ttc/">Toronto Civic Heartbeat</a>
+                </h2>
+                <span class="v11-card-metric">
+                  189,335 rows · {ttcData.modes.subway.zeroMinutePct.toFixed(1)}% subway 0-min
+                </span>
+              </div>
+              <div class="v11-card-links">
+                <a class="v11-case-link" href="/projects/civic-heartbeat-ttc/">
+                  Open case study &rarr;
+                </a>
+              </div>
+            </div>
+
+            <details class="v11-details">
+              <summary class="v11-details-summary">
+                <svg class="v11-chevron" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                  <path
+                    d="M3 1.5L7 5L3 8.5"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </svg>
+                Metrics &amp; architecture
+              </summary>
+              <div class="v11-details-body">
+                <p class="v11-details-text">
+                  Reproducible Python pipeline ingesting 7 City of Toronto CKAN resources across
+                  subways, streetcars, and buses into a deterministic Web Audio and Canvas 168-hour
+                  weekly score, separating 53,735 zero-minute logs, 21,320 excluded trauma rows, and
+                  10,400 diversions from standard operational holds.
+                </p>
+                <div class="v11-details-kpis">
+                  <div class="v11-kpi">
+                    <span class="v11-kpi-val">80,121</span>
+                    <span class="v11-kpi-key">Bus ops · peak Wed 17h</span>
+                  </div>
+                  <div class="v11-kpi">
+                    <span class="v11-kpi-val">13,177</span>
+                    <span class="v11-kpi-key">Streetcar · Sat 16h</span>
+                  </div>
+                  <div class="v11-kpi">
+                    <span class="v11-kpi-val">10,582</span>
+                    <span class="v11-kpi-key">Subway · Sun 08h</span>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </article>
+
+          <!-- PLATE 3: Toronto on Two Wheels -->
+          <article
+            class="v11-card"
+            data-v11-card
+            data-index="2"
+            data-active="false"
+            data-title="Toronto on Two Wheels"
+            data-meta="39,969 bike thefts · 17,137 racks · 10.14M 2028 Holt forecast"
+          >
+            <div class="v11-stage-well">
+              <div class="v11-stage-bar">
+                <div class="v11-stage-caption">
+                  <span class="v11-stage-source">
+                    Toronto Police Service &amp; TPA · 25 Wards &amp; 2015–2028 Ridership
+                  </span>
+                </div>
+                <div class="v11-controls" role="group" aria-label="Cycling explorer view">
+                  <button
+                    type="button"
+                    class="v11-seg-btn"
+                    data-bikes-view="wards"
+                    aria-pressed="true"
+                  >
+                    25-Ward Theft vs Racks
+                  </button>
+                  <button
+                    type="button"
+                    class="v11-seg-btn"
+                    data-bikes-view="forecast"
+                    aria-pressed="false"
+                  >
+                    2015–2028 Holt Forecast
+                  </button>
+                </div>
+              </div>
+
+              <div class="v11-canvas-box">
+                <canvas
+                  id="v11-canvas-bikes"
+                  class="v11-canvas"
+                  role="img"
+                  aria-label="Interactive scatter of 25 Toronto wards comparing bike thefts to municipal racks, with view toggle to 2015 to 2028 Bike Share ridership forecast"
+                ></canvas>
+              </div>
+
+              <div class="v11-stage-foot">
+                <span class="v11-stage-status" data-bikes-status>
+                  Hover any ward bubble to inspect exact thefts, municipal racks, and deficit score.
+                </span>
+                <span>
+                  {BICYCLE_META.mappedWardThefts.toLocaleString('en-US')} mapped thefts ·{' '}
+                  {BICYCLE_META.recoveryRatePct.toFixed(1)}% recovered
+                </span>
+              </div>
+            </div>
+
+            <div class="v11-card-foot">
+              <div class="v11-card-title-group">
+                <h2 class="v11-card-title">
+                  <a href="/projects/world-bicycle-day/">Toronto on Two Wheels</a>
+                </h2>
+                <span class="v11-card-metric">
+                  {BICYCLE_META.totalThefts.toLocaleString('en-US')} thefts ·{' '}
+                  {BICYCLE_META.totalParking.toLocaleString('en-US')} racks · 10.14M 2028f
+                </span>
+              </div>
+              <div class="v11-card-links">
+                <a class="v11-case-link" href="/projects/world-bicycle-day/">
+                  Open case study &rarr;
+                </a>
+              </div>
+            </div>
+
+            <details class="v11-details">
+              <summary class="v11-details-summary">
+                <svg class="v11-chevron" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                  <path
+                    d="M3 1.5L7 5L3 8.5"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </svg>
+                Metrics &amp; architecture
+              </summary>
+              <div class="v11-details-body">
+                <p class="v11-details-text">
+                  Offline Python pipeline using pure-Python ray-casting Point-in-Polygon (zero GIS
+                  dependencies) to join 39,593 theft coordinates and 17,128 parking assets across 25
+                  wards, paired with Holt exponential smoothing and a browser Naive Bayes scorer
+                  across 17 police divisions.
+                </p>
+                <div class="v11-details-kpis">
+                  <div class="v11-kpi">
+                    <span class="v11-kpi-val">312 : 0</span>
+                    <span class="v11-kpi-key">Ward 24 thefts vs racks</span>
+                  </div>
+                  <div class="v11-kpi">
+                    <span class="v11-kpi-val">18:00</span>
+                    <span class="v11-kpi-key">Peak theft hour (2,782)</span>
+                  </div>
+                  <div class="v11-kpi">
+                    <span class="v11-kpi-val">10.14M</span>
+                    <span class="v11-kpi-key">2028 forecast (95% CI)</span>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </article>
+
+          <!-- PLATE 4: Canadian Marine Freight Flow -->
+          <article
+            class="v11-card"
+            data-v11-card
+            data-index="3"
+            data-active="false"
+            data-title="Canadian Marine Freight Flow"
+            data-meta="93-mo 4-port TEUs + 12-mo trend + 6-mo 80%/95% confidence fan"
+          >
+            <div class="v11-stage-well">
+              <div class="v11-stage-bar">
+                <div class="v11-stage-caption">
+                  <span class="v11-stage-source">
+                    StatCan WDS · Halifax, Montreal, Prince Rupert, Vancouver (
+                    {FREIGHT_META.dateStart}–2025-03f)
+                  </span>
+                </div>
+                <div class="v11-controls" role="group" aria-label="Freight shock highlight">
+                  <button
+                    type="button"
+                    class="v11-seg-btn"
+                    data-freight-shock="all"
+                    aria-pressed="true"
+                  >
+                    All
+                  </button>
+                  <button
+                    type="button"
+                    class="v11-seg-btn"
+                    data-freight-shock="peak-2020"
+                    aria-pressed="false"
+                  >
+                    Oct 2020 Peak
+                  </button>
+                  <button
+                    type="button"
+                    class="v11-seg-btn"
+                    data-freight-shock="strike-2023"
+                    aria-pressed="false"
+                  >
+                    Jul 2023 BC Strike
+                  </button>
+                </div>
+              </div>
+
+              <div class="v11-canvas-box">
+                <canvas
+                  id="v11-canvas-freight"
+                  class="v11-canvas"
+                  role="img"
+                  aria-label="Interactive 93-month Canadian 4-port container TEU timeline with 12-month decomposition trend and 6-month 80 and 95 percent forecast confidence fan"
+                ></canvas>
+              </div>
+
+              <div class="v11-stage-foot">
+                <span class="v11-stage-status" data-freight-status>
+                  Hover any month to inspect total TEUs, imports vs exports, residual shock, and
+                  forecast intervals.
+                </span>
+                <span>
+                  {FREIGHT_META.totalTeuSumK.toLocaleString('en-US')}k TEUs ·{' '}
+                  {FREIGHT_META.forecastMape}% MAPE
+                </span>
+              </div>
+            </div>
+
+            <div class="v11-card-foot">
+              <div class="v11-card-title-group">
+                <h2 class="v11-card-title">
+                  <a href="/projects/freight-flow/">Canadian Marine Freight Flow</a>
+                </h2>
+                <span class="v11-card-metric">
+                  93 obs + 6f mo · +{FREIGHT_META.tradeYtdYoyPct}% YTD marine trade
+                </span>
+              </div>
+              <div class="v11-card-links">
+                <a class="v11-case-link" href="/projects/freight-flow/">
+                  Open case study &rarr;
+                </a>
+              </div>
+            </div>
+
+            <details class="v11-details">
+              <summary class="v11-details-summary">
+                <svg class="v11-chevron" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                  <path
+                    d="M3 1.5L7 5L3 8.5"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </svg>
+                Metrics &amp; architecture
+              </summary>
+              <div class="v11-details-body">
+                <p class="v11-details-text">
+                  Zero-auth Statistics Canada WDS pipeline refreshed monthly via GitHub Actions,
+                  combining 118 months of customs marine trade (Table 12-10-0177-01), 117 months of
+                  rail intermodal TEUs (Table 23-10-0216-01, 4.73% MAPE), and 93 archival 4-port TEU
+                  months with statsmodels seasonal decomposition and Holt-Winters forecasting.
+                </p>
+                <div class="v11-details-kpis">
+                  <div class="v11-kpi">
+                    <span class="v11-kpi-val">681.8k</span>
+                    <span class="v11-kpi-key">Oct 2020 peak (+64.2k res)</span>
+                  </div>
+                  <div class="v11-kpi">
+                    <span class="v11-kpi-val">419.4k</span>
+                    <span class="v11-kpi-key">Jul 2023 BC strike (-74.0k)</span>
+                  </div>
+                  <div class="v11-kpi">
+                    <span class="v11-kpi-val">5.87&times;</span>
+                    <span class="v11-kpi-key">RoW vs US marine trade</span>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </article>
+
+          <!-- PLATE 5: Betting Against Beta, 1930–2026 -->
+          <article
+            class="v11-card"
+            data-v11-card
+            data-index="4"
+            data-active="false"
+            data-title="Betting Against Beta, 1930–2026"
+            data-meta="2,981,527 CRSP stock-months · +0.595%/mo FF3 alpha · 2024–2026 OOS"
+          >
+            <div class="v11-stage-well">
+              <div class="v11-stage-bar">
+                <div class="v11-stage-caption">
+                  <span class="v11-stage-source">
+                    CRSP BAFI-508 ({BAB_SAMPLE_META.startMonth}–{BAB_SAMPLE_META.endMonth}) + Live
+                    AQR OOS ({BAB_LIVE_SNAPSHOT.oosStart}–{BAB_LIVE_SNAPSHOT.latestMonth})
+                  </span>
+                </div>
+                <div class="v11-controls" role="group" aria-label="BAB visualization mode">
+                  <button type="button" class="v11-seg-btn" data-bab-view="sml" aria-pressed="true">
+                    Empirical vs CAPM SML
+                  </button>
+                  <button
+                    type="button"
+                    class="v11-seg-btn"
+                    data-bab-view="alphas"
+                    aria-pressed="false"
+                  >
+                    FF3 Quintile Alphas P1–P5
+                  </button>
+                </div>
+              </div>
+
+              <div class="v11-canvas-box">
+                <canvas
+                  id="v11-canvas-bab"
+                  class="v11-canvas"
+                  role="img"
+                  aria-label="Interactive empirical versus CAPM Security Market Line and Fama-French 3-factor quintile alpha chart from 1930 to 2026"
+                ></canvas>
+              </div>
+
+              <div class="v11-stage-foot">
+                <span class="v11-stage-status" data-bab-status>
+                  Hover any portfolio (P1–P5 or BAB) to inspect CAPM beta, FF3 alpha, t-stat, and
+                  2024–2026 out-of-sample returns.
+                </span>
+                <span>
+                  OOS ({BAB_LIVE_SNAPSHOT.oosMonths} mo): USA +
+                  {BAB_LIVE_SNAPSHOT.aqrUsa.post2023.annReturnPct}% · CA +
+                  {BAB_LIVE_SNAPSHOT.aqrCan.post2023.annReturnPct}%/yr
+                </span>
+              </div>
+            </div>
+
+            <div class="v11-card-foot">
+              <div class="v11-card-title-group">
+                <h2 class="v11-card-title">
+                  <a href="/projects/betting-against-beta/">Betting Against Beta, 1930–2026</a>
+                </h2>
+                <span class="v11-card-metric">
+                  {BAB_SAMPLE_META.crspStockMonths.toLocaleString('en-US')} stock-mo · +0.595%/mo
+                  FF3 &alpha;
+                </span>
+              </div>
+              <div class="v11-card-links">
+                <a class="v11-case-link" href="/projects/betting-against-beta/">
+                  Open case study &rarr;
+                </a>
+              </div>
+            </div>
+
+            <details class="v11-details">
+              <summary class="v11-details-summary">
+                <svg class="v11-chevron" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                  <path
+                    d="M3 1.5L7 5L3 8.5"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </svg>
+                Metrics &amp; architecture
+              </summary>
+              <div class="v11-details-body">
+                <p class="v11-details-text">
+                  Dual-track econometric study pairing the frozen UBC Sauder BAFI-508 CRSP
+                  replication (60-month rolling betas, equal-weighted quintiles P1–P5, CAPM &amp;
+                  FF3 OLS across 1,123 months) with a live monthly GitHub Actions pipeline tracking
+                  AQR BAB and Kenneth French beta portfolios post-2023.
+                </p>
+                <div class="v11-details-kpis">
+                  <div class="v11-kpi">
+                    <span class="v11-kpi-val">t = 5.21</span>
+                    <span class="v11-kpi-key">BAB FF3 alpha (p &lt; 0.001)</span>
+                  </div>
+                  <div class="v11-kpi">
+                    <span class="v11-kpi-val">+8.51%/yr</span>
+                    <span class="v11-kpi-key">AQR USA CAPM alpha</span>
+                  </div>
+                  <div class="v11-kpi">
+                    <span class="v11-kpi-val">+19.98%/yr</span>
+                    <span class="v11-kpi-key">Canada 2024–26 OOS</span>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </article>
+
+          <!-- PLATE 6: Kidney Paired Donation MILP -->
+          <article
+            class="v11-card"
+            data-v11-card
+            data-index="5"
+            data-active="false"
+            data-title="Kidney Paired Donation MILP"
+            data-meta="605 SciPy MILP runs (11×11 surface) · 87 peak compatible matches"
+          >
+            <div class="v11-stage-well">
+              <div class="v11-stage-bar">
+                <div class="v11-stage-caption">
+                  <span class="v11-stage-source">
+                    SciPy MILP · 11&times;11 Pool Surface (50–100 Donors &times; Patients, 5 seeded
+                    trials/cell)
+                  </span>
+                </div>
+                <div class="v11-controls" role="group" aria-label="KPD cross-section axis">
+                  <button
+                    type="button"
+                    class="v11-seg-btn"
+                    data-kpd-slice="donors"
+                    aria-pressed="true"
+                  >
+                    Slice by Donors
+                  </button>
+                  <button
+                    type="button"
+                    class="v11-seg-btn"
+                    data-kpd-slice="patients"
+                    aria-pressed="false"
+                  >
+                    Slice by Patients
+                  </button>
+                </div>
+              </div>
+
+              <div class="v11-canvas-box">
+                <canvas
+                  id="v11-canvas-kpd"
+                  class="v11-canvas"
+                  role="img"
+                  aria-label="Interactive 11 by 11 Kidney Paired Donation MILP optimization surface paired with live marginal-gain curve"
+                ></canvas>
+              </div>
+
+              <div class="v11-stage-foot">
+                <span class="v11-stage-status" data-kpd-status>
+                  Hover any cell on the 11&times;11 grid to update the marginal-gain cross-section
+                  and ratio efficiency.
+                </span>
+                <span>
+                  Peak mean: {KPD_PEAK_MEAN.meanMatches} (100&times;100) · Peak trial:{' '}
+                  {KPD_PEAK_TRIAL.singleTrialMatches} (95&times;100)
+                </span>
+              </div>
+            </div>
+
+            <div class="v11-card-foot">
+              <div class="v11-card-title-group">
+                <h2 class="v11-card-title">
+                  <a href="/projects/kidney-paired-donation/">Kidney Paired Donation MILP</a>
+                </h2>
+                <span class="v11-card-metric">
+                  {KPD_PEAK_TRIAL.totalRuns} MILP runs · {KPD_PEAK_TRIAL.singleTrialMatches} peak
+                  matches at {KPD_PEAK_TRIAL.ratio} ratio
+                </span>
+              </div>
+              <div class="v11-card-links">
+                <a class="v11-case-link" href="/projects/kidney-paired-donation/">
+                  Open case study &rarr;
+                </a>
+              </div>
+            </div>
+
+            <details class="v11-details">
+              <summary class="v11-details-summary">
+                <svg class="v11-chevron" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                  <path
+                    d="M3 1.5L7 5L3 8.5"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </svg>
+                Metrics &amp; architecture
+              </summary>
+              <div class="v11-details-body">
+                <p class="v11-details-text">
+                  Binary integer linear program formulated in scipy.optimize.milp over empirical
+                  Canadian Blood Services 8-group ABO/Rh and 5-class tissue-type compatibility
+                  matrices. Sweeping 121 donor-patient pool combinations across 5 seeds shows
+                  diminishing marginal transplant gains once pool imbalance exceeds 1.0.
+                </p>
+                <div class="v11-details-kpis">
+                  <div class="v11-kpi">
+                    <span class="v11-kpi-val">605</span>
+                    <span class="v11-kpi-key">Total MILP solves</span>
+                  </div>
+                  <div class="v11-kpi">
+                    <span class="v11-kpi-val">79.2</span>
+                    <span class="v11-kpi-key">Top 5-trial cell mean</span>
+                  </div>
+                  <div class="v11-kpi">
+                    <span class="v11-kpi-val">87</span>
+                    <span class="v11-kpi-key">Peak single trial (95:100)</span>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </article>
+
+          <!-- PLATE 7: CKAN MCP Server & Agentic Systems -->
+          <article
+            class="v11-card"
+            data-v11-card
+            data-index="6"
+            data-active="false"
+            data-title="CKAN MCP Server & Agentic Systems"
+            data-meta="8 read-only MCP tools · SSRF + BM25 · 9,400+ → 860+ screened roles"
+          >
+            <div class="v11-stage-well">
+              <div class="v11-stage-bar">
+                <div class="v11-stage-caption">
+                  <span class="v11-stage-source">
+                    City of Toronto CKAN Live Snapshots + Agentic Platform Telemetry
+                  </span>
+                </div>
+                <div class="v11-controls" role="group" aria-label="CKAN dataset scenario">
+                  <button
+                    type="button"
+                    class="v11-seg-btn"
+                    data-ckan-scenario="rentsafe"
+                    aria-pressed="true"
+                  >
+                    RentSafeTO (7,159)
+                  </button>
+                  <button
+                    type="button"
+                    class="v11-seg-btn"
+                    data-ckan-scenario="str"
+                    aria-pressed="false"
+                  >
+                    Short-Term Rentals (8,561)
+                  </button>
+                  <button
+                    type="button"
+                    class="v11-motion-btn"
+                    data-ckan-play
+                    aria-pressed="false"
+                    aria-label="Pause or play MCP packet flow"
+                  >
+                    Pause
+                  </button>
+                </div>
+              </div>
+
+              <div class="v11-canvas-box">
+                <canvas
+                  id="v11-canvas-ckan"
+                  class="v11-canvas"
+                  role="img"
+                  aria-label="Interactive animated CKAN MCP read-only tool chain with payload compaction and structured filters versus full-text query comparison"
+                ></canvas>
+              </div>
+
+              <div class="v11-stage-foot">
+                <span class="v11-stage-status" data-ckan-status>
+                  Hover any MCP stage, compaction bar, or filters vs q query bar to inspect exact
+                  payloads and row counts.
+                </span>
+                <span>
+                  -{rentsafeReductionPct}% payload compaction · 9,400+ &rarr; 860+ agentic roles
+                </span>
+              </div>
+            </div>
+
+            <div class="v11-card-foot">
+              <div class="v11-card-title-group">
+                <h2 class="v11-card-title">
+                  <a href="/projects/ckan-mcp-server/">CKAN MCP Server &amp; Agentic Systems</a>
+                </h2>
+                <span class="v11-card-metric">
+                  8 read-only MCP tools · 9,400+ &rarr; 860+ roles · 2,000+ eval runs
+                </span>
+              </div>
+              <div class="v11-card-links">
+                <a class="v11-case-link" href="/projects/ckan-mcp-server/">
+                  CKAN MCP &rarr;
+                </a>
+                <a
+                  class="v11-case-link v11-case-link--muted"
+                  href="/projects/agentic-job-search-platform/"
+                >
+                  Agentic Platform &rarr;
+                </a>
+              </div>
+            </div>
+
+            <details class="v11-details">
+              <summary class="v11-details-summary">
+                <svg class="v11-chevron" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                  <path
+                    d="M3 1.5L7 5L3 8.5"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </svg>
+                Metrics &amp; architecture
+              </summary>
+              <div class="v11-details-body">
+                <p class="v11-details-text">
+                  FastMCP 3.4+ civic server exposing 8 read-only tools with PublicAddressResolver
+                  SSRF guards and pure-Python BM25 grounding (Toronto Open Data Awards Honorable
+                  Mention). Paired with a self-hosted 18-package 4-layer DAG career platform
+                  screening 9,400+ job postings to 860+ target roles under Telegram review gates and
+                  Landlock-sandboxed PDF builds.
+                </p>
+                <div class="v11-details-kpis">
+                  <div class="v11-kpi">
+                    <span class="v11-kpi-val">52 vs 0</span>
+                    <span class="v11-kpi-key">Exact filters vs q rows</span>
+                  </div>
+                  <div class="v11-kpi">
+                    <span class="v11-kpi-val">18 pkgs</span>
+                    <span class="v11-kpi-key">4-layer DAG · 0 cycles</span>
+                  </div>
+                  <div class="v11-kpi">
+                    <span class="v11-kpi-val">2,000+</span>
+                    <span class="v11-kpi-key">Offline scrubbed evals</span>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </article>
+        </div>
+      </section>
+
+      <!-- 4. Shallow Verified Organizations & Credentials Strip -->
+      <section class="v11-credentials" aria-labelledby="v11-cred-heading">
+        <div class="v11-credentials-inner">
+          <div class="v11-credentials-head">
+            <h2 id="v11-cred-heading" class="v11-credentials-title">
+              Industry experience, recognition &amp; education
+            </h2>
+            <a class="v11-case-link" href="/resume/">
+              Full resume &rarr;
+            </a>
+          </div>
+
+          <div class="v11-credentials-grid">
+            {credentials.map((item) => (
+              <article class="v11-cred-card">
+                <div class="v11-cred-top">
+                  <h3 class="v11-cred-org">{item.org}</h3>
+                  <span class="v11-cred-year">{item.year}</span>
+                </div>
+                <p class="v11-cred-role">{item.role}</p>
+                <p class="v11-cred-fact">{item.fact}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 5. Clean Dual-Theme Footer (Zero White-Footer Bug in Dark Mode) -->
+    <footer class="v11-footer">
+      <div class="v11-footer-inner">
+        <div class="v11-footer-left">
+          <p class="v11-footer-title">
+            {SITE.name} · {SITE.location}
+          </p>
+          <p class="v11-footer-sub">
+            Open to Applied ML, NLP, and AI Systems Engineering roles across Canada.
+          </p>
+        </div>
+
+        <div class="v11-footer-links">
+          <a class="v11-footer-link" href={`mailto:${SITE.email}`}>
+            Email
+          </a>
+          <a class="v11-footer-link" href={githubUrl} target="_blank" rel="noreferrer">
+            GitHub
+          </a>
+          <a class="v11-footer-link" href={linkedinUrl} target="_blank" rel="noreferrer">
+            LinkedIn
+          </a>
+          <a
+            class="v11-footer-link"
+            href="/assets/pdf/Resume_Ruchir_Attri.pdf"
+            download="Resume_Ruchir_Attri.pdf"
+          >
+            Resume PDF
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <script id="v11-ttc-data" type="application/json" set:html={serializedTtc} />
+    <script>
+      import '../../scripts/arena-v11';
+    </script>
+  </body>
+</html>

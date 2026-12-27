@@ -1,0 +1,1442 @@
+/* ==========================================================================
+   Arena v11 — Spatial Civic Atlas Carousel (Champion Synthesis)
+   Standalone stylesheet. Zero raw hexes outside :root / :root[data-theme='dark'].
+   Zero inline styles required. LightningCSS-safe view(inline) 3D carousel.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Core Dual-Theme Surfaces & Ink (Light) */
+  --v11-bg: #f4f3ee;
+  --v11-surface: #ffffff;
+  --v11-well: #eceae2;
+  --v11-well-hover: #e5e2d8;
+  --v11-ink: #111111;
+  --v11-ink-2: #3b3a36;
+  --v11-muted: #595751;
+  --v11-rule: #dad7ce;
+  --v11-rule-strong: #b8b4a8;
+
+  /* Single Signal Accent (Terracotta / Vermilion) */
+  --v11-accent: #c8431b;
+  --v11-accent-text: #a93412;
+  --v11-accent-soft: #f7e6df;
+  --v11-on-accent: #ffffff;
+
+  /* Data-Earned Series Encodings */
+  --v11-teal: #0f766e;
+  --v11-teal-soft: #dfeeec;
+  --v11-slate: #334155;
+  --v11-slate-soft: #e2e8f0;
+  --v11-ochre: #9a5507;
+  --v11-ochre-soft: #f5ead8;
+
+  /* KPD 6-step sequential ramp (light parchment -> deep teal) */
+  --v11-kpd-0: #e7e5dc;
+  --v11-kpd-1: #cce0dc;
+  --v11-kpd-2: #9bc8c1;
+  --v11-kpd-3: #63aba2;
+  --v11-kpd-4: #2c8c83;
+  --v11-kpd-5: #0f6860;
+
+  /* Elevation & Shadows */
+  --v11-shadow-card: 0 18px 40px -28px rgba(17, 17, 17, 0.22), 0 2px 6px rgba(17, 17, 17, 0.05);
+  --v11-shadow-active: 0 28px 64px -30px rgba(17, 17, 17, 0.34), 0 4px 12px rgba(200, 67, 27, 0.09);
+  --v11-shadow-thumb: 0 1px 4px rgba(17, 17, 17, 0.28);
+
+  /* Typography */
+  --v11-font-serif: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
+  --v11-font-sans:
+    'Plus Jakarta Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --v11-font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Spatial Layout Tokens */
+  --v11-gutter: clamp(16px, 2.5vw, 36px);
+  --v11-card-w: min(92vw, 1080px);
+  --v11-card-gap: clamp(18px, 2.2vw, 32px);
+  --v11-canvas-h: 452px;
+  --v11-radius-card: 10px;
+  --v11-radius-well: 7px;
+  --v11-radius-pill: 999px;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Core Dual-Theme Surfaces & Ink (Dark) */
+  --v11-bg: #0d0e10;
+  --v11-surface: #15161a;
+  --v11-well: #101115;
+  --v11-well-hover: #1c1e25;
+  --v11-ink: #f4f3ee;
+  --v11-ink-2: #c9c8c0;
+  --v11-muted: #9a9890;
+  --v11-rule: #262830;
+  --v11-rule-strong: #3e4250;
+
+  /* Single Signal Accent (Terracotta / Warm Coral) */
+  --v11-accent: #f07148;
+  --v11-accent-text: #f58a67;
+  --v11-accent-soft: #2b1a15;
+  --v11-on-accent: #0d0e10;
+
+  /* Data-Earned Series Encodings */
+  --v11-teal: #2dd4bf;
+  --v11-teal-soft: #122926;
+  --v11-slate: #94a3b8;
+  --v11-slate-soft: #1e2430;
+  --v11-ochre: #f59e0b;
+  --v11-ochre-soft: #2b2110;
+
+  /* KPD 6-step sequential ramp (obsidian -> glowing teal) */
+  --v11-kpd-0: #1a1c22;
+  --v11-kpd-1: #1a2f2e;
+  --v11-kpd-2: #194945;
+  --v11-kpd-3: #176a63;
+  --v11-kpd-4: #199488;
+  --v11-kpd-5: #2dd4bf;
+
+  --v11-shadow-card: 0 22px 48px -28px rgba(0, 0, 0, 0.72), 0 2px 8px rgba(0, 0, 0, 0.4);
+  --v11-shadow-active: 0 32px 72px -28px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(240, 113, 72, 0.28);
+  --v11-shadow-thumb: 0 1px 5px rgba(0, 0, 0, 0.6);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--v11-bg);
+  color: var(--v11-ink);
+  font-family: var(--v11-font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background-color: var(--v11-bg);
+  color: var(--v11-ink);
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+canvas,
+svg {
+  display: block;
+}
+
+:focus-visible {
+  outline: 2px solid var(--v11-accent);
+  outline-offset: 2px;
+}
+
+.v11-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 200;
+  padding: 8px 14px;
+  background-color: var(--v11-accent);
+  color: var(--v11-on-accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 4px;
+}
+
+.v11-skip-link:focus {
+  left: var(--v11-gutter);
+}
+
+/* ==========================================================================
+   1. Quiet 56px Top Header (Zero Portrait, Uncluttered)
+   ========================================================================== */
+
+.v11-header {
+  width: 100%;
+  height: 56px;
+  padding: 0 var(--v11-gutter);
+  border-bottom: 1px solid var(--v11-rule);
+  background-color: var(--v11-bg);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.v11-brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  text-decoration: none;
+  min-width: 0;
+}
+
+.v11-brand-name {
+  font-family: var(--v11-font-serif);
+  font-size: 1.24rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--v11-ink);
+  white-space: nowrap;
+}
+
+.v11-brand-loc {
+  font-family: var(--v11-font-mono);
+  font-size: 0.72rem;
+  color: var(--v11-muted);
+  white-space: nowrap;
+}
+
+.v11-header-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.v11-nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.v11-nav-link {
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--v11-ink-2);
+  text-decoration: none;
+  padding: 4px 0;
+  border-bottom: 1.5px solid transparent;
+  transition:
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.v11-nav-link:hover,
+.v11-nav-link:focus-visible {
+  color: var(--v11-ink);
+  border-bottom-color: var(--v11-accent);
+}
+
+.v11-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--v11-rule-strong);
+  border-radius: var(--v11-radius-pill);
+  background-color: var(--v11-surface);
+  color: var(--v11-ink);
+  font-family: var(--v11-font-mono);
+  font-size: 0.71rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.v11-theme-btn:hover {
+  border-color: var(--v11-accent);
+  color: var(--v11-accent-text);
+}
+
+.v11-theme-icon {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.v11-icon-sun {
+  display: none;
+}
+
+:root[data-theme='dark'] .v11-icon-moon {
+  display: none;
+}
+
+:root[data-theme='dark'] .v11-icon-sun {
+  display: block;
+}
+
+/* ==========================================================================
+   2. Silky Continuous Carousel Slider Bar
+   ========================================================================== */
+
+.v11-scrubber {
+  width: 100%;
+  padding: 10px var(--v11-gutter) 12px;
+  border-bottom: 1px solid var(--v11-rule);
+  background-color: var(--v11-bg);
+}
+
+.v11-scrubber-inner {
+  max-width: 1368px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(190px, 1fr) minmax(280px, 560px) auto;
+  align-items: center;
+  gap: 12px 24px;
+}
+
+.v11-scrubber-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.v11-active-title {
+  font-family: var(--v11-font-serif);
+  font-size: 1.02rem;
+  font-weight: 500;
+  color: var(--v11-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v11-active-sub {
+  font-family: var(--v11-font-mono);
+  font-size: 0.7rem;
+  color: var(--v11-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v11-slider-cluster {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.v11-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.v11-slider:active {
+  cursor: grabbing;
+}
+
+.v11-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: var(--v11-radius-pill);
+  background-color: var(--v11-rule-strong);
+}
+
+.v11-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 34px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: var(--v11-radius-pill);
+  background-color: var(--v11-accent);
+  border: 2px solid var(--v11-surface);
+  box-shadow: var(--v11-shadow-thumb);
+  transition: transform 140ms ease;
+}
+
+.v11-slider:hover::-webkit-slider-thumb {
+  transform: scale(1.08);
+}
+
+.v11-slider::-moz-range-track {
+  height: 4px;
+  border-radius: var(--v11-radius-pill);
+  background-color: var(--v11-rule-strong);
+}
+
+.v11-slider::-moz-range-thumb {
+  width: 34px;
+  height: 14px;
+  border-radius: var(--v11-radius-pill);
+  background-color: var(--v11-accent);
+  border: 2px solid var(--v11-surface);
+  box-shadow: var(--v11-shadow-thumb);
+}
+
+.v11-plate-ticks {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.v11-plate-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--v11-muted);
+  font-family: var(--v11-font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.v11-plate-btn:hover {
+  color: var(--v11-ink);
+  background-color: var(--v11-well);
+}
+
+.v11-plate-btn[aria-current='true'] {
+  color: var(--v11-accent-text);
+  background-color: var(--v11-accent-soft);
+  font-weight: 600;
+}
+
+.v11-plate-num {
+  font-weight: 600;
+}
+
+.v11-scrubber-arrows {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.v11-kbd-hint {
+  font-family: var(--v11-font-mono);
+  font-size: 0.68rem;
+  color: var(--v11-muted);
+  margin-right: 4px;
+  white-space: nowrap;
+}
+
+.v11-circle-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--v11-rule-strong);
+  background-color: var(--v11-surface);
+  color: var(--v11-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 150ms ease;
+}
+
+.v11-circle-btn:hover {
+  border-color: var(--v11-accent);
+  background-color: var(--v11-accent-soft);
+  color: var(--v11-accent-text);
+}
+
+.v11-circle-btn:active {
+  transform: scale(0.95);
+}
+
+/* ==========================================================================
+   3. Full-Viewport 3D Rotating Perspective Carousel Stage
+   ========================================================================== */
+
+.v11-carousel-stage {
+  width: 100%;
+  padding: 20px 0 24px;
+  background-color: var(--v11-bg);
+  position: relative;
+}
+
+.v11-track {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--v11-card-gap);
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding: 6px max(16px, calc(50% - var(--v11-card-w) / 2)) 22px;
+  scroll-padding-inline: max(16px, calc(50% - var(--v11-card-w) / 2));
+  scrollbar-width: thin;
+  scrollbar-color: var(--v11-rule-strong) transparent;
+  cursor: grab;
+}
+
+.v11-track[data-scrubbing='true'] {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+  cursor: grabbing;
+}
+
+.v11-track::-webkit-scrollbar {
+  height: 6px;
+}
+
+.v11-track::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.v11-track::-webkit-scrollbar-thumb {
+  background-color: var(--v11-rule-strong);
+  border-radius: var(--v11-radius-pill);
+}
+
+.v11-card {
+  flex: 0 0 var(--v11-card-w);
+  width: var(--v11-card-w);
+  max-width: calc(100vw - 24px);
+  min-width: 0;
+  scroll-snap-align: center;
+  scroll-snap-stop: normal;
+  background-color: var(--v11-surface);
+  border: 1px solid var(--v11-rule);
+  border-radius: var(--v11-radius-card);
+  box-shadow: var(--v11-shadow-card);
+  padding: 16px 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition:
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.v11-card[data-active='true'] {
+  border-color: var(--v11-accent);
+  box-shadow: var(--v11-shadow-active);
+}
+
+/* 3D Rotating Perspective Carousel via CSS Scroll-Driven Animations
+   Keep animation-timeline in a separate :is(...) rule so LightningCSS never folds view(inline). */
+@keyframes v11-carousel-3d {
+  0% {
+    transform: perspective(1600px) rotateY(16deg) scale(0.86) translateZ(-48px);
+    opacity: 0.45;
+  }
+  36% {
+    transform: perspective(1600px) rotateY(4deg) scale(0.97) translateZ(-8px);
+    opacity: 0.92;
+  }
+  50% {
+    transform: perspective(1600px) rotateY(0deg) scale(1) translateZ(0px);
+    opacity: 1;
+  }
+  64% {
+    transform: perspective(1600px) rotateY(-4deg) scale(0.97) translateZ(-8px);
+    opacity: 0.92;
+  }
+  100% {
+    transform: perspective(1600px) rotateY(-16deg) scale(0.86) translateZ(-48px);
+    opacity: 0.45;
+  }
+}
+
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  .v11-card {
+    animation-name: v11-carousel-3d;
+    animation-fill-mode: both;
+    animation-timing-function: linear;
+    animation-range: cover 0% cover 100%;
+    transform-origin: center center;
+    will-change: transform, opacity;
+  }
+
+  :is(.v11-card) {
+    animation-timeline: view(inline);
+  }
+}
+
+/* ==========================================================================
+   4. Card 01: Opening Signature Civic Pulse Split Stage (Zero Portrait)
+   ========================================================================== */
+
+.v11-hero-split {
+  display: grid;
+  grid-template-columns: 42fr 58fr;
+  gap: 18px;
+  align-items: stretch;
+  min-height: calc(var(--v11-canvas-h) + 52px);
+}
+
+.v11-hero-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 4px 4px 6px;
+  min-width: 0;
+}
+
+.v11-hero-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.v11-role-tag {
+  margin: 0;
+  font-family: var(--v11-font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--v11-accent-text);
+}
+
+.v11-hero-headline {
+  margin: 0;
+  font-family: var(--v11-font-serif);
+  font-size: clamp(2rem, 3.1vw, 2.85rem);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  color: var(--v11-ink);
+}
+
+.v11-hero-headline em {
+  font-style: italic;
+  color: var(--v11-accent-text);
+}
+
+.v11-hero-lead {
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.55;
+  color: var(--v11-ink-2);
+}
+
+.v11-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 2px;
+}
+
+.v11-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 6px;
+  background-color: var(--v11-accent);
+  color: var(--v11-on-accent);
+  border: 1px solid var(--v11-accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    opacity 150ms ease,
+    transform 150ms ease;
+}
+
+.v11-btn-primary:hover {
+  opacity: 0.92;
+}
+
+.v11-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 6px;
+  background-color: var(--v11-well);
+  color: var(--v11-ink);
+  border: 1px solid var(--v11-rule-strong);
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.v11-btn-secondary:hover {
+  border-color: var(--v11-accent);
+  color: var(--v11-accent-text);
+}
+
+/* Live Hover-Synced Telemetry Box */
+.v11-telemetry {
+  background-color: var(--v11-well);
+  border: 1px solid var(--v11-rule);
+  border-radius: var(--v11-radius-well);
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.v11-telemetry-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.v11-telemetry-slot {
+  font-family: var(--v11-font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--v11-ink);
+}
+
+.v11-telemetry-state {
+  font-family: var(--v11-font-mono);
+  font-size: 0.69rem;
+  color: var(--v11-muted);
+}
+
+.v11-telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.v11-stat-pill {
+  background-color: var(--v11-surface);
+  border: 1px solid var(--v11-rule);
+  border-top: 2.5px solid var(--v11-rule-strong);
+  border-radius: 5px;
+  padding: 6px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.v11-stat-pill--accent {
+  border-top-color: var(--v11-accent);
+}
+
+.v11-stat-pill--teal {
+  border-top-color: var(--v11-teal);
+}
+
+.v11-stat-pill--slate {
+  border-top-color: var(--v11-slate);
+}
+
+.v11-stat-pill--ochre {
+  border-top-color: var(--v11-ochre);
+}
+
+.v11-stat-k {
+  font-family: var(--v11-font-mono);
+  font-size: 0.62rem;
+  color: var(--v11-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v11-stat-v {
+  font-family: var(--v11-font-mono);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--v11-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.v11-ward-readout {
+  background-color: var(--v11-surface);
+  border: 1px solid var(--v11-rule);
+  border-left: 3px solid var(--v11-teal);
+  border-radius: 5px;
+  padding: 7px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.v11-ward-readout[data-severity='high'] {
+  border-left-color: var(--v11-accent);
+}
+
+.v11-ward-readout[data-severity='mid'] {
+  border-left-color: var(--v11-ochre);
+}
+
+.v11-ward-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.v11-ward-name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--v11-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v11-ward-ratio {
+  font-family: var(--v11-font-mono);
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: var(--v11-accent-text);
+  white-space: nowrap;
+}
+
+.v11-ward-meta {
+  font-family: var(--v11-font-mono);
+  font-size: 0.67rem;
+  color: var(--v11-muted);
+}
+
+/* ==========================================================================
+   5. Oversized Full-Panel Live Canvas Stage (All 7 Cards)
+   ========================================================================== */
+
+.v11-stage-well {
+  background-color: var(--v11-well);
+  border: 1px solid var(--v11-rule);
+  border-radius: var(--v11-radius-well);
+  padding: 12px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.v11-stage-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.v11-stage-caption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.v11-stage-source {
+  font-family: var(--v11-font-mono);
+  font-size: 0.7rem;
+  color: var(--v11-ink-2);
+  letter-spacing: 0.01em;
+}
+
+.v11-legend-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.v11-legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--v11-font-mono);
+  font-size: 0.66rem;
+  color: var(--v11-ink-2);
+}
+
+.v11-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.v11-swatch--accent {
+  background-color: var(--v11-accent);
+}
+
+.v11-swatch--teal {
+  background-color: var(--v11-teal);
+}
+
+.v11-swatch--slate {
+  background-color: var(--v11-slate);
+}
+
+.v11-swatch--ochre {
+  background-color: var(--v11-ochre);
+}
+
+.v11-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.v11-seg-btn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 5px;
+  border: 1px solid var(--v11-rule-strong);
+  background-color: var(--v11-surface);
+  color: var(--v11-ink-2);
+  font-family: var(--v11-font-mono);
+  font-size: 0.69rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.v11-seg-btn:hover {
+  border-color: var(--v11-accent);
+  color: var(--v11-ink);
+}
+
+.v11-seg-btn[aria-pressed='true'] {
+  background-color: var(--v11-accent);
+  border-color: var(--v11-accent);
+  color: var(--v11-on-accent);
+  font-weight: 600;
+}
+
+.v11-motion-btn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 5px;
+  border: 1px solid var(--v11-rule-strong);
+  background-color: var(--v11-surface);
+  color: var(--v11-ink);
+  font-family: var(--v11-font-mono);
+  font-size: 0.69rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition:
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.v11-motion-btn:hover {
+  border-color: var(--v11-accent);
+  color: var(--v11-accent-text);
+}
+
+.v11-motion-btn[aria-pressed='true'] {
+  border-color: var(--v11-accent);
+  background-color: var(--v11-accent-soft);
+  color: var(--v11-accent-text);
+}
+
+.v11-canvas-box {
+  width: 100%;
+  height: var(--v11-canvas-h);
+  position: relative;
+  border-radius: 5px;
+  overflow: hidden;
+  background-color: var(--v11-well);
+}
+
+.v11-canvas {
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.v11-stage-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px solid var(--v11-rule);
+  font-family: var(--v11-font-mono);
+  font-size: 0.69rem;
+  color: var(--v11-ink-2);
+}
+
+.v11-stage-status {
+  color: var(--v11-ink);
+  min-width: 0;
+}
+
+/* ==========================================================================
+   6. Restrained Single-Row Card Footer + Collapsible Details (from v09)
+   ========================================================================== */
+
+.v11-card-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 2px 2px 0;
+}
+
+.v11-card-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.v11-card-title {
+  margin: 0;
+  font-family: var(--v11-font-serif);
+  font-size: clamp(1.24rem, 1.7vw, 1.5rem);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  color: var(--v11-ink);
+}
+
+.v11-card-title a {
+  text-decoration: none;
+}
+
+.v11-card-title a:hover {
+  color: var(--v11-accent-text);
+}
+
+.v11-card-metric {
+  font-family: var(--v11-font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--v11-muted);
+}
+
+.v11-card-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.v11-case-link {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--v11-accent-text);
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 1.5px solid transparent;
+  padding-bottom: 1px;
+  transition: border-color 140ms ease;
+}
+
+.v11-case-link:hover {
+  border-bottom-color: var(--v11-accent);
+}
+
+.v11-case-link--muted {
+  color: var(--v11-ink-2);
+}
+
+/* Compact Collapsible Details Drawer */
+.v11-details {
+  border-top: 1px solid var(--v11-rule);
+  padding-top: 8px;
+}
+
+.v11-details-summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--v11-font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--v11-ink-2);
+  cursor: pointer;
+  user-select: none;
+  padding: 2px 0;
+}
+
+.v11-details-summary::-webkit-details-marker {
+  display: none;
+}
+
+.v11-details-summary:hover {
+  color: var(--v11-accent-text);
+}
+
+.v11-chevron {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  transition: transform 180ms ease;
+}
+
+.v11-details[open] .v11-chevron {
+  transform: rotate(90deg);
+}
+
+.v11-details-body {
+  margin-top: 10px;
+  padding: 12px 14px;
+  background-color: var(--v11-well);
+  border: 1px solid var(--v11-rule);
+  border-radius: 6px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 14px 20px;
+}
+
+.v11-details-text {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--v11-ink-2);
+}
+
+.v11-details-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.v11-kpi {
+  background-color: var(--v11-surface);
+  border: 1px solid var(--v11-rule);
+  border-radius: 5px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.v11-kpi-val {
+  font-family: var(--v11-font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--v11-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v11-kpi-key {
+  font-size: 0.7rem;
+  color: var(--v11-muted);
+  line-height: 1.3;
+}
+
+/* ==========================================================================
+   7. Shallow Credentials Strip & Dual-Theme Footer
+   ========================================================================== */
+
+.v11-credentials {
+  width: 100%;
+  padding: 24px var(--v11-gutter) 26px;
+  border-top: 1px solid var(--v11-rule);
+  background-color: var(--v11-bg);
+}
+
+.v11-credentials-inner {
+  max-width: 1368px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.v11-credentials-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.v11-credentials-title {
+  margin: 0;
+  font-family: var(--v11-font-serif);
+  font-size: 1.32rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--v11-ink);
+}
+
+.v11-credentials-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.v11-cred-card {
+  background-color: var(--v11-surface);
+  border: 1px solid var(--v11-rule);
+  border-radius: 8px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.v11-cred-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.v11-cred-org {
+  margin: 0;
+  font-family: var(--v11-font-serif);
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--v11-ink);
+}
+
+.v11-cred-year {
+  font-family: var(--v11-font-mono);
+  font-size: 0.69rem;
+  color: var(--v11-muted);
+  white-space: nowrap;
+}
+
+.v11-cred-role {
+  margin: 0;
+  font-size: 0.79rem;
+  font-weight: 600;
+  color: var(--v11-accent-text);
+}
+
+.v11-cred-fact {
+  margin: 0;
+  font-size: 0.81rem;
+  line-height: 1.48;
+  color: var(--v11-ink-2);
+}
+
+/* Crisp Dual-Theme Footer (Zero White-Footer Bug in Dark Mode) */
+.v11-footer {
+  width: 100%;
+  padding: 18px var(--v11-gutter) 22px;
+  border-top: 1px solid var(--v11-rule);
+  background-color: var(--v11-surface);
+  color: var(--v11-ink);
+}
+
+.v11-footer-inner {
+  max-width: 1368px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.v11-footer-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.v11-footer-title {
+  margin: 0;
+  font-family: var(--v11-font-serif);
+  font-size: 1.12rem;
+  font-weight: 500;
+  color: var(--v11-ink);
+}
+
+.v11-footer-sub {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--v11-muted);
+}
+
+.v11-footer-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.v11-footer-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--v11-rule-strong);
+  background-color: var(--v11-bg);
+  color: var(--v11-ink);
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.v11-footer-link:hover {
+  border-color: var(--v11-accent);
+  color: var(--v11-accent-text);
+}
+
+/* ==========================================================================
+   8. Responsive Breakpoints (1440px Desktop -> 768px Tablet -> 390px Mobile)
+   ========================================================================== */
+
+@media (max-width: 1080px) {
+  .v11-scrubber-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .v11-slider-cluster {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+
+  .v11-credentials-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .v11-hero-split {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: auto;
+  }
+
+  .v11-details-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  :root {
+    --v11-card-w: calc(100vw - 24px);
+    --v11-card-gap: 14px;
+    --v11-canvas-h: 320px;
+  }
+
+  .v11-header {
+    height: auto;
+    padding: 10px var(--v11-gutter);
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  .v11-brand-loc {
+    display: none;
+  }
+
+  .v11-header-right {
+    width: 100%;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .v11-nav {
+    gap: 12px;
+  }
+
+  .v11-nav-link {
+    font-size: 0.82rem;
+  }
+
+  .v11-kbd-hint {
+    display: none;
+  }
+
+  .v11-plate-name {
+    display: none;
+  }
+
+  .v11-card {
+    padding: 12px 12px 11px;
+  }
+
+  .v11-stage-well {
+    padding: 10px 10px 8px;
+  }
+
+  .v11-telemetry-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .v11-details-kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .v11-credentials-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ==========================================================================
+   9. Reduced Motion (Honor prefers-reduced-motion; allow explicit Play opt-in)
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='on']) .v11-card {
+    animation: none;
+    transform: none;
+    opacity: 1;
+    transition: none;
+  }
+
+  :root:not([data-motion='on']) .v11-card:not([data-active='true']) {
+    opacity: 0.68;
+  }
+
+  :root:not([data-motion='on']) .v11-track {
+    scroll-behavior: auto;
+  }
+
+  :root:not([data-motion='on']) .v11-chevron,
+  :root:not([data-motion='on']) .v11-circle-btn,
+  :root:not([data-motion='on']) .v11-seg-btn,
+  :root:not([data-motion='on']) .v11-theme-btn,
+  :root:not([data-motion='on']) .v11-nav-link {
+    transition: none;
+  }
+}
