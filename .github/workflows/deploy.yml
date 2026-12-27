@@ -1,9 +1,15 @@
-name: Deploy to GitHub Pages
+name: Deploy to GitHub Pages and Cloudflare
 
 on:
   push:
     branches: ['main']
   workflow_dispatch:
+    inputs:
+      cloudflare_dry_run_only:
+        description: 'Validate Cloudflare deploys with --dry-run only (skip live Worker upload)'
+        type: boolean
+        required: false
+        default: false
 
 permissions: {}
 
@@ -14,6 +20,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -44,6 +51,8 @@ jobs:
         run: npm run qa:links
 
       - name: Build GitHub Pages canonical redirect stub (cname null) and redirect Worker bundle
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npm run build:gh-redirect && npm run build:redirect-worker
 
       - name: Verify redirect worker and GitHub Pages stub
@@ -54,9 +63,23 @@ jobs:
         with:
           path: ./dist-gh-pages
 
+      - name: Upload Cloudflare deploy bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cloudflare-deploy-bundle
+          path: |
+            dist
+            cloudflare.config.ts
+            workers/redirect/.cloudflare/output/v1
+            workers/redirect/cloudflare.config.ts
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -67,3 +90,67 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  deploy-cloudflare:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    env:
+      CF_SEND_TELEMETRY: 'false'
+    steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+
+      - name: Download Cloudflare deploy bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cloudflare-deploy-bundle
+
+      - name: Verify Cloudflare deploy bundle contents
+        run: |
+          test -f cloudflare.config.ts
+          test -d dist
+          test -f workers/redirect/cloudflare.config.ts
+          test -f workers/redirect/.cloudflare/output/v1/config.json
+          test -f workers/redirect/.cloudflare/output/v1/workers/default/bundle/index.js
+
+      - name: Install isolated Cloudflare CLI (zero install scripts)
+        run: |
+          mkdir -p "${RUNNER_TEMP}/cf-cli"
+          (cd "${RUNNER_TEMP}" && npm install --prefix "${RUNNER_TEMP}/cf-cli" --ignore-scripts --no-audit --no-fund cf@1.4.0)
+          echo "${RUNNER_TEMP}/cf-cli/node_modules/.bin" >> "${GITHUB_PATH}"
+
+      - name: Dry-run validate tothedata-web and tothedata-redirect deployments
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "${CLOUDFLARE_ACCOUNT_ID}" ]; then
+            unset CLOUDFLARE_ACCOUNT_ID
+          fi
+          cf --version
+          cf deploy ./dist --dry-run
+          (cd workers/redirect && cf deploy --prebuilt --dry-run)
+
+      - name: Deploy tothedata-web and tothedata-redirect to Cloudflare Workers
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DRY_RUN_ONLY: ${{ inputs.cloudflare_dry_run_only || false }}
+        run: |
+          if [ "${DRY_RUN_ONLY}" = "true" ]; then
+            echo "::notice::Skipped live Cloudflare Workers deploy because cloudflare_dry_run_only=true."
+            exit 0
+          fi
+          if [ -z "${CLOUDFLARE_API_TOKEN}" ]; then
+            echo "::notice::CLOUDFLARE_API_TOKEN secret is not configured; dry-run validation passed and live Cloudflare Workers deploy was skipped."
+            exit 0
+          fi
+          if [ -z "${CLOUDFLARE_ACCOUNT_ID}" ]; then
+            unset CLOUDFLARE_ACCOUNT_ID
+          fi
+          DEPLOY_MSG="CI deploy ${GITHUB_SHA:0:7}"
+          cf deploy ./dist --message "${DEPLOY_MSG}"
+          (cd workers/redirect && cf deploy --prebuilt --message "${DEPLOY_MSG}")
