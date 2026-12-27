@@ -1,534 +1,541 @@
 /* ==========================================================================
    Spatial Civic Atlas — Unified Site-Wide Editorial & Exhibition Surface Grammar
    Consumes semantic tokens exclusively from src/styles/tokens.css (zero raw hexes).
-   Applies across /about/, /projects/, /projects/[id]/, /resume/, /writing/,
-   and /writing/[slug]/ so every route shares the homepage exhibition craft.
+   Wrapped in @layer components so Tailwind v4 @layer utilities (such as .hidden)
+   always win in CSS cascade order.
    ========================================================================== */
 
-/* 1. Core Archival Cards & Recessed Specimen Wells ------------------------- */
+@layer components {
+  /* 1. Core Archival Cards & Recessed Specimen Wells ------------------------- */
 
-.atlas-page-card {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-hairline);
-  border-radius: 10px;
-  box-shadow: var(--card-shadow);
-  transition:
-    border-color var(--duration-base) var(--ease-editorial),
-    box-shadow var(--duration-base) var(--ease-editorial),
-    transform var(--duration-base) var(--ease-editorial);
-}
+  .atlas-page-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    border-radius: 10px;
+    box-shadow: var(--card-shadow);
+    transition:
+      border-color var(--duration-base) var(--ease-editorial),
+      box-shadow var(--duration-base) var(--ease-editorial),
+      transform var(--duration-base) var(--ease-editorial);
+  }
 
-.atlas-page-card--interactive:hover {
-  border-color: var(--accent-fill);
-  box-shadow: var(--card-shadow-active);
-}
+  .atlas-page-card--interactive:hover {
+    border-color: var(--accent-fill);
+    box-shadow: var(--card-shadow-active);
+  }
 
-.atlas-well {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: 8px;
-}
+  .atlas-well {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 8px;
+  }
 
-.atlas-well-tile {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-hairline);
-  border-radius: 6px;
-}
+  .atlas-well-tile {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    border-radius: 6px;
+  }
 
-.atlas-coord-tag {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--accent-primary);
-}
+  .atlas-coord-tag {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent-primary);
+  }
 
-.atlas-meta-mono {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--ink-muted);
-  font-variant-numeric: tabular-nums;
-}
+  .atlas-meta-mono {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
 
-/* Segmented controls matching homepage carousel cards */
-.atlas-pill-group {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 3px;
-  padding: 3px;
-  border-radius: 7px;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-}
+  /* Segmented controls matching homepage carousel cards */
+  .atlas-pill-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 7px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+  }
 
-.atlas-pill-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 36px;
-  padding: 5px 11px;
-  border: 1px solid transparent;
-  border-radius: 5px;
-  background: transparent;
-  color: var(--ink-secondary);
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-  transition:
-    background-color var(--duration-fast) var(--ease-editorial),
-    border-color var(--duration-fast) var(--ease-editorial),
-    color var(--duration-fast) var(--ease-editorial);
-}
+  .atlas-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 36px;
+    padding: 5px 11px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      background-color var(--duration-fast) var(--ease-editorial),
+      border-color var(--duration-fast) var(--ease-editorial),
+      color var(--duration-fast) var(--ease-editorial);
+  }
 
-.atlas-pill-btn:hover {
-  color: var(--ink-primary);
-  background-color: var(--bg-card);
-}
+  .atlas-pill-btn:hover {
+    color: var(--ink-primary);
+    background-color: var(--bg-card);
+  }
 
-.atlas-pill-btn[aria-pressed='true'] {
-  background-color: var(--bg-card);
-  border-color: var(--accent-fill);
-  color: var(--accent-primary);
-  font-weight: 600;
-  box-shadow: var(--thumb-shadow);
-}
+  .atlas-pill-btn[aria-pressed='true'] {
+    background-color: var(--bg-card);
+    border-color: var(--accent-fill);
+    color: var(--accent-primary);
+    font-weight: 600;
+    box-shadow: var(--thumb-shadow);
+  }
 
-.atlas-pill-count {
-  font-size: 0.68rem;
-  color: var(--ink-muted);
-  font-variant-numeric: tabular-nums;
-}
+  .atlas-pill-count {
+    font-size: 0.68rem;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
 
-.atlas-pill-btn[aria-pressed='true'] .atlas-pill-count {
-  color: var(--accent-primary);
-}
+  .atlas-pill-btn[aria-pressed='true'] .atlas-pill-count {
+    color: var(--accent-primary);
+  }
 
-/* 2. /about/ Personal Brand Dossier & Framed Portrait ---------------------- */
+  /* 2. /about/ Personal Brand Dossier & Framed Portrait ---------------------- */
 
-.about-masthead {
-  display: grid;
-  grid-template-columns: minmax(0, 1.38fr) minmax(260px, 0.82fr);
-  gap: 24px;
-  padding: 24px;
-  align-items: stretch;
-}
+  .about-masthead {
+    display: grid;
+    grid-template-columns: minmax(0, 1.38fr) minmax(260px, 0.82fr);
+    gap: 24px;
+    padding: 24px;
+    align-items: stretch;
+  }
 
-.about-masthead-copy {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 18px;
-  min-width: 0;
-}
+  .about-masthead-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+    min-width: 0;
+  }
 
-.about-portrait-plate {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: 8px;
-}
-
-.about-portrait-frame {
-  position: relative;
-  overflow: hidden;
-  border-radius: 6px;
-  border: 1px solid var(--border-strong);
-  background-color: var(--bg-card);
-  aspect-ratio: 4 / 4.25;
-}
-
-.about-portrait-img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 18%;
-}
-
-.about-proof-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  padding: 10px;
-  border-radius: 8px;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-}
-
-.about-proof-cell {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-hairline);
-  border-radius: 6px;
-  padding: 10px 12px;
-  min-width: 0;
-}
-
-/* Interactive Trajectory Atlas Instrument */
-.about-trajectory-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.95fr);
-  gap: 16px;
-  align-items: stretch;
-}
-
-.about-canvas-well {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  border-radius: 8px;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  min-width: 0;
-}
-
-.about-trajectory-canvas {
-  display: block;
-  width: 100%;
-  height: 310px;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.about-stop-panel {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 18px;
-  border-radius: 8px;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  min-width: 0;
-}
-
-.about-stop-highlights {
-  margin: 0;
-  padding-left: 1.15rem;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-size: 0.88rem;
-  line-height: 1.55;
-  color: var(--ink-secondary);
-}
-
-.about-stop-highlights li::marker {
-  color: var(--accent-primary);
-}
-
-/* Asymmetric Editorial Commitments Spread */
-.about-manifesto-grid {
-  display: grid;
-  grid-template-columns: minmax(220px, 0.42fr) minmax(0, 1fr);
-  gap: 28px 40px;
-  align-items: start;
-}
-
-.about-manifesto-sticky {
-  position: sticky;
-  top: 76px;
-}
-
-.about-commitment-row {
-  display: grid;
-  grid-template-columns: 7.5rem minmax(0, 1fr);
-  gap: 8px 24px;
-  padding: 20px 0;
-  border-top: 1px solid var(--border-hairline);
-  align-items: baseline;
-}
-
-.about-commitment-row:last-child {
-  border-bottom: 1px solid var(--border-hairline);
-}
-
-/* 3. /projects/ Visual Specimen Exhibition Grid ---------------------------- */
-
-.projects-flagship-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-}
-
-.projects-archive-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.project-plate-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 18px;
-  min-width: 0;
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-hairline);
-  border-radius: 10px;
-  box-shadow: var(--card-shadow);
-  transition:
-    border-color var(--duration-base) var(--ease-editorial),
-    box-shadow var(--duration-base) var(--ease-editorial),
-    transform var(--duration-base) var(--ease-editorial);
-}
-
-.project-plate-card:hover {
-  border-color: var(--accent-fill);
-  box-shadow: var(--card-shadow-active);
-}
-
-.project-plate-well {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 176px;
-  padding: 12px 14px;
-  overflow: hidden;
-  border-radius: 7px;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-}
-
-.project-plate-well--compact {
-  height: 132px;
-  padding: 10px 12px;
-}
-
-.project-plate-metric {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 9px 12px;
-  border-radius: 6px;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-}
-
-.project-stack-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.project-stack-chip {
-  font-family: var(--font-mono);
-  font-size: 0.69rem;
-  line-height: 1.2;
-  color: var(--ink-secondary);
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: 4px;
-  padding: 3px 7px;
-}
-
-/* 4. /resume/ Architectural Curriculum Vitae Dossier ----------------------- */
-
-.resume-masthead-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
-  gap: 20px;
-  padding: 22px 24px;
-  align-items: stretch;
-}
-
-.resume-kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  padding: 10px;
-  border-radius: 8px;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-}
-
-.resume-dossier-layout {
-  display: grid;
-  grid-template-columns: 236px minmax(0, 1fr);
-  gap: 28px;
-  align-items: start;
-}
-
-.resume-rail {
-  position: sticky;
-  top: 76px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.resume-role-card {
-  position: relative;
-  padding: 20px 22px;
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-hairline);
-  border-left: 3px solid var(--accent-fill);
-  border-radius: 10px;
-  box-shadow: var(--card-shadow);
-}
-
-.resume-role-card--secondary {
-  border-left-color: var(--viz-series-2);
-}
-
-/* 5. /writing/ & /projects/[id]/ Editorial Monographs & Case Study Rails --- */
-
-.writing-monograph-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.95fr);
-  gap: 20px;
-  padding: 22px;
-  align-items: stretch;
-}
-
-.writing-specimen-well {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px;
-  border-radius: 8px;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  min-width: 0;
-}
-
-.writing-svg-stage {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 168px;
-  padding: 8px;
-  border-radius: 6px;
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-hairline);
-  overflow: hidden;
-}
-
-.case-study-shell {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 232px;
-  gap: 32px;
-  align-items: start;
-}
-
-.case-study-rail {
-  position: sticky;
-  top: 76px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.case-masthead {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.78fr);
-  gap: 18px;
-  padding: 18px 20px;
-  align-items: center;
-}
-
-.case-metrics-well {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  padding: 10px;
-  border-radius: 8px;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-}
-
-/* 6. Responsive Breakpoints (Tablet <= 1024px, Mobile <= 720px) ------------ */
-
-@media (max-width: 1024px) {
-  .about-masthead,
-  .about-trajectory-grid,
-  .resume-masthead-grid,
-  .writing-monograph-card,
-  .case-masthead {
-    grid-template-columns: minmax(0, 1fr);
+  .about-portrait-plate {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 8px;
   }
 
   .about-portrait-frame {
-    max-width: 340px;
-    margin: 0 auto;
+    position: relative;
+    overflow: hidden;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-card);
+    aspect-ratio: 4 / 4.25;
+  }
+
+  .about-portrait-img {
+    display: block;
     width: 100%;
-  }
-
-  .about-manifesto-grid,
-  .resume-dossier-layout,
-  .case-study-shell {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .about-manifesto-sticky,
-  .resume-rail,
-  .case-study-rail {
-    position: static;
-  }
-
-  .projects-flagship-grid,
-  .projects-archive-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 720px) {
-  .about-masthead,
-  .resume-masthead-grid,
-  .writing-monograph-card,
-  .case-masthead,
-  .project-plate-card,
-  .resume-role-card {
-    padding: 16px;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 18%;
   }
 
   .about-proof-grid {
-    grid-template-columns: minmax(0, 1fr);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 10px;
+    border-radius: 8px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
   }
 
-  .about-commitment-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
+  .about-proof-cell {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    border-radius: 6px;
+    padding: 10px 12px;
+    min-width: 0;
+  }
+
+  /* Interactive Trajectory Atlas Instrument */
+  .about-trajectory-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.95fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .about-canvas-well {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 8px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    min-width: 0;
   }
 
   .about-trajectory-canvas {
-    height: 250px;
+    display: block;
+    width: 100%;
+    height: 310px;
+    border-radius: 6px;
+    cursor: pointer;
   }
 
-  .case-metrics-well,
-  .resume-kpi-grid {
-    grid-template-columns: minmax(0, 1fr);
+  .about-stop-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 18px;
+    border-radius: 8px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    min-width: 0;
   }
-}
 
-/* 7. Print Stylesheet Preservation for /resume/ & Case Studies ------------- */
+  .about-stop-highlights {
+    margin: 0;
+    padding-left: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--ink-secondary);
+  }
 
-@media print {
-  .resume-dossier-layout,
-  .case-study-shell,
+  .about-stop-highlights li::marker {
+    color: var(--accent-primary);
+  }
+
+  /* Asymmetric Editorial Commitments Spread */
+  .about-manifesto-grid {
+    display: grid;
+    grid-template-columns: minmax(220px, 0.42fr) minmax(0, 1fr);
+    gap: 28px 40px;
+    align-items: start;
+  }
+
+  .about-manifesto-sticky {
+    position: sticky;
+    top: 76px;
+  }
+
+  .about-commitment-row {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 8px 24px;
+    padding: 20px 0;
+    border-top: 1px solid var(--border-hairline);
+    align-items: baseline;
+  }
+
+  .about-commitment-row:last-child {
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  /* 3. /projects/ Visual Specimen Exhibition Grid ---------------------------- */
+
+  .projects-flagship-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .projects-archive-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .project-plate-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 18px;
+    min-width: 0;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    border-radius: 10px;
+    box-shadow: var(--card-shadow);
+    transition:
+      border-color var(--duration-base) var(--ease-editorial),
+      box-shadow var(--duration-base) var(--ease-editorial),
+      transform var(--duration-base) var(--ease-editorial);
+  }
+
+  .project-plate-card:hover {
+    border-color: var(--accent-fill);
+    box-shadow: var(--card-shadow-active);
+  }
+
+  .project-plate-card[hidden],
+  .project-plate-card.hidden {
+    display: none;
+  }
+
+  .project-plate-well {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 176px;
+    padding: 12px 14px;
+    overflow: hidden;
+    border-radius: 7px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .project-plate-well--compact {
+    height: 132px;
+    padding: 10px 12px;
+  }
+
+  .project-plate-metric {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 6px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .project-stack-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .project-stack-chip {
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    line-height: 1.2;
+    color: var(--ink-secondary);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 4px;
+    padding: 3px 7px;
+  }
+
+  /* 4. /resume/ Architectural Curriculum Vitae Dossier ----------------------- */
+
   .resume-masthead-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
+    gap: 20px;
+    padding: 22px 24px;
+    align-items: stretch;
   }
 
-  .atlas-page-card,
-  .resume-role-card,
-  .atlas-well {
-    box-shadow: none;
-    break-inside: avoid;
+  .resume-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px;
+    border-radius: 8px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .resume-dossier-layout {
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+
+  .resume-rail {
+    position: sticky;
+    top: 76px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .resume-role-card {
+    position: relative;
+    padding: 20px 22px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    border-left: 3px solid var(--accent-fill);
+    border-radius: 10px;
+    box-shadow: var(--card-shadow);
+  }
+
+  .resume-role-card--secondary {
+    border-left-color: var(--viz-series-2);
+  }
+
+  /* 5. /writing/ & /projects/[id]/ Editorial Monographs & Case Study Rails --- */
+
+  .writing-monograph-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(260px, 0.95fr);
+    gap: 20px;
+    padding: 22px;
+    align-items: stretch;
+  }
+
+  .writing-specimen-well {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 8px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    min-width: 0;
+  }
+
+  .writing-svg-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 168px;
+    padding: 8px;
+    border-radius: 6px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    overflow: hidden;
+  }
+
+  .case-study-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 232px;
+    gap: 32px;
+    align-items: start;
+  }
+
+  .case-study-rail {
+    position: sticky;
+    top: 76px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .case-masthead {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.78fr);
+    gap: 18px;
+    padding: 18px 20px;
+    align-items: center;
+  }
+
+  .case-metrics-well {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px;
+    border-radius: 8px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+  }
+
+  /* 6. Responsive Breakpoints (Tablet <= 1024px, Mobile <= 720px) ------------ */
+
+  @media (max-width: 1024px) {
+    .about-masthead,
+    .about-trajectory-grid,
+    .resume-masthead-grid,
+    .writing-monograph-card,
+    .case-masthead {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .about-portrait-frame {
+      max-width: 340px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .about-manifesto-grid,
+    .resume-dossier-layout,
+    .case-study-shell {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .about-manifesto-sticky,
+    .resume-rail,
+    .case-study-rail {
+      position: static;
+    }
+
+    .projects-flagship-grid,
+    .projects-archive-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .about-masthead,
+    .resume-masthead-grid,
+    .writing-monograph-card,
+    .case-masthead,
+    .project-plate-card,
+    .resume-role-card {
+      padding: 16px;
+    }
+
+    .about-proof-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .about-commitment-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+    }
+
+    .about-trajectory-canvas {
+      height: 250px;
+    }
+
+    .case-metrics-well,
+    .resume-kpi-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* 7. Print Stylesheet Preservation for /resume/ & Case Studies ------------- */
+
+  @media print {
+    .resume-dossier-layout,
+    .case-study-shell,
+    .resume-masthead-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .atlas-page-card,
+    .resume-role-card,
+    .atlas-well {
+      box-shadow: none;
+      break-inside: avoid;
+    }
   }
 }

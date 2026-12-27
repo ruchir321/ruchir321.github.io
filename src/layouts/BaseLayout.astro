@@ -54,7 +54,7 @@ const linkedinUrl =
   'https://www.linkedin.com/in/ruchirattri/';
 
 const themeInitScript =
-  "(() => { try { const saved = window.localStorage.getItem('theme') || window.localStorage.getItem('v11-theme'); if (saved === 'dark') { document.documentElement.dataset.theme = 'dark'; } } catch {} })();";
+  "(() => { try { const saved = window.localStorage.getItem('theme') || window.localStorage.getItem('v11-theme'); if (saved === 'dark') { document.documentElement.dataset.theme = 'dark'; } if (window.localStorage.getItem('atlas-motion') === 'on') { document.documentElement.dataset.motion = 'on'; } } catch {} })();";
 const themeInitHash =
   `sha256-${createHash('sha256').update(themeInitScript).digest('base64')}` as const;
 Astro.csp?.insertScriptHash(themeInitHash);

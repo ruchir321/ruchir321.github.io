@@ -236,6 +236,15 @@ const canvasRegistry: CanvasRegistryEntry[] = [];
 
 function enableExplicitMotion(): void {
   document.documentElement.dataset.motion = 'on';
+  try {
+    window.localStorage.setItem('atlas-motion', 'on');
+  } catch {
+    // Ignore restricted storage contexts
+  }
+}
+
+function isReducedMotionActive(): boolean {
+  return prefersReducedMedia.matches && document.documentElement.dataset.motion !== 'on';
 }
 
 function drawRoundedRect(
@@ -400,11 +409,26 @@ function initCarousel(): void {
 
   let activeIndex = 0;
   let isScrubbing = false;
+  let isAnimating = false;
   let targetScrollLeft = 0;
   let lerpRaf = 0;
+  let glideRaf = 0;
   let scrollSyncRaf = 0;
 
   const getMaxScroll = (): number => Math.max(1, track.scrollWidth - track.clientWidth);
+
+  const cancelGlide = (): void => {
+    if (glideRaf !== 0) {
+      window.cancelAnimationFrame(glideRaf);
+      glideRaf = 0;
+    }
+    if (isAnimating) {
+      isAnimating = false;
+      if (!isScrubbing) {
+        track.dataset.scrubbing = 'false';
+      }
+    }
+  };
 
   const getCardCenterScroll = (index: number): number => {
     const slide = slides[index];
@@ -462,29 +486,89 @@ function initCarousel(): void {
   };
 
   const syncSliderFromScroll = (): void => {
-    if (!slider || isScrubbing) return;
+    if (!slider || isScrubbing || isAnimating) return;
     const ratio = clamp(track.scrollLeft / getMaxScroll(), 0, 1);
     slider.value = String(Math.round(ratio * 1000));
   };
 
-  const scrollToCard = (index: number, instant = false): void => {
+  const animateTrackTo = (
+    targetLeft: number,
+    targetIdx: number,
+    cardSpan: number,
+    syncSlider = true,
+  ): void => {
+    cancelGlide();
+    const startLeft = track.scrollLeft;
+    const delta = targetLeft - startLeft;
+    if (Math.abs(delta) < 1) {
+      track.scrollLeft = targetLeft;
+      track.dataset.scrubbing = 'false';
+      setActiveUi(targetIdx);
+      if (slider) {
+        slider.value = String(Math.round((targetLeft / getMaxScroll()) * 1000));
+      }
+      return;
+    }
+
+    const duration = clamp(460 + Math.min(cardSpan, 4) * 55, 480, 700);
+    const startTime = window.performance.now();
+    isAnimating = true;
+    track.dataset.scrubbing = 'true';
+
+    const easeOutQuint = (t: number): number => 1 - (1 - t) ** 5;
+
+    const step = (now: number): void => {
+      const progress = clamp((now - startTime) / duration, 0, 1);
+      const current = startLeft + delta * easeOutQuint(progress);
+      track.scrollLeft = current;
+
+      if (slider && syncSlider) {
+        slider.value = String(Math.round((current / getMaxScroll()) * 1000));
+      }
+
+      if (progress < 1) {
+        glideRaf = window.requestAnimationFrame(step);
+      } else {
+        track.scrollLeft = targetLeft;
+        glideRaf = 0;
+        isAnimating = false;
+        track.dataset.scrubbing = 'false';
+        setActiveUi(targetIdx);
+        if (slider) {
+          slider.value = String(Math.round((targetLeft / getMaxScroll()) * 1000));
+        }
+      }
+    };
+
+    glideRaf = window.requestAnimationFrame(step);
+  };
+
+  const scrollToCard = (index: number, instant = false, fromSlider = false): void => {
     const wrapped = ((index % cards.length) + cards.length) % cards.length;
+    const prevIdx = activeIndex;
     if (lerpRaf !== 0) {
       window.cancelAnimationFrame(lerpRaf);
       lerpRaf = 0;
     }
     isScrubbing = false;
+    if (!instant) {
+      enableExplicitMotion();
+    }
     const left = getCardCenterScroll(wrapped);
-    const reduced = prefersReducedMedia.matches && document.documentElement.dataset.motion !== 'on';
-    track.dataset.scrubbing = 'false';
-    track.scrollTo({
-      left,
-      behavior: instant || reduced ? 'auto' : 'smooth',
-    });
     setActiveUi(wrapped);
-    if (slider) {
+    if (instant) {
+      cancelGlide();
+      track.dataset.scrubbing = 'false';
+      track.scrollLeft = left;
+      if (slider) {
+        slider.value = String(Math.round((left / getMaxScroll()) * 1000));
+      }
+      return;
+    }
+    if (slider && fromSlider) {
       slider.value = String(Math.round((left / getMaxScroll()) * 1000));
     }
+    animateTrackTo(left, wrapped, Math.max(1, Math.abs(wrapped - prevIdx)), !fromSlider);
   };
 
   const stepScrubLerp = (): void => {
@@ -493,7 +577,7 @@ function initCarousel(): void {
       track.scrollLeft = targetScrollLeft;
       lerpRaf = 0;
     } else {
-      track.scrollLeft += diff * 0.28;
+      track.scrollLeft += diff * 0.24;
       lerpRaf = window.requestAnimationFrame(stepScrubLerp);
     }
     const closest = detectClosestCard(track.scrollLeft);
@@ -503,6 +587,8 @@ function initCarousel(): void {
   };
 
   const beginSliderScrub = (): void => {
+    enableExplicitMotion();
+    cancelGlide();
     if (isScrubbing) return;
     isScrubbing = true;
     track.dataset.scrubbing = 'true';
@@ -517,8 +603,7 @@ function initCarousel(): void {
       lerpRaf = 0;
     }
     const nearest = detectClosestCard(targetScrollLeft);
-    track.dataset.scrubbing = 'false';
-    scrollToCard(nearest);
+    scrollToCard(nearest, false, true);
   };
 
   if (slider) {
@@ -560,7 +645,7 @@ function initCarousel(): void {
       } else {
         const ratio = clamp(Number(slider.value) / 1000, 0, 1);
         const nearest = detectClosestCard(ratio * getMaxScroll());
-        scrollToCard(nearest);
+        scrollToCard(nearest, false, true);
       }
     });
   }
@@ -568,9 +653,10 @@ function initCarousel(): void {
   track.addEventListener(
     'scroll',
     () => {
-      if (scrollSyncRaf !== 0) return;
+      if (isAnimating || scrollSyncRaf !== 0) return;
       scrollSyncRaf = window.requestAnimationFrame(() => {
         scrollSyncRaf = 0;
+        if (isAnimating) return;
         const closest = detectClosestCard(track.scrollLeft);
         if (closest !== activeIndex) {
           setActiveUi(closest);
@@ -610,6 +696,8 @@ function initCarousel(): void {
     if (el?.closest('canvas, button, a, input, summary, details')) {
       return;
     }
+    enableExplicitMotion();
+    cancelGlide();
     dragActive = true;
     dragPointerId = ev.pointerId;
     dragStartX = ev.clientX;
@@ -703,7 +791,7 @@ function initRadialPulseCanvas(ttc: TtcPayload, wards: WardGapRecord[]): void {
   let hoveredSlot: number | null = null;
   let hoveredWardIdx: number | null = null;
   let hoverRing: 'none' | 'ttc' | 'ward' = 'none';
-  let paused = prefersReducedMedia.matches;
+  let paused = isReducedMotionActive();
   let visible = true;
   let rafId = 0;
   let lastTs = 0;
@@ -1164,7 +1252,7 @@ function initTtcCanvas(ttc: TtcPayload): void {
 
   let activeMode: 'all' | 'bus' | 'streetcar' | 'subway' = 'all';
   let rawScale = false;
-  let paused = prefersReducedMedia.matches;
+  let paused = isReducedMotionActive();
   let visible = false;
   let playSlot = 65;
   let pointer = { x: 0, y: 0, active: false };
@@ -3184,7 +3272,7 @@ function initCkanCanvas(ckan: AtlasPayload['ckan']): void {
   const summaryEl = document.querySelector<HTMLElement>('[data-ckan-summary]');
 
   let scenarioId: CkanScenarioId = 'rentsafe';
-  let paused = prefersReducedMedia.matches;
+  let paused = isReducedMotionActive();
   let visible = false;
   let phase = 0;
   let rafId = 0;

@@ -797,7 +797,21 @@ async function runInteractiveChecks(browser, baseUrl) {
 
     const sliderEl = page.locator('#atlas-carousel-slider');
     await sliderEl.focus();
+    await page.waitForTimeout(820);
     await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(140);
+    const midFlightLeft = await page.evaluate(
+      () => document.querySelector('[data-atlas-track]')?.scrollLeft ?? 0,
+    );
+    await page.waitForTimeout(650);
+    const settledLeft = await page.evaluate(
+      () => document.querySelector('[data-atlas-track]')?.scrollLeft ?? 0,
+    );
+    if (!(midFlightLeft > 10 && midFlightLeft < settledLeft - 20)) {
+      failures.push(
+        `interactive/home-atlas-glide: ArrowRight did not animate smoothly (midFlightLeft=${Math.round(midFlightLeft)}, settledLeft=${Math.round(settledLeft)})`,
+      );
+    }
     await page.waitForFunction(
       () =>
         document.querySelector('[data-atlas-active-title]')?.textContent?.trim() ===
@@ -895,13 +909,20 @@ async function runInteractiveChecks(browser, baseUrl) {
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden', timeout: 5000 });
 
-    // 2b. Projects category filtering (All -> Featured -> All) and title-over-metric hierarchy
+    // 2b. Projects category filtering (All -> Featured -> All) verifying real computed visibility (not just class)
     await page.goto(`${baseUrl}/projects/`, { waitUntil: 'networkidle' });
-    const allCardCount = await page.locator('[data-project-card]:not(.hidden)').count();
+    const countVisibleProjects = async () =>
+      page.evaluate(
+        () =>
+          Array.from(document.querySelectorAll('[data-project-card]')).filter(
+            (el) => window.getComputedStyle(el).display !== 'none',
+          ).length,
+      );
+    const allCardCount = await countVisibleProjects();
     await page.locator('[data-filter-btn="featured"]').click();
-    const featuredCardCount = await page.locator('[data-project-card]:not(.hidden)').count();
+    const featuredCardCount = await countVisibleProjects();
     await page.locator('[data-filter-btn="all"]').click();
-    const restoredCardCount = await page.locator('[data-project-card]:not(.hidden)').count();
+    const restoredCardCount = await countVisibleProjects();
     if (
       allCardCount < 7 ||
       featuredCardCount < 1 ||
@@ -909,7 +930,7 @@ async function runInteractiveChecks(browser, baseUrl) {
       restoredCardCount !== allCardCount
     ) {
       failures.push(
-        `interactive/projects-filter: unexpected counts (all=${allCardCount}, featured=${featuredCardCount}, restored=${restoredCardCount})`,
+        `interactive/projects-filter: unexpected computed visible counts (all=${allCardCount}, featured=${featuredCardCount}, restored=${restoredCardCount})`,
       );
     }
 
@@ -1390,6 +1411,27 @@ async function runReducedMotionChecks(browser, baseUrl) {
     if (optedIn.state !== 'running' || optedIn.label !== 'Pause' || optedIn.motionAttr !== 'on') {
       failures.push(
         `reduced-motion/home-atlas: explicit Play opt-in did not activate motion (${JSON.stringify(optedIn)})`,
+      );
+    }
+
+    // Opt-in MUST persist across navigation (/ -> /projects/ -> /) and page reload so 3D carousel never drops out
+    await page.goto(`${baseUrl}/projects/`, { waitUntil: 'networkidle' });
+    await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+    await page.reload({ waitUntil: 'networkidle' });
+    const persistedMotion = await page.evaluate(() => {
+      const card1 = document.querySelectorAll('[data-atlas-card]')[1];
+      return {
+        motionAttr: document.documentElement.dataset.motion ?? '',
+        card1Transform: card1 ? window.getComputedStyle(card1).transform : '',
+      };
+    });
+    if (
+      persistedMotion.motionAttr !== 'on' ||
+      !persistedMotion.card1Transform ||
+      persistedMotion.card1Transform === 'none'
+    ) {
+      failures.push(
+        `reduced-motion/home-atlas-persist: motion opt-in or 3D perspective lost after nav/reload (${JSON.stringify(persistedMotion)})`,
       );
     }
 
