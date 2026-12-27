@@ -294,33 +294,38 @@
     display: none;
   }
 
-  .project-plate-well {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 176px;
-    padding: 12px 14px;
-    overflow: hidden;
-    border-radius: 7px;
+  .project-telemetry-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 9px;
+    border-radius: 8px;
     background-color: var(--bg-surface);
     border: 1px solid var(--border-hairline);
   }
 
-  .project-plate-well--compact {
-    height: 132px;
-    padding: 10px 12px;
-  }
-
-  .project-plate-metric {
+  .project-telemetry-cell {
     display: flex;
-    align-items: baseline;
+    flex-direction: column;
     justify-content: space-between;
-    gap: 10px;
-    padding: 9px 12px;
+    gap: 3px;
+    padding: 9px 10px;
+    min-width: 0;
     border-radius: 6px;
-    background-color: var(--bg-surface);
+    background-color: var(--bg-card);
     border: 1px solid var(--border-hairline);
+  }
+
+  .project-telemetry-cell--lead {
+    border-left: 2px solid var(--accent-fill);
+  }
+
+  .project-arch-note {
+    border-left: 2px solid var(--border-strong);
+    padding: 2px 0 2px 11px;
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: var(--ink-muted);
   }
 
   .project-stack-list {
@@ -411,17 +416,41 @@
     min-width: 0;
   }
 
-  .writing-svg-stage {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  .writing-ledger {
     width: 100%;
-    height: 168px;
-    padding: 8px;
-    border-radius: 6px;
-    background-color: var(--bg-card);
-    border: 1px solid var(--border-hairline);
-    overflow: hidden;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .writing-ledger th {
+    padding: 6px 8px;
+    text-align: left;
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .writing-ledger td {
+    padding: 8px 8px;
+    border-bottom: 1px solid var(--border-hairline);
+    color: var(--ink-secondary);
+    vertical-align: baseline;
+  }
+
+  .writing-ledger tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .writing-ledger-delta {
+    text-align: right;
+    font-weight: 600;
+    color: var(--accent-primary);
+    white-space: nowrap;
   }
 
   .case-study-shell {
@@ -516,7 +545,8 @@
     }
 
     .case-metrics-well,
-    .resume-kpi-grid {
+    .resume-kpi-grid,
+    .project-telemetry-grid {
       grid-template-columns: minmax(0, 1fr);
     }
   }

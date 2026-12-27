@@ -2,7 +2,6 @@
 import type { CollectionEntry } from 'astro:content';
 import { INTERACTIVE_LAB_IDS, PROJECT_LAB_ANCHORS } from '../../data/home';
 import { formatProjectPeriod } from '../../utils/period';
-import ProjectMotif from './ProjectMotif.astro';
 
 interface Props {
   project: CollectionEntry<'projects'>;
@@ -22,15 +21,23 @@ const {
 
 const Heading = headingLevel;
 const period = formatProjectPeriod(project.data.periodStart, project.data.periodEnd);
-const primaryMetric = project.data.metrics[0];
+const metrics = project.data.metrics.slice(0, 3);
 const hasInteractiveLab = INTERACTIVE_LAB_IDS.has(project.id);
 const labAnchor = PROJECT_LAB_ANCHORS[project.id];
 const detailHref = `/projects/${project.id}/`;
 const labHref = hasInteractiveLab && labAnchor ? `/projects/${project.id}/#${labAnchor}` : null;
 const repoHref = project.data.repoUrl ?? null;
 
-const firstSentenceMatch = project.data.summary.match(/^.+?[.!?](?=\s|$)/);
-const leadSummary = firstSentenceMatch ? firstSentenceMatch[0] : project.data.summary;
+const firstSentence = (text: string): string => {
+  const match = text.match(/^.+?[.!?](?=\s|$)/);
+  return match ? match[0] : text;
+};
+
+const leadSummary = firstSentence(project.data.summary);
+const archSummary =
+  variant === 'flagship' && project.data.architectureSummary
+    ? firstSentence(project.data.architectureSummary)
+    : null;
 const stackPreview = project.data.stack.slice(0, variant === 'flagship' ? 4 : 3);
 ---
 
@@ -40,14 +47,18 @@ const stackPreview = project.data.stack.slice(0, variant === 'flagship' ? 4 : 3)
   data-has-lab={hasInteractiveLab ? 'true' : 'false'}
   class="project-plate-card group"
 >
-  <div class="space-y-3">
+  <div class="space-y-3.5">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <p class="atlas-meta-mono">
         <span>{period}</span>
-        <span aria-hidden="true"> &middot; </span>
-        <span>{project.data.category}</span>
+        {project.data.category && (
+          <>
+            <span aria-hidden="true"> &middot; </span>
+            <span>{project.data.category}</span>
+          </>
+        )}
       </p>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2.5">
         {project.data.featured && (
           <span class="font-mono text-[0.68rem] font-semibold tracking-[0.07em] uppercase text-accent-primary">
             Featured
@@ -67,8 +78,8 @@ const stackPreview = project.data.stack.slice(0, variant === 'flagship' ? 4 : 3)
         class:list={[
           'font-display leading-[1.18] font-medium tracking-[-0.016em] text-ink-primary',
           variant === 'flagship'
-            ? 'text-[1.42rem] sm:text-[1.56rem]'
-            : 'text-[1.24rem] sm:text-[1.32rem]',
+            ? 'text-[1.45rem] sm:text-[1.6rem]'
+            : 'text-[1.24rem] sm:text-[1.34rem]',
         ]}
       >
         <a
@@ -79,33 +90,36 @@ const stackPreview = project.data.stack.slice(0, variant === 'flagship' ? 4 : 3)
         </a>
       </Heading>
 
-      <p class="mt-1.5 text-sm leading-relaxed text-ink-secondary">{leadSummary}</p>
+      <p class="mt-1.5 text-sm leading-[1.62] text-ink-secondary">{leadSummary}</p>
     </div>
 
-    <div
-      aria-hidden="true"
-      class:list={[
-        'project-plate-well transition-colors duration-[var(--duration-fast)] ease-editorial group-hover:border-border-strong',
-        variant === 'archive' && 'project-plate-well--compact',
-      ]}
-    >
-      <ProjectMotif id={project.id} />
-    </div>
-  </div>
-
-  <div class="space-y-3 pt-1">
-    {primaryMetric && (
-      <div class="project-plate-metric">
-        <strong
-          data-vt-metric={project.id}
-          class="font-mono text-sm font-semibold text-ink-primary tabular-nums"
-        >
-          {primaryMetric.value}
-        </strong>
-        <span class="atlas-meta-mono text-right">{primaryMetric.label}</span>
+    {metrics.length > 0 && (
+      <div class="project-telemetry-grid" aria-label={`Verified metrics for ${project.data.title}`}>
+        {metrics.map((metric, idx) => (
+          <div class:list={['project-telemetry-cell', idx === 0 && 'project-telemetry-cell--lead']}>
+            <strong
+              data-vt-metric={idx === 0 ? project.id : undefined}
+              class="font-mono text-[0.84rem] leading-tight font-semibold text-ink-primary tabular-nums"
+            >
+              {metric.value}
+            </strong>
+            <span class="atlas-meta-mono text-[0.68rem] leading-snug">{metric.label}</span>
+          </div>
+        ))}
       </div>
     )}
 
+    {archSummary && (
+      <p class="project-arch-note">
+        <span class="font-mono text-[0.68rem] font-semibold tracking-[0.06em] uppercase text-ink-secondary">
+          Architecture:
+        </span>{' '}
+        {archSummary}
+      </p>
+    )}
+  </div>
+
+  <div class="space-y-3 pt-1">
     <div class="project-stack-list" aria-label="Core stack">
       {stackPreview.map((tech) => (
         <span class="project-stack-chip">{tech}</span>

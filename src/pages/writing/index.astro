@@ -3,36 +3,34 @@ import { getCollection } from 'astro:content';
 import { WRITING_PAGE } from '../../data/home';
 import { SITE } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { buildProjectMotif, buildWritingLaneCollapse } from '../../utils/specimen-svgs';
 import { formatWritingDate, resolveReadingTime } from '../../utils/writing';
 
 const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
 );
 
-interface MonographSpecimen {
-  figureLabel: string;
-  svg: string;
-  kpis: Array<{ value: string; label: string }>;
+interface AuditedLedger {
+  caption: string;
+  rows: Array<{ surface: string; change: string; delta: string }>;
 }
 
-const SPECIMENS: Record<string, MonographSpecimen> = {
+const AUDITED_LEDGERS: Record<string, AuditedLedger> = {
   'deleting-46-percent-ai-codebase': {
-    figureLabel: 'Audited 3-day shrink · 18 packages intact',
-    svg: buildProjectMotif('agentic-job-search-platform'),
-    kpis: [
-      { value: '-46.3%', label: 'Production Python LOC' },
-      { value: '-61.8%', label: 'Test suite LOC' },
-      { value: '1,806', label: 'Core behavior tests' },
+    caption: 'Dec 5 -> Dec 15 audited shrink · 18 packages intact',
+    rows: [
+      { surface: 'Production Python', change: '212,626 -> 114,104 LOC', delta: '-46.3%' },
+      { surface: 'Python tests', change: '259,694 -> 99,304 LOC', delta: '-61.8%' },
+      { surface: 'Test functions', change: '10,146 -> 1,806 tests', delta: '-82.2%' },
+      { surface: 'Test / prod ratio', change: '1.22x -> 0.87x', delta: '-462 files' },
     ],
   },
   'multi-agent-build-week-4-lanes': {
-    figureLabel: '9 tangled lanes collapsed to 4 disjoint slices',
-    svg: buildWritingLaneCollapse(),
-    kpis: [
-      { value: '9 -> 4', label: 'Disjoint build lanes' },
-      { value: '129', label: '46h verified merges' },
-      { value: '21 / 21', label: 'Zero-overlap day-2' },
+    caption: '46-hour Build Week audit · Dec 3 to Dec 5',
+    rows: [
+      { surface: 'Build lanes', change: '9 tangled -> 4 disjoint', delta: '80m AST' },
+      { surface: 'Ownership map', change: '557 rules · 1,163 files', delta: '0 unmapped' },
+      { surface: 'Verified merges', change: 'L1–L4 + Shared / Ops', delta: '129 total' },
+      { surface: 'Day-2 overlap', change: 'Final 21 merges', delta: '21 / 21 clean' },
     ],
   },
 };
@@ -86,13 +84,13 @@ const writingJsonLd = {
     </div>
   </header>
 
-  {/* Published Monograph Plates */}
+  {/* Published Monograph Cards with Audited Evidence Ledgers */}
   <section class="mt-8 space-y-6" aria-label="Published articles">
     {posts.length > 0 ? (
       posts.map((post) => {
         const dateLabel = formatWritingDate(post.data.publishedAt);
         const readingTime = resolveReadingTime(post.data.readingTime, post.body);
-        const specimen = SPECIMENS[post.id];
+        const ledger = AUDITED_LEDGERS[post.id];
 
         return (
           <article class="atlas-page-card atlas-page-card--interactive writing-monograph-card">
@@ -140,28 +138,36 @@ const writingJsonLd = {
               </div>
             </div>
 
-            {specimen && (
+            {ledger && (
               <div class="writing-specimen-well">
-                <div class="flex items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                   <span class="atlas-meta-mono uppercase tracking-[0.07em]">
-                    Verified Evidence Plate
+                    Audited Evidence Ledger
                   </span>
-                  <span class="atlas-meta-mono">{specimen.figureLabel}</span>
+                  <span class="atlas-meta-mono">{ledger.caption}</span>
                 </div>
 
-                <div aria-hidden="true" class="writing-svg-stage">
-                  <Fragment set:html={specimen.svg} />
-                </div>
-
-                <div class="grid grid-cols-3 gap-2">
-                  {specimen.kpis.map((kpi) => (
-                    <div class="atlas-well-tile px-2.5 py-2">
-                      <p class="font-mono text-sm font-semibold text-ink-primary tabular-nums">
-                        {kpi.value}
-                      </p>
-                      <p class="atlas-meta-mono mt-0.5 leading-tight">{kpi.label}</p>
-                    </div>
-                  ))}
+                <div class="atlas-well-tile overflow-x-auto p-2.5">
+                  <table class="writing-ledger">
+                    <thead>
+                      <tr>
+                        <th scope="col">Surface</th>
+                        <th scope="col">Measured State</th>
+                        <th scope="col" class="text-right">
+                          Result
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {ledger.rows.map((row) => (
+                        <tr>
+                          <td class="font-medium text-ink-primary">{row.surface}</td>
+                          <td>{row.change}</td>
+                          <td class="writing-ledger-delta">{row.delta}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </div>
             )}
