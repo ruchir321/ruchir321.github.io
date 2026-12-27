@@ -1,58 +1,244 @@
 ---
-import { getCollection } from 'astro:content';
-import DepthGalleryPlate from '../components/interactive/DepthGalleryPlate.astro';
-import TorontoPulseHero from '../components/interactive/TorontoPulseHero.astro';
-import Button from '../components/primitives/Button.astro';
-import Container from '../components/primitives/Container.astro';
-import Divider from '../components/primitives/Divider.astro';
-import EditorialList from '../components/primitives/EditorialList.astro';
-import EditorialRow from '../components/primitives/EditorialRow.astro';
-import SectionHeader from '../components/primitives/SectionHeader.astro';
-import { HOME_BACKGROUND, HOME_CTA } from '../data/home';
-import { PROJECT_PLATES } from '../data/plates';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import '../styles/home-atlas.css';
+import {
+  BAB_FACTOR_MOMENTS,
+  BAB_LIVE_SNAPSHOT,
+  BAB_PORTFOLIOS,
+  BAB_SAMPLE_META,
+} from '../data/labs/bab-verified';
+import {
+  BICYCLE_META,
+  RIDERSHIP_SERIES,
+  THEFTS_BY_HOUR,
+  WARD_INFRASTRUCTURE_GAP,
+} from '../data/labs/bicycle-verified';
+import { CKAN_SCENARIOS } from '../data/labs/ckan-snapshots';
+import {
+  FREIGHT_DATES,
+  FREIGHT_DECOMPOSITION_RESIDUAL,
+  FREIGHT_DECOMPOSITION_TREND,
+  FREIGHT_FORECAST,
+  FREIGHT_META,
+  FREIGHT_TEU_EXPORT,
+  FREIGHT_TEU_IMPORT,
+  FREIGHT_TEU_NET,
+  FREIGHT_TEU_TOTAL,
+} from '../data/labs/freight-verified';
+import {
+  KPD_GRID_SIZES,
+  KPD_PEAK_MEAN,
+  KPD_PEAK_TRIAL,
+  KPD_SURFACE_MAX,
+  KPD_SURFACE_MEANS,
+  KPD_SURFACE_MIN,
+} from '../data/labs/kpd-surface';
 import { RESUME } from '../data/resume';
 import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { formatWritingDate, resolveReadingTime } from '../utils/writing';
 
-const allProjects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
-  (a, b) => a.data.order - b.data.order,
+interface TtcTrack {
+  totalIncidents: number;
+  maxSlotCount: number;
+  counts: number[];
+  norm: number[];
+}
+
+interface TtcJson {
+  coverage: { windowStart: string; windowEnd: string; totalMonths: number };
+  systemSummary: {
+    totalLoggedRows: number;
+    totalOperationalIncidents: number;
+    totalOperationalMinutes: number;
+    totalOperationalDays: number;
+    totalZeroMinuteRows: number;
+    totalDiversionIncidents: number;
+    totalExcludedTraumaIncidents: number;
+  };
+  modes: {
+    subway: { zeroMinutePct: number; operational: { incidents: number; minutes: number } };
+    streetcar: { operational: { incidents: number; minutes: number } };
+    bus: { operational: { incidents: number; minutes: number } };
+  };
+  days: string[];
+  tracks: {
+    subway: TtcTrack;
+    streetcar: TtcTrack;
+    bus: TtcTrack;
+    noOperator: TtcTrack;
+  };
+}
+
+const ttcRaw = readFileSync(
+  resolve(process.cwd(), 'public/data/civic-heartbeat/issue-01-ttc.json'),
+  'utf8',
+);
+const ttcData = JSON.parse(ttcRaw) as TtcJson;
+
+const sortedWards = [...WARD_INFRASTRUCTURE_GAP].sort(
+  (a, b) => Number(a.wardNum) - Number(b.wardNum),
 );
 
-const flagshipPlateProjects = allProjects
-  .filter((project) => project.id in PROJECT_PLATES)
-  .sort((a, b) => {
-    const aNum = Number(PROJECT_PLATES[a.id]?.plateNumber ?? '99');
-    const bNum = Number(PROJECT_PLATES[b.id]?.plateNumber ?? '99');
-    return aNum - bNum;
-  });
+const ttcPayload = {
+  days: ttcData.days,
+  totalOperationalIncidents: ttcData.systemSummary.totalOperationalIncidents,
+  tracks: {
+    subway: {
+      counts: ttcData.tracks.subway.counts,
+      norm: ttcData.tracks.subway.norm,
+      max: ttcData.tracks.subway.maxSlotCount,
+    },
+    streetcar: {
+      counts: ttcData.tracks.streetcar.counts,
+      norm: ttcData.tracks.streetcar.norm,
+      max: ttcData.tracks.streetcar.maxSlotCount,
+    },
+    bus: {
+      counts: ttcData.tracks.bus.counts,
+      norm: ttcData.tracks.bus.norm,
+      max: ttcData.tracks.bus.maxSlotCount,
+    },
+    noOperator: {
+      counts: ttcData.tracks.noOperator.counts,
+      norm: ttcData.tracks.noOperator.norm,
+      max: ttcData.tracks.noOperator.maxSlotCount,
+    },
+  },
+};
 
-const latestWriting = (await getCollection('writing', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
-)[0];
+const compactCkan = (sc: (typeof CKAN_SCENARIOS)['rentsafe'] | (typeof CKAN_SCENARIOS)['str']) => ({
+  id: sc.id,
+  label: sc.label,
+  totalRecords: sc.totalRecords,
+  schemaFieldCount: sc.schemaFieldCount,
+  searchQuery: sc.searchQuery,
+  searchHitCount: sc.searchHitCount,
+  datastoreResourceName: sc.datastoreResourceName,
+  rawPayloadChars: sc.rawPayloadChars,
+  compactPayloadChars: sc.compactPayloadChars,
+  rawPackageExtraFieldCount: sc.rawPackageExtraFieldCount,
+  docChunkCount: sc.docChunks.length,
+  filterVsQ: sc.filterVsQ,
+});
 
-const linkedInProfile = RESUME.basics.profiles.find((p) => p.network === 'LinkedIn');
-const githubUrl =
-  SITE.socials.find((s) => s.label === 'GitHub')?.href ??
-  RESUME.basics.profiles.find((p) => p.network === 'GitHub')?.url;
+const atlasPayload = {
+  ttc: ttcPayload,
+  bikes: {
+    wards: sortedWards.map((w) => ({
+      wardNum: w.wardNum,
+      name: w.name,
+      thefts: w.thefts,
+      racks: w.racks,
+      theftsPerRack: w.theftsPerRack,
+      gapScore: w.gapScore,
+    })),
+    theftsByHour: THEFTS_BY_HOUR,
+    ridership: RIDERSHIP_SERIES,
+  },
+  freight: {
+    dates: FREIGHT_DATES,
+    total: FREIGHT_TEU_TOTAL,
+    imp: FREIGHT_TEU_IMPORT,
+    exp: FREIGHT_TEU_EXPORT,
+    net: FREIGHT_TEU_NET,
+    trend: FREIGHT_DECOMPOSITION_TREND,
+    residual: FREIGHT_DECOMPOSITION_RESIDUAL,
+    forecast: FREIGHT_FORECAST,
+  },
+  bab: {
+    mktRfMean: BAB_FACTOR_MOMENTS.mktRf.mean,
+    oos: {
+      canAnn: BAB_LIVE_SNAPSHOT.aqrCan.post2023.annReturnPct,
+      canAlpha: BAB_LIVE_SNAPSHOT.aqrCan.post2023.capmAlphaAnnPct,
+      globalAnn: BAB_LIVE_SNAPSHOT.aqrGlobal.post2023AnnReturnPct,
+      globalSharpe: BAB_LIVE_SNAPSHOT.aqrGlobal.post2023SharpeAnnual,
+      usaAnn: BAB_LIVE_SNAPSHOT.aqrUsa.post2023.annReturnPct,
+      usaAlpha: BAB_LIVE_SNAPSHOT.aqrUsa.post2023.capmAlphaAnnPct,
+    },
+    portfolios: BAB_PORTFOLIOS.map((p) => ({
+      shortLabel: p.shortLabel,
+      label: p.label,
+      isBab: p.isBab,
+      excess: { meanExact: p.excess.meanExact, sharpeMonthly: p.excess.sharpeMonthly },
+      capm: { beta: p.capm.beta, alpha: p.capm.alpha, r2Pct: p.capm.r2Pct },
+      ff3: {
+        alpha: p.ff3.alpha,
+        alphaT: p.ff3.alphaT,
+        betaMkt: p.ff3.betaMkt,
+        betaSmb: p.ff3.betaSmb,
+        betaHml: p.ff3.betaHml,
+        r2Pct: p.ff3.r2Pct,
+      },
+    })),
+  },
+  kpd: {
+    gridSizes: KPD_GRID_SIZES,
+    surfaceMeans: KPD_SURFACE_MEANS,
+    surfaceMin: KPD_SURFACE_MIN,
+    surfaceMax: KPD_SURFACE_MAX,
+    peakMean: KPD_PEAK_MEAN,
+    peakTrial: KPD_PEAK_TRIAL,
+  },
+  ckan: {
+    rentsafe: compactCkan(CKAN_SCENARIOS.rentsafe),
+    str: compactCkan(CKAN_SCENARIOS.str),
+  },
+};
 
-const verifiedInstitutions = [
-  'CIBC',
-  'Accenture',
-  'UBC Sauder School of Business',
-  'University of Mumbai',
-  'City of Toronto Open Data',
-  'Toronto Police Service',
-  'TTC',
-  'Bike Share Toronto',
-  'Statistics Canada',
-  'Canadian Blood Services',
-  'IRENA',
-  'SEC EDGAR',
-  'CRSP',
-  'Hugging Face',
-  'IRJET',
-];
+const serializedAtlas = JSON.stringify(atlasPayload).replace(/</g, '\\u003c');
+
+// Initial Wed 17:00 peak slot (slot 65 = 2 * 24 + 17)
+const initSlot = 65;
+const initWard =
+  sortedWards[Math.floor((initSlot / 168) * sortedWards.length) % sortedWards.length] ??
+  sortedWards[0];
+
+const rentsafe = CKAN_SCENARIOS.rentsafe;
+const rentsafeReductionPct = Math.round(
+  (1 - rentsafe.compactPayloadChars / rentsafe.rawPayloadChars) * 100,
+);
+
+const plateIndex = [
+  { num: '01', short: 'Pulse', title: 'Toronto Weekly Civic Pulse' },
+  { num: '02', short: 'TTC', title: 'Toronto Civic Heartbeat' },
+  { num: '03', short: 'Cycling', title: 'Toronto on Two Wheels' },
+  { num: '04', short: 'Freight', title: 'Canadian Marine Freight Flow' },
+  { num: '05', short: 'BAB', title: 'Betting Against Beta, 1930–2026' },
+  { num: '06', short: 'KPD', title: 'Kidney Paired Donation MILP' },
+  { num: '07', short: 'MCP', title: 'CKAN MCP Server & Agentic Systems' },
+] as const;
+
+const cibcWork = RESUME.work.find((w) => w.organization === 'CIBC')!;
+const accentureWork = RESUME.work.find((w) => w.organization === 'Accenture')!;
+const ubcEdu = RESUME.education.find((e) => e.institution.includes('UBC'))!;
+
+const credentials = [
+  {
+    org: cibcWork.organization,
+    year: '2024',
+    role: `${cibcWork.position} · ${cibcWork.location}`,
+    fact: '14M client records joined across 10+ CIW tables into 250+ features with SHAP-explainable credit classifiers.',
+  },
+  {
+    org: accentureWork.organization,
+    year: '2021–2023',
+    role: `${accentureWork.position} · Bengaluru`,
+    fact: '+60% NLP sensitive-data detection accuracy (spaCy + BERT), ~$3K/mo AWS saved, and +50% 8-person team velocity.',
+  },
+  {
+    org: 'Toronto Open Data',
+    year: '2026',
+    role: 'Honorable Mention · Innovation',
+    fact: 'CKAN MCP Server demonstrated live to the City of Toronto Open Data Team with 8 read-only tools and SSRF-safe BM25 grounding.',
+  },
+  {
+    org: 'UBC Sauder',
+    year: '2023–2024',
+    role: `${ubcEdu.degree} · GPA ${ubcEdu.gpa}`,
+    fact: 'Applied ML, time-series forecasting, optimization, and data systems · BTech University of Mumbai (8.45 / 10).',
+  },
+] as const;
 
 const knowsAbout = RESUME.skills.flatMap((group) => group.keywords);
 
@@ -105,203 +291,986 @@ const homeJsonLd = [
   flushMain={true}
   jsonLd={homeJsonLd}
 >
-  {/* Full-bleed 100vw x 100dvh custom WebGL2 3D Toronto Civic Transit Pulse Hero */}
-  <TorontoPulseHero />
+  {/* 1. Silky Continuous Carousel Slider Bar */}
+  <section class="atlas-scrubber" aria-label="Exhibition carousel controls">
+    <div class="atlas-scrubber-inner">
+      <div class="atlas-scrubber-meta" aria-live="polite">
+        <span class="atlas-active-title" data-atlas-active-title>
+          Toronto Weekly Civic Pulse
+        </span>
+        <span class="atlas-active-sub" data-atlas-active-meta>
+          189,335 TTC rows &amp; 25 cycling wards &middot; Radial live clock
+        </span>
+      </div>
 
-  {/* 01 Selected Work — Bespoke Lusion-style 2.5D Depth Gallery */}
-  <Container size="wide" class="py-16 sm:py-24">
-    <section
-      id="selected-work"
-      class="scroll-mt-20 space-y-10"
-      aria-labelledby="selected-work-heading"
+      <div class="atlas-slider-cluster">
+        <input
+          id="atlas-carousel-slider"
+          class="atlas-slider"
+          type="range"
+          min="0"
+          max="1000"
+          step="1"
+          value="0"
+          aria-label="Scrub continuously across all 7 interactive exhibition plates"
+        />
+        <div class="atlas-plate-ticks" role="group" aria-label="Jump to plate">
+          {plateIndex.map((item, idx) => (
+            <button
+              type="button"
+              class="atlas-plate-btn"
+              data-atlas-jump={idx}
+              aria-current={idx === 0 ? 'true' : undefined}
+              title={item.title}
+            >
+              <span class="atlas-plate-num">{item.num}</span>{' '}
+              <span class="atlas-plate-name">{item.short}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="atlas-scrubber-arrows">
+        <span class="atlas-kbd-hint">Keys &larr; &rarr;</span>
+        <button
+          type="button"
+          class="atlas-circle-btn"
+          data-atlas-prev
+          aria-label="Previous carousel plate"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M10 3.5L5.5 8L10 12.5"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+        </button>
+        <button
+          type="button"
+          class="atlas-circle-btn"
+          data-atlas-next
+          aria-label="Next carousel plate"
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M6 3.5L10.5 8L6 12.5"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  {/* 2. Full-Viewport 3D Rotating Perspective Carousel */}
+  <section class="atlas-carousel-stage" aria-label="Interactive civic and ML exhibition carousel">
+    <div
+      class="atlas-track"
+      data-atlas-track
+      data-scrubbing="false"
+      tabindex="0"
+      role="region"
+      aria-label="Horizontal 3D exhibition carousel"
     >
-      <div class="flex flex-col gap-5 border-b border-rule-hairline pb-7 sm:flex-row sm:items-end sm:justify-between">
-        <div class="space-y-2.5">
-          <p class="font-mono text-xs font-medium tracking-[0.14em] uppercase text-accent-primary">
-            01 · Selected Work
-          </p>
-          <h2 id="selected-work-heading" class="studio-section-display uppercase">
-            Selected Work
-          </h2>
-          <p class="max-w-[42rem] text-sm leading-relaxed text-ink-secondary sm:text-base">
-            Six flagship engineering systems spanning MCP civic tooling, bounded multi-agent
-            orchestration, Toronto geospatial analytics, marine trade, transit sonification, and
-            from-scratch transformer training. Move across any plate for 2.5D WebGL depth parallax.
-          </p>
+      {/* PLATE 1: Opening Signature Tile — Radial Toronto Weekly Civic Pulse */}
+      <article
+        class="atlas-card"
+        data-atlas-card
+        data-index="0"
+        data-active="true"
+        data-title="Toronto Weekly Civic Pulse"
+        data-meta="189,335 TTC rows & 25 cycling wards · Radial live clock"
+      >
+        <div class="atlas-hero-split">
+          <div class="atlas-hero-left">
+            <div class="atlas-hero-intro">
+              <p class="atlas-role-tag">AI, ML &amp; Data Systems Engineer &middot; Toronto</p>
+              <h1 class="atlas-hero-headline">
+                Production ML, evaluated agents, and <em>civic data.</em>
+              </h1>
+              <p class="atlas-hero-lead">
+                Former Machine Learning Engineer at Accenture and Data Scientist at CIBC. I build
+                evaluated multi-agent workflows, open-source MCP tool servers, and reproducible
+                public data systems.
+              </p>
+              <div class="atlas-hero-actions">
+                <a class="atlas-btn-primary" href="/projects/">
+                  Explore projects &rarr;
+                </a>
+                <a
+                  class="atlas-btn-secondary"
+                  href="/assets/pdf/Resume_Ruchir_Attri.pdf"
+                  download="Resume_Ruchir_Attri.pdf"
+                >
+                  Resume PDF &darr;
+                </a>
+              </div>
+            </div>
+
+            <div class="atlas-telemetry" aria-live="polite">
+              <div class="atlas-telemetry-head">
+                <span class="atlas-telemetry-slot" id="atlas-pulse-slot">
+                  WED &middot; 17:00
+                </span>
+                <span class="atlas-telemetry-state" id="atlas-pulse-state">
+                  Live weekly sweep
+                </span>
+              </div>
+
+              <div class="atlas-telemetry-grid">
+                <div class="atlas-stat-pill atlas-stat-pill--accent">
+                  <span class="atlas-stat-k">Bus</span>
+                  <span class="atlas-stat-v" id="atlas-pulse-bus">
+                    {(ttcData.tracks.bus.counts[initSlot] ?? 0).toLocaleString('en-US')}
+                  </span>
+                </div>
+                <div class="atlas-stat-pill atlas-stat-pill--teal">
+                  <span class="atlas-stat-k">Tram</span>
+                  <span class="atlas-stat-v" id="atlas-pulse-streetcar">
+                    {(ttcData.tracks.streetcar.counts[initSlot] ?? 0).toLocaleString('en-US')}
+                  </span>
+                </div>
+                <div class="atlas-stat-pill atlas-stat-pill--slate">
+                  <span class="atlas-stat-k">Subway</span>
+                  <span class="atlas-stat-v" id="atlas-pulse-subway">
+                    {(ttcData.tracks.subway.counts[initSlot] ?? 0).toLocaleString('en-US')}
+                  </span>
+                </div>
+                <div class="atlas-stat-pill atlas-stat-pill--ochre">
+                  <span class="atlas-stat-k">No-op</span>
+                  <span class="atlas-stat-v" id="atlas-pulse-noop">
+                    {(ttcData.tracks.noOperator.counts[initSlot] ?? 0).toLocaleString('en-US')}
+                  </span>
+                </div>
+              </div>
+
+              <div
+                class="atlas-ward-readout"
+                id="atlas-pulse-ward-box"
+                data-severity={
+                  initWard && initWard.theftsPerRack >= 25
+                    ? 'high'
+                    : initWard && initWard.theftsPerRack >= 5
+                      ? 'mid'
+                      : 'low'
+                }
+              >
+                <div class="atlas-ward-top">
+                  <span class="atlas-ward-name" id="atlas-pulse-ward-name">
+                    Ward {initWard?.wardNum} &middot; {initWard?.name}
+                  </span>
+                  <span class="atlas-ward-ratio" id="atlas-pulse-ward-ratio">
+                    {initWard?.racks === 0
+                      ? '0 racks'
+                      : `${initWard?.theftsPerRack.toFixed(2)} / rack`}
+                  </span>
+                </div>
+                <span class="atlas-ward-meta" id="atlas-pulse-ward-meta">
+                  {initWard?.thefts.toLocaleString('en-US')} thefts &middot;{' '}
+                  {initWard?.racks.toLocaleString('en-US')} municipal racks
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="atlas-stage-well">
+            <div class="atlas-stage-bar">
+              <div class="atlas-legend-row">
+                <span class="atlas-legend-chip">
+                  <span class="atlas-swatch atlas-swatch--accent" aria-hidden="true"></span>Bus
+                </span>
+                <span class="atlas-legend-chip">
+                  <span class="atlas-swatch atlas-swatch--teal" aria-hidden="true"></span>Streetcar
+                </span>
+                <span class="atlas-legend-chip">
+                  <span class="atlas-swatch atlas-swatch--slate" aria-hidden="true"></span>Subway
+                </span>
+                <span class="atlas-legend-chip">
+                  <span class="atlas-swatch atlas-swatch--ochre" aria-hidden="true"></span>25 Wards
+                </span>
+              </div>
+
+              <button
+                type="button"
+                class="atlas-motion-btn"
+                data-atlas-pulse-toggle
+                data-state="running"
+                aria-label="Pause radial weekly sweep"
+              >
+                <span data-atlas-pulse-label>Pause</span>
+              </button>
+            </div>
+
+            <div class="atlas-canvas-box">
+              <canvas
+                id="atlas-canvas-pulse"
+                class="atlas-canvas"
+                tabindex="0"
+                role="img"
+                aria-label="Concentric radial chart of 168-hour Toronto TTC delays and 25-ward bicycle theft to rack gaps. Hover to inspect hours and wards."
+              ></canvas>
+            </div>
+
+            <div class="atlas-stage-foot">
+              <span>Hover inner rings (168h TTC) &middot; outer ring (25 wards)</span>
+              <span>
+                {ttcData.systemSummary.totalLoggedRows.toLocaleString('en-US')} TTC &middot; TPS
+              </span>
+            </div>
+          </div>
         </div>
 
-        <a
-          href="/projects/"
-          class="inline-flex min-h-11 shrink-0 items-center gap-2 font-mono text-xs font-medium tracking-[0.1em] uppercase text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-hover hover:decoration-accent-hover sm:min-h-0"
-        >
-          <span>All {allProjects.length} projects</span>
-          <span aria-hidden="true">&rarr;</span>
+        <div class="atlas-card-foot atlas-card-foot--hero">
+          <span class="atlas-card-metric">
+            Spatial Civic Atlas &middot; 7 live interactive data instruments &middot; Drag slider or
+            press &larr; &rarr;
+          </span>
+          <button type="button" class="atlas-case-link" data-atlas-jump="1">
+            Next: TTC Heartbeat &rarr;
+          </button>
+        </div>
+      </article>
+
+      {/* PLATE 2: Toronto Civic Heartbeat */}
+      <article
+        class="atlas-card"
+        data-atlas-card
+        data-index="1"
+        data-active="false"
+        data-title="Toronto Civic Heartbeat"
+        data-meta="189,335 TTC delay rows · 168-hour 3-track interactive waveform"
+      >
+        <div class="atlas-stage-well">
+          <div class="atlas-stage-bar">
+            <div class="atlas-stage-caption">
+              <span class="atlas-stage-source">
+                City of Toronto Open Data &middot; {ttcData.coverage.windowStart} to{' '}
+                {ttcData.coverage.windowEnd} (168h weekly fold)
+              </span>
+            </div>
+            <div class="atlas-controls" role="group" aria-label="TTC track controls">
+              <button type="button" class="atlas-seg-btn" data-ttc-mode="all" aria-pressed="true">
+                All 3
+              </button>
+              <button type="button" class="atlas-seg-btn" data-ttc-mode="bus" aria-pressed="false">
+                Bus
+              </button>
+              <button
+                type="button"
+                class="atlas-seg-btn"
+                data-ttc-mode="streetcar"
+                aria-pressed="false"
+              >
+                Streetcar
+              </button>
+              <button
+                type="button"
+                class="atlas-seg-btn"
+                data-ttc-mode="subway"
+                aria-pressed="false"
+              >
+                Subway
+              </button>
+              <button type="button" class="atlas-seg-btn" data-ttc-scale aria-pressed="false">
+                Raw counts
+              </button>
+              <button
+                type="button"
+                class="atlas-motion-btn"
+                data-ttc-play
+                data-state="running"
+                aria-label="Pause TTC weekly playhead"
+              >
+                Pause
+              </button>
+            </div>
+          </div>
+
+          <div class="atlas-canvas-box">
+            <canvas
+              id="atlas-canvas-ttc"
+              class="atlas-canvas"
+              role="img"
+              aria-label="Interactive 168-hour three-track waveform for TTC Bus, Streetcar, and Subway operational delays"
+            ></canvas>
+          </div>
+
+          <div class="atlas-stage-foot">
+            <span class="atlas-stage-status" data-ttc-status>
+              Hover across Mon&ndash;Sun to scrub exact hourly Bus, Streetcar, Subway, and
+              no-operator counts.
+            </span>
+            <span>103,880 operational delays &middot; 1,562,087 min</span>
+          </div>
+        </div>
+
+        <div class="atlas-card-foot">
+          <div class="atlas-card-title-group">
+            <h2 class="atlas-card-title">
+              <a href="/projects/civic-heartbeat-ttc/">Toronto Civic Heartbeat</a>
+            </h2>
+            <span class="atlas-card-metric">
+              189,335 rows &middot; {ttcData.modes.subway.zeroMinutePct.toFixed(1)}% subway 0-min
+            </span>
+          </div>
+          <div class="atlas-card-links">
+            <a class="atlas-case-link" href="/projects/civic-heartbeat-ttc/">
+              Open case study &rarr;
+            </a>
+          </div>
+        </div>
+
+        <details class="atlas-details">
+          <summary class="atlas-details-summary">
+            <svg class="atlas-chevron" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+              <path
+                d="M3 1.5L7 5L3 8.5"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+            Metrics &amp; architecture
+          </summary>
+          <div class="atlas-details-body">
+            <p class="atlas-details-text">
+              Reproducible Python pipeline ingesting 7 City of Toronto CKAN resources across
+              subways, streetcars, and buses into a deterministic Web Audio and Canvas 168-hour
+              weekly score, separating 53,735 zero-minute logs, 21,320 excluded trauma rows, and
+              10,400 diversions from standard operational holds.
+            </p>
+            <div class="atlas-details-kpis">
+              <div class="atlas-kpi">
+                <span class="atlas-kpi-val">80,121</span>
+                <span class="atlas-kpi-key">Bus ops &middot; peak Wed 17h</span>
+              </div>
+              <div class="atlas-kpi">
+                <span class="atlas-kpi-val">13,177</span>
+                <span class="atlas-kpi-key">Streetcar &middot; Sat 16h</span>
+              </div>
+              <div class="atlas-kpi">
+                <span class="atlas-kpi-val">10,582</span>
+                <span class="atlas-kpi-key">Subway &middot; Sun 08h</span>
+              </div>
+            </div>
+          </div>
+        </details>
+      </article>
+
+      {/* PLATE 3: Toronto on Two Wheels */}
+      <article
+        class="atlas-card"
+        data-atlas-card
+        data-index="2"
+        data-active="false"
+        data-title="Toronto on Two Wheels"
+        data-meta="39,969 bike thefts · 17,137 racks · 10.14M 2028 Holt forecast"
+      >
+        <div class="atlas-stage-well">
+          <div class="atlas-stage-bar">
+            <div class="atlas-stage-caption">
+              <span class="atlas-stage-source">
+                Toronto Police Service &amp; TPA &middot; 25 Wards &amp; 2015&ndash;2028 Ridership
+              </span>
+            </div>
+            <div class="atlas-controls" role="group" aria-label="Cycling explorer view">
+              <button
+                type="button"
+                class="atlas-seg-btn"
+                data-bikes-view="wards"
+                aria-pressed="true"
+              >
+                25-Ward Theft vs Racks
+              </button>
+              <button
+                type="button"
+                class="atlas-seg-btn"
+                data-bikes-view="forecast"
+                aria-pressed="false"
+              >
+                2015&ndash;2028 Holt Forecast
+              </button>
+            </div>
+          </div>
+
+          <div class="atlas-canvas-box">
+            <canvas
+              id="atlas-canvas-bikes"
+              class="atlas-canvas"
+              role="img"
+              aria-label="Interactive scatter of 25 Toronto wards comparing bike thefts to municipal racks, with view toggle to 2015 to 2028 Bike Share ridership forecast"
+            ></canvas>
+          </div>
+
+          <div class="atlas-stage-foot">
+            <span class="atlas-stage-status" data-bikes-status>
+              Hover any ward bubble to inspect exact thefts, municipal racks, and deficit score.
+            </span>
+            <span>
+              {BICYCLE_META.mappedWardThefts.toLocaleString('en-US')} mapped thefts &middot;{' '}
+              {BICYCLE_META.recoveryRatePct.toFixed(1)}% recovered
+            </span>
+          </div>
+        </div>
+
+        <div class="atlas-card-foot">
+          <div class="atlas-card-title-group">
+            <h2 class="atlas-card-title">
+              <a href="/projects/world-bicycle-day/">Toronto on Two Wheels</a>
+            </h2>
+            <span class="atlas-card-metric">
+              {BICYCLE_META.totalThefts.toLocaleString('en-US')} thefts &middot;{' '}
+              {BICYCLE_META.totalParking.toLocaleString('en-US')} racks &middot; 10.14M 2028f
+            </span>
+          </div>
+          <div class="atlas-card-links">
+            <a class="atlas-case-link" href="/projects/world-bicycle-day/">
+              Open case study &rarr;
+            </a>
+          </div>
+        </div>
+
+        <details class="atlas-details">
+          <summary class="atlas-details-summary">
+            <svg class="atlas-chevron" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+              <path
+                d="M3 1.5L7 5L3 8.5"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+            Metrics &amp; architecture
+          </summary>
+          <div class="atlas-details-body">
+            <p class="atlas-details-text">
+              Offline Python pipeline using pure-Python ray-casting Point-in-Polygon (zero GIS
+              dependencies) to join 39,593 theft coordinates and 17,128 parking assets across 25
+              wards, paired with Holt exponential smoothing and a browser Naive Bayes scorer across
+              17 police divisions.
+            </p>
+            <div class="atlas-details-kpis">
+              <div class="atlas-kpi">
+                <span class="atlas-kpi-val">312 : 0</span>
+                <span class="atlas-kpi-key">Ward 24 thefts vs racks</span>
+              </div>
+              <div class="atlas-kpi">
+                <span class="atlas-kpi-val">18:00</span>
+                <span class="atlas-kpi-key">Peak theft hour (2,782)</span>
+              </div>
+              <div class="atlas-kpi">
+                <span class="atlas-kpi-val">10.14M</span>
+                <span class="atlas-kpi-key">2028 forecast (95% CI)</span>
+              </div>
+            </div>
+          </div>
+        </details>
+      </article>
+
+      {/* PLATE 4: Canadian Marine Freight Flow */}
+      <article
+        class="atlas-card"
+        data-atlas-card
+        data-index="3"
+        data-active="false"
+        data-title="Canadian Marine Freight Flow"
+        data-meta="93-mo 4-port TEUs + 12-mo trend + 6-mo 80%/95% confidence fan"
+      >
+        <div class="atlas-stage-well">
+          <div class="atlas-stage-bar">
+            <div class="atlas-stage-caption">
+              <span class="atlas-stage-source">
+                StatCan WDS &middot; Halifax, Montreal, Prince Rupert, Vancouver (
+                {FREIGHT_META.dateStart}&ndash;2025-03f)
+              </span>
+            </div>
+            <div class="atlas-controls" role="group" aria-label="Freight shock highlight">
+              <button
+                type="button"
+                class="atlas-seg-btn"
+                data-freight-shock="all"
+                aria-pressed="true"
+              >
+                All
+              </button>
+              <button
+                type="button"
+                class="atlas-seg-btn"
+                data-freight-shock="peak-2020"
+                aria-pressed="false"
+              >
+                Oct 2020 Peak
+              </button>
+              <button
+                type="button"
+                class="atlas-seg-btn"
+                data-freight-shock="strike-2023"
+                aria-pressed="false"
+              >
+                Jul 2023 BC Strike
+              </button>
+            </div>
+          </div>
+
+          <div class="atlas-canvas-box">
+            <canvas
+              id="atlas-canvas-freight"
+              class="atlas-canvas"
+              role="img"
+              aria-label="Interactive 93-month Canadian 4-port container TEU timeline with 12-month decomposition trend and 6-month 80 and 95 percent forecast confidence fan"
+            ></canvas>
+          </div>
+
+          <div class="atlas-stage-foot">
+            <span class="atlas-stage-status" data-freight-status>
+              Hover any month to inspect total TEUs, imports vs exports, residual shock, and
+              forecast intervals.
+            </span>
+            <span>
+              {FREIGHT_META.totalTeuSumK.toLocaleString('en-US')}k TEUs &middot;{' '}
+              {FREIGHT_META.forecastMape}% MAPE
+            </span>
+          </div>
+        </div>
+
+        <div class="atlas-card-foot">
+          <div class="atlas-card-title-group">
+            <h2 class="atlas-card-title">
+              <a href="/projects/freight-flow/">Canadian Marine Freight Flow</a>
+            </h2>
+            <span class="atlas-card-metric">
+              93 obs + 6f mo &middot; +{FREIGHT_META.tradeYtdYoyPct}% YTD marine trade
+            </span>
+          </div>
+          <div class="atlas-card-links">
+            <a class="atlas-case-link" href="/projects/freight-flow/">
+              Open case study &rarr;
+            </a>
+          </div>
+        </div>
+
+        <details class="atlas-details">
+          <summary class="atlas-details-summary">
+            <svg class="atlas-chevron" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+              <path
+                d="M3 1.5L7 5L3 8.5"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+            Metrics &amp; architecture
+          </summary>
+          <div class="atlas-details-body">
+            <p class="atlas-details-text">
+              Zero-auth Statistics Canada WDS pipeline refreshed monthly via GitHub Actions,
+              combining 118 months of customs marine trade (Table 12-10-0177-01), 117 months of rail
+              intermodal TEUs (Table 23-10-0216-01, 4.73% MAPE), and 93 archival 4-port TEU months
+              with statsmodels seasonal decomposition and Holt-Winters forecasting.
+            </p>
+            <div class="atlas-details-kpis">
+              <div class="atlas-kpi">
+                <span class="atlas-kpi-val">681.8k</span>
+                <span class="atlas-kpi-key">Oct 2020 peak (+64.2k res)</span>
+              </div>
+              <div class="atlas-kpi">
+                <span class="atlas-kpi-val">419.4k</span>
+                <span class="atlas-kpi-key">Jul 2023 BC strike (-74.0k)</span>
+              </div>
+              <div class="atlas-kpi">
+                <span class="atlas-kpi-val">5.87&times;</span>
+                <span class="atlas-kpi-key">RoW vs US marine trade</span>
+              </div>
+            </div>
+          </div>
+        </details>
+      </article>
+
+      {/* PLATE 5: Betting Against Beta, 1930–2026 */}
+      <article
+        class="atlas-card"
+        data-atlas-card
+        data-index="4"
+        data-active="false"
+        data-title="Betting Against Beta, 1930–2026"
+        data-meta="2,981,527 CRSP stock-months · +0.595%/mo FF3 alpha · 2024–2026 OOS"
+      >
+        <div class="atlas-stage-well">
+          <div class="atlas-stage-bar">
+            <div class="atlas-stage-caption">
+              <span class="atlas-stage-source">
+                CRSP BAFI-508 ({BAB_SAMPLE_META.startMonth}&ndash;{BAB_SAMPLE_META.endMonth}) + Live
+                AQR OOS ({BAB_LIVE_SNAPSHOT.oosStart}&ndash;{BAB_LIVE_SNAPSHOT.latestMonth})
+              </span>
+            </div>
+            <div class="atlas-controls" role="group" aria-label="BAB visualization mode">
+              <button type="button" class="atlas-seg-btn" data-bab-view="sml" aria-pressed="true">
+                Empirical vs CAPM SML
+              </button>
+              <button
+                type="button"
+                class="atlas-seg-btn"
+                data-bab-view="alphas"
+                aria-pressed="false"
+              >
+                FF3 Quintile Alphas P1&ndash;P5
+              </button>
+            </div>
+          </div>
+
+          <div class="atlas-canvas-box">
+            <canvas
+              id="atlas-canvas-bab"
+              class="atlas-canvas"
+              role="img"
+              aria-label="Interactive empirical versus CAPM Security Market Line and Fama-French 3-factor quintile alpha chart from 1930 to 2026"
+            ></canvas>
+          </div>
+
+          <div class="atlas-stage-foot">
+            <span class="atlas-stage-status" data-bab-status>
+              Hover any portfolio (P1&ndash;P5 or BAB) to inspect CAPM beta, FF3 alpha, t-stat, and
+              OOS returns.
+            </span>
+            <span>
+              OOS ({BAB_LIVE_SNAPSHOT.oosMonths} mo): USA +
+              {BAB_LIVE_SNAPSHOT.aqrUsa.post2023.annReturnPct}% &middot; CA +
+              {BAB_LIVE_SNAPSHOT.aqrCan.post2023.annReturnPct}%/yr
+            </span>
+          </div>
+        </div>
+
+        <div class="atlas-card-foot">
+          <div class="atlas-card-title-group">
+            <h2 class="atlas-card-title">
+              <a href="/projects/betting-against-beta/">Betting Against Beta, 1930&ndash;2026</a>
+            </h2>
+            <span class="atlas-card-metric">
+              {BAB_SAMPLE_META.crspStockMonths.toLocaleString('en-US')} stock-mo &middot; +0.595%/mo
+              FF3 &alpha;
+            </span>
+          </div>
+          <div class="atlas-card-links">
+            <a class="atlas-case-link" href="/projects/betting-against-beta/">
+              Open case study &rarr;
+            </a>
+          </div>
+        </div>
+
+        <details class="atlas-details">
+          <summary class="atlas-details-summary">
+            <svg class="atlas-chevron" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+              <path
+                d="M3 1.5L7 5L3 8.5"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+            Metrics &amp; architecture
+          </summary>
+          <div class="atlas-details-body">
+            <p class="atlas-details-text">
+              Dual-track econometric study pairing the frozen UBC Sauder BAFI-508 CRSP replication
+              (60-month rolling betas, equal-weighted quintiles P1&ndash;P5, CAPM &amp; FF3 OLS
+              across 1,123 months) with a live monthly GitHub Actions pipeline tracking AQR BAB and
+              Kenneth French beta portfolios post-2023.
+            </p>
+            <div class="atlas-details-kpis">
+              <div class="atlas-kpi">
+                <span class="atlas-kpi-val">t = 5.21</span>
+                <span class="atlas-kpi-key">BAB FF3 alpha (p &lt; 0.001)</span>
+              </div>
+              <div class="atlas-kpi">
+                <span class="atlas-kpi-val">+8.51%/yr</span>
+                <span class="atlas-kpi-key">AQR USA CAPM alpha</span>
+              </div>
+              <div class="atlas-kpi">
+                <span class="atlas-kpi-val">+19.98%/yr</span>
+                <span class="atlas-kpi-key">Canada 2024&ndash;26 OOS</span>
+              </div>
+            </div>
+          </div>
+        </details>
+      </article>
+
+      {/* PLATE 6: Kidney Paired Donation MILP */}
+      <article
+        class="atlas-card"
+        data-atlas-card
+        data-index="5"
+        data-active="false"
+        data-title="Kidney Paired Donation MILP"
+        data-meta="605 SciPy MILP runs (11×11 surface) · 87 peak compatible matches"
+      >
+        <div class="atlas-stage-well">
+          <div class="atlas-stage-bar">
+            <div class="atlas-stage-caption">
+              <span class="atlas-stage-source">
+                SciPy MILP &middot; 11&times;11 Pool Surface (50&ndash;100 Donors &times; Patients,
+                5 seeded trials/cell)
+              </span>
+            </div>
+            <div class="atlas-controls" role="group" aria-label="KPD cross-section axis">
+              <button
+                type="button"
+                class="atlas-seg-btn"
+                data-kpd-slice="donors"
+                aria-pressed="true"
+              >
+                Slice by Donors
+              </button>
+              <button
+                type="button"
+                class="atlas-seg-btn"
+                data-kpd-slice="patients"
+                aria-pressed="false"
+              >
+                Slice by Patients
+              </button>
+            </div>
+          </div>
+
+          <div class="atlas-canvas-box">
+            <canvas
+              id="atlas-canvas-kpd"
+              class="atlas-canvas"
+              role="img"
+              aria-label="Interactive 11 by 11 Kidney Paired Donation MILP optimization surface paired with live marginal-gain curve"
+            ></canvas>
+          </div>
+
+          <div class="atlas-stage-foot">
+            <span class="atlas-stage-status" data-kpd-status>
+              Hover any cell on the 11&times;11 grid to update the marginal-gain cross-section and
+              ratio efficiency.
+            </span>
+            <span>
+              Peak mean: {KPD_PEAK_MEAN.meanMatches} (100&times;100) &middot; Peak trial:{' '}
+              {KPD_PEAK_TRIAL.singleTrialMatches} (95&times;100)
+            </span>
+          </div>
+        </div>
+
+        <div class="atlas-card-foot">
+          <div class="atlas-card-title-group">
+            <h2 class="atlas-card-title">
+              <a href="/projects/kidney-paired-donation/">Kidney Paired Donation MILP</a>
+            </h2>
+            <span class="atlas-card-metric">
+              {KPD_PEAK_TRIAL.totalRuns} MILP runs &middot; {KPD_PEAK_TRIAL.singleTrialMatches} peak
+              matches at {KPD_PEAK_TRIAL.ratio} ratio
+            </span>
+          </div>
+          <div class="atlas-card-links">
+            <a class="atlas-case-link" href="/projects/kidney-paired-donation/">
+              Open case study &rarr;
+            </a>
+          </div>
+        </div>
+
+        <details class="atlas-details">
+          <summary class="atlas-details-summary">
+            <svg class="atlas-chevron" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+              <path
+                d="M3 1.5L7 5L3 8.5"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+            Metrics &amp; architecture
+          </summary>
+          <div class="atlas-details-body">
+            <p class="atlas-details-text">
+              Binary integer linear program formulated in scipy.optimize.milp over empirical
+              Canadian Blood Services 8-group ABO/Rh and 5-class tissue-type compatibility matrices.
+              Sweeping 121 donor-patient pool combinations across 5 seeds shows diminishing marginal
+              transplant gains once pool imbalance exceeds 1.0.
+            </p>
+            <div class="atlas-details-kpis">
+              <div class="atlas-kpi">
+                <span class="atlas-kpi-val">605</span>
+                <span class="atlas-kpi-key">Total MILP solves</span>
+              </div>
+              <div class="atlas-kpi">
+                <span class="atlas-kpi-val">79.2</span>
+                <span class="atlas-kpi-key">Top 5-trial cell mean</span>
+              </div>
+              <div class="atlas-kpi">
+                <span class="atlas-kpi-val">87</span>
+                <span class="atlas-kpi-key">Peak single trial (95:100)</span>
+              </div>
+            </div>
+          </div>
+        </details>
+      </article>
+
+      {/* PLATE 7: CKAN MCP Server & Agentic Systems */}
+      <article
+        class="atlas-card"
+        data-atlas-card
+        data-index="6"
+        data-active="false"
+        data-title="CKAN MCP Server & Agentic Systems"
+        data-meta="8 read-only MCP tools · SSRF + BM25 · 9,400+ → 860+ screened roles"
+      >
+        <div class="atlas-stage-well">
+          <div class="atlas-stage-bar">
+            <div class="atlas-stage-caption">
+              <span class="atlas-stage-source">
+                City of Toronto CKAN Live Snapshots + Agentic Platform Telemetry
+              </span>
+            </div>
+            <div class="atlas-controls" role="group" aria-label="CKAN dataset scenario">
+              <button
+                type="button"
+                class="atlas-seg-btn"
+                data-ckan-scenario="rentsafe"
+                aria-pressed="true"
+              >
+                RentSafeTO (7,159)
+              </button>
+              <button
+                type="button"
+                class="atlas-seg-btn"
+                data-ckan-scenario="str"
+                aria-pressed="false"
+              >
+                Short-Term Rentals (8,561)
+              </button>
+              <button
+                type="button"
+                class="atlas-motion-btn"
+                data-ckan-play
+                data-state="running"
+                aria-label="Pause MCP packet flow"
+              >
+                Pause
+              </button>
+            </div>
+          </div>
+
+          <div class="atlas-canvas-box">
+            <canvas
+              id="atlas-canvas-ckan"
+              class="atlas-canvas"
+              role="img"
+              aria-label="Interactive animated CKAN MCP read-only tool chain with payload compaction and structured filters versus full-text query comparison"
+            ></canvas>
+          </div>
+
+          <div class="atlas-stage-foot">
+            <span class="atlas-stage-status" data-ckan-status>
+              Hover any MCP stage, compaction bar, or query bar to inspect payloads and row counts.
+            </span>
+            <span>-{rentsafeReductionPct}% compaction &middot; 9,400+ &rarr; 860+ roles</span>
+          </div>
+        </div>
+
+        <div class="atlas-card-foot">
+          <div class="atlas-card-title-group">
+            <h2 class="atlas-card-title">
+              <a href="/projects/ckan-mcp-server/">CKAN MCP Server &amp; Agentic Systems</a>
+            </h2>
+            <span class="atlas-card-metric">
+              8 MCP tools &middot; 9,400+ &rarr; 860+ roles &middot; 2,000+ evals
+            </span>
+          </div>
+          <div class="atlas-card-links">
+            <a class="atlas-case-link" href="/projects/ckan-mcp-server/">
+              CKAN MCP &rarr;
+            </a>
+            <a
+              class="atlas-case-link atlas-case-link--muted"
+              href="/projects/agentic-job-search-platform/"
+            >
+              Agentic Platform &rarr;
+            </a>
+          </div>
+        </div>
+
+        <details class="atlas-details">
+          <summary class="atlas-details-summary">
+            <svg class="atlas-chevron" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+              <path
+                d="M3 1.5L7 5L3 8.5"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path>
+            </svg>
+            Metrics &amp; architecture
+          </summary>
+          <div class="atlas-details-body">
+            <p class="atlas-details-text">
+              FastMCP 3.4+ civic server exposing 8 read-only tools with PublicAddressResolver SSRF
+              guards and pure-Python BM25 grounding (Toronto Open Data Awards Honorable Mention).
+              Paired with a self-hosted 18-package 4-layer DAG career platform screening 9,400+ job
+              postings to 860+ target roles under Telegram review gates and Landlock-sandboxed PDF
+              builds.
+            </p>
+            <div class="atlas-details-kpis">
+              <div class="atlas-kpi">
+                <span class="atlas-kpi-val">52 vs 0</span>
+                <span class="atlas-kpi-key">Exact filters vs q rows</span>
+              </div>
+              <div class="atlas-kpi">
+                <span class="atlas-kpi-val">18 pkgs</span>
+                <span class="atlas-kpi-key">4-layer DAG &middot; 0 cycles</span>
+              </div>
+              <div class="atlas-kpi">
+                <span class="atlas-kpi-val">2,000+</span>
+                <span class="atlas-kpi-key">Offline scrubbed evals</span>
+              </div>
+            </div>
+          </div>
+        </details>
+      </article>
+    </div>
+  </section>
+
+  {/* 3. Shallow Verified Organizations & Credentials Strip */}
+  <section class="atlas-credentials" aria-labelledby="atlas-cred-heading">
+    <div class="atlas-credentials-inner">
+      <div class="atlas-credentials-head">
+        <h2 id="atlas-cred-heading" class="atlas-credentials-title">
+          Industry experience, recognition &amp; education
+        </h2>
+        <a class="atlas-case-link" href="/resume/">
+          Full resume &rarr;
         </a>
       </div>
 
-      <div class="grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2 lg:gap-x-10 lg:gap-y-14">
-        {flagshipPlateProjects.map((project, idx) => (
-          <DepthGalleryPlate
-            project={project}
-            headingLevel="h3"
-            eager={true}
-            highPriority={idx < 2}
-          />
+      <div class="atlas-credentials-grid">
+        {credentials.map((item) => (
+          <article class="atlas-cred-card">
+            <div class="atlas-cred-top">
+              <h3 class="atlas-cred-org">{item.org}</h3>
+              <span class="atlas-cred-year">{item.year}</span>
+            </div>
+            <p class="atlas-cred-role">{item.role}</p>
+            <p class="atlas-cred-fact">{item.fact}</p>
+          </article>
         ))}
       </div>
-    </section>
+    </div>
+  </section>
 
-    <Divider variant="hairline" class="my-16 sm:my-24" />
-
-    {/* 02 Experience, Education & Verified Ecosystem */}
-    <section id="background" class="scroll-mt-20 space-y-8" aria-labelledby="background-heading">
-      <SectionHeader
-        id="background-heading"
-        eyebrow={HOME_BACKGROUND.eyebrow}
-        title={HOME_BACKGROUND.title}
-        actionLabel="Full resume & about"
-        actionHref="/resume/"
-      />
-
-      <div class="grid grid-cols-1 gap-8 lg:grid-cols-2">
-        <div class="space-y-3">
-          <p class="font-mono text-xs tracking-[0.12em] uppercase text-ink-muted">Industry Roles</p>
-          <EditorialList ariaLabel="Industry experience">
-            {HOME_BACKGROUND.experience.map((item) => (
-              <EditorialRow
-                title={`${item.organization} · ${item.role}`}
-                titleAs="h3"
-                description={item.summary}
-                dense={true}
-              >
-                <Fragment slot="meta">
-                  <span class="block">{item.period}</span>
-                  <span class="mt-0.5 block text-ink-muted">{item.location}</span>
-                </Fragment>
-              </EditorialRow>
-            ))}
-          </EditorialList>
-        </div>
-
-        <div class="space-y-3">
-          <p class="font-mono text-xs tracking-[0.12em] uppercase text-ink-muted">Education</p>
-          <EditorialList ariaLabel="Academic credentials">
-            {HOME_BACKGROUND.education.map((edu) => (
-              <EditorialRow
-                title={edu.institution}
-                titleAs="h3"
-                subtitle={`${edu.degree} · GPA ${edu.gpa}`}
-                description={edu.summary}
-                dense={true}
-              >
-                <Fragment slot="meta">
-                  <span class="block">{edu.period}</span>
-                  <span class="mt-0.5 block text-ink-muted">{edu.location}</span>
-                </Fragment>
-              </EditorialRow>
-            ))}
-          </EditorialList>
-        </div>
-      </div>
-
-      {/* Verified organizations & public data sources represented across experience and shipped work */}
-      <div class="border-t border-rule-hairline pt-6">
-        <p class="font-mono text-[0.6875rem] tracking-[0.14em] uppercase text-ink-muted">
-          Employers, Institutions &amp; Verified Public Datasets Worked With
-        </p>
-        <ul class="mt-3 flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs text-ink-secondary">
-          {verifiedInstitutions.map((org) => (
-            <li>{org}</li>
-          ))}
-        </ul>
-      </div>
-    </section>
-
-    {/* 03 Field Notes */}
-    {latestWriting && (
-      <>
-        <Divider variant="hairline" class="my-16 sm:my-24" />
-        <section
-          id="dispatches"
-          class="scroll-mt-20 space-y-6"
-          aria-labelledby="dispatches-heading"
-        >
-          <SectionHeader
-            id="dispatches-heading"
-            eyebrow="03 · Field Notes"
-            title="Latest writing"
-            actionLabel="All writing"
-            actionHref="/writing/"
-          />
-
-          <EditorialList ariaLabel="Latest field note">
-            <EditorialRow
-              href={`/writing/${latestWriting.id}/`}
-              meta={formatWritingDate(latestWriting.data.publishedAt)}
-              title={latestWriting.data.title}
-              titleAs="h3"
-              subtitle={
-                latestWriting.data.tags.length > 0 ? latestWriting.data.tags.join(' · ') : undefined
-              }
-              description={latestWriting.data.description}
-              trailing={resolveReadingTime(latestWriting.data.readingTime, latestWriting.body)}
-              dense={true}
-            />
-          </EditorialList>
-        </section>
-      </>
-    )}
-
-    {/* 04 Contact Stage */}
-    <Divider variant="hairline" class="my-16 sm:my-24" />
-    <section id="contact" class="scroll-mt-20 pb-4" aria-labelledby="contact-cta-heading">
-      <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-        <div class="max-w-[42rem] space-y-2.5">
-          <p class="font-mono text-xs font-medium tracking-[0.14em] uppercase text-accent-primary">
-            {HOME_CTA.eyebrow}
-          </p>
-          <h2
-            id="contact-cta-heading"
-            class="font-display text-3xl leading-snug font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl"
-          >
-            {HOME_CTA.title}
-          </h2>
-          <p class="text-sm leading-relaxed text-ink-secondary sm:text-base">
-            {HOME_CTA.description}
-          </p>
-        </div>
-
-        <div class="flex shrink-0 flex-wrap items-center gap-4">
-          <Button
-            href={`mailto:${SITE.email}`}
-            variant="primary"
-            size="md"
-            class="min-h-11 sm:min-h-10"
-          >
-            Email Ruchir
-          </Button>
-          {linkedInProfile && (
-            <a
-              href={linkedInProfile.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex min-h-11 items-center text-sm font-medium text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary sm:min-h-10"
-            >
-              LinkedIn
-            </a>
-          )}
-          {githubUrl && (
-            <a
-              href={githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex min-h-11 items-center text-sm font-medium text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary sm:min-h-10"
-            >
-              GitHub
-            </a>
-          )}
-        </div>
-      </div>
-    </section>
-  </Container>
+  <script id="atlas-data" type="application/json" set:html={serializedAtlas} />
+  <script>
+    import '../scripts/home-atlas';
+  </script>
 </BaseLayout>

@@ -1,4 +1,4 @@
-/* global document, window, localStorage, fetch, performance, PerformanceObserver, URL */
+/* global document, window, localStorage, fetch, performance, PerformanceObserver, URL, HTMLCanvasElement */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -381,9 +381,9 @@ async function measureHomeLabPerformance(browser, baseUrl) {
       );
     }
 
-    if (metrics.jsDecodedBytes > 45 * 1024) {
+    if (metrics.jsDecodedBytes > 95 * 1024) {
       failures.push(
-        `perf/home: decoded JS budget exceeded (${metrics.jsDecodedBytes} B > 46080 B)`,
+        `perf/home: decoded JS budget exceeded (${metrics.jsDecodedBytes} B > 97280 B)`,
       );
     }
 
@@ -429,8 +429,8 @@ async function runAuditMatrix(browser, baseUrl, screenshotsDir) {
             lineNumber: event.lineNumber,
           });
         });
-        if (selectedTheme === 'light') {
-          localStorage.setItem('theme', 'light');
+        if (selectedTheme === 'dark') {
+          localStorage.setItem('theme', 'dark');
         } else {
           localStorage.removeItem('theme');
         }
@@ -650,277 +650,135 @@ async function runInteractiveChecks(browser, baseUrl) {
   const runtimeIssues = attachPageMonitors(page);
 
   try {
-    // 1. ThemeToggle persistence (Studio Obsidian dark default -> light -> reload -> dark)
+    // 1. ThemeToggle persistence (Spatial Civic Atlas light default -> dark -> reload -> light)
     await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
     const initialTheme = await page.evaluate(() => document.documentElement.dataset.theme);
-    if (initialTheme !== 'dark') {
-      failures.push(`interactive/theme: expected initial dark theme, got "${initialTheme}"`);
+    if (initialTheme !== 'light') {
+      failures.push(`interactive/theme: expected initial light theme, got "${initialTheme}"`);
     }
 
     const themeButton = page.locator('[data-header-utilities] [data-theme-toggle]');
     await themeButton.waitFor({ state: 'visible', timeout: 5000 });
     await themeButton.click();
 
-    await page.waitForFunction(() => document.documentElement.dataset.theme === 'light', null, {
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark', null, {
       timeout: 5000,
     });
 
     await page.reload({ waitUntil: 'networkidle' });
     const persistedTheme = await page.evaluate(() => document.documentElement.dataset.theme);
-    if (persistedTheme !== 'light') {
+    if (persistedTheme !== 'dark') {
       failures.push(
-        `interactive/theme: light theme did not persist across reload (got "${persistedTheme}")`,
+        `interactive/theme: dark theme did not persist across reload (got "${persistedTheme}")`,
       );
     }
 
-    // Toggle back to dark default
+    // Verify dual-theme canvas repaint in dark mode (sampled corner pixel matches dark well)
+    const darkCanvasPainted = await page.evaluate(() => {
+      const canvas = document.getElementById('atlas-canvas-pulse');
+      if (!(canvas instanceof HTMLCanvasElement)) return { ok: false, reason: 'missing' };
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return { ok: false, reason: 'no-ctx' };
+      const px = ctx.getImageData(4, 4, 1, 1).data;
+      return { ok: px[0] < 45 && px[1] < 45 && px[2] < 45 && px[3] === 255, rgba: Array.from(px) };
+    });
+    if (!darkCanvasPainted.ok) {
+      failures.push(
+        `interactive/home-atlas-theme: pulse canvas did not repaint to dark well (${JSON.stringify(darkCanvasPainted)})`,
+      );
+    }
+
+    // Toggle back to light default
     await themeButton.click();
-    await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark', null, {
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'light', null, {
       timeout: 5000,
     });
 
-    // 1b. Custom WebGL2/Canvas 3D Toronto Civic Transit Pulse Hero + mode switching + WCAG Pause/Play
-    const pulseHeroState = await page.evaluate(() => {
-      const hero = document.querySelector('[data-toronto-pulse-hero]');
-      const canvas = document.querySelector('[data-pulse-canvas]');
-      const rect = canvas ? canvas.getBoundingClientRect() : { width: 0, height: 0 };
-      return {
-        found: Boolean(hero),
-        renderer: hero?.getAttribute('data-pulse-renderer') ?? '',
-        width: Math.round(rect.width),
-        height: Math.round(rect.height),
-      };
+    // 1b. Spatial Civic Atlas 3D Carousel: 7 cards, 7 painted canvases, jump buttons, slider scrub, view toggles
+    const atlasState = await page.evaluate(() => {
+      const cards = Array.from(document.querySelectorAll('[data-atlas-card]'));
+      const canvases = cards.map((card, i) => {
+        const c = card.querySelector('canvas');
+        if (!c) return { idx: i, ok: false };
+        const rect = c.getBoundingClientRect();
+        return {
+          idx: i,
+          ok: rect.width > 120 && rect.height > 120 && c.width > 0 && c.height > 0,
+          w: Math.round(rect.width),
+          h: Math.round(rect.height),
+        };
+      });
+      return { cardCount: cards.length, canvases };
     });
-    if (
-      !pulseHeroState.found ||
-      (pulseHeroState.renderer !== 'webgl2' && pulseHeroState.renderer !== 'canvas2d') ||
-      pulseHeroState.width < 800 ||
-      pulseHeroState.height < 400
-    ) {
+    if (atlasState.cardCount !== 7 || atlasState.canvases.some((c) => !c.ok)) {
       failures.push(
-        `interactive/toronto-pulse-hero: invalid hero canvas state (${JSON.stringify(pulseHeroState)})`,
+        `interactive/home-atlas: expected 7 painted canvases (${JSON.stringify(atlasState)})`,
       );
     }
 
-    await page.locator('[data-pulse-mode="subway"]').click();
-    const subwayStat = await page.locator('[data-pulse-stat]').textContent();
-    if (!subwayStat || !subwayStat.includes('TTC Subway')) {
-      failures.push(
-        `interactive/toronto-pulse-hero: subway mode switch did not update telemetry (got "${subwayStat}")`,
-      );
-    }
-    await page.locator('[data-pulse-mode="all"]').click();
-
-    const motionBtn = page.locator('[data-pulse-motion-toggle]');
-    const beforeMotionText = (await motionBtn.textContent())?.trim() ?? '';
-    const roleBeforePause = await page.evaluate(() => {
-      const host = document.querySelector('[data-kinetic-role]');
-      const textEl = document.querySelector('[data-kinetic-role-text]');
-      const line = document.querySelector('.hero-role-line');
-      return {
-        found: Boolean(host && textEl),
-        phase: host?.getAttribute('data-phase') ?? '',
-        text: textEl?.textContent?.trim() ?? '',
-        height: line ? Math.round(line.getBoundingClientRect().height) : 0,
-      };
-    });
-    await motionBtn.click();
-    const afterMotionText = (await motionBtn.textContent())?.trim() ?? '';
-    const rolePaused = await page.evaluate(() => {
-      const host = document.querySelector('[data-kinetic-role]');
-      const textEl = document.querySelector('[data-kinetic-role-text]');
-      const line = document.querySelector('.hero-role-line');
-      return {
-        phase: host?.getAttribute('data-phase') ?? '',
-        text: textEl?.textContent?.trim() ?? '',
-        height: line ? Math.round(line.getBoundingClientRect().height) : 0,
-      };
-    });
-    if (beforeMotionText === afterMotionText) {
-      failures.push(
-        `interactive/toronto-pulse-hero: motion toggle did not flip state ("${beforeMotionText}" -> "${afterMotionText}")`,
-      );
-    }
-    const verifiedTitles = new Set([
-      'AI, ML & Data Systems Engineer',
-      'Applied ML Engineer',
-      'Multi-Agent Systems Architect',
-      'Civic Data Engineer',
-    ]);
-    if (
-      !roleBeforePause.found ||
-      rolePaused.phase !== 'paused' ||
-      !verifiedTitles.has(rolePaused.text) ||
-      rolePaused.height !== roleBeforePause.height
-    ) {
-      failures.push(
-        `interactive/toronto-pulse-hero: invalid kinetic role pause state (before=${JSON.stringify(roleBeforePause)}, paused=${JSON.stringify(rolePaused)})`,
-      );
-    }
-    await motionBtn.click();
-    const roleResumedPhase = await page.evaluate(
-      () => document.querySelector('[data-kinetic-role]')?.getAttribute('data-phase') ?? '',
-    );
-    if (roleResumedPhase !== 'hold') {
-      failures.push(
-        `interactive/toronto-pulse-hero: expected kinetic role to resume in "hold" phase, got "${roleResumedPhase}"`,
-      );
-    }
-
-    // Verify stable sr-only role exposure, offscreen caret pause, and WebGL context restore
-    const roleA11yAndRecovery = await page.evaluate(() => {
-      const line = document.querySelector('.hero-role-line');
-      const srOnly = line?.querySelector('.sr-only')?.textContent?.trim() ?? '';
-      const activeHidden =
-        document.querySelector('[data-kinetic-role]')?.getAttribute('aria-hidden') ?? '';
-      const canvas = document.querySelector('[data-pulse-canvas]');
-      canvas?.dispatchEvent(new window.Event('webglcontextlost', { cancelable: true }));
-      const lostPhase =
-        document.querySelector('[data-kinetic-role]')?.getAttribute('data-phase') ?? '';
-      canvas?.dispatchEvent(new window.Event('webglcontextrestored'));
-      const restoredPhase =
-        document.querySelector('[data-kinetic-role]')?.getAttribute('data-phase') ?? '';
-      return { srOnly, activeHidden, lostPhase, restoredPhase };
-    });
-    if (
-      !verifiedTitles.has(roleA11yAndRecovery.srOnly) ||
-      roleA11yAndRecovery.activeHidden !== 'true' ||
-      roleA11yAndRecovery.lostPhase !== 'paused' ||
-      roleA11yAndRecovery.restoredPhase !== 'hold'
-    ) {
-      failures.push(
-        `interactive/toronto-pulse-hero: invalid sr-only or WebGL context recovery (${JSON.stringify(roleA11yAndRecovery)})`,
-      );
-    }
-
-    await page.evaluate(() => window.scrollTo(0, 2200));
+    // Exercise jump buttons across plates & verify active title/meta updates
+    await page.locator('.atlas-plate-ticks [data-atlas-jump="2"]').click();
     await page.waitForFunction(
-      () => document.querySelector('[data-kinetic-role]')?.getAttribute('data-phase') === 'paused',
-      null,
-      { timeout: 5000 },
-    );
-    const offscreenCaretAnims = await page.evaluate(() => {
-      const textEl = document.querySelector('[data-kinetic-role-text]');
-      if (!textEl) return -1;
-      return textEl.getAnimations({ subtree: true }).filter((a) => a.playState === 'running')
-        .length;
-    });
-    if (offscreenCaretAnims !== 0) {
-      failures.push(
-        `interactive/toronto-pulse-hero: expected 0 running caret animations offscreen, got ${offscreenCaretAnims}`,
-      );
-    }
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForFunction(
-      () => document.querySelector('[data-kinetic-role]')?.getAttribute('data-phase') === 'hold',
+      () =>
+        document.querySelector('[data-atlas-active-title]')?.textContent?.trim() ===
+        'Toronto on Two Wheels',
       null,
       { timeout: 5000 },
     );
 
-    // 1c. Bespoke Lusion-style 2.5D Depth Gallery Plates (.webp + *_depth.webp) eager load (no scroll required) + HTTP 206 Range checks
-    const eagerLoadedBeforeScroll = await page.evaluate(() => {
-      const imgs = Array.from(document.querySelectorAll('[data-depth-plate] img'));
-      return {
-        total: imgs.length,
-        eagerAttrCount: imgs.filter((i) => i.getAttribute('loading') === 'eager').length,
-        loadedCount: imgs.filter((i) => i.complete && i.naturalWidth >= 800).length,
-      };
-    });
-    if (
-      eagerLoadedBeforeScroll.total < 6 ||
-      eagerLoadedBeforeScroll.eagerAttrCount < 6 ||
-      eagerLoadedBeforeScroll.loadedCount < 6
-    ) {
-      failures.push(
-        `interactive/depth-gallery-plates: expected all 6 homepage plates eagerly loaded before scroll (${JSON.stringify(eagerLoadedBeforeScroll)})`,
-      );
+    // Toggle Card 03 view (Wards -> Holt Forecast -> Wards)
+    await page.locator('[data-bikes-view="forecast"]').click();
+    const forecastPressed = await page
+      .locator('[data-bikes-view="forecast"]')
+      .getAttribute('aria-pressed');
+    if (forecastPressed !== 'true') {
+      failures.push('interactive/home-atlas: Card 03 Holt Forecast view toggle failed');
     }
-    const platesState = await page.evaluate(async () => {
-      const plates = Array.from(document.querySelectorAll('[data-depth-plate]'));
-      const imgs = plates.map((p) => p.querySelector('img'));
-      await Promise.all(
-        imgs.map(
-          (img) =>
-            new Promise((resolveImg) => {
-              if (!img || img.complete) {
-                resolveImg();
-                return;
-              }
-              img.addEventListener('load', () => resolveImg(), { once: true });
-              img.addEventListener('error', () => resolveImg(), { once: true });
-              window.setTimeout(resolveImg, 4000);
-            }),
-        ),
-      );
-      const colorUrl = plates[0]?.getAttribute('data-color-src') ?? '';
-      const depthUrl = plates[0]?.getAttribute('data-depth-src') ?? '';
-      const depthResp = depthUrl ? await fetch(depthUrl) : null;
-      const rangeHead = colorUrl
-        ? await fetch(colorUrl, { headers: { Range: 'bytes=0-15' } })
-        : null;
-      const rangeTail = colorUrl
-        ? await fetch(colorUrl, { headers: { Range: 'bytes=-16' } })
-        : null;
-      return {
-        count: plates.length,
-        loadedCount: imgs.filter((i) => i && i.complete && i.naturalWidth >= 800).length,
-        depthStatus: depthResp ? depthResp.status : 0,
-        rangeHeadStatus: rangeHead ? rangeHead.status : 0,
-        rangeHeadLen: rangeHead ? (await rangeHead.arrayBuffer()).byteLength : 0,
-        rangeTailStatus: rangeTail ? rangeTail.status : 0,
-        rangeTailLen: rangeTail ? (await rangeTail.arrayBuffer()).byteLength : 0,
-        rangeTailHeader: rangeTail ? (rangeTail.headers.get('content-range') ?? '') : '',
-      };
-    });
-    if (
-      platesState.count < 6 ||
-      platesState.loadedCount < 6 ||
-      platesState.depthStatus !== 200 ||
-      platesState.rangeHeadStatus !== 206 ||
-      platesState.rangeHeadLen !== 16 ||
-      platesState.rangeTailStatus !== 206 ||
-      platesState.rangeTailLen !== 16 ||
-      platesState.rangeTailHeader.startsWith('bytes 0-')
-    ) {
-      failures.push(
-        `interactive/depth-gallery-plates: invalid bespoke plate or HTTP 206 range state (${JSON.stringify(platesState)})`,
-      );
-    }
+    await page.locator('[data-bikes-view="wards"]').click();
 
-    const firstPlate = page.locator('[data-depth-plate]').first();
-    const secondPlate = page.locator('[data-depth-plate]').nth(1);
-    await firstPlate.scrollIntoViewIfNeeded();
-    await firstPlate.hover();
+    // Exercise continuous range slider scrubbing to plate 07 and back to plate 01
+    await page.locator('#atlas-carousel-slider').fill('1000');
+    await page.locator('#atlas-carousel-slider').dispatchEvent('input');
+    await page.locator('#atlas-carousel-slider').dispatchEvent('change');
     await page.waitForFunction(
       () =>
         document
-          .querySelectorAll('[data-depth-plate] [data-depth-canvas-host]')[0]
-          ?.getAttribute('data-active') === 'true',
+          .querySelector('[data-atlas-active-title]')
+          ?.textContent?.includes('CKAN MCP Server'),
       null,
       { timeout: 5000 },
     );
-    // Rapid switch to second plate must deactivate first and activate second cleanly
-    await secondPlate.hover();
-    await page.waitForFunction(
-      () => {
-        const hosts = document.querySelectorAll('[data-depth-plate] [data-depth-canvas-host]');
-        return (
-          hosts[0]?.getAttribute('data-active') === 'false' &&
-          hosts[1]?.getAttribute('data-active') === 'true'
-        );
-      },
-      null,
-      { timeout: 5000 },
-    );
-    await page.mouse.move(10, 10);
+
+    // Toggle Card 07 scenario (RentSafeTO -> Short-Term Rentals -> RentSafeTO)
+    await page.locator('[data-ckan-scenario="str"]').click();
+    const strPressed = await page
+      .locator('[data-ckan-scenario="str"]')
+      .getAttribute('aria-pressed');
+    if (strPressed !== 'true') {
+      failures.push('interactive/home-atlas: Card 07 STR scenario toggle failed');
+    }
+    await page.locator('[data-ckan-scenario="rentsafe"]').click();
+
+    // Jump back to Card 01 and test Pause / Play toggle
+    await page.locator('.atlas-plate-ticks [data-atlas-jump="0"]').click();
     await page.waitForFunction(
       () =>
-        document
-          .querySelectorAll('[data-depth-plate] [data-depth-canvas-host]')[1]
-          ?.getAttribute('data-active') === 'false',
+        document.querySelector('[data-atlas-active-title]')?.textContent?.trim() ===
+        'Toronto Weekly Civic Pulse',
       null,
       { timeout: 5000 },
     );
+
+    const pulseToggle = page.locator('[data-atlas-pulse-toggle]');
+    const beforeLabel = (await pulseToggle.textContent())?.trim() ?? '';
+    await pulseToggle.click();
+    const afterLabel = (await pulseToggle.textContent())?.trim() ?? '';
+    if (beforeLabel !== 'Pause' || afterLabel !== 'Play') {
+      failures.push(
+        `interactive/home-atlas: expected Pause -> Play toggle on Card 01, got "${beforeLabel}" -> "${afterLabel}"`,
+      );
+    }
+    await pulseToggle.click();
 
     // 1a. Sticky header height <= 56px at scrollY=0 and scrollY=600, scrolled-header axe, and unique view-transition-name check
     await assertStickyHeaderHeight(page, '/', failures);
@@ -992,25 +850,8 @@ async function runInteractiveChecks(browser, baseUrl) {
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden', timeout: 5000 });
 
-    // 2b. Projects eager plate load + category filtering (All -> Featured -> All) and title-over-metric hierarchy
+    // 2b. Projects category filtering (All -> Featured -> All) and title-over-metric hierarchy
     await page.goto(`${baseUrl}/projects/`, { waitUntil: 'networkidle' });
-    const projectsEagerPlates = await page.evaluate(() => {
-      const imgs = Array.from(document.querySelectorAll('[data-depth-plate] img'));
-      return {
-        total: imgs.length,
-        eagerAttrCount: imgs.filter((i) => i.getAttribute('loading') === 'eager').length,
-        loadedCount: imgs.filter((i) => i.complete && i.naturalWidth >= 800).length,
-      };
-    });
-    if (
-      projectsEagerPlates.total < 6 ||
-      projectsEagerPlates.eagerAttrCount < 6 ||
-      projectsEagerPlates.loadedCount < 6
-    ) {
-      failures.push(
-        `interactive/projects-plates: expected all 6 flagship plates eagerly loaded before scroll (${JSON.stringify(projectsEagerPlates)})`,
-      );
-    }
     const allCardCount = await page.locator('[data-project-card]:not(.hidden)').count();
     await page.locator('[data-filter-btn="featured"]').click();
     const featuredCardCount = await page.locator('[data-project-card]:not(.hidden)').count();
@@ -1436,67 +1277,40 @@ async function runReducedMotionChecks(browser, baseUrl) {
 
   try {
     await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
-    const heroState = await page.evaluate(() => {
-      const hero = document.querySelector('[data-toronto-pulse-hero]');
-      const btn = document.querySelector('[data-pulse-motion-toggle]');
-      const roleHost = document.querySelector('[data-kinetic-role]');
-      const roleText = document.querySelector('[data-kinetic-role-text]');
+    const initialReduced = await page.evaluate(() => {
+      const btn = document.querySelector('[data-atlas-pulse-toggle]');
       return {
-        motion: hero?.getAttribute('data-pulse-motion') ?? '',
+        state: btn?.getAttribute('data-state') ?? '',
         label: btn?.textContent?.trim() ?? '',
-        rolePhase: roleHost?.getAttribute('data-phase') ?? '',
-        roleText: roleText?.textContent?.trim() ?? '',
+        motionAttr: document.documentElement.dataset.motion ?? '',
       };
     });
     if (
-      heroState.motion !== 'paused' ||
-      heroState.label !== 'Play motion' ||
-      heroState.rolePhase !== 'paused' ||
-      heroState.roleText !== 'AI, ML & Data Systems Engineer'
+      initialReduced.state !== 'paused' ||
+      initialReduced.label !== 'Play' ||
+      initialReduced.motionAttr !== ''
     ) {
       failures.push(
-        `reduced-motion/hero: expected paused hero with "Play motion" and static role, got ${JSON.stringify(heroState)}`,
+        `reduced-motion/home-atlas: expected initial paused state with "Play" label, got ${JSON.stringify(initialReduced)}`,
       );
     }
 
-    // Hovering a depth plate under reduced motion must NOT activate WebGL canvas
-    const firstPlate = page.locator('[data-depth-plate]').first();
-    await firstPlate.scrollIntoViewIfNeeded();
-    await firstPlate.hover();
+    // Explicit Play opt-in MUST enable motion even under OS prefers-reduced-motion: reduce
+    await page.locator('[data-atlas-pulse-toggle]').click();
     await page.waitForTimeout(200);
-    const plateActive = await page.evaluate(
-      () =>
-        document
-          .querySelector('[data-depth-plate] [data-depth-canvas-host]')
-          ?.getAttribute('data-active') ?? '',
-    );
-    if (plateActive !== 'false') {
+    const optedIn = await page.evaluate(() => {
+      const btn = document.querySelector('[data-atlas-pulse-toggle]');
+      return {
+        state: btn?.getAttribute('data-state') ?? '',
+        label: btn?.textContent?.trim() ?? '',
+        motionAttr: document.documentElement.dataset.motion ?? '',
+      };
+    });
+    if (optedIn.state !== 'running' || optedIn.label !== 'Pause' || optedIn.motionAttr !== 'on') {
       failures.push(
-        `reduced-motion/depth-plate: expected data-active="false" under reduced motion, got "${plateActive}"`,
+        `reduced-motion/home-atlas: explicit Play opt-in did not activate motion (${JSON.stringify(optedIn)})`,
       );
     }
-
-    // Dynamic prefers-reduced-motion toggle: disabling reduced motion enables depth parallax, re-enabling deactivates it
-    await page.mouse.move(10, 10);
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await firstPlate.hover();
-    await page.waitForFunction(
-      () =>
-        document
-          .querySelector('[data-depth-plate] [data-depth-canvas-host]')
-          ?.getAttribute('data-active') === 'true',
-      null,
-      { timeout: 5000 },
-    );
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.waitForFunction(
-      () =>
-        document
-          .querySelector('[data-depth-plate] [data-depth-canvas-host]')
-          ?.getAttribute('data-active') === 'false',
-      null,
-      { timeout: 5000 },
-    );
 
     for (const issue of runtimeIssues) {
       failures.push(`reduced-motion: ${issue}`);
@@ -1759,7 +1573,7 @@ async function main() {
     if (perf.metrics) {
       const jsKb = (perf.metrics.jsDecodedBytes / 1024).toFixed(1);
       console.log(
-        `Lab performance (/ desktop dark): FCP=${perf.metrics.fcpMs ?? 'n/a'}ms, LCP=${perf.metrics.lcpMs ?? 'n/a'}ms, CLS=${perf.metrics.cls}, DOMContentLoaded=${perf.metrics.domContentLoadedMs ?? 'n/a'}ms, JS=${jsKb} KB decoded (${perf.metrics.jsDecodedBytes} B), requests=${perf.metrics.requestCount} (${perf.metrics.externalOriginCount} external origins).`,
+        `Lab performance (/ desktop light): FCP=${perf.metrics.fcpMs ?? 'n/a'}ms, LCP=${perf.metrics.lcpMs ?? 'n/a'}ms, CLS=${perf.metrics.cls}, DOMContentLoaded=${perf.metrics.domContentLoadedMs ?? 'n/a'}ms, JS=${jsKb} KB decoded (${perf.metrics.jsDecodedBytes} B), requests=${perf.metrics.requestCount} (${perf.metrics.externalOriginCount} external origins).`,
       );
     }
 

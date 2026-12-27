@@ -1,29 +1,106 @@
-import { BAB_FACTOR_MOMENTS, BAB_LIVE_SNAPSHOT, BAB_PORTFOLIOS } from '../data/labs/bab-verified';
-import {
-  RIDERSHIP_SERIES,
-  THEFTS_BY_HOUR,
-  WARD_INFRASTRUCTURE_GAP,
-  type WardGapRecord,
-} from '../data/labs/bicycle-verified';
-import { CKAN_SCENARIOS, type CkanScenarioId } from '../data/labs/ckan-snapshots';
-import {
-  FREIGHT_DATES,
-  FREIGHT_DECOMPOSITION_RESIDUAL,
-  FREIGHT_DECOMPOSITION_TREND,
-  FREIGHT_FORECAST,
-  FREIGHT_TEU_EXPORT,
-  FREIGHT_TEU_IMPORT,
-  FREIGHT_TEU_NET,
-  FREIGHT_TEU_TOTAL,
-} from '../data/labs/freight-verified';
-import {
-  KPD_GRID_SIZES,
-  KPD_PEAK_MEAN,
-  KPD_PEAK_TRIAL,
-  KPD_SURFACE_MAX,
-  KPD_SURFACE_MEANS,
-  KPD_SURFACE_MIN,
-} from '../data/labs/kpd-surface';
+interface WardGapRecord {
+  wardNum: string;
+  name: string;
+  thefts: number;
+  racks: number;
+  theftsPerRack: number;
+  gapScore: number;
+}
+
+interface RidershipPoint {
+  year: number;
+  trips: number;
+  kind: 'observed' | 'forecast';
+  lowerCi?: number;
+  upperCi?: number;
+}
+
+interface FreightForecastPoint {
+  date: string;
+  horizon: number;
+  point: number;
+  lo80: number;
+  hi80: number;
+  lo95: number;
+  hi95: number;
+}
+
+interface BabPortfolioSummary {
+  shortLabel: string;
+  label: string;
+  isBab: boolean;
+  excess: { meanExact: number; sharpeMonthly: number };
+  capm: { beta: number; alpha: number; r2Pct: number };
+  ff3: {
+    alpha: number;
+    alphaT: number;
+    betaMkt: number;
+    betaSmb: number;
+    betaHml: number;
+    r2Pct: number;
+  };
+}
+
+type CkanScenarioId = 'rentsafe' | 'str';
+
+interface CkanCompactScenario {
+  id: CkanScenarioId;
+  label: string;
+  totalRecords: number;
+  schemaFieldCount: number;
+  searchQuery: string;
+  searchHitCount: number;
+  datastoreResourceName: string;
+  rawPayloadChars: number;
+  compactPayloadChars: number;
+  rawPackageExtraFieldCount: number;
+  docChunkCount: number;
+  filterVsQ: {
+    filtersTotal: number;
+    wardOnlyTotal?: number;
+    fullTextTotal: number;
+  };
+}
+
+interface AtlasPayload {
+  ttc: TtcPayload;
+  bikes: {
+    wards: WardGapRecord[];
+    theftsByHour: number[];
+    ridership: RidershipPoint[];
+  };
+  freight: {
+    dates: string[];
+    total: number[];
+    imp: number[];
+    exp: number[];
+    net: number[];
+    trend: Array<number | null>;
+    residual: Array<number | null>;
+    forecast: FreightForecastPoint[];
+  };
+  bab: {
+    mktRfMean: number;
+    oos: {
+      canAnn: number;
+      canAlpha: number;
+      globalAnn: number;
+      globalSharpe: number;
+      usaAnn: number;
+      usaAlpha: number;
+    };
+    portfolios: BabPortfolioSummary[];
+  };
+  kpd: {
+    gridSizes: number[];
+    surfaceMeans: number[][];
+    surfaceMin: number;
+    surfaceMax: number;
+    peakMean: { patientIdx: number; donorIdx: number; meanMatches: number };
+    peakTrial: { patientIdx: number; donorIdx: number; singleTrialMatches: number };
+  };
+  ckan: Record<CkanScenarioId, CkanCompactScenario>;
+}
 
 interface TtcTrackPayload {
   counts: number[];
@@ -90,8 +167,18 @@ function clamp(v: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, v));
 }
 
-function withAlpha(hex: string, alpha: number): string {
-  const clean = hex.replace('#', '').trim();
+function circularDist(a: number, b: number, n: number): number {
+  const diff = Math.abs(a - b) % n;
+  return Math.min(diff, n - diff);
+}
+
+function withAlpha(color: string, alpha: number): string {
+  const trimmed = color.trim();
+  const rgbMatch = trimmed.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+  if (rgbMatch) {
+    return `rgba(${rgbMatch[1]}, ${rgbMatch[2]}, ${rgbMatch[3]}, ${alpha.toFixed(3)})`;
+  }
+  const clean = trimmed.replace(/^#/, '');
   if (clean.length === 6) {
     const r = Number.parseInt(clean.slice(0, 2), 16);
     const g = Number.parseInt(clean.slice(2, 4), 16);
@@ -100,7 +187,7 @@ function withAlpha(hex: string, alpha: number): string {
       return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
     }
   }
-  return hex;
+  return trimmed;
 }
 
 function readPalette(): ThemePalette {
@@ -114,30 +201,30 @@ function readPalette(): ThemePalette {
 
   return {
     isDark,
-    bg: pick('--v11-bg', isDark ? '#0d0e10' : '#f4f3ee'),
-    surface: pick('--v11-surface', isDark ? '#15161a' : '#ffffff'),
-    well: pick('--v11-well', isDark ? '#101115' : '#eceae2'),
-    ink: pick('--v11-ink', isDark ? '#f4f3ee' : '#111111'),
-    ink2: pick('--v11-ink-2', isDark ? '#c9c8c0' : '#3b3a36'),
-    muted: pick('--v11-muted', isDark ? '#9a9890' : '#595751'),
-    rule: pick('--v11-rule', isDark ? '#262830' : '#dad7ce'),
-    ruleStrong: pick('--v11-rule-strong', isDark ? '#3e4250' : '#b8b4a8'),
-    accent: pick('--v11-accent', isDark ? '#f07148' : '#c8431b'),
-    accentText: pick('--v11-accent-text', isDark ? '#f58a67' : '#a93412'),
-    accentSoft: pick('--v11-accent-soft', isDark ? '#2b1a15' : '#f7e6df'),
-    teal: pick('--v11-teal', isDark ? '#2dd4bf' : '#0f766e'),
-    tealSoft: pick('--v11-teal-soft', isDark ? '#122926' : '#dfeeec'),
-    slate: pick('--v11-slate', isDark ? '#94a3b8' : '#334155'),
-    slateSoft: pick('--v11-slate-soft', isDark ? '#1e2430' : '#e2e8f0'),
-    ochre: pick('--v11-ochre', isDark ? '#f59e0b' : '#9a5507'),
-    ochreSoft: pick('--v11-ochre-soft', isDark ? '#2b2110' : '#f5ead8'),
+    bg: pick('--bg-canvas', isDark ? 'rgb(13, 14, 16)' : 'rgb(244, 243, 238)'),
+    surface: pick('--bg-card', isDark ? 'rgb(21, 22, 26)' : 'rgb(255, 255, 255)'),
+    well: pick('--bg-surface', isDark ? 'rgb(16, 17, 21)' : 'rgb(236, 234, 226)'),
+    ink: pick('--ink-primary', isDark ? 'rgb(244, 243, 238)' : 'rgb(17, 17, 17)'),
+    ink2: pick('--ink-secondary', isDark ? 'rgb(201, 200, 192)' : 'rgb(59, 58, 54)'),
+    muted: pick('--ink-muted', isDark ? 'rgb(154, 152, 144)' : 'rgb(89, 87, 81)'),
+    rule: pick('--border-hairline', isDark ? 'rgb(38, 40, 48)' : 'rgb(218, 215, 206)'),
+    ruleStrong: pick('--border-strong', isDark ? 'rgb(62, 66, 80)' : 'rgb(184, 180, 168)'),
+    accent: pick('--accent-fill', isDark ? 'rgb(240, 113, 72)' : 'rgb(200, 67, 27)'),
+    accentText: pick('--accent-primary', isDark ? 'rgb(245, 138, 103)' : 'rgb(169, 52, 18)'),
+    accentSoft: pick('--accent-soft', isDark ? 'rgb(43, 26, 21)' : 'rgb(247, 230, 223)'),
+    teal: pick('--viz-series-2', isDark ? 'rgb(45, 212, 191)' : 'rgb(15, 118, 110)'),
+    tealSoft: pick('--viz-teal-soft', isDark ? 'rgb(18, 41, 38)' : 'rgb(223, 238, 236)'),
+    slate: pick('--viz-series-4', isDark ? 'rgb(148, 163, 184)' : 'rgb(51, 65, 85)'),
+    slateSoft: pick('--viz-slate-soft', isDark ? 'rgb(30, 36, 48)' : 'rgb(226, 232, 240)'),
+    ochre: pick('--viz-series-3', isDark ? 'rgb(245, 158, 11)' : 'rgb(154, 85, 7)'),
+    ochreSoft: pick('--viz-ochre-soft', isDark ? 'rgb(43, 33, 16)' : 'rgb(245, 234, 216)'),
     kpdRamp: [
-      pick('--v11-kpd-0', isDark ? '#1a1c22' : '#e7e5dc'),
-      pick('--v11-kpd-1', isDark ? '#1a2f2e' : '#cce0dc'),
-      pick('--v11-kpd-2', isDark ? '#194945' : '#9bc8c1'),
-      pick('--v11-kpd-3', isDark ? '#176a63' : '#63aba2'),
-      pick('--v11-kpd-4', isDark ? '#199488' : '#2c8c83'),
-      pick('--v11-kpd-5', isDark ? '#2dd4bf' : '#0f6860'),
+      pick('--kpd-0', isDark ? 'rgb(26, 28, 34)' : 'rgb(231, 229, 220)'),
+      pick('--kpd-1', isDark ? 'rgb(26, 47, 46)' : 'rgb(204, 224, 220)'),
+      pick('--kpd-2', isDark ? 'rgb(25, 73, 69)' : 'rgb(155, 200, 193)'),
+      pick('--kpd-3', isDark ? 'rgb(23, 106, 99)' : 'rgb(99, 171, 162)'),
+      pick('--kpd-4', isDark ? 'rgb(25, 148, 136)' : 'rgb(44, 140, 131)'),
+      pick('--kpd-5', isDark ? 'rgb(45, 212, 191)' : 'rgb(15, 104, 96)'),
     ],
     weekendShade: isDark ? 'rgba(148, 163, 184, 0.07)' : 'rgba(51, 65, 85, 0.055)',
     tooltipShadow: isDark ? 'rgba(0, 0, 0, 0.55)' : 'rgba(17, 17, 17, 0.14)',
@@ -272,50 +359,15 @@ function formatHourLabel(days: string[], slot: number): string {
 }
 
 // ============================================================================
-// THEME MANAGER (Dual Light/Dark + MutationObserver repainting all 7 canvases)
+// THEME REPAINT OBSERVER (Syncs all 7 canvases instantly with site ThemeToggle)
 // ============================================================================
 
-function initThemeController(): void {
-  const toggleBtn = document.querySelector<HTMLButtonElement>('[data-v11-theme-toggle]');
-  const labelEl = document.querySelector<HTMLElement>('[data-v11-theme-label]');
+function initThemeRepaintObserver(): void {
   const root = document.documentElement;
-
-  const syncButton = (): void => {
-    const isDark = root.dataset.theme === 'dark';
-    if (toggleBtn) toggleBtn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-    if (labelEl) labelEl.textContent = isDark ? 'Light' : 'Dark';
-  };
-
-  if (!root.dataset.theme) {
-    try {
-      const saved = window.localStorage.getItem('v11-theme');
-      if (saved === 'dark' || saved === 'light') {
-        root.dataset.theme = saved;
-      }
-    } catch {
-      // Storage unavailable
-    }
-  }
-
   palette = readPalette();
-  syncButton();
-
-  if (toggleBtn) {
-    toggleBtn.addEventListener('click', () => {
-      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      root.dataset.theme = next;
-      try {
-        window.localStorage.setItem('v11-theme', next);
-      } catch {
-        // Storage unavailable
-      }
-      syncButton();
-    });
-  }
 
   const observer = new MutationObserver(() => {
     palette = readPalette();
-    syncButton();
     for (const entry of canvasRegistry) {
       entry.draw();
     }
@@ -331,14 +383,17 @@ function initThemeController(): void {
 // ============================================================================
 
 function initCarousel(): void {
-  const track = document.querySelector<HTMLElement>('[data-v11-track]');
-  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-v11-card]'));
-  const slider = document.getElementById('v11-carousel-slider') as HTMLInputElement | null;
-  const jumpBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-v11-jump]'));
-  const prevBtn = document.querySelector<HTMLButtonElement>('[data-v11-prev]');
-  const nextBtn = document.querySelector<HTMLButtonElement>('[data-v11-next]');
-  const titleEl = document.querySelector<HTMLElement>('[data-v11-active-title]');
-  const metaEl = document.querySelector<HTMLElement>('[data-v11-active-meta]');
+  const track = document.querySelector<HTMLElement>('[data-atlas-track]');
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-atlas-card]'));
+  const slider = document.getElementById('atlas-carousel-slider') as HTMLInputElement | null;
+  const tickBtns = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('.atlas-plate-ticks [data-atlas-jump]'),
+  );
+  const allJumpBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-atlas-jump]'));
+  const prevBtn = document.querySelector<HTMLButtonElement>('[data-atlas-prev]');
+  const nextBtn = document.querySelector<HTMLButtonElement>('[data-atlas-next]');
+  const titleEl = document.querySelector<HTMLElement>('[data-atlas-active-title]');
+  const metaEl = document.querySelector<HTMLElement>('[data-atlas-active-meta]');
 
   if (!track || cards.length === 0) return;
 
@@ -382,7 +437,7 @@ function initCarousel(): void {
       card.dataset.active = i === clamped ? 'true' : 'false';
     });
 
-    jumpBtns.forEach((btn, i) => {
+    tickBtns.forEach((btn, i) => {
       if (i === clamped) {
         btn.setAttribute('aria-current', 'true');
       } else {
@@ -405,6 +460,11 @@ function initCarousel(): void {
 
   const scrollToCard = (index: number, instant = false): void => {
     const wrapped = ((index % cards.length) + cards.length) % cards.length;
+    if (lerpRaf !== 0) {
+      window.cancelAnimationFrame(lerpRaf);
+      lerpRaf = 0;
+    }
+    isScrubbing = false;
     const left = getCardCenterScroll(wrapped);
     const reduced = prefersReducedMedia.matches && document.documentElement.dataset.motion !== 'on';
     track.dataset.scrubbing = 'false';
@@ -497,8 +557,13 @@ function initCarousel(): void {
     { passive: true },
   );
 
-  jumpBtns.forEach((btn, idx) => {
-    btn.addEventListener('click', () => scrollToCard(idx));
+  allJumpBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number.parseInt(btn.dataset.atlasJump ?? '0', 10);
+      if (!Number.isNaN(idx)) {
+        scrollToCard(idx);
+      }
+    });
   });
 
   if (prevBtn) {
@@ -550,15 +615,16 @@ function initCarousel(): void {
   track.addEventListener('pointerup', endTrackDrag);
   track.addEventListener('pointercancel', endTrackDrag);
 
-  // Keyboard navigation across carousel (wrapping cleanly)
+  // Keyboard navigation across carousel (wrapping cleanly; ignores open dialogs & inputs)
   window.addEventListener('keydown', (ev) => {
+    if (document.querySelector('dialog[open]')) return;
     const target = ev.target as HTMLElement | null;
     if (
       target &&
       (target.tagName === 'INPUT' ||
         target.tagName === 'TEXTAREA' ||
         target.tagName === 'SELECT' ||
-        target.id === 'v11-canvas-pulse' ||
+        target.id === 'atlas-canvas-pulse' ||
         target.isContentEditable)
     ) {
       return;
@@ -585,32 +651,29 @@ function initCarousel(): void {
 }
 
 // ============================================================================
-// CANVAS 1: Concentric Radial Toronto Weekly Civic Pulse (from v03, dual-theme)
+// CANVAS 1: Concentric Radial Toronto Weekly Civic Pulse
 // ============================================================================
 
-function initRadialPulseCanvas(ttc: TtcPayload): void {
-  const rawCanvas = document.getElementById('v11-canvas-pulse');
+function initRadialPulseCanvas(ttc: TtcPayload, wards: WardGapRecord[]): void {
+  const rawCanvas = document.getElementById('atlas-canvas-pulse');
   if (!(rawCanvas instanceof HTMLCanvasElement)) return;
   const ctx = rawCanvas.getContext('2d');
   if (!ctx) return;
 
-  const wards: WardGapRecord[] = [...WARD_INFRASTRUCTURE_GAP].sort(
-    (a, b) => Number(a.wardNum) - Number(b.wardNum),
-  );
   const maxLogThefts = Math.max(...wards.map((w) => Math.log1p(w.thefts)), 1);
 
-  const slotEl = document.getElementById('v11-pulse-slot');
-  const stateEl = document.getElementById('v11-pulse-state');
-  const busEl = document.getElementById('v11-pulse-bus');
-  const tramEl = document.getElementById('v11-pulse-streetcar');
-  const subEl = document.getElementById('v11-pulse-subway');
-  const noopEl = document.getElementById('v11-pulse-noop');
-  const wardBoxEl = document.getElementById('v11-pulse-ward-box');
-  const wardNameEl = document.getElementById('v11-pulse-ward-name');
-  const wardRatioEl = document.getElementById('v11-pulse-ward-ratio');
-  const wardMetaEl = document.getElementById('v11-pulse-ward-meta');
-  const toggleBtn = document.querySelector<HTMLButtonElement>('[data-v11-pulse-toggle]');
-  const toggleLabel = document.querySelector<HTMLElement>('[data-v11-pulse-label]');
+  const slotEl = document.getElementById('atlas-pulse-slot');
+  const stateEl = document.getElementById('atlas-pulse-state');
+  const busEl = document.getElementById('atlas-pulse-bus');
+  const tramEl = document.getElementById('atlas-pulse-streetcar');
+  const subEl = document.getElementById('atlas-pulse-subway');
+  const noopEl = document.getElementById('atlas-pulse-noop');
+  const wardBoxEl = document.getElementById('atlas-pulse-ward-box');
+  const wardNameEl = document.getElementById('atlas-pulse-ward-name');
+  const wardRatioEl = document.getElementById('atlas-pulse-ward-ratio');
+  const wardMetaEl = document.getElementById('atlas-pulse-ward-meta');
+  const toggleBtn = document.querySelector<HTMLButtonElement>('[data-atlas-pulse-toggle]');
+  const toggleLabel = document.querySelector<HTMLElement>('[data-atlas-pulse-label]');
 
   let sweepSlot = 65; // Wed 17:00 peak
   let hoveredSlot: number | null = null;
@@ -622,10 +685,10 @@ function initRadialPulseCanvas(ttc: TtcPayload): void {
   let lastTs = 0;
 
   let width = 560;
-  let height = 450;
+  let height = 440;
   let cx = 280;
-  let cy = 225;
-  let radius = 195;
+  let cy = 220;
+  let radius = 190;
 
   const wardSeverity = (ratio: number): 'high' | 'mid' | 'low' =>
     ratio >= 25 ? 'high' : ratio >= 5 ? 'mid' : 'low';
@@ -638,7 +701,13 @@ function initRadialPulseCanvas(ttc: TtcPayload): void {
   };
 
   const syncUi = (): void => {
-    if (toggleBtn) toggleBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+    if (toggleBtn) {
+      toggleBtn.dataset.state = paused ? 'paused' : 'running';
+      toggleBtn.setAttribute(
+        'aria-label',
+        paused ? 'Play radial weekly sweep' : 'Pause radial weekly sweep',
+      );
+    }
     if (toggleLabel) toggleLabel.textContent = paused ? 'Play' : 'Pause';
   };
 
@@ -829,7 +898,7 @@ function initRadialPulseCanvas(ttc: TtcPayload): void {
       }
     }
 
-    // Outer 25-ward ring
+    // Outer 25-ward ring (suppress adjacent static ticks within 1 slot of active ward to avoid label crowding)
     const stepA = TWO_PI / wards.length;
     const gapA = 0.025;
     for (let w = 0; w < wards.length; w += 1) {
@@ -856,9 +925,10 @@ function initRadialPulseCanvas(ttc: TtcPayload): void {
         ctx.stroke();
       }
 
-      if (isSel || w % 3 === 0) {
+      const showStaticTick = w % 3 === 0 && circularDist(w, activeWardIdx, wards.length) > 1;
+      if (isSel || showStaticTick) {
         const midA = (a0 + a1) * 0.5;
-        const rText = rWardInner + rWardSpan + Math.max(11, radius * 0.055);
+        const rText = rWardInner + rWardSpan + Math.max(12, radius * 0.058);
         ctx.font = `${isSel ? '600' : '400'} ${Math.max(8, Math.min(9.5, radius * 0.04))}px ${FONT_MONO}`;
         ctx.fillStyle = isSel ? palette.ink : palette.muted;
         ctx.textAlign = 'center';
@@ -1058,7 +1128,7 @@ function initRadialPulseCanvas(ttc: TtcPayload): void {
 // ============================================================================
 
 function initTtcCanvas(ttc: TtcPayload): void {
-  const rawCanvas = document.getElementById('v11-canvas-ttc');
+  const rawCanvas = document.getElementById('atlas-canvas-ttc');
   if (!(rawCanvas instanceof HTMLCanvasElement)) return;
   const ctx = rawCanvas.getContext('2d');
   if (!ctx) return;
@@ -1079,7 +1149,11 @@ function initTtcCanvas(ttc: TtcPayload): void {
 
   const syncPlayBtn = (): void => {
     if (!playBtn) return;
-    playBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+    playBtn.dataset.state = paused ? 'paused' : 'running';
+    playBtn.setAttribute(
+      'aria-label',
+      paused ? 'Play TTC weekly playhead' : 'Pause TTC weekly playhead',
+    );
     playBtn.textContent = paused ? 'Play' : 'Pause';
   };
 
@@ -1240,7 +1314,7 @@ function initTtcCanvas(ttc: TtcPayload): void {
         }
       }
 
-      // Peak marker
+      // Peak marker with subtle backdrop pill so crossing the playhead never obscures text
       if (!compact) {
         const px = padL + (lane.peakSlot / 167) * plotW;
         const pv = rawScale
@@ -1254,10 +1328,17 @@ function initTtcCanvas(ttc: TtcPayload): void {
 
         const rightAlign = lane.peakSlot > 110;
         ctx.font = `500 10px ${FONT_MONO}`;
+        const tw = ctx.measureText(lane.peakNote).width;
+        const tx = rightAlign ? px - 10 : px + 10;
+        const ty = Math.max(topY + 14, py - 3);
+        const bx = rightAlign ? tx - tw - 4 : tx - 4;
+        ctx.fillStyle = withAlpha(palette.well, 0.88);
+        ctx.fillRect(bx, ty - 12, tw + 8, 14);
+
         ctx.textAlign = rightAlign ? 'right' : 'left';
         ctx.textBaseline = 'bottom';
         ctx.fillStyle = palette.ink;
-        ctx.fillText(lane.peakNote, rightAlign ? px - 8 : px + 8, Math.max(topY + 14, py - 3));
+        ctx.fillText(lane.peakNote, tx, ty);
       }
     });
 
@@ -1298,20 +1379,19 @@ function initTtcCanvas(ttc: TtcPayload): void {
     const noopCnt = ttc.tracks.noOperator.counts[activeSlot] ?? 0;
     const slotLabel = formatHourLabel(ttc.days, activeSlot);
 
-    // Top live readout banner
-    ctx.font = `600 ${compact ? 9.5 : 11}px ${FONT_MONO}`;
+    // Top live readout banner (compact-safe with zero right-edge clipping)
+    ctx.font = `600 ${compact ? 9.2 : 11}px ${FONT_MONO}`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.fillStyle = palette.ink;
-    ctx.fillText(
-      `${slotLabel}  ·  Bus ${bCnt}  ·  Streetcar ${scCnt}  ·  Subway ${subCnt}`,
-      padL,
-      8,
-    );
+    const readoutText = compact
+      ? `${slotLabel.replace(' · ', ' ')} · Bus ${bCnt} · Tram ${scCnt} · Sub ${subCnt}`
+      : `${slotLabel}  ·  Bus ${bCnt}  ·  Streetcar ${scCnt}  ·  Subway ${subCnt}`;
+    ctx.fillText(readoutText, padL, 8, w - padL - padR);
 
     if (pointer.active) {
       if (statusEl) {
-        statusEl.textContent = `${slotLabel} — Bus: ${bCnt} (${noopCnt} no-operator) · Streetcar: ${scCnt} · Subway: ${subCnt}`;
+        statusEl.textContent = `${slotLabel} · Bus: ${bCnt} (${noopCnt} no-operator) · Streetcar: ${scCnt} · Subway: ${subCnt}`;
       }
       drawTooltip(
         ctx,
@@ -1412,12 +1492,13 @@ function initTtcCanvas(ttc: TtcPayload): void {
 // CANVAS 3: Toronto on Two Wheels (25-Ward Theft vs Racks + 2015–2028 Forecast)
 // ============================================================================
 
-function initBikesCanvas(): void {
-  const rawCanvas = document.getElementById('v11-canvas-bikes');
+function initBikesCanvas(bikes: AtlasPayload['bikes']): void {
+  const rawCanvas = document.getElementById('atlas-canvas-bikes');
   if (!(rawCanvas instanceof HTMLCanvasElement)) return;
   const ctx = rawCanvas.getContext('2d');
   if (!ctx) return;
 
+  const { wards, theftsByHour, ridership } = bikes;
   const viewBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-bikes-view]'));
   const statusEl = document.querySelector<HTMLElement>('[data-bikes-status]');
 
@@ -1426,7 +1507,7 @@ function initBikesCanvas(): void {
 
   const drawWardsView = (w: number, h: number): void => {
     const compact = w < 560;
-    const padL = compact ? 48 : 66;
+    const padL = compact ? 44 : 66;
     const padT = 36;
     const padB = 42;
     const rightPanelW = compact ? 0 : Math.min(248, w * 0.28);
@@ -1446,7 +1527,14 @@ function initBikesCanvas(): void {
     ctx.fillStyle = palette.ink;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText('25 Toronto Wards · Log(Racks + 1) vs Log(Thefts)', padL, 10);
+    ctx.fillText(
+      compact
+        ? '25 Wards · Racks vs Thefts (log)'
+        : '25 Toronto Wards · Log(Racks + 1) vs Log(Thefts)',
+      compact ? 12 : padL,
+      10,
+      w - 24,
+    );
 
     // Grid X (racks)
     const xTicks = [0, 10, 100, 1000, 4000];
@@ -1499,7 +1587,7 @@ function initBikesCanvas(): void {
     // Plot wards & find hovered ward
     let hovered: { ward: WardGapRecord; x: number; y: number } | null = null;
     let bestDist = 28;
-    const plotted = WARD_INFRASTRUCTURE_GAP.map((ward) => {
+    const plotted = wards.map((ward) => {
       const px = mapX(ward.racks);
       const py = mapY(ward.thefts);
       const col =
@@ -1522,7 +1610,7 @@ function initBikesCanvas(): void {
       }
     }
 
-    // Draw ward bubbles
+    // Draw all ward bubbles first so callout labels always sit cleanly above dots
     for (const item of plotted) {
       const isHov = hovered?.ward.wardNum === item.ward.wardNum;
       ctx.beginPath();
@@ -1532,32 +1620,59 @@ function initBikesCanvas(): void {
       ctx.strokeStyle = isHov ? palette.ink : palette.surface;
       ctx.lineWidth = isHov ? 2 : 1.3;
       ctx.stroke();
+    }
 
-      // Key outlier labels
-      if (
-        !compact &&
-        (item.ward.wardNum === '24' ||
-          item.ward.wardNum === '13' ||
-          item.ward.wardNum === '10' ||
-          item.ward.wardNum === '02')
-      ) {
-        ctx.font = `500 9.5px ${FONT_MONO}`;
-        ctx.fillStyle = palette.ink2;
-        const alignRight = item.px > padL + plotW * 0.72;
-        ctx.textAlign = alignRight ? 'right' : 'left';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(
-          `W${item.ward.wardNum} ${item.ward.name.split('-')[0]}`,
-          alignRight ? item.px - item.rad - 5 : item.px + item.rad + 5,
-          item.py,
-        );
+    // Non-overlapping outlier callouts with crisp leader lines (desktop & tablet)
+    if (!compact) {
+      const calloutConfig: Record<
+        string,
+        { label: string; dx: number; dy: number; align: CanvasTextAlign }
+      > = {
+        '24': { label: 'W24 Scarborough (0 racks)', dx: 6, dy: -36, align: 'left' },
+        '02': { label: 'W02 Etobicoke Ctr', dx: 12, dy: -46, align: 'left' },
+        '13': { label: 'W13 Toronto Centre', dx: -30, dy: -16, align: 'right' },
+        '10': { label: 'W10 Spadina', dx: -26, dy: 24, align: 'right' },
+      };
+
+      ctx.font = `500 9.5px ${FONT_MONO}`;
+      ctx.textBaseline = 'middle';
+
+      for (const item of plotted) {
+        const cfg = calloutConfig[item.ward.wardNum];
+        if (!cfg) continue;
+
+        const lx = clamp(item.px + cfg.dx, padL + 4, padL + plotW - 4);
+        const ly = clamp(item.py + cfg.dy, padT + 10, padT + plotH - 12);
+
+        // Short hairline leader line from bubble perimeter to label anchor
+        const angle = Math.atan2(ly - item.py, lx - item.px);
+        const sx = item.px + Math.cos(angle) * (item.rad + 2);
+        const sy = item.py + Math.sin(angle) * (item.rad + 2);
+        const ex = cfg.align === 'right' ? lx + 3 : lx - 3;
+
+        ctx.strokeStyle = palette.ruleStrong;
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(ex, ly);
+        ctx.stroke();
+
+        // Subtle pill backdrop so labels never collide with gridlines
+        const tw = ctx.measureText(cfg.label).width;
+        const bx = cfg.align === 'right' ? lx - tw - 3 : lx - 3;
+        ctx.fillStyle = withAlpha(palette.well, 0.9);
+        ctx.fillRect(bx, ly - 7, tw + 6, 14);
+
+        ctx.textAlign = cfg.align;
+        ctx.fillStyle = palette.ink;
+        ctx.fillText(cfg.label, lx, ly);
       }
     }
 
     // Right sub-panel: 24-Hour Theft Clock Bars (desktop)
     if (!compact && rightPanelW > 140) {
       const rx = padL + plotW + gap;
-      const maxH = Math.max(...THEFTS_BY_HOUR);
+      const maxH = Math.max(...theftsByHour);
 
       ctx.strokeStyle = palette.rule;
       ctx.lineWidth = 1;
@@ -1579,7 +1694,7 @@ function initBikesCanvas(): void {
 
       let hovHour: number | null = null;
       for (let hr = 0; hr < 24; hr += 1) {
-        const cnt = THEFTS_BY_HOUR[hr] ?? 0;
+        const cnt = theftsByHour[hr] ?? 0;
         const bx = rx + hr * (barW + barGap);
         const bh = (cnt / maxH) * barMaxH;
         const by = barBaseY - bh;
@@ -1625,7 +1740,7 @@ function initBikesCanvas(): void {
       ctx.fillText('● Core served (<5/rack)', rx, ly + 34);
 
       if (hovHour !== null) {
-        const c = THEFTS_BY_HOUR[hovHour] ?? 0;
+        const c = theftsByHour[hovHour] ?? 0;
         drawTooltip(
           ctx,
           {
@@ -1673,7 +1788,7 @@ function initBikesCanvas(): void {
 
   const drawForecastView = (w: number, h: number): void => {
     const compact = w < 520;
-    const padL = compact ? 48 : 68;
+    const padL = compact ? 44 : 68;
     const padR = compact ? 20 : 34;
     const padT = 36;
     const padB = 42;
@@ -1681,7 +1796,7 @@ function initBikesCanvas(): void {
     const plotH = Math.max(100, h - padT - padB);
     const maxTrips = 11_500_000;
 
-    const mapX = (idx: number): number => padL + (idx / (RIDERSHIP_SERIES.length - 1)) * plotW;
+    const mapX = (idx: number): number => padL + (idx / (ridership.length - 1)) * plotW;
     const mapY = (trips: number): number => padT + plotH - (trips / maxTrips) * plotH;
 
     ctx.font = `600 ${compact ? 10 : 11.5}px ${FONT_MONO}`;
@@ -1689,9 +1804,12 @@ function initBikesCanvas(): void {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.fillText(
-      'Bike Share Toronto Annual Ridership · 2015–2025 Observed + 2026–2028 Holt Forecast',
-      padL,
+      compact
+        ? 'Bike Share · 2015–2028 Holt Forecast'
+        : 'Bike Share Toronto Annual Ridership · 2015–2025 Observed + 2026–2028 Holt Forecast',
+      compact ? 12 : padL,
       10,
+      w - 24,
     );
 
     // Y grid
@@ -1712,13 +1830,13 @@ function initBikesCanvas(): void {
     }
 
     // Forecast zone shade (2025..2028)
-    const splitIdx = RIDERSHIP_SERIES.findIndex((p) => p.year === 2025);
+    const splitIdx = ridership.findIndex((p) => p.year === 2025);
     const splitX = mapX(splitIdx);
     ctx.fillStyle = withAlpha(palette.accent, palette.isDark ? 0.1 : 0.06);
     ctx.fillRect(splitX, padT, padL + plotW - splitX, plotH);
 
     // 95% CI polygon
-    const fcPts = RIDERSHIP_SERIES.slice(splitIdx);
+    const fcPts = ridership.slice(splitIdx);
     ctx.beginPath();
     fcPts.forEach((pt, i) => {
       const x = mapX(splitIdx + i);
@@ -1739,7 +1857,7 @@ function initBikesCanvas(): void {
     ctx.beginPath();
     ctx.moveTo(mapX(0), padT + plotH);
     for (let i = 0; i <= splitIdx; i += 1) {
-      const pt = RIDERSHIP_SERIES[i];
+      const pt = ridership[i];
       if (pt) ctx.lineTo(mapX(i), mapY(pt.trips));
     }
     ctx.lineTo(mapX(splitIdx), padT + plotH);
@@ -1749,7 +1867,7 @@ function initBikesCanvas(): void {
 
     ctx.beginPath();
     for (let i = 0; i <= splitIdx; i += 1) {
-      const pt = RIDERSHIP_SERIES[i];
+      const pt = ridership[i];
       if (!pt) continue;
       const x = mapX(i);
       const y = mapY(pt.trips);
@@ -1778,17 +1896,17 @@ function initBikesCanvas(): void {
     let hovIdx: number | null = null;
     if (pointer.active && pointer.x >= padL - 10 && pointer.x <= padL + plotW + 10) {
       const frac = clamp((pointer.x - padL) / plotW, 0, 1);
-      hovIdx = Math.round(frac * (RIDERSHIP_SERIES.length - 1));
+      hovIdx = Math.round(frac * (ridership.length - 1));
     }
 
     // X ticks + nodes
-    RIDERSHIP_SERIES.forEach((pt, i) => {
+    ridership.forEach((pt, i) => {
       const x = mapX(i);
       const y = mapY(pt.trips);
       const isFc = pt.kind === 'forecast';
       const isHov = hovIdx === i;
 
-      if (!compact || i % 2 === 0 || i === RIDERSHIP_SERIES.length - 1) {
+      if (!compact || i % 2 === 0 || i === ridership.length - 1) {
         ctx.font = `500 9.5px ${FONT_MONO}`;
         ctx.fillStyle = isFc ? palette.accentText : palette.muted;
         ctx.textAlign = 'center';
@@ -1806,21 +1924,17 @@ function initBikesCanvas(): void {
     });
 
     // End annotation
-    const lastPt = RIDERSHIP_SERIES[RIDERSHIP_SERIES.length - 1];
+    const lastPt = ridership[ridership.length - 1];
     if (lastPt) {
       ctx.font = `600 10.5px ${FONT_MONO}`;
       ctx.fillStyle = palette.accentText;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'bottom';
-      ctx.fillText(
-        '2028f: 10.14M trips',
-        mapX(RIDERSHIP_SERIES.length - 1) - 6,
-        mapY(lastPt.trips) - 10,
-      );
+      ctx.fillText('2028f: 10.14M trips', mapX(ridership.length - 1) - 6, mapY(lastPt.trips) - 10);
     }
 
     if (hovIdx !== null) {
-      const pt = RIDERSHIP_SERIES[hovIdx];
+      const pt = ridership[hovIdx];
       if (pt) {
         const hx = mapX(hovIdx);
         const hy = mapY(pt.trips);
@@ -1904,12 +2018,22 @@ function initBikesCanvas(): void {
 // CANVAS 4: Canadian Marine Freight Flow (93 obs + 12-mo trend + 6-mo fan)
 // ============================================================================
 
-function initFreightCanvas(): void {
-  const rawCanvas = document.getElementById('v11-canvas-freight');
+function initFreightCanvas(freight: AtlasPayload['freight']): void {
+  const rawCanvas = document.getElementById('atlas-canvas-freight');
   if (!(rawCanvas instanceof HTMLCanvasElement)) return;
   const ctx = rawCanvas.getContext('2d');
   if (!ctx) return;
 
+  const {
+    dates,
+    total,
+    imp: impArr,
+    exp: expArr,
+    net: netArr,
+    trend: trendArr,
+    residual: resArr,
+    forecast,
+  } = freight;
   const shockBtns = Array.from(
     document.querySelectorAll<HTMLButtonElement>('[data-freight-shock]'),
   );
@@ -1918,15 +2042,15 @@ function initFreightCanvas(): void {
   let shockMode: 'all' | 'peak-2020' | 'strike-2023' = 'all';
   let pointer = { x: 0, y: 0, active: false };
 
-  const totalSlots = FREIGHT_TEU_TOTAL.length + FREIGHT_FORECAST.length; // 99
+  const totalSlots = total.length + forecast.length; // 99
 
   const draw = (): void => {
     const { width: w, height: h } = sizeCanvasToBox(rawCanvas, ctx);
     if (w === 0) return;
 
     const compact = w < 520;
-    const padL = compact ? 48 : 66;
-    const padR = compact ? 18 : 30;
+    const padL = compact ? 44 : 66;
+    const padR = compact ? 20 : 38;
     const padT = 36;
     const padB = 40;
     const plotW = Math.max(100, w - padL - padR);
@@ -1942,7 +2066,7 @@ function initFreightCanvas(): void {
     ctx.fillStyle = palette.well;
     ctx.fillRect(0, 0, w, h);
 
-    // Header legend
+    // Header + compact right legend
     ctx.font = `600 ${compact ? 9.5 : 11}px ${FONT_MONO}`;
     ctx.fillStyle = palette.ink;
     ctx.textAlign = 'left';
@@ -1950,10 +2074,21 @@ function initFreightCanvas(): void {
     ctx.fillText(
       compact
         ? '4-Port TEUs (k) · Trend + 6-Mo Fan'
-        : '4-Port Monthly TEUs (k) · Observed + 12-Mo Trend + 6-Mo 80%/95% Forecast Fan',
-      padL,
+        : '4-Port Monthly TEUs (k) · Observed + 12-Mo Trend + 6-Mo Forecast Fan',
+      compact ? 12 : padL,
       10,
+      w - 24,
     );
+
+    if (!compact) {
+      ctx.font = `500 9.5px ${FONT_MONO}`;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = palette.accentText;
+      ctx.fillText('--- 6-Mo 80/95% Fan', padL + plotW, 11);
+      ctx.fillStyle = palette.teal;
+      ctx.fillText('━━ 12-Mo Trend', padL + plotW - 146, 11);
+    }
 
     // Horizontal grid
     for (const v of [350, 450, 550, 650]) {
@@ -1987,7 +2122,7 @@ function initFreightCanvas(): void {
 
     // Year ticks
     for (let yr = 2017; yr <= 2025; yr += 1) {
-      const idx = yr === 2025 ? 96 : FREIGHT_DATES.indexOf(`${yr}-01`);
+      const idx = yr === 2025 ? 96 : dates.indexOf(`${yr}-01`);
       if (idx < 0) continue;
       const gx = mapX(idx);
       ctx.strokeStyle = palette.rule;
@@ -2006,15 +2141,15 @@ function initFreightCanvas(): void {
       }
     }
 
-    const lastObsIdx = FREIGHT_TEU_TOTAL.length - 1;
-    const lastObsVal = FREIGHT_TEU_TOTAL[lastObsIdx] ?? 529.2;
+    const lastObsIdx = total.length - 1;
+    const lastObsVal = total[lastObsIdx] ?? 529.2;
 
     // 95% Forecast Fan
     ctx.beginPath();
     ctx.moveTo(mapX(lastObsIdx), mapY(lastObsVal));
-    FREIGHT_FORECAST.forEach((f, i) => ctx.lineTo(mapX(lastObsIdx + 1 + i), mapY(f.hi95)));
-    for (let i = FREIGHT_FORECAST.length - 1; i >= 0; i -= 1) {
-      const f = FREIGHT_FORECAST[i];
+    forecast.forEach((f, i) => ctx.lineTo(mapX(lastObsIdx + 1 + i), mapY(f.hi95)));
+    for (let i = forecast.length - 1; i >= 0; i -= 1) {
+      const f = forecast[i];
       if (f) ctx.lineTo(mapX(lastObsIdx + 1 + i), mapY(f.lo95));
     }
     ctx.closePath();
@@ -2024,9 +2159,9 @@ function initFreightCanvas(): void {
     // 80% Forecast Fan
     ctx.beginPath();
     ctx.moveTo(mapX(lastObsIdx), mapY(lastObsVal));
-    FREIGHT_FORECAST.forEach((f, i) => ctx.lineTo(mapX(lastObsIdx + 1 + i), mapY(f.hi80)));
-    for (let i = FREIGHT_FORECAST.length - 1; i >= 0; i -= 1) {
-      const f = FREIGHT_FORECAST[i];
+    forecast.forEach((f, i) => ctx.lineTo(mapX(lastObsIdx + 1 + i), mapY(f.hi80)));
+    for (let i = forecast.length - 1; i >= 0; i -= 1) {
+      const f = forecast[i];
       if (f) ctx.lineTo(mapX(lastObsIdx + 1 + i), mapY(f.lo80));
     }
     ctx.closePath();
@@ -2035,7 +2170,7 @@ function initFreightCanvas(): void {
 
     // Observed TEU line
     ctx.beginPath();
-    FREIGHT_TEU_TOTAL.forEach((val, i) => {
+    total.forEach((val, i) => {
       const x = mapX(i);
       const y = mapY(val);
       if (i === 0) ctx.moveTo(x, y);
@@ -2048,7 +2183,7 @@ function initFreightCanvas(): void {
     // 12-Month centered trend line
     ctx.beginPath();
     let startedTrend = false;
-    FREIGHT_DECOMPOSITION_TREND.forEach((val, i) => {
+    trendArr.forEach((val, i) => {
       if (val === null) return;
       const x = mapX(i);
       const y = mapY(val);
@@ -2066,7 +2201,7 @@ function initFreightCanvas(): void {
     // 6-Month point forecast line
     ctx.beginPath();
     ctx.moveTo(mapX(lastObsIdx), mapY(lastObsVal));
-    FREIGHT_FORECAST.forEach((f, i) => ctx.lineTo(mapX(lastObsIdx + 1 + i), mapY(f.point)));
+    forecast.forEach((f, i) => ctx.lineTo(mapX(lastObsIdx + 1 + i), mapY(f.point)));
     ctx.strokeStyle = palette.accent;
     ctx.lineWidth = 2.4;
     ctx.setLineDash([5, 4]);
@@ -2111,14 +2246,14 @@ function initFreightCanvas(): void {
       ctx.stroke();
       ctx.setLineDash([]);
 
-      if (idx < FREIGHT_TEU_TOTAL.length) {
-        const date = FREIGHT_DATES[idx] ?? '';
-        const tot = FREIGHT_TEU_TOTAL[idx] ?? 0;
-        const imp = FREIGHT_TEU_IMPORT[idx] ?? 0;
-        const exp = FREIGHT_TEU_EXPORT[idx] ?? 0;
-        const net = FREIGHT_TEU_NET[idx] ?? 0;
-        const trend = FREIGHT_DECOMPOSITION_TREND[idx];
-        const res = FREIGHT_DECOMPOSITION_RESIDUAL[idx];
+      if (idx < total.length) {
+        const date = dates[idx] ?? '';
+        const tot = total[idx] ?? 0;
+        const imp = impArr[idx] ?? 0;
+        const exp = expArr[idx] ?? 0;
+        const net = netArr[idx] ?? 0;
+        const trend = trendArr[idx];
+        const res = resArr[idx];
 
         const hy = mapY(tot);
         ctx.beginPath();
@@ -2142,7 +2277,7 @@ function initFreightCanvas(): void {
               `Total:   ${tot.toFixed(1)}k TEUs`,
               `Imp/Exp: ${imp.toFixed(1)}k / ${exp.toFixed(1)}k (net ${net >= 0 ? '+' : ''}${net.toFixed(1)}k)`,
               `Trend:   ${trend !== null && trend !== undefined ? `${trend.toFixed(1)}k` : 'edge window'}`,
-              `Shock:   ${res !== null && res !== undefined ? `${res >= 0 ? '+' : ''}${res.toFixed(1)}k residual` : '—'}`,
+              `Shock:   ${res !== null && res !== undefined ? `${res >= 0 ? '+' : ''}${res.toFixed(1)}k residual` : 'n/a'}`,
             ],
             accentColor: palette.teal,
           },
@@ -2150,7 +2285,7 @@ function initFreightCanvas(): void {
           h,
         );
       } else {
-        const f = FREIGHT_FORECAST[idx - FREIGHT_TEU_TOTAL.length];
+        const f = forecast[idx - total.length];
         if (f) {
           const hy = mapY(f.point);
           ctx.beginPath();
@@ -2222,19 +2357,20 @@ function initFreightCanvas(): void {
 // CANVAS 5: Betting Against Beta (Empirical vs CAPM SML + FF3 Quintile Alphas)
 // ============================================================================
 
-function initBabCanvas(): void {
-  const rawCanvas = document.getElementById('v11-canvas-bab');
+function initBabCanvas(bab: AtlasPayload['bab']): void {
+  const rawCanvas = document.getElementById('atlas-canvas-bab');
   if (!(rawCanvas instanceof HTMLCanvasElement)) return;
   const ctx = rawCanvas.getContext('2d');
   if (!ctx) return;
 
+  const { mktRfMean, oos, portfolios } = bab;
   const viewBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-bab-view]'));
   const statusEl = document.querySelector<HTMLElement>('[data-bab-status]');
 
   let view: 'sml' | 'alphas' = 'sml';
   let pointer = { x: 0, y: 0, active: false };
 
-  const quintiles = BAB_PORTFOLIOS.filter((p) => !p.isBab);
+  const quintiles = portfolios.filter((p) => !p.isBab);
   const meanB = quintiles.reduce((a, p) => a + p.capm.beta, 0) / quintiles.length;
   const meanR = quintiles.reduce((a, p) => a + p.excess.meanExact, 0) / quintiles.length;
   const empSlope =
@@ -2259,23 +2395,23 @@ function initBabCanvas(): void {
     const rows = [
       {
         label: 'AQR Canada',
-        val: `+${BAB_LIVE_SNAPSHOT.aqrCan.post2023.annReturnPct.toFixed(2)}%/yr`,
-        sub: `CAPM α +${BAB_LIVE_SNAPSHOT.aqrCan.post2023.capmAlphaAnnPct.toFixed(2)}%`,
+        val: `+${oos.canAnn.toFixed(2)}%/yr`,
+        sub: `CAPM α +${oos.canAlpha.toFixed(2)}%`,
         pct: 1,
         col: palette.teal,
       },
       {
         label: 'AQR Global',
-        val: `+${BAB_LIVE_SNAPSHOT.aqrGlobal.post2023AnnReturnPct.toFixed(2)}%/yr`,
-        sub: `Sharpe ${BAB_LIVE_SNAPSHOT.aqrGlobal.post2023SharpeAnnual.toFixed(2)}`,
-        pct: BAB_LIVE_SNAPSHOT.aqrGlobal.post2023AnnReturnPct / 20,
+        val: `+${oos.globalAnn.toFixed(2)}%/yr`,
+        sub: `Sharpe ${oos.globalSharpe.toFixed(2)}`,
+        pct: oos.globalAnn / 20,
         col: palette.slate,
       },
       {
         label: 'AQR USA',
-        val: `+${BAB_LIVE_SNAPSHOT.aqrUsa.post2023.annReturnPct.toFixed(2)}%/yr`,
-        sub: `CAPM α +${BAB_LIVE_SNAPSHOT.aqrUsa.post2023.capmAlphaAnnPct.toFixed(2)}%`,
-        pct: BAB_LIVE_SNAPSHOT.aqrUsa.post2023.annReturnPct / 20,
+        val: `+${oos.usaAnn.toFixed(2)}%/yr`,
+        sub: `CAPM α +${oos.usaAlpha.toFixed(2)}%`,
+        pct: oos.usaAnn / 20,
         col: palette.accent,
       },
     ];
@@ -2308,7 +2444,7 @@ function initBabCanvas(): void {
 
   const drawSmlView = (w: number, h: number): void => {
     const compact = w < 620;
-    const padL = compact ? 50 : 66;
+    const padL = compact ? 46 : 66;
     const padT = 36;
     const padB = 42;
     const oosW = compact ? 0 : Math.min(238, w * 0.27);
@@ -2328,7 +2464,14 @@ function initBabCanvas(): void {
     ctx.fillStyle = palette.ink;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText('Security Market Line · Flattened Empirical Slope vs CAPM Prediction', padL, 10);
+    ctx.fillText(
+      compact
+        ? 'Empirical vs CAPM Security Market Line'
+        : 'Security Market Line · Flattened Empirical Slope vs CAPM Prediction',
+      compact ? 12 : padL,
+      10,
+      w - 24,
+    );
 
     // Grid
     for (const r of [0, 0.004, 0.008, 0.012, 0.016]) {
@@ -2362,7 +2505,7 @@ function initBabCanvas(): void {
     }
 
     // Theoretical CAPM SML
-    const mktMean = BAB_FACTOR_MOMENTS.mktRf.mean;
+    const mktMean = mktRfMean;
     ctx.beginPath();
     ctx.moveTo(mapX(0), mapY(0));
     ctx.lineTo(mapX(2.2), mapY(2.2 * mktMean));
@@ -2380,21 +2523,40 @@ function initBabCanvas(): void {
     ctx.lineWidth = 2.4;
     ctx.stroke();
 
-    // Line labels
-    ctx.font = `500 9.5px ${FONT_MONO}`;
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'bottom';
-    ctx.fillStyle = palette.muted;
-    ctx.fillText('CAPM SML', mapX(2.16), mapY(2.16 * mktMean) - 6);
+    // Non-overlapping line legend tucked cleanly in top-left of plot (zero collision with P5!)
+    ctx.font = `600 9.5px ${FONT_MONO}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const legX = padL + 10;
+    const legY1 = padT + 14;
+    const legY2 = padT + 30;
+
+    ctx.strokeStyle = palette.teal;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(legX, legY1);
+    ctx.lineTo(legX + 18, legY1);
+    ctx.stroke();
     ctx.fillStyle = palette.teal;
-    ctx.fillText('Empirical SML (flat)', mapX(2.16), mapY(empIntercept + 2.16 * empSlope) + 14);
+    ctx.fillText('Empirical SML (flat)', legX + 24, legY1);
+
+    ctx.strokeStyle = palette.muted;
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(legX, legY2);
+    ctx.lineTo(legX + 18, legY2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = palette.muted;
+    ctx.fillText('CAPM SML prediction', legX + 24, legY2);
 
     // Portfolios: compute hover hit first, then render
     let hoveredIdx: number | null = null;
     let hoveredPos: { x: number; y: number } | null = null;
     let bestD = 34;
 
-    BAB_PORTFOLIOS.forEach((p, idx) => {
+    portfolios.forEach((p, idx) => {
       const px = mapX(p.capm.beta);
       const py = mapY(p.excess.meanExact);
       if (pointer.active) {
@@ -2407,7 +2569,7 @@ function initBabCanvas(): void {
       }
     });
 
-    BAB_PORTFOLIOS.forEach((p, idx) => {
+    portfolios.forEach((p, idx) => {
       const px = mapX(p.capm.beta);
       const py = mapY(p.excess.meanExact);
       const isHov = hoveredIdx === idx;
@@ -2432,11 +2594,20 @@ function initBabCanvas(): void {
       ctx.lineWidth = isHov ? 2.6 : 2.1;
       ctx.stroke();
 
+      // Place P4 label cleanly above-left with a subtle backdrop so it clears both SML lines
+      const isP4 = p.shortLabel === 'P4';
       ctx.font = `600 10px ${FONT_MONO}`;
       ctx.fillStyle = p.isBab ? palette.accentText : palette.ink;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
-      ctx.fillText(p.shortLabel, px, py - rad - 4);
+      const ly = isP4 ? py - rad - 10 : py - rad - 5;
+      if (isP4) {
+        const tw = ctx.measureText(p.shortLabel).width;
+        ctx.fillStyle = withAlpha(palette.well, 0.9);
+        ctx.fillRect(px - tw * 0.5 - 3, ly - 11, tw + 6, 12);
+        ctx.fillStyle = palette.ink;
+      }
+      ctx.fillText(p.shortLabel, px, ly);
     });
 
     if (!compact && oosW > 140) {
@@ -2444,7 +2615,7 @@ function initBabCanvas(): void {
     }
 
     if (hoveredIdx !== null && hoveredPos !== null) {
-      const p = BAB_PORTFOLIOS[hoveredIdx];
+      const p = portfolios[hoveredIdx];
       const pos = hoveredPos as { x: number; y: number };
       if (p) {
         if (statusEl) {
@@ -2473,7 +2644,7 @@ function initBabCanvas(): void {
 
   const drawAlphasView = (w: number, h: number): void => {
     const compact = w < 620;
-    const padL = compact ? 52 : 76;
+    const padL = compact ? 48 : 76;
     const padT = 38;
     const padB = 42;
     const oosW = compact ? 0 : Math.min(238, w * 0.27);
@@ -2492,9 +2663,12 @@ function initBabCanvas(): void {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.fillText(
-      'Fama-French 3-Factor Monthly Alphas (%/mo) · Monotonic Decay P1 → P5 + BAB',
-      padL,
+      compact
+        ? 'FF3 Monthly Alphas (%/mo) · P1–P5 + BAB'
+        : 'Fama-French 3-Factor Monthly Alphas (%/mo) · Monotonic Decay P1 → P5 + BAB',
+      compact ? 12 : padL,
       10,
+      w - 24,
     );
 
     for (const v of [-0.2, 0, 0.2, 0.4, 0.6]) {
@@ -2513,11 +2687,11 @@ function initBabCanvas(): void {
       ctx.fillText(`${v >= 0 ? '+' : ''}${v.toFixed(1)}%`, padL - 9, gy);
     }
 
-    const stepW = plotW / BAB_PORTFOLIOS.length;
+    const stepW = plotW / portfolios.length;
     const barW = Math.min(58, stepW * 0.56);
     let hovIdx: number | null = null;
 
-    BAB_PORTFOLIOS.forEach((p, idx) => {
+    portfolios.forEach((p, idx) => {
       const pct = p.ff3.alpha * 100;
       const cx = padL + (idx + 0.5) * stepW;
       const bx = cx - barW / 2;
@@ -2565,7 +2739,7 @@ function initBabCanvas(): void {
     }
 
     if (hovIdx !== null) {
-      const p = BAB_PORTFOLIOS[hovIdx];
+      const p = portfolios[hovIdx];
       if (p) {
         const cx = padL + (hovIdx + 0.5) * stepW;
         const pct = p.ff3.alpha * 100;
@@ -2636,18 +2810,19 @@ function initBabCanvas(): void {
 // CANVAS 6: Kidney Paired Donation MILP (11x11 Surface + Marginal-Gain Curve)
 // ============================================================================
 
-function initKpdCanvas(): void {
-  const rawCanvas = document.getElementById('v11-canvas-kpd');
+function initKpdCanvas(kpd: AtlasPayload['kpd']): void {
+  const rawCanvas = document.getElementById('atlas-canvas-kpd');
   if (!(rawCanvas instanceof HTMLCanvasElement)) return;
   const ctx = rawCanvas.getContext('2d');
   if (!ctx) return;
 
+  const { gridSizes, surfaceMeans, surfaceMin, surfaceMax, peakMean, peakTrial } = kpd;
   const sliceBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-kpd-slice]'));
   const statusEl = document.querySelector<HTMLElement>('[data-kpd-status]');
 
   let sliceAxis: 'donors' | 'patients' = 'donors';
-  let selectedP: number = KPD_PEAK_TRIAL.patientIdx; // P = 100
-  let selectedD: number = KPD_PEAK_TRIAL.donorIdx; // D = 95
+  let selectedP: number = peakTrial.patientIdx; // P = 100
+  let selectedD: number = peakTrial.donorIdx; // D = 95
   let pointer = { x: 0, y: 0, active: false };
 
   const draw = (): void => {
@@ -2675,7 +2850,22 @@ function initKpdCanvas(): void {
     ctx.fillStyle = palette.ink;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText('11×11 MILP Match Surface (5-Trial Means · 605 Runs)', padL, 10);
+    ctx.fillText(
+      compact
+        ? '11×11 MILP Surface (605 Runs)'
+        : '11×11 MILP Match Surface (5-Trial Means · 605 Runs)',
+      compact ? 12 : padL,
+      10,
+      w - 24,
+    );
+
+    if (!compact) {
+      ctx.font = `500 8.5px ${FONT_MONO}`;
+      ctx.fillStyle = palette.muted;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('Patients ↑', padL - 6, padT - 4);
+    }
 
     // Hit test grid
     let hoveredCell: { pIdx: number; dIdx: number; cx: number; cy: number } | null = null;
@@ -2710,19 +2900,19 @@ function initKpdCanvas(): void {
         ctx.fillStyle = pIdx === selectedP ? palette.accentText : palette.muted;
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
-        ctx.fillText(String(KPD_GRID_SIZES[pIdx]), padL - 8, y + cellH * 0.5);
+        ctx.fillText(String(gridSizes[pIdx]), padL - 8, y + cellH * 0.5);
       }
 
       for (let dIdx = 0; dIdx < 11; dIdx += 1) {
         const x = padL + dIdx * (cellW + cellGap);
-        const val = KPD_SURFACE_MEANS[pIdx]?.[dIdx] ?? 0;
-        const norm = (val - KPD_SURFACE_MIN) / (KPD_SURFACE_MAX - KPD_SURFACE_MIN);
+        const val = surfaceMeans[pIdx]?.[dIdx] ?? 0;
+        const norm = (val - surfaceMin) / (surfaceMax - surfaceMin);
         const bucket = clamp(Math.floor(norm * 6), 0, 5);
         const isSel = pIdx === selectedP && dIdx === selectedD;
         const isOnSlice =
           (sliceAxis === 'donors' && pIdx === selectedP) ||
           (sliceAxis === 'patients' && dIdx === selectedD);
-        const isPeakTrial = pIdx === KPD_PEAK_TRIAL.patientIdx && dIdx === KPD_PEAK_TRIAL.donorIdx;
+        const isPeakTrial = pIdx === peakTrial.patientIdx && dIdx === peakTrial.donorIdx;
 
         ctx.fillStyle = palette.kpdRamp[bucket] ?? palette.teal;
         ctx.globalAlpha = isSel || isOnSlice ? 1 : 0.84;
@@ -2739,8 +2929,9 @@ function initKpdCanvas(): void {
           ctx.strokeRect(x + 0.7, y + 0.7, cellW - 1.4, cellH - 1.4);
         }
 
-        if (cellW >= 34 && cellH >= 20) {
-          ctx.font = `${isSel ? '600' : '500'} 9px ${FONT_MONO}`;
+        if (cellW >= 26 && cellH >= 18) {
+          const numSize = cellW >= 34 ? 9 : 7.8;
+          ctx.font = `${isSel ? '600' : '500'} ${numSize}px ${FONT_MONO}`;
           ctx.fillStyle = palette.isDark
             ? bucket >= 4
               ? palette.bg
@@ -2763,7 +2954,7 @@ function initKpdCanvas(): void {
       ctx.fillStyle = dIdx === selectedD ? palette.accentText : palette.muted;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'top';
-      ctx.fillText(String(KPD_GRID_SIZES[dIdx]), x, padT + gridH + 7);
+      ctx.fillText(String(gridSizes[dIdx]), x, padT + gridH + 7);
     }
 
     ctx.font = `500 9.5px ${FONT_MONO}`;
@@ -2774,14 +2965,13 @@ function initKpdCanvas(): void {
     // Right panel: Live Cross-Section & Marginal Gain Curve
     if (!compact && rightW > 180) {
       const rx = padL + gridW + gap;
-      const fixedCount =
-        sliceAxis === 'donors' ? KPD_GRID_SIZES[selectedP] : KPD_GRID_SIZES[selectedD];
-      const series = KPD_GRID_SIZES.map((sz, i) => ({
+      const fixedCount = sliceAxis === 'donors' ? gridSizes[selectedP] : gridSizes[selectedD];
+      const series = gridSizes.map((sz, i) => ({
         size: sz,
         val:
           sliceAxis === 'donors'
-            ? (KPD_SURFACE_MEANS[selectedP]?.[i] ?? 0)
-            : (KPD_SURFACE_MEANS[i]?.[selectedD] ?? 0),
+            ? (surfaceMeans[selectedP]?.[i] ?? 0)
+            : (surfaceMeans[i]?.[selectedD] ?? 0),
       }));
 
       ctx.font = `600 10.5px ${FONT_MONO}`;
@@ -2796,7 +2986,7 @@ function initKpdCanvas(): void {
         10,
       );
 
-      const topH = gridH * 0.55;
+      const topH = gridH * 0.52;
       const botTop = padT + topH + 34;
       const botH = gridH - topH - 34;
 
@@ -2845,14 +3035,14 @@ function initKpdCanvas(): void {
         ctx.stroke();
       });
 
-      // Bottom chart: Marginal Gain per +5 participants
+      // Bottom chart: Marginal Gain per +5 participants (with 0 baseline & pool-size X ticks)
       ctx.font = `600 9.5px ${FONT_MONO}`;
       ctx.fillStyle = palette.muted;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       ctx.fillText('Marginal Gain (Δ matches per +5 pool)', rx + 24, botTop - 18);
 
-      const zeroY = botTop + botH * 0.72;
+      const zeroY = botTop + botH * 0.7;
       ctx.strokeStyle = palette.ruleStrong;
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -2860,21 +3050,35 @@ function initKpdCanvas(): void {
       ctx.lineTo(rx + rightW - 4, zeroY);
       ctx.stroke();
 
+      ctx.font = `500 8.5px ${FONT_MONO}`;
+      ctx.fillStyle = palette.muted;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('0', rx + 20, zeroY);
+
       const barW = ((rightW - 34) / 10) * 0.62;
       for (let i = 1; i < series.length; i += 1) {
         const delta = (series[i]?.val ?? 0) - (series[i - 1]?.val ?? 0);
         const cx = mapSX(i);
-        const scaledH = clamp((delta / 10) * (botH * 0.65), -botH * 0.25, botH * 0.65);
+        const scaledH = clamp((delta / 10) * (botH * 0.62), -botH * 0.24, botH * 0.62);
         const by = delta >= 0 ? zeroY - scaledH : zeroY;
         ctx.fillStyle =
           i === activeIdx ? palette.accent : delta >= 0 ? palette.teal : palette.ochre;
         ctx.fillRect(cx - barW * 0.5, by, barW, Math.max(2, Math.abs(scaledH)));
+
+        if (i === 1 || i === 4 || i === 7 || i === 10) {
+          ctx.font = `500 8.5px ${FONT_MONO}`;
+          ctx.fillStyle = i === activeIdx ? palette.accentText : palette.muted;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(String(gridSizes[i]), cx, padT + gridH + 7);
+        }
       }
     }
 
-    const dVal = KPD_GRID_SIZES[selectedD] ?? 95;
-    const pVal = KPD_GRID_SIZES[selectedP] ?? 100;
-    const meanVal = KPD_SURFACE_MEANS[selectedP]?.[selectedD] ?? 78.8;
+    const dVal = gridSizes[selectedD] ?? 95;
+    const pVal = gridSizes[selectedP] ?? 100;
+    const meanVal = surfaceMeans[selectedP]?.[selectedD] ?? 78.8;
     const eff = (meanVal / Math.min(dVal, pVal)) * 100;
     const ratio = (dVal / pVal).toFixed(2);
 
@@ -2884,11 +3088,9 @@ function initKpdCanvas(): void {
 
     if (hoveredCell) {
       const isPeakT =
-        hoveredCell.pIdx === KPD_PEAK_TRIAL.patientIdx &&
-        hoveredCell.dIdx === KPD_PEAK_TRIAL.donorIdx;
+        hoveredCell.pIdx === peakTrial.patientIdx && hoveredCell.dIdx === peakTrial.donorIdx;
       const isPeakM =
-        hoveredCell.pIdx === KPD_PEAK_MEAN.patientIdx &&
-        hoveredCell.dIdx === KPD_PEAK_MEAN.donorIdx;
+        hoveredCell.pIdx === peakMean.patientIdx && hoveredCell.dIdx === peakMean.donorIdx;
       const lines = [
         `Ratio D/P:   ${ratio}`,
         `5-trial avg: ${meanVal.toFixed(1)} matches`,
@@ -2941,8 +3143,8 @@ function initKpdCanvas(): void {
 // CANVAS 7: CKAN MCP Server & Agentic Systems (Animated Tool Chain + Bars)
 // ============================================================================
 
-function initCkanCanvas(): void {
-  const rawCanvas = document.getElementById('v11-canvas-ckan');
+function initCkanCanvas(ckan: AtlasPayload['ckan']): void {
+  const rawCanvas = document.getElementById('atlas-canvas-ckan');
   if (!(rawCanvas instanceof HTMLCanvasElement)) return;
   const ctx = rawCanvas.getContext('2d');
   if (!ctx) return;
@@ -2961,7 +3163,8 @@ function initCkanCanvas(): void {
 
   const syncPlayBtn = (): void => {
     if (!playBtn) return;
-    playBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+    playBtn.dataset.state = paused ? 'paused' : 'running';
+    playBtn.setAttribute('aria-label', paused ? 'Play MCP packet flow' : 'Pause MCP packet flow');
     playBtn.textContent = paused ? 'Play' : 'Pause';
   };
 
@@ -2969,10 +3172,10 @@ function initCkanCanvas(): void {
     const { width: w, height: h } = sizeCanvasToBox(rawCanvas, ctx);
     if (w === 0) return;
 
-    const sc = CKAN_SCENARIOS[scenarioId];
+    const sc = ckan[scenarioId];
     const compact = w < 600;
-    const padX = compact ? 14 : 24;
-    const padY = 14;
+    const padX = compact ? 12 : 24;
+    const padY = 12;
 
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = palette.well;
@@ -2981,15 +3184,18 @@ function initCkanCanvas(): void {
     let activeTip: TooltipSpec | null = null;
 
     // ---- TOP SECTION: Live Animated Read-Only MCP Tool Chain ----
-    const topH = compact ? 128 : 162;
+    const topH = compact ? 124 : 158;
     ctx.font = `600 ${compact ? 9.5 : 11}px ${FONT_MONO}`;
     ctx.fillStyle = palette.ink;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
     ctx.fillText(
-      `Read-Only MCP Tool Chain · ${sc.label} (${sc.totalRecords.toLocaleString('en-US')} rows · ${sc.schemaFieldCount} fields)`,
+      compact
+        ? `MCP Tool Chain · ${sc.id === 'rentsafe' ? 'RentSafeTO' : 'STR'} (${sc.totalRecords.toLocaleString('en-US')})`
+        : `Read-Only MCP Tool Chain · ${sc.label} (${sc.totalRecords.toLocaleString('en-US')} rows · ${sc.schemaFieldCount} fields)`,
       padX,
       padY,
+      w - padX * 2,
     );
 
     const stages = [
@@ -3021,28 +3227,28 @@ function initCkanCanvas(): void {
             ? `${sc.filterVsQ.filtersTotal} exact`
             : `${sc.totalRecords.toLocaleString('en-US')} rows`,
         tip: [
-          `Structured filters JSON over DataStore`,
+          'Structured filters JSON over DataStore',
           sc.id === 'rentsafe'
             ? `Exact filters: ${sc.filterVsQ.filtersTotal} rows vs q: 0 rows`
-            : `Targets snake_case ward_name & property_type`,
+            : 'Targets snake_case ward_name & property_type',
         ],
       },
       {
         title: 'Ground',
         tool: 'search_docs',
-        stat: `${sc.docChunks.length} BM25`,
+        stat: `${sc.docChunkCount} BM25`,
         tip: [
-          `PublicAddressResolver SSRF DNS guard`,
-          `${sc.docChunks.length} indexed bylaw & program chunks`,
+          'PublicAddressResolver SSRF DNS guard',
+          `${sc.docChunkCount} indexed bylaw & program chunks`,
           'Pure-Python BM25 (30k char page cap)',
         ],
       },
     ];
 
-    const boxGap = compact ? 10 : 28;
+    const boxGap = compact ? 8 : 28;
     const nodeW = (w - padX * 2 - boxGap * 3) / 4;
-    const nodeH = compact ? 64 : 84;
-    const nodeY = padY + 26;
+    const nodeH = compact ? 62 : 82;
+    const nodeY = padY + 24;
 
     // Edges + animated packets
     for (let i = 0; i < stages.length - 1; i += 1) {
@@ -3089,19 +3295,19 @@ function initCkanCanvas(): void {
 
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.font = `600 ${compact ? 10.5 : 12.5}px ${FONT_SANS}`;
+      ctx.font = `600 ${compact ? 10 : 12.5}px ${FONT_SANS}`;
       ctx.fillStyle = palette.ink;
-      ctx.fillText(st.title, nx + 10, nodeY + (compact ? 8 : 12));
+      ctx.fillText(st.title, nx + (compact ? 7 : 10), nodeY + (compact ? 8 : 12), nodeW - 14);
 
       if (!compact) {
         ctx.font = `500 9.5px ${FONT_MONO}`;
         ctx.fillStyle = palette.muted;
-        ctx.fillText(st.tool, nx + 10, nodeY + 32);
+        ctx.fillText(st.tool, nx + 10, nodeY + 32, nodeW - 18);
       }
 
-      ctx.font = `600 ${compact ? 9.5 : 10.5}px ${FONT_MONO}`;
+      ctx.font = `600 ${compact ? 9 : 10.5}px ${FONT_MONO}`;
       ctx.fillStyle = palette.teal;
-      ctx.fillText(st.stat, nx + 10, nodeY + (compact ? 38 : 56));
+      ctx.fillText(st.stat, nx + (compact ? 7 : 10), nodeY + (compact ? 36 : 55), nodeW - 14);
 
       if (isHov) {
         if (statusEl) {
@@ -3118,7 +3324,7 @@ function initCkanCanvas(): void {
     });
 
     // Companion Agentic Platform strip right under tool chain
-    const bannerY = nodeY + nodeH + 12;
+    const bannerY = nodeY + nodeH + 11;
     const bannerH = compact ? 22 : 26;
     drawRoundedRect(ctx, padX, bannerY, w - padX * 2, bannerH, 5);
     ctx.fillStyle = palette.surface;
@@ -3127,21 +3333,22 @@ function initCkanCanvas(): void {
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    ctx.font = `600 ${compact ? 8.8 : 10}px ${FONT_MONO}`;
+    ctx.font = `600 ${compact ? 8.5 : 10}px ${FONT_MONO}`;
     ctx.fillStyle = palette.accentText;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText(
       compact
-        ? 'Agentic Platform: 9,400+ → 860+ roles · 18 pkgs · 2,000+ evals'
+        ? 'Agentic: 9,400+ → 860+ roles · 18 pkgs · 2,000+ evals'
         : 'Companion Agentic Job-Search Platform · 9,400+ postings → 860+ target roles · 18-pkg 4-layer DAG · 2,000+ offline eval runs',
       padX + 10,
       bannerY + bannerH * 0.5,
+      w - padX * 2 - 20,
     );
 
     // ---- BOTTOM SECTION: Compaction + Structured filters vs q ----
-    const botTop = Math.max(topH + 14, bannerY + bannerH + 14);
-    const botH = Math.max(110, h - botTop - 12);
+    const botTop = Math.max(topH + 12, bannerY + bannerH + 12);
+    const botH = Math.max(108, h - botTop - 10);
     const splitGap = compact ? 12 : 22;
     const panelW = compact ? w - padX * 2 : (w - padX * 2 - splitGap) * 0.5;
 
@@ -3158,21 +3365,29 @@ function initCkanCanvas(): void {
     ctx.fillStyle = palette.ink;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText(`Context Payload Compaction (-${savePct}% saved)`, padX + 14, botTop + 12);
+    ctx.fillText(
+      `Context Payload Compaction (-${savePct}% saved)`,
+      padX + 14,
+      botTop + 11,
+      panelW - 28,
+    );
 
     const barMaxW = panelW - 28;
     const compactW = Math.max(24, (sc.compactPayloadChars / sc.rawPayloadChars) * barMaxW);
-    const barH = compact ? 20 : 28;
+    const barH = compact ? 18 : 26;
     const row1Y = botTop + (compact ? 38 : 48);
     const row2Y = row1Y + barH + (compact ? 22 : 34);
 
     // Raw bar
-    ctx.font = `500 9.5px ${FONT_MONO}`;
+    ctx.font = `500 ${compact ? 9 : 9.5}px ${FONT_MONO}`;
     ctx.fillStyle = palette.muted;
     ctx.fillText(
-      `Raw CKAN package_show · ${sc.rawPayloadChars.toLocaleString('en-US')} chars (+${sc.rawPackageExtraFieldCount} noisy fields)`,
+      compact
+        ? `Raw CKAN · ${sc.rawPayloadChars.toLocaleString('en-US')} chars (+${sc.rawPackageExtraFieldCount} fields)`
+        : `Raw CKAN package_show · ${sc.rawPayloadChars.toLocaleString('en-US')} chars (+${sc.rawPackageExtraFieldCount} noisy fields)`,
       padX + 14,
-      row1Y - 15,
+      row1Y - 14,
+      barMaxW,
     );
     ctx.fillStyle = withAlpha(palette.slate, palette.isDark ? 0.45 : 0.35);
     drawRoundedRect(ctx, padX + 14, row1Y, barMaxW, barH, 4);
@@ -3183,20 +3398,22 @@ function initCkanCanvas(): void {
     ctx.fillText(
       `MCP compact summary · ${sc.compactPayloadChars.toLocaleString('en-US')} chars`,
       padX + 14,
-      row2Y - 15,
+      row2Y - 14,
+      barMaxW,
     );
     drawRoundedRect(ctx, padX + 14, row2Y, compactW, barH, 4);
     ctx.fill();
 
     if (compact) {
-      ctx.font = `600 9.2px ${FONT_MONO}`;
+      ctx.font = `600 9px ${FONT_MONO}`;
       ctx.fillStyle = palette.accentText;
       ctx.fillText(
         sc.id === 'rentsafe'
-          ? 'Exact filters: 52 rows · full-text q: 0 false-zero'
-          : 'Structured snake_case filters avoid 0-row q traps',
+          ? 'filters: 52 exact · q: 0 false-zero'
+          : 'Structured filters avoid 0-row q traps',
         padX + 14,
         row2Y + barH + 10,
+        barMaxW,
       );
     }
 
@@ -3235,7 +3452,7 @@ function initCkanCanvas(): void {
       ctx.fillStyle = palette.ink;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText('Structured filters vs Full-Text q (DataStore)', rx + 14, botTop + 12);
+      ctx.fillText('Structured filters vs Full-Text q (DataStore)', rx + 14, botTop + 11);
 
       const qBars =
         sc.id === 'rentsafe'
@@ -3280,21 +3497,23 @@ function initCkanCanvas(): void {
             ];
 
       const qInnerW = panelW - 28;
+      const rightLabelReserve = 114;
+      const barTrackW = Math.max(80, qInnerW - rightLabelReserve);
       const qStep = (botH - 46) / qBars.length;
 
       qBars.forEach((qb, idx) => {
-        const qy = botTop + 42 + idx * qStep;
+        const qy = botTop + 40 + idx * qStep;
         ctx.font = `500 9.2px ${FONT_MONO}`;
         ctx.fillStyle = palette.muted;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
         const trunc = qb.label.length > 48 ? `${qb.label.slice(0, 47)}…` : qb.label;
-        ctx.fillText(trunc, rx + 14, qy);
+        ctx.fillText(trunc, rx + 14, qy, qInnerW);
 
         const trackY = qy + 15;
-        const bw = qb.val === 0 ? 6 : Math.max(14, (qb.val / qb.max) * (qInnerW - 86));
+        const bw = qb.val === 0 ? 6 : Math.max(14, (qb.val / qb.max) * barTrackW);
         ctx.fillStyle = palette.well;
-        drawRoundedRect(ctx, rx + 14, trackY, qInnerW - 86, 16, 3);
+        drawRoundedRect(ctx, rx + 14, trackY, barTrackW, 16, 3);
         ctx.fill();
 
         ctx.fillStyle = qb.col;
@@ -3410,29 +3629,28 @@ function initCkanCanvas(): void {
 // BOOTSTRAP
 // ============================================================================
 
-function initArenaV11(): void {
-  initThemeController();
+function initHomeAtlas(): void {
+  initThemeRepaintObserver();
   initCarousel();
 
-  const ttcEl = document.getElementById('v11-ttc-data');
-  let ttc: TtcPayload | null = null;
-  if (ttcEl?.textContent) {
+  const dataEl = document.getElementById('atlas-data');
+  let data: AtlasPayload | null = null;
+  if (dataEl?.textContent) {
     try {
-      ttc = JSON.parse(ttcEl.textContent) as TtcPayload;
+      data = JSON.parse(dataEl.textContent) as AtlasPayload;
     } catch {
-      ttc = null;
+      data = null;
     }
   }
+  if (!data) return;
 
-  if (ttc) {
-    initRadialPulseCanvas(ttc);
-    initTtcCanvas(ttc);
-  }
-  initBikesCanvas();
-  initFreightCanvas();
-  initBabCanvas();
-  initKpdCanvas();
-  initCkanCanvas();
+  initRadialPulseCanvas(data.ttc, data.bikes.wards);
+  initTtcCanvas(data.ttc);
+  initBikesCanvas(data.bikes);
+  initFreightCanvas(data.freight);
+  initBabCanvas(data.bab);
+  initKpdCanvas(data.kpd);
+  initCkanCanvas(data.ckan);
 }
 
-initArenaV11();
+initHomeAtlas();

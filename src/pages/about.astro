@@ -11,22 +11,22 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 const engineeringPrinciples = [
   {
-    index: '01',
+    label: 'Architecture',
     title: 'Strict architectural boundaries over ad-hoc glue',
     body: 'Multi-agent and ML systems stay maintainable only when package boundaries are enforced deterministically. In the Agentic Job-Search Platform, refactoring 18 Python packages into a strict 4-layer DAG eliminated 19 circular dependencies and isolated credentials behind Unix domain sockets.',
   },
   {
-    index: '02',
+    label: 'Evaluation',
     title: 'Offline evals and runtime guards before shipping prompts',
     body: 'Prompts and retrieval pipelines need the same release discipline as conventional code: schema contracts, paired baselines, human review queues for uncertain decisions, release canaries, and spend caps.',
   },
   {
-    index: '03',
+    label: 'Provenance',
     title: 'Reproducible civic and enterprise data pipelines',
     body: 'Whether modeling 14 million CIBC client records with SHAP, building an SSRF-safe CKAN MCP server for Toronto Open Data, or synthesizing 189,335 TTC delay rows into interactive instruments, every claim traces directly to verifiable source records.',
   },
   {
-    index: '04',
+    label: 'Operations',
     title: 'Explainable systems built for real operators',
     body: 'Accuracy gains matter when downstream teams can act on them: +60% sensitive-data detection accuracy with spaCy + BERT at Accenture, ~$3K/mo AWS savings through architecture tuning, and SHAP factor attribution for banking stakeholders.',
   },
@@ -104,13 +104,13 @@ const aboutJsonLd = [
   jsonLd={aboutJsonLd}
 >
   <header class="border-b border-rule-hairline pb-10">
-    <p class="font-mono text-xs tracking-[0.14em] uppercase text-accent-primary">
-      About · {SITE.location}
+    <p class="font-mono text-xs font-medium tracking-[0.12em] uppercase text-accent-primary">
+      About &middot; {SITE.location}
     </p>
-    <h1 class="studio-section-display mt-3 max-w-[56rem] uppercase">
-      Applied ML, Agentic Systems &amp; Civic Data Instruments
+    <h1 class="mt-3 max-w-[52rem] font-display text-4xl leading-[1.08] font-medium tracking-[-0.022em] text-ink-primary sm:text-5xl">
+      Applied ML, agentic systems, and <em class="italic text-accent-primary">civic data.</em>
     </h1>
-    <p class="mt-6 max-w-[46rem] text-base leading-[1.75] text-ink-secondary sm:text-lg">
+    <p class="mt-5 max-w-[46rem] text-base leading-[1.7] text-ink-secondary sm:text-lg">
       {RESUME.basics.summary}
     </p>
 
@@ -137,15 +137,15 @@ const aboutJsonLd = [
   <section class="mt-14 space-y-8" aria-labelledby="principles-heading">
     <SectionHeader
       id="principles-heading"
-      eyebrow="01 · Engineering Practice"
+      eyebrow="Engineering Practice"
       title="How I build production AI systems"
     />
 
     <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
       {engineeringPrinciples.map((item) => (
-        <article class="border-t-2 border-rule-strong pt-5">
-          <p class="font-mono text-xs tracking-[0.12em] text-accent-primary tabular-nums">
-            {item.index}
+        <article class="rounded-md border border-rule-hairline bg-bg-card p-5">
+          <p class="font-mono text-xs font-medium tracking-[0.1em] uppercase text-accent-primary">
+            {item.label}
           </p>
           <h3 class="mt-2 font-display text-xl font-medium tracking-[-0.015em] text-ink-primary">
             {item.title}
@@ -162,7 +162,7 @@ const aboutJsonLd = [
   <section class="space-y-6" aria-labelledby="trajectory-heading">
     <SectionHeader
       id="trajectory-heading"
-      eyebrow="02 · Trajectory"
+      eyebrow="Trajectory"
       title="Experience & Academic Foundation"
       actionLabel="Full resume"
       actionHref="/resume/"
@@ -201,7 +201,7 @@ const aboutJsonLd = [
 
   {/* Technical Capabilities */}
   <section class="space-y-6" aria-labelledby="capabilities-heading">
-    <SectionHeader id="capabilities-heading" eyebrow="03 · Stack" title="Technical Capabilities" />
+    <SectionHeader id="capabilities-heading" eyebrow="Stack" title="Technical Capabilities" />
 
     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {RESUME.skills.map((group) => (
@@ -225,7 +225,7 @@ const aboutJsonLd = [
   <section class="space-y-6 pb-4" aria-labelledby="ecosystem-heading">
     <SectionHeader
       id="ecosystem-heading"
-      eyebrow="04 · Verified Scope"
+      eyebrow="Verified Scope"
       title="Organizations & Data Ecosystems"
     />
 

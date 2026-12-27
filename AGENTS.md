@@ -1,6 +1,6 @@
 # Repository guide
 
-Static portfolio for Ruchir Attri built with Astro 7, Tailwind CSS v4, native HTML `<dialog>` interactive controls, zero-WASM WebGL2 interactive canvases, MDX, and Pagefind.
+Static portfolio for Ruchir Attri built with Astro 7, Tailwind CSS v4, native HTML `<dialog>` interactive controls, live HTML5 Canvas civic and ML instruments, MDX, and Pagefind.
 
 ## Commands
 
@@ -19,14 +19,13 @@ Run all commands from the repository root with Node 24+:
 
 ## Structure
 
-- `src/styles/tokens.css`, `src/styles/global.css` - semantic CSS custom properties and Tailwind `@theme inline`
+- `src/styles/tokens.css`, `src/styles/global.css`, `src/styles/home-atlas.css` - semantic CSS custom properties, Tailwind `@theme inline`, and 3D exhibition carousel styles
 - `src/layouts/BaseLayout.astro` - shared layout, strict CSP script hashing, JSON-LD, navigation, footer
 - `src/components/primitives/` - zero-JS Astro UI primitives
-- `src/components/interactive/` - zero-React Astro interactive controls (`TorontoPulseHero`, `DepthGalleryPlate`, `ThemeToggle`, `CommandPalette`, `CopyMarkdownControl`, `DiagramZoom`, and project labs) using native `<dialog>` and CSP-safe static ES modules
-- `src/scripts/` - zero-WASM WebGL2 engines (`toronto-pulse-webgl.ts`, `depth-parallax-webgl.ts`)
+- `src/components/interactive/` - zero-React Astro interactive controls (`ThemeToggle`, `CommandPalette`, `CopyMarkdownControl`, `DiagramZoom`, and project labs) using native `<dialog>` and CSP-safe static ES modules
+- `src/scripts/` - interactive canvas modules (`home-atlas.ts`, `civic-heartbeat-player.ts`)
 - `src/content/projects/` - Content Layer MDX collection (`src/content.config.ts`)
-- `src/data/` - structured site metadata (`site.ts`), home copy (`home.ts`), bespoke gallery plates (`plates.ts`), and resume (`resume.ts`)
-- `public/assets/plates/` - bespoke `.webp` studio gallery plates and matching grayscale `*_depth.webp` displacement maps
+- `src/data/` - structured site metadata (`site.ts`), home copy (`home.ts`), interactive lab snapshots (`labs/`), and resume (`resume.ts`)
 - `scripts/` - dependency vetting, lockfile checks, PII scanning, agent Markdown generation, OG and resume PDF generation, QA, and public repo audit
 
 ## Design governance (two-tier model)
@@ -44,9 +43,9 @@ Separate **hard engineering invariants** (never break) from the **active visual 
 
 ### Active visual direction (evolvable, not dogma)
 
-- Current palette: **Studio Obsidian & Daylight** (`data-theme="dark"` default `#090A0E` / `#F4F6FA` / `#6E9BFF` with `data-theme="light"` toggle `#F6F7FB` / `#0B0D14` / `#1D4ED8`). Bone Ochre is retired.
-- Current creative direction: Lusion-inspired full-bleed kinetic studio showcase (`TorontoPulseHero` 3D civic topography + bespoke `.webp` / `*_depth.webp` 2.5D WebGL hover-parallax gallery plates on `/` and `/projects/`), paired with crisp high-legibility reading surfaces on case studies, writing, about, and resume pages.
-- New pages should inherit `BaseLayout.astro` and semantic tokens from `src/styles/tokens.css` while remaining free to compose full-bleed stages, custom interactive specimens, and expressive layouts appropriate to the work.
+- Current palette: **Spatial Civic Atlas** (`data-theme="light"` warm archival paper default `#F4F3EE` / `#FFFFFF` / `#111111` / `#C8431B` fill / `#A93412` text accent with `data-theme="dark"` civic charcoal toggle `#0D0E10` / `#15161A` / `#F4F3EE` / `#F07148` fill / `#F58A67` text accent, plus civic teal `#0F766E`/`#2DD4BF`, amber ochre `#9A5507`/`#F59E0B`, and slate `#334155`/`#94A3B8` data tokens). Bone Ochre and glowing neon AI plates are retired.
+- Current creative direction: Full-viewport 3D perspective horizontal exhibition carousel (`view(inline)` scroll-driven animation) with a silky continuous `<input type="range">` scrubber and 7 oversized live HTML5 Canvas instruments on `/`, paired with crisp open-rule editorial reading surfaces across `/projects/`, `/projects/[id]/`, `/about/`, `/writing/`, `/resume/`, and `/design-system/`.
+- New pages should inherit `BaseLayout.astro` and semantic tokens from `src/styles/tokens.css` while remaining free to compose bespoke interactive instruments and expressive layouts appropriate to the work.
 
 ## Security and dependencies
 

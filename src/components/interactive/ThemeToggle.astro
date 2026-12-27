@@ -1,64 +1,61 @@
 ---
 interface Props {
   showLabel?: boolean;
+  pill?: boolean;
   class?: string;
 }
 
-const { showLabel = false, class: className = '' } = Astro.props;
+const { showLabel = false, pill = false, class: className = '' } = Astro.props;
 ---
 
 <button
   type="button"
   data-theme-toggle=""
-  aria-label={showLabel ? undefined : 'Light theme'}
-  title={showLabel ? undefined : 'Light theme'}
+  aria-label={showLabel || pill ? undefined : 'Dark theme'}
+  title={showLabel || pill ? undefined : 'Dark theme'}
   aria-pressed="false"
   class:list={[
-    'inline-flex cursor-pointer items-center justify-center gap-2 rounded-sm border border-rule-hairline bg-transparent text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
-    showLabel ? 'min-h-11 w-full justify-start px-3 py-2 text-sm' : 'h-11 w-11 lg:h-9 lg:w-9',
+    'inline-flex cursor-pointer items-center justify-center gap-1.5 border border-border-strong bg-bg-card text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
+    pill
+      ? 'h-8 rounded-full px-3 font-mono text-[0.71rem] font-medium whitespace-nowrap'
+      : showLabel
+        ? 'min-h-11 w-full justify-start rounded-sm px-3 py-2 text-sm'
+        : 'h-11 w-11 rounded-sm lg:h-9 lg:w-9',
     className,
   ]}
 >
   <svg
-    data-theme-icon="sun"
-    width="15"
-    height="15"
-    viewBox="0 0 24 24"
+    data-theme-icon="moon"
+    width="14"
+    height="14"
+    viewBox="0 0 16 16"
     fill="none"
     stroke="currentColor"
-    stroke-width="1.75"
-    stroke-linecap="round"
+    stroke-width="1.5"
     stroke-linejoin="round"
     aria-hidden="true"
   >
-    <circle cx="12" cy="12" r="4"></circle>
-    <path d="M12 2v2"></path>
-    <path d="M12 20v2"></path>
-    <path d="m4.93 4.93 1.41 1.41"></path>
-    <path d="m17.66 17.66 1.41 1.41"></path>
-    <path d="M2 12h2"></path>
-    <path d="M20 12h2"></path>
-    <path d="m6.34 17.66-1.41 1.41"></path>
-    <path d="m19.07 4.93-1.41 1.41"></path>
+    <path d="M12.9 10.4A5.5 5.5 0 0 1 5.6 3.1a5.5 5.5 0 1 0 7.3 7.3Z"></path>
   </svg>
   <svg
-    data-theme-icon="moon"
+    data-theme-icon="sun"
     class="hidden"
-    width="15"
-    height="15"
-    viewBox="0 0 24 24"
+    width="14"
+    height="14"
+    viewBox="0 0 16 16"
     fill="none"
     stroke="currentColor"
-    stroke-width="1.75"
+    stroke-width="1.45"
     stroke-linecap="round"
-    stroke-linejoin="round"
     aria-hidden="true"
   >
-    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+    <circle cx="8" cy="8" r="3"></circle>
+    <path d="M8 1.5V3M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"></path>
   </svg>
-  {showLabel && (
+  {pill && <span data-theme-pill-label="">Dark</span>}
+  {showLabel && !pill && (
     <>
-      <span data-theme-label="">Light theme</span>
+      <span data-theme-label="">Dark theme</span>
       <span data-theme-state="" aria-hidden="true" class="ml-auto font-mono text-xs text-ink-muted">
         Off
       </span>
@@ -67,33 +64,40 @@ const { showLabel = false, class: className = '' } = Astro.props;
 </button>
 
 <script>
-  type Theme = 'dark' | 'light';
-
-  const THEME_COLORS: Record<Theme, string> = {
-    dark: '#090A0E',
-    light: '#F6F7FB',
-  };
+  type Theme = 'light' | 'dark';
 
   function readTheme(): Theme {
-    return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+    return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+  }
+
+  function readCanvasBg(): string {
+    const val = window
+      .getComputedStyle(document.documentElement)
+      .getPropertyValue('--bg-canvas')
+      .trim();
+    return val || (readTheme() === 'dark' ? 'rgb(13, 14, 16)' : 'rgb(244, 243, 238)');
   }
 
   function syncThemeUI(theme: Theme): void {
-    const isLight = theme === 'light';
+    const isDark = theme === 'dark';
 
     document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
-      button.setAttribute('aria-pressed', String(isLight));
+      button.setAttribute('aria-pressed', String(isDark));
       const sun = button.querySelector<SVGElement>('[data-theme-icon="sun"]');
       const moon = button.querySelector<SVGElement>('[data-theme-icon="moon"]');
+      const pillLabel = button.querySelector<HTMLElement>('[data-theme-pill-label]');
       const stateEl = button.querySelector<HTMLElement>('[data-theme-state]');
-      // In dark mode (default), show sun icon to switch to light; in light mode, show moon icon to return to dark.
-      sun?.classList.toggle('hidden', isLight);
-      moon?.classList.toggle('hidden', !isLight);
-      if (stateEl) {
-        stateEl.textContent = isLight ? 'On' : 'Off';
+      // In light mode (default), show moon icon to switch to dark; in dark mode, show sun icon to return to light.
+      moon?.classList.toggle('hidden', isDark);
+      sun?.classList.toggle('hidden', !isDark);
+      if (pillLabel) {
+        pillLabel.textContent = isDark ? 'Light' : 'Dark';
       }
-      if (!button.querySelector('[data-theme-label]')) {
-        const nextLabel = isLight ? 'Dark theme' : 'Light theme';
+      if (stateEl) {
+        stateEl.textContent = isDark ? 'On' : 'Off';
+      }
+      if (!button.querySelector('[data-theme-label]') && !pillLabel) {
+        const nextLabel = isDark ? 'Light theme' : 'Dark theme';
         button.setAttribute('aria-label', nextLabel);
         button.setAttribute('title', nextLabel);
       }
@@ -101,7 +105,7 @@ const { showLabel = false, class: className = '' } = Astro.props;
 
     const themeColorMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
     if (themeColorMeta) {
-      themeColorMeta.setAttribute('content', THEME_COLORS[theme]);
+      themeColorMeta.setAttribute('content', readCanvasBg());
     }
   }
 
@@ -139,7 +143,7 @@ const { showLabel = false, class: className = '' } = Astro.props;
 
     window.addEventListener('storage', (event) => {
       if (event.key === 'theme') {
-        const next: Theme = event.newValue === 'light' ? 'light' : 'dark';
+        const next: Theme = event.newValue === 'dark' ? 'dark' : 'light';
         document.documentElement.dataset.theme = next;
         syncThemeUI(next);
       }

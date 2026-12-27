@@ -1,9 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
-import DepthGalleryPlate from '../../components/interactive/DepthGalleryPlate.astro';
 import ProjectSpecimenCard from '../../components/primitives/ProjectSpecimenCard.astro';
 import { PROJECTS_PAGE } from '../../data/home';
-import { PROJECT_PLATES } from '../../data/plates';
 import { SITE } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { compareProjectPeriodsDesc } from '../../utils/period';
@@ -50,19 +48,11 @@ function getCategoryKeys(entry: (typeof allProjects)[number]): string[] {
 const enrichedProjects = allProjects.map((project) => ({
   project,
   categories: getCategoryKeys(project),
-  hasPlate: project.id in PROJECT_PLATES,
+  isFlagship: project.data.tier === 'flagship' || project.data.featured,
 }));
 
-const flagshipGalleryItems = enrichedProjects
-  .filter((item) => item.hasPlate)
-  .sort((a, b) => {
-    const aNum = Number(PROJECT_PLATES[a.project.id]?.plateNumber ?? '99');
-    const bNum = Number(PROJECT_PLATES[b.project.id]?.plateNumber ?? '99');
-    return aNum - bNum;
-  });
-
-const archiveItems = enrichedProjects.filter((item) => !item.hasPlate);
-
+const flagshipItems = enrichedProjects.filter((item) => item.isFlagship);
+const archiveItems = enrichedProjects.filter((item) => !item.isFlagship);
 const featuredCount = enrichedProjects.filter((p) => p.categories.includes('featured')).length;
 
 const filters = [
@@ -111,18 +101,20 @@ const projectsJsonLd = {
 >
   <header class="flex flex-col gap-4 border-b border-rule-hairline pb-7 sm:flex-row sm:items-end sm:justify-between">
     <div class="space-y-3">
-      <p class="font-mono text-xs tracking-[0.14em] uppercase text-accent-primary">
-        Index · {enrichedProjects.length} Engineering Builds
+      <p class="font-mono text-xs font-medium tracking-[0.12em] uppercase text-accent-primary">
+        Index &middot; {enrichedProjects.length} Engineering Builds
       </p>
-      <h1 class="studio-section-display uppercase">{PROJECTS_PAGE.title}</h1>
+      <h1 class="font-display text-4xl leading-[1.08] font-medium tracking-[-0.022em] text-ink-primary sm:text-5xl">
+        {PROJECTS_PAGE.title}
+      </h1>
       <p class="max-w-[44rem] text-sm leading-relaxed text-ink-secondary sm:text-base">
         {PROJECTS_PAGE.intro}
       </p>
     </div>
 
     <p class="shrink-0 font-mono text-xs text-ink-muted tabular-nums sm:pb-1">
-      <strong class="font-semibold text-ink-primary">{flagshipGalleryItems.length}</strong> 2.5D
-      flagship plates <span aria-hidden="true">&middot;</span>{' '}
+      <strong class="font-semibold text-ink-primary">{flagshipItems.length}</strong> flagship
+      systems <span aria-hidden="true">&middot;</span>{' '}
       <strong class="font-semibold text-ink-primary">{archiveItems.length}</strong> research builds
     </p>
   </header>
@@ -168,41 +160,25 @@ const projectsJsonLd = {
     Showing all {enrichedProjects.length} projects.
   </p>
 
-  {/* Flagship 2.5D WebGL Depth-Parallax Gallery */}
-  <section data-flagship-section="" class="mt-8 space-y-6" aria-label="Flagship projects gallery">
-    <div class="grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2 lg:gap-x-10 lg:gap-y-14">
-      {flagshipGalleryItems.map(({ project, categories }, idx) => (
-        <DepthGalleryPlate
-          project={project}
-          categories={categories}
-          headingLevel="h2"
-          eager={true}
-          highPriority={idx < 2}
-        />
-      ))}
-    </div>
-  </section>
-
-  {/* Earlier & Research Archive Ledger */}
-  <section
-    data-archive-section=""
-    class="mt-16 space-y-4 sm:mt-20"
-    aria-labelledby="archive-heading"
-  >
+  {/* Flagship Engineering Systems Ledger */}
+  <section data-flagship-section="" class="mt-8 space-y-4" aria-labelledby="flagship-heading">
     <div class="flex flex-wrap items-baseline justify-between gap-2">
       <h2
-        id="archive-heading"
-        class="font-mono text-xs font-medium tracking-[0.14em] uppercase text-ink-muted"
+        id="flagship-heading"
+        class="font-mono text-xs font-medium tracking-[0.12em] uppercase text-ink-muted"
       >
-        Research &amp; Applied ML Archive
+        Flagship Systems &amp; Interactive Civic Instruments
       </h2>
-      <span class="font-mono text-xs text-ink-muted tabular-nums">
-        Interactive browser labs &amp; quantitative replications
-      </span>
+      <a
+        href="/"
+        class="font-mono text-xs text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-deep hover:decoration-accent-deep"
+      >
+        Live 3D exhibition carousel &rarr;
+      </a>
     </div>
 
-    <div data-project-grid="" class="border-t-2 border-b-2 border-rule-strong">
-      {archiveItems.map(({ project, categories }) => (
+    <div data-flagship-grid="" class="border-t-2 border-b-2 border-rule-strong">
+      {flagshipItems.map(({ project, categories }) => (
         <ProjectSpecimenCard
           project={project}
           categories={categories}
@@ -212,6 +188,38 @@ const projectsJsonLd = {
       ))}
     </div>
   </section>
+
+  {/* Earlier & Research Archive Ledger */}
+  {archiveItems.length > 0 && (
+    <section
+      data-archive-section=""
+      class="mt-14 space-y-4 sm:mt-16"
+      aria-labelledby="archive-heading"
+    >
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2
+          id="archive-heading"
+          class="font-mono text-xs font-medium tracking-[0.12em] uppercase text-ink-muted"
+        >
+          Research &amp; Applied ML Archive
+        </h2>
+        <span class="font-mono text-xs text-ink-muted tabular-nums">
+          Interactive browser labs &amp; quantitative replications
+        </span>
+      </div>
+
+      <div data-project-grid="" class="border-t-2 border-b-2 border-rule-strong">
+        {archiveItems.map(({ project, categories }) => (
+          <ProjectSpecimenCard
+            project={project}
+            categories={categories}
+            headingLevel="h2"
+            showLabLink={true}
+          />
+        ))}
+      </div>
+    </section>
+  )}
 
   <p class="mt-12 text-center text-sm leading-relaxed text-ink-secondary">
     {PROJECTS_PAGE.closingNote}{' '}
@@ -252,7 +260,7 @@ const projectsJsonLd = {
     const applyFilter = (category: string, syncUrl = true) => {
       const target = validIds.has(category) ? category : 'all';
       const visibleCards: HTMLElement[] = [];
-      let visibleFlagship = 0;
+      const visibleFlagship: HTMLElement[] = [];
       const visibleArchive: HTMLElement[] = [];
 
       for (const card of cards) {
@@ -262,20 +270,21 @@ const projectsJsonLd = {
         card.classList.remove('border-b-0');
         if (matches) {
           visibleCards.push(card);
-          if (card.hasAttribute('data-depth-plate-card')) {
-            visibleFlagship += 1;
+          if (card.closest('[data-flagship-section]')) {
+            visibleFlagship.push(card);
           } else {
             visibleArchive.push(card);
           }
         }
       }
 
-      const lastArchive = visibleArchive[visibleArchive.length - 1];
-      if (lastArchive) {
-        lastArchive.classList.add('border-b-0');
-      }
+      const lastFlagship = visibleFlagship[visibleFlagship.length - 1];
+      if (lastFlagship) lastFlagship.classList.add('border-b-0');
 
-      flagshipSection?.classList.toggle('hidden', visibleFlagship === 0);
+      const lastArchive = visibleArchive[visibleArchive.length - 1];
+      if (lastArchive) lastArchive.classList.add('border-b-0');
+
+      flagshipSection?.classList.toggle('hidden', visibleFlagship.length === 0);
       archiveSection?.classList.toggle('hidden', visibleArchive.length === 0);
 
       for (const btn of buttons) {

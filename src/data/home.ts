@@ -109,14 +109,14 @@ export const PROJECT_LAB_ANCHORS: Record<string, string> = {
 };
 
 export const HOME_SELECTED_WORK = {
-  eyebrow: '01 · Selected Work',
+  eyebrow: 'Selected Work',
   title: 'Production systems and civic tools',
   intro:
     'Three flagship builds spanning open-source MCP tooling, bounded multi-agent orchestration, and city-scale geospatial forecasting.',
 } as const;
 
 export const HOME_BACKGROUND = {
-  eyebrow: '02 · Career',
+  eyebrow: 'Career',
   title: 'Experience & Education',
   intro:
     'Production ML across Fortune 500 consulting at Accenture and retail banking at CIBC, grounded in a UBC Sauder MBAN and a University of Mumbai BTech.',

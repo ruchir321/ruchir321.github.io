@@ -1,110 +1,148 @@
-/* Studio Obsidian & Daylight: Dark-First Kinetic Gallery + Crisp Neutral Light Toggle
- * Semantic color tokens verified to WCAG 2.1 AA/AAA across both themes.
+/* Spatial Civic Atlas: Warm Archival Paper Light Default + Civic Charcoal Dark Toggle
+ * Canonical semantic color tokens verified to WCAG 2.1 AA/AAA across both themes.
+ * Zero raw hex literals are permitted outside this file.
  */
 
 :root,
-[data-theme='dark'] {
-  color-scheme: dark;
-
-  --bg-canvas: #090a0e;
-  --bg-surface: #12141b;
-  --bg-elevated: #1a1d27;
-
-  --ink-primary: #f4f6fa;
-  --ink-secondary: #b8c0d0;
-  --ink-muted: #8892a6;
-
-  --border-hairline: #232735;
-  --border-strong: #394055;
-
-  --rule-hairline: #232735;
-  --rule-strong: #e4e8f2;
-  --rule-accent: #35518f;
-  --rule-accent-soft: #1e2e52;
-
-  --accent-primary: #6e9bff;
-  --accent-deep: #93b5ff;
-  --accent-hover: #93b5ff;
-  --accent-soft: #141e36;
-  --ink-on-accent: #090a0e;
-  --ring-focus: #6e9bff;
-
-  --status-positive: #4ade80;
-  --status-positive-text: #6ee7a0;
-  --status-positive-soft: #0f261a;
-
-  --viz-focal: #6e9bff;
-  --viz-series-2: #38bdf8;
-  --viz-series-3: #4ade80;
-  --viz-series-4: #94a3b8;
-  --viz-grid: #232735;
-  --viz-amber: #f5b041;
-  --specimen-sun: #f5b041;
-  --specimen-snow: #f4f6fa;
-
-  --stack-plate-paper: #12141b;
-  --card-shadow: 0 8px 20px rgba(0, 0, 0, 0.44), 0 28px 52px -16px rgba(0, 0, 0, 0.68);
-
-  --glass-surface: rgba(12, 14, 20, 0.72);
-  --glass-surface-strong: rgba(18, 20, 27, 0.88);
-  --glass-border: rgba(244, 246, 250, 0.12);
-  --glass-specular:
-    inset 0 1px 0 rgba(244, 246, 250, 0.16), inset 0 0 0 1px rgba(244, 246, 250, 0.04),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.35);
-  --glass-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.65), 0 4px 12px -2px rgba(0, 0, 0, 0.4);
-  --glass-backdrop: rgba(4, 5, 8, 0.64);
-}
-
 [data-theme='light'] {
   color-scheme: light;
 
-  --bg-canvas: #f6f7fb;
-  --bg-surface: #eceff6;
+  --bg-canvas: #f4f3ee;
+  --bg-surface: #eceae2;
+  --bg-surface-hover: #e5e2d8;
   --bg-elevated: #ffffff;
+  --bg-card: #ffffff;
 
-  --ink-primary: #0b0d14;
-  --ink-secondary: #3b4254;
-  --ink-muted: #596277;
+  --ink-primary: #111111;
+  --ink-secondary: #3b3a36;
+  --ink-muted: #595751;
 
-  --border-hairline: #dce1ee;
-  --border-strong: #b6c0d6;
+  --border-hairline: #dad7ce;
+  --border-strong: #b8b4a8;
 
-  --rule-hairline: #dce1ee;
-  --rule-strong: #0b0d14;
-  --rule-accent: #93b4f5;
-  --rule-accent-soft: #c7d8fc;
+  --rule-hairline: #dad7ce;
+  --rule-strong: #111111;
+  --rule-accent: #d98d73;
+  --rule-accent-soft: #ecc1b1;
 
-  --accent-primary: #1d4ed8;
-  --accent-deep: #1e3a8a;
-  --accent-hover: #1e40af;
-  --accent-soft: #e3ebfe;
-  --ink-on-accent: #f6f7fb;
-  --ring-focus: #1d4ed8;
+  /* Civic Terracotta accent: #A93412 clears 5.44:1+ on all light surfaces; #C8431B clears 4.91:1 with white ink */
+  --accent-primary: #a93412;
+  --accent-fill: #c8431b;
+  --accent-deep: #85270b;
+  --accent-hover: #85270b;
+  --accent-soft: #f7e6df;
+  --ink-on-accent: #ffffff;
+  --ring-focus: #c8431b;
 
-  --status-positive: #166534;
-  --status-positive-text: #166534;
-  --status-positive-soft: #dcfce7;
+  --status-positive: #0f766e;
+  --status-positive-text: #0f766e;
+  --status-positive-soft: #dfeeec;
 
-  --viz-focal: #1d4ed8;
-  --viz-series-2: #0369a1;
-  --viz-series-3: #166534;
-  --viz-series-4: #596277;
-  --viz-grid: #dce1ee;
-  --viz-amber: #b45309;
-  --specimen-sun: #b45309;
-  --specimen-snow: #f6f7fb;
+  /* Data-earned series encodings */
+  --viz-focal: #a93412;
+  --viz-series-2: #0f766e;
+  --viz-series-3: #9a5507;
+  --viz-series-4: #334155;
+  --viz-grid: #dad7ce;
+  --viz-amber: #9a5507;
+  --viz-teal-soft: #dfeeec;
+  --viz-slate-soft: #e2e8f0;
+  --viz-ochre-soft: #f5ead8;
+  --specimen-sun: #9a5507;
+  --specimen-snow: #f4f3ee;
 
-  --stack-plate-paper: #eceff6;
-  --card-shadow: 0 4px 12px rgba(11, 13, 20, 0.06), 0 22px 38px -14px rgba(11, 13, 20, 0.14);
+  /* KPD 6-step sequential ramp (warm parchment -> deep civic teal) */
+  --kpd-0: #e7e5dc;
+  --kpd-1: #cce0dc;
+  --kpd-2: #9bc8c1;
+  --kpd-3: #63aba2;
+  --kpd-4: #2c8c83;
+  --kpd-5: #0f6860;
 
-  --glass-surface: rgba(246, 247, 251, 0.78);
-  --glass-surface-strong: rgba(255, 255, 255, 0.9);
-  --glass-border: rgba(182, 192, 214, 0.56);
+  --stack-plate-paper: #eceae2;
+  --card-shadow: 0 18px 40px -28px rgba(17, 17, 17, 0.22), 0 2px 6px rgba(17, 17, 17, 0.05);
+  --card-shadow-active:
+    0 28px 64px -30px rgba(17, 17, 17, 0.34), 0 4px 12px rgba(200, 67, 27, 0.09);
+  --thumb-shadow: 0 1px 4px rgba(17, 17, 17, 0.28);
+
+  --glass-surface: rgba(244, 243, 238, 0.82);
+  --glass-surface-strong: rgba(255, 255, 255, 0.92);
+  --glass-border: rgba(184, 180, 168, 0.6);
   --glass-specular:
     inset 0 1px 0 rgba(255, 255, 255, 0.94), inset 0 0 0 1px rgba(255, 255, 255, 0.42),
-    inset 0 -1px 0 rgba(11, 13, 20, 0.04);
-  --glass-shadow: 0 14px 36px -10px rgba(11, 13, 20, 0.14), 0 2px 8px -2px rgba(11, 13, 20, 0.06);
-  --glass-backdrop: rgba(11, 13, 20, 0.28);
+    inset 0 -1px 0 rgba(17, 17, 17, 0.04);
+  --glass-shadow: 0 14px 36px -10px rgba(17, 17, 17, 0.14), 0 2px 8px -2px rgba(17, 17, 17, 0.06);
+  --glass-backdrop: rgba(17, 17, 17, 0.28);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg-canvas: #0d0e10;
+  --bg-surface: #101115;
+  --bg-surface-hover: #1c1e25;
+  --bg-elevated: #15161a;
+  --bg-card: #15161a;
+
+  --ink-primary: #f4f3ee;
+  --ink-secondary: #c9c8c0;
+  --ink-muted: #9a9890;
+
+  --border-hairline: #262830;
+  --border-strong: #3e4250;
+
+  --rule-hairline: #262830;
+  --rule-strong: #e4e3dc;
+  --rule-accent: #8f4831;
+  --rule-accent-soft: #4d291d;
+
+  /* Civic Terracotta Coral: #F58A67 clears 6.91:1+ on all dark surfaces; #F07148 clears 6.59:1 with #0D0E10 */
+  --accent-primary: #f58a67;
+  --accent-fill: #f07148;
+  --accent-deep: #f8a487;
+  --accent-hover: #f8a487;
+  --accent-soft: #2b1a15;
+  --ink-on-accent: #0d0e10;
+  --ring-focus: #f07148;
+
+  --status-positive: #2dd4bf;
+  --status-positive-text: #2dd4bf;
+  --status-positive-soft: #122926;
+
+  /* Data-earned series encodings */
+  --viz-focal: #f07148;
+  --viz-series-2: #2dd4bf;
+  --viz-series-3: #f59e0b;
+  --viz-series-4: #94a3b8;
+  --viz-grid: #262830;
+  --viz-amber: #f59e0b;
+  --viz-teal-soft: #122926;
+  --viz-slate-soft: #1e2430;
+  --viz-ochre-soft: #2b2110;
+  --specimen-sun: #f59e0b;
+  --specimen-snow: #f4f3ee;
+
+  /* KPD 6-step sequential ramp (charcoal -> luminous teal) */
+  --kpd-0: #1a1c22;
+  --kpd-1: #1a2f2e;
+  --kpd-2: #194945;
+  --kpd-3: #176a63;
+  --kpd-4: #199488;
+  --kpd-5: #2dd4bf;
+
+  --stack-plate-paper: #15161a;
+  --card-shadow: 0 22px 48px -28px rgba(0, 0, 0, 0.72), 0 2px 8px rgba(0, 0, 0, 0.4);
+  --card-shadow-active: 0 32px 72px -28px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(240, 113, 72, 0.28);
+  --thumb-shadow: 0 1px 5px rgba(0, 0, 0, 0.6);
+
+  --glass-surface: rgba(13, 14, 16, 0.78);
+  --glass-surface-strong: rgba(21, 22, 26, 0.92);
+  --glass-border: rgba(244, 243, 238, 0.12);
+  --glass-specular:
+    inset 0 1px 0 rgba(244, 243, 238, 0.14), inset 0 0 0 1px rgba(244, 243, 238, 0.04),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+  --glass-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.65), 0 4px 12px -2px rgba(0, 0, 0, 0.4);
+  --glass-backdrop: rgba(6, 7, 9, 0.68);
 }
 
 :root,
@@ -116,9 +154,9 @@
 }
 
 :root {
-  --font-display: 'Newsreader Variable', Georgia, serif;
-  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --font-display: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --inset-focal: 14px;
   --sliver-width: 3px;
@@ -134,12 +172,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root {
+  :root:not([data-motion='on']) {
     --duration-fast: 0ms;
     --duration-base: 0ms;
   }
 
-  html {
+  :root:not([data-motion='on']) html,
+  html:not([data-motion='on']) {
     scroll-behavior: auto;
   }
 }

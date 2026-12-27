@@ -16,7 +16,7 @@ export const SITE = {
   url: 'https://ruchir321.github.io',
   email: 'ruchir.attri99@gmail.com',
   location: 'Toronto, ON',
-  themeColor: '#090A0E',
+  themeColor: 'rgb(244, 243, 238)',
   nav: [
     { label: 'Home', href: '/' },
     { label: 'Projects', href: '/projects/' },

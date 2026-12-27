@@ -1,0 +1,342 @@
+{
+  "$schema": "https://design-tokens.org/2025.10/schema.json",
+  "meta": {
+    "name": "Spatial Civic Atlas (ruchir321.github.io)",
+    "version": "4.0.0",
+    "defaultMode": "light",
+    "darkMode": "dark",
+    "defaultSchemeNote": "Spatial Civic Atlas warm archival paper default (#F4F3EE / #FFFFFF / #111111 / #C8431B terracotta) with Civic Charcoal dark toggle (#0D0E10 / #15161A / #F4F3EE / #F07148 coral), plus teal/slate/ochre data encodings.",
+    "fonts": {
+      "display": {
+        "family": "Newsreader",
+        "fallback": "Georgia, 'Times New Roman', serif"
+      },
+      "editorial": {
+        "family": "Newsreader",
+        "fallback": "Georgia, 'Times New Roman', serif"
+      },
+      "body": {
+        "family": "Plus Jakarta Sans",
+        "fallback": "system-ui, -apple-system, sans-serif"
+      },
+      "mono": {
+        "family": "JetBrains Mono",
+        "fallback": "ui-monospace, SFMono-Regular, monospace"
+      }
+    },
+    "viewports": [
+      {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "name": "tablet",
+        "width": 834,
+        "height": 1112
+      },
+      {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      }
+    ]
+  },
+  "scale": {
+    "type": {
+      "xs": {
+        "size": "12px",
+        "lineHeight": 1.4,
+        "weight": 500,
+        "role": "Monospace telemetry, chart axes, plate captions, and tabular metrics"
+      },
+      "sm": {
+        "size": "14px",
+        "lineHeight": 1.55,
+        "weight": 400,
+        "role": "Navigation links, controls, and card metadata"
+      },
+      "base": {
+        "size": "16px",
+        "lineHeight": 1.65,
+        "weight": 400,
+        "role": "Primary editorial body prose (max 40rem / 640px measure)"
+      },
+      "lg": {
+        "size": "24px",
+        "lineHeight": 1.25,
+        "weight": 500,
+        "role": "Exhibition plate titles and section headings"
+      },
+      "xl": {
+        "size": "36px",
+        "lineHeight": 1.12,
+        "weight": 500,
+        "role": "Page titles and case study headlines"
+      },
+      "2xl": {
+        "size": "46px",
+        "lineHeight": 1.06,
+        "weight": 400,
+        "role": "Homepage Spatial Civic Atlas display headline"
+      }
+    },
+    "space": {
+      "1": "4px",
+      "2": "8px",
+      "3": "12px",
+      "4": "16px",
+      "6": "24px",
+      "8": "32px",
+      "12": "48px",
+      "16": "64px"
+    },
+    "radius": {
+      "none": "0px",
+      "sm": "6px",
+      "md": "10px",
+      "lg": "14px"
+    }
+  },
+  "modes": {
+    "light": {
+      "colorScheme": "light",
+      "surfaces": {
+        "color/bg/canvas": {
+          "hex": "#F4F3EE",
+          "role": "Warm archival paper primary canvas",
+          "kind": "surface"
+        },
+        "color/bg/surface": {
+          "hex": "#ECEAE2",
+          "role": "Recessed interactive canvas wells, code blocks, and telemetry boxes",
+          "kind": "surface"
+        },
+        "color/bg/elevated": {
+          "hex": "#FFFFFF",
+          "role": "Exhibition cards, footer band, dialogs, and crisp white paper surfaces",
+          "kind": "surface"
+        },
+        "color/bg/accent-soft": {
+          "hex": "#F7E6DF",
+          "role": "Terracotta focal wash and active indicator fill",
+          "kind": "surface"
+        },
+        "color/bg/positive-soft": {
+          "hex": "#DFEEEC",
+          "role": "Teal wash for verified positive deltas and core-served status",
+          "kind": "surface"
+        },
+        "color/border/hairline": {
+          "hex": "#DAD7CE",
+          "role": "1px hairline dividers, nav border, and chart gridlines",
+          "kind": "border"
+        },
+        "color/border/strong": {
+          "hex": "#B8B4A8",
+          "role": "Secondary button, slider track, and interactive control outline",
+          "kind": "border"
+        },
+        "color/rule/strong": {
+          "hex": "#111111",
+          "role": "2px structural anchor rules",
+          "kind": "border",
+          "checkUiContrast": true
+        },
+        "color/rule/accent": {
+          "hex": "#D98D73",
+          "role": "Terracotta link underline and focal divider",
+          "kind": "border"
+        }
+      },
+      "foregrounds": {
+        "color/text/primary": {
+          "hex": "#111111",
+          "role": "Display headings, plate titles, and primary ink",
+          "kind": "text",
+          "minContrast": 7.0
+        },
+        "color/text/secondary": {
+          "hex": "#3B3A36",
+          "role": "Body prose and descriptions",
+          "kind": "text",
+          "minContrast": 7.0
+        },
+        "color/text/muted": {
+          "hex": "#595751",
+          "role": "Telemetry, dates, captions, and axis labels",
+          "kind": "text",
+          "minContrast": 4.5
+        },
+        "color/accent/primary": {
+          "hex": "#A93412",
+          "role": "Civic terracotta links, focal text labels, and active indicators",
+          "kind": "text",
+          "minContrast": 4.5
+        },
+        "color/accent/deep": {
+          "hex": "#85270B",
+          "role": "Hover accent and high-contrast label on soft wash",
+          "kind": "text",
+          "minContrast": 7.0
+        },
+        "color/accent/primary-fill": {
+          "hex": "#C8431B",
+          "role": "Primary CTA fill, active pill, and slider thumb paired with crisp white ink",
+          "kind": "fill",
+          "onFillHex": "#FFFFFF",
+          "minTextOnFill": 4.5,
+          "minUiOnSurface": 3.0
+        },
+        "color/viz/focal": {
+          "hex": "#A93412",
+          "role": "Data-viz Series 1 civic terracotta track (high-contrast text/stroke)",
+          "kind": "text",
+          "minContrast": 4.5
+        },
+        "color/viz/teal": {
+          "hex": "#0F766E",
+          "role": "Data-viz Series 2 deep teal track (streetcar, observed trend, KPD surface)",
+          "kind": "text",
+          "minContrast": 4.5
+        },
+        "color/viz/ochre": {
+          "hex": "#9A5507",
+          "role": "Data-viz Series 3 amber ochre track (no-operator, mid-deficit, secondary bars)",
+          "kind": "text",
+          "minContrast": 4.5
+        },
+        "color/viz/slate": {
+          "hex": "#334155",
+          "role": "Data-viz Series 4 slate track (subway, baseline reference)",
+          "kind": "text",
+          "minContrast": 4.5
+        }
+      }
+    },
+    "dark": {
+      "colorScheme": "dark",
+      "surfaces": {
+        "color/bg/canvas": {
+          "hex": "#0D0E10",
+          "role": "Civic charcoal primary dark canvas",
+          "kind": "surface"
+        },
+        "color/bg/surface": {
+          "hex": "#101115",
+          "role": "Recessed interactive canvas wells and telemetry boxes",
+          "kind": "surface"
+        },
+        "color/bg/elevated": {
+          "hex": "#15161A",
+          "role": "Exhibition cards, footer band, dialogs, and elevated panels",
+          "kind": "surface"
+        },
+        "color/bg/accent-soft": {
+          "hex": "#2B1A15",
+          "role": "Warm coral focal wash and active indicator fill",
+          "kind": "surface"
+        },
+        "color/bg/positive-soft": {
+          "hex": "#122926",
+          "role": "Teal wash for verified positive deltas and core-served status",
+          "kind": "surface"
+        },
+        "color/border/hairline": {
+          "hex": "#262830",
+          "role": "1px hairline dividers, nav border, and chart gridlines",
+          "kind": "border"
+        },
+        "color/border/strong": {
+          "hex": "#3E4250",
+          "role": "Secondary button, slider track, and interactive control outline",
+          "kind": "border"
+        },
+        "color/rule/strong": {
+          "hex": "#E4E3DC",
+          "role": "2px structural anchor rules",
+          "kind": "border",
+          "checkUiContrast": true
+        },
+        "color/rule/accent": {
+          "hex": "#8F4831",
+          "role": "Terracotta link underline and focal divider",
+          "kind": "border"
+        }
+      },
+      "foregrounds": {
+        "color/text/primary": {
+          "hex": "#F4F3EE",
+          "role": "Display headings, plate titles, and primary warm-off-white ink",
+          "kind": "text",
+          "minContrast": 7.0
+        },
+        "color/text/secondary": {
+          "hex": "#C9C8C0",
+          "role": "Body prose and descriptions",
+          "kind": "text",
+          "minContrast": 7.0
+        },
+        "color/text/muted": {
+          "hex": "#9A9890",
+          "role": "Telemetry, dates, captions, and axis labels",
+          "kind": "text",
+          "minContrast": 4.5
+        },
+        "color/accent/primary": {
+          "hex": "#F58A67",
+          "role": "Warm terracotta coral links, focal text labels, and active indicators",
+          "kind": "text",
+          "minContrast": 4.5
+        },
+        "color/accent/deep": {
+          "hex": "#F8A487",
+          "role": "Hover accent and high-contrast coral label on soft wash",
+          "kind": "text",
+          "minContrast": 7.0
+        },
+        "color/accent/primary-fill": {
+          "hex": "#F07148",
+          "role": "Primary CTA fill, active pill, and slider thumb paired with charcoal ink",
+          "kind": "fill",
+          "onFillHex": "#0D0E10",
+          "minTextOnFill": 4.5,
+          "minUiOnSurface": 3.0
+        },
+        "color/viz/focal": {
+          "hex": "#F07148",
+          "role": "Data-viz Series 1 warm coral track",
+          "kind": "text",
+          "minContrast": 4.5
+        },
+        "color/viz/teal": {
+          "hex": "#2DD4BF",
+          "role": "Data-viz Series 2 luminous teal track",
+          "kind": "text",
+          "minContrast": 4.5
+        },
+        "color/viz/ochre": {
+          "hex": "#F59E0B",
+          "role": "Data-viz Series 3 amber ochre track",
+          "kind": "text",
+          "minContrast": 4.5
+        },
+        "color/viz/slate": {
+          "hex": "#94A3B8",
+          "role": "Data-viz Series 4 slate track",
+          "kind": "text",
+          "minContrast": 4.5
+        }
+      }
+    }
+  },
+  "checks": {
+    "forbidEmDash": false,
+    "minFontSizePx": 12,
+    "minMobileTouchTargetPx": 24,
+    "recommendedMobileTouchTargetPx": 44,
+    "maxHorizontalOverflowPx": 1,
+    "contrastPairs": [],
+    "forbiddenPatterns": []
+  }
+}

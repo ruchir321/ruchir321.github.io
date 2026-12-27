@@ -9,4 +9,7 @@ dist/
 coverage/
 playwright-report/
 test-results/
+design-workspace/snapshots/
+design-workspace/dist/
+design-workspace/boards/
 .DS_Store
