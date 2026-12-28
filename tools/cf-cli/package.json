@@ -1,0 +1,10 @@
+{
+  "name": "tothedata-cf-cli",
+  "private": true,
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "cf": "1.2.0"
+  }
+}

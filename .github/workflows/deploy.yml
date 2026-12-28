@@ -74,6 +74,8 @@ jobs:
           path: |
             dist
             cloudflare.config.ts
+            tools/cf-cli/package.json
+            tools/cf-cli/package-lock.json
             workers/redirect/.cloudflare/output/v1
             workers/redirect/cloudflare.config.ts
             workers/beacon/.cloudflare/output/v1
@@ -118,6 +120,8 @@ jobs:
       - name: Verify Cloudflare deploy bundle contents
         run: |
           test -f cloudflare.config.ts
+          test -f tools/cf-cli/package.json
+          test -f tools/cf-cli/package-lock.json
           test -d dist
           test -f dist/_headers
           test -f dist/_redirects
@@ -130,10 +134,11 @@ jobs:
           test -f workers/beacon/.cloudflare/output/v1/workers/default/worker.config.json
           test -f workers/beacon/.cloudflare/output/v1/workers/default/bundle/index.js
 
-      - name: Install isolated Cloudflare CLI (zero install scripts)
+      - name: Install isolated Cloudflare CLI (locked, zero install scripts)
         run: |
           mkdir -p "${RUNNER_TEMP}/cf-cli"
-          (cd "${RUNNER_TEMP}" && npm install --prefix "${RUNNER_TEMP}/cf-cli" --ignore-scripts --no-audit --no-fund --strict-ssl=true cf@1.4.0)
+          cp tools/cf-cli/package.json tools/cf-cli/package-lock.json "${RUNNER_TEMP}/cf-cli/"
+          npm ci --prefix "${RUNNER_TEMP}/cf-cli" --ignore-scripts --no-audit --no-fund --strict-ssl=true
           echo "${RUNNER_TEMP}/cf-cli/node_modules/.bin" >> "${GITHUB_PATH}"
 
       - name: Dry-run validate tothedata-web, tothedata-redirect, and tothedata-beacon deployments

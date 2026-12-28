@@ -36,6 +36,14 @@ All direct dependencies are pinned to exact versions in `package.json`, installe
 | `playwright-core`       | `1.65.1`  | 2026-11-13 | Apache-2.0 | SLSA            | none            | Headless browser automation for QA against local Chromium/Brave |
 | `axe-core`              | `4.14.1`  | 2026-11-16 | MPL-2.0    | SLSA            | none            | Automated WCAG 2.1 AA accessibility checks in browser QA        |
 
+## Isolated CI deployment tooling (`tools/cf-cli`)
+
+`tools/cf-cli/package.json` and `tools/cf-cli/package-lock.json` pin the Cloudflare deployment CLI separately from the root site dependencies. The toolset is not installed into the repository working tree; CI copies both manifests into `${RUNNER_TEMP}/cf-cli` and installs with `npm ci --ignore-scripts --no-audit --no-fund --strict-ssl=true`. `scripts/verify-lockfile.mjs` audits `tools/cf-cli/package-lock.json` alongside the root `package-lock.json`.
+
+| Package | Version | Published  | License           | SLSA provenance | Install scripts | Justification                                                                |
+| ------- | ------- | ---------- | ----------------- | --------------- | --------------- | ---------------------------------------------------------------------------- |
+| `cf`    | `1.2.0` | 2026-12-18 | MIT OR Apache-2.0 | SLSA            | none            | Cloudflare Workers CLI for dry-run validation and live Worker/asset delivery |
+
 ## Omitted packages
 
 - `@astrojs/react`, `react`, `react-dom`, `@radix-ui/react-dialog`: removed and replaced with native HTML `<dialog>` elements and static ES modules inside `src/components/interactive/`, cutting initial decoded JS per page from ~256 KB to under 10 KB.
@@ -44,7 +52,8 @@ All direct dependencies are pinned to exact versions in `package.json`, installe
 
 ## Transitive lockfile notes
 
-- **Transitive `hasInstallScript: true`**: `fsevents@2.3.3` is the sole lockfile entry with `hasInstallScript: true`. It is an optional macOS-only file watcher (`os: ["darwin"]`, `optional: true`) pulled transitively by Vite/Chokidar. It is never installed on Linux and its script execution is blocked on all platforms by `ignore-scripts=true` in `.npmrc`. It is allowlisted by exact version (`fsevents@2.3.3`) in `scripts/verify-lockfile.mjs`.
+- **Root lockfile `hasInstallScript: true` (`fsevents@2.3.3`)**: `fsevents@2.3.3` is the sole entry in root `package-lock.json` with `hasInstallScript: true`. It is an optional macOS-only file watcher (`os: ["darwin"]`, `optional: true`) pulled transitively by Vite/Chokidar. It is never installed on Linux and its script execution is blocked on all platforms by `ignore-scripts=true` in `.npmrc`. It is allowlisted by exact version, tarball URL, SHA-512 integrity, optionality, and OS constraint inside the root `package-lock.json` scope of `scripts/verify-lockfile.mjs`.
+- **Isolated `tools/cf-cli` lockfile `hasInstallScript: true` (`workerd@1.20261217.1`)**: `workerd@1.20261217.1` (published 2026-12-18, Apache-2.0, SLSA provenance) is the sole entry in `tools/cf-cli/package-lock.json` with `hasInstallScript: true` (`postinstall`). It is pulled transitively by `cf@1.2.0` via `miniflare@5.20261217.1` and `@cloudflare/runtime-types@1.0.8`. Its `postinstall` script never runs because CI installs into `${RUNNER_TEMP}/cf-cli` with `npm ci --ignore-scripts --no-audit --no-fund --strict-ssl=true`. It is allowlisted by exact version, tarball URL, and SHA-512 integrity strictly inside the `tools/cf-cli/package-lock.json` scope of `scripts/verify-lockfile.mjs` and remains rejected in root `package-lock.json`.
 - **Security patch override (`cross-spawn@7.1.2`)**: `eslint@10.16.0` depends on `cross-spawn@^7.0.6`. Under `min-release-age=7`, npm initially resolved `cross-spawn@7.0.6`, which carries three critical Windows command-injection advisories (`GHSA-ghv9-86vm-4v8m`, `GHSA-m6qr-m48x-3xhh`, `GHSA-w3gc-668g-rf8f`). We pinned `"overrides": { "cross-spawn": "7.1.2" }` (the official `7x` fix published 2026-11-29 by maintainer `satazor`, MIT, zero install scripts).
 - **Security patch override (`css-what@8.1.0`)**: `astro@7.4.13` -> `svgo` -> `css-select` depends on `css-what`. Prior versions (`<8.1.0`) carry three moderate advisories (`GHSA-4x64-245j-54h4`, `GHSA-2xp8-p559-r942`, `GHSA-9j36-46c5-8qff`). We pinned `"overrides": { "css-what": "8.1.0" }` (published 2026-12-02, BSD-2-Clause, SLSA provenance, zero install scripts, vetted via `scripts/vet-package.mjs`).
 - **Security patch override (`domutils@4.1.2`)**: `astro@7.4.13` -> `svgo` -> `css-select` depends on `domutils`. Prior versions (`<=4.0.2`) carry six moderate/high DoS advisories (`GHSA-42h4-gpjh-8xhf`, `GHSA-qx47-vpjg-465w`, `GHSA-f3vc-4w2g-4762`, `GHSA-5pwf-qwq7-cwxj`, `GHSA-pvqx-4ghw-x6gp`, `GHSA-67qx-9g9r-35qr`). We pinned `"overrides": { "domutils": "4.1.2" }` (published 2026-12-04, BSD-2-Clause, SLSA provenance, zero install scripts, vetted via `scripts/vet-package.mjs`).
