@@ -206,6 +206,147 @@ void test('hardens owned-subdomain CORS allowlist and rejects wildcard or cross-
   assert.equal(waeWrites.length, 1);
 });
 
+void test('requires non-empty Origin and User-Agent headers on POST /_v/e with zero writes', async () => {
+  const waeWrites: AnalyticsEngineDataPoint[] = [];
+  const d1Binds: unknown[][] = [];
+  const env: BeaconEnv = {
+    ALLOW_SYNTHETIC: '1',
+    ALLOWED_ORIGINS: 'https://tothedata.org',
+    AE: {
+      writeDataPoint(dp) {
+        if (dp) waeWrites.push(dp);
+      },
+    },
+    DB: {
+      prepare() {
+        return {
+          bind(...values) {
+            d1Binds.push(values);
+            return this;
+          },
+          async run() {
+            return { success: true };
+          },
+        };
+      },
+    },
+  };
+
+  // Missing Origin on direct POST (even with Sec-Fetch-Site: same-origin and valid UA)
+  const missingOriginRes = await worker.fetch(
+    new Request('https://tothedata.org/_v/e', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'sec-fetch-site': 'same-origin',
+        'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',
+      },
+      body: JSON.stringify(BASE_PAYLOAD),
+    }),
+    env,
+  );
+  assert.equal(missingOriginRes.status, 403);
+  assert.equal(await missingOriginRes.text(), 'missing_origin');
+  assert.equal(missingOriginRes.headers.get('cache-control'), 'no-store');
+  assert.equal(missingOriginRes.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(missingOriginRes.headers.get('cross-origin-resource-policy'), 'same-origin');
+
+  // Empty / whitespace Origin
+  for (const emptyOrigin of ['', '   ']) {
+    const res = await worker.fetch(
+      makeRequest(JSON.stringify(BASE_PAYLOAD), { origin: emptyOrigin }),
+      env,
+    );
+    assert.equal(res.status, 403);
+    assert.equal(await res.text(), 'missing_origin');
+  }
+
+  // Opaque Origin: null
+  const opaqueOriginRes = await worker.fetch(
+    makeRequest(JSON.stringify(BASE_PAYLOAD), { origin: 'null' }),
+    env,
+  );
+  assert.equal(opaqueOriginRes.status, 403);
+
+  // Missing / empty / whitespace User-Agent (even with ALLOW_SYNTHETIC=1 and syn=1)
+  const missingUaRes = await worker.fetch(
+    new Request('https://tothedata.org/_v/e', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        origin: 'https://tothedata.org',
+      },
+      body: JSON.stringify({ ...BASE_PAYLOAD, syn: 1 }),
+    }),
+    env,
+  );
+  assert.equal(missingUaRes.status, 403);
+  assert.equal(await missingUaRes.text(), 'missing_user_agent');
+  assert.equal(missingUaRes.headers.get('cache-control'), 'no-store');
+  assert.equal(missingUaRes.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(missingUaRes.headers.get('cross-origin-resource-policy'), 'same-origin');
+
+  for (const emptyUa of ['', '   ']) {
+    const res = await worker.fetch(
+      makeRequest(JSON.stringify({ ...BASE_PAYLOAD, syn: 1 }), { 'user-agent': emptyUa }),
+      env,
+    );
+    assert.equal(res.status, 403);
+    assert.equal(await res.text(), 'missing_user_agent');
+  }
+
+  // Missing User-Agent on ALLOWED_ORIGINS subdomain collector
+  const subdomainMissingUaRes = await worker.fetch(
+    new Request('https://collect.tothedata.org/_v/e', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        origin: 'https://tothedata.org',
+        'sec-fetch-site': 'same-site',
+      },
+      body: JSON.stringify(BASE_PAYLOAD),
+    }),
+    env,
+  );
+  assert.equal(subdomainMissingUaRes.status, 403);
+  assert.equal(await subdomainMissingUaRes.text(), 'missing_user_agent');
+
+  // OPTIONS preflight without Origin is also rejected
+  const optionsNoOriginRes = await worker.fetch(
+    new Request('https://collect.tothedata.org/_v/e', {
+      method: 'OPTIONS',
+    }),
+    env,
+  );
+  assert.equal(optionsNoOriginRes.status, 403);
+  assert.equal(await optionsNoOriginRes.text(), 'missing_origin');
+
+  // Non-POST GET without Origin/User-Agent still yields 405
+  const getNoHeadersRes = await worker.fetch(
+    new Request('https://tothedata.org/_v/e', { method: 'GET' }),
+    env,
+  );
+  assert.equal(getNoHeadersRes.status, 405);
+  assert.equal(getNoHeadersRes.headers.get('allow'), 'POST');
+
+  // Bot UA with valid Origin still silently drops with 204 (not 403) when syn=0
+  const botUaRes = await worker.fetch(
+    makeRequest(JSON.stringify(BASE_PAYLOAD), { 'user-agent': 'curl/8.7.1' }),
+    env,
+  );
+  assert.equal(botUaRes.status, 204);
+
+  // Sec-GPC: 1 with valid Origin and non-empty User-Agent returns 204 with zero writes
+  const gpcRes = await worker.fetch(
+    makeRequest(JSON.stringify(BASE_PAYLOAD), { 'sec-gpc': '1' }),
+    env,
+  );
+  assert.equal(gpcRes.status, 204);
+
+  assert.equal(waeWrites.length, 0);
+  assert.equal(d1Binds.length, 0);
+});
+
 void test('rejects chunked ReadableStream body over 512 bytes without Content-Length and cancels early', async () => {
   let chunksPulled = 0;
   let cancelled = false;

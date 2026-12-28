@@ -703,6 +703,8 @@ async function runPrivacyAndResilienceSuite(browser, qa) {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      Origin: qa.baseUrl,
+      'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',
       'Sec-GPC': '1',
     },
     body: JSON.stringify({
@@ -721,6 +723,31 @@ async function runPrivacyAndResilienceSuite(browser, qa) {
   assert(gpcRes.status === 204, `Direct Sec-GPC: 1 expected 204, got ${gpcRes.status}`);
   assert(qa.captured.length === 0, 'Direct Sec-GPC: 1 wrote a record; expected 0');
   assert(qa.suppressed.gpc === 1, `Expected suppressed.gpc === 1, got ${qa.suppressed.gpc}`);
+
+  const missingOriginRes = await fetch(`${qa.baseUrl}/_v/e`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',
+    },
+    body: JSON.stringify({
+      v: 1,
+      event: 'page_view',
+      path: '/',
+      landing_path: '/',
+      route_group: 'home',
+      entity_id: 'home',
+      action: 'load',
+      label: 'home',
+      vp: 'desktop',
+      syn: 1,
+    }),
+  });
+  assert(
+    missingOriginRes.status === 403,
+    `Missing Origin expected 403, got ${missingOriginRes.status}`,
+  );
+  assert(qa.captured.length === 0, 'Missing Origin wrote a record; expected 0');
 
   // 5. Owner opt-out suppression (tothedata_optout=1)
   qa.reset();

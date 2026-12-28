@@ -155,24 +155,88 @@ void test('filters bot and headless UAs with zero writes unless ALLOW_SYNTHETIC=
 });
 
 void test('rejects non-POST methods, wrong routes, and cross-origin requests', async () => {
-  const getRes = await worker.fetch(makeBeaconRequest('', {}, 'GET'));
+  const waeWrites: AnalyticsEngineDataPoint[] = [];
+  const env: BeaconEnv = {
+    AE: {
+      writeDataPoint(dp) {
+        if (dp) waeWrites.push(dp);
+      },
+    },
+  };
+
+  const getRes = await worker.fetch(makeBeaconRequest('', {}, 'GET'), env);
   assert.equal(getRes.status, 405);
   assert.equal(getRes.headers.get('allow'), 'POST');
 
   const notFoundRes = await worker.fetch(
     makeBeaconRequest(JSON.stringify(VALID_PAYLOAD), {}, 'POST', 'https://tothedata.org/other'),
+    env,
   );
   assert.equal(notFoundRes.status, 404);
 
   const crossOriginRes = await worker.fetch(
     makeBeaconRequest(JSON.stringify(VALID_PAYLOAD), { origin: 'https://evil.example' }),
+    env,
   );
   assert.equal(crossOriginRes.status, 403);
 
   const crossSiteFetchRes = await worker.fetch(
     makeBeaconRequest(JSON.stringify(VALID_PAYLOAD), { 'sec-fetch-site': 'cross-site' }),
+    env,
   );
   assert.equal(crossSiteFetchRes.status, 403);
+
+  const missingOriginRes = await worker.fetch(
+    new Request('https://tothedata.org/_v/e', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',
+      },
+      body: JSON.stringify(VALID_PAYLOAD),
+    }),
+    env,
+  );
+  assert.equal(missingOriginRes.status, 403);
+  assert.equal(await missingOriginRes.text(), 'missing_origin');
+  assert.equal(missingOriginRes.headers.get('cache-control'), 'no-store');
+  assert.equal(missingOriginRes.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(missingOriginRes.headers.get('cross-origin-resource-policy'), 'same-origin');
+
+  const emptyOriginRes = await worker.fetch(
+    makeBeaconRequest(JSON.stringify(VALID_PAYLOAD), { origin: '' }),
+    env,
+  );
+  assert.equal(emptyOriginRes.status, 403);
+  assert.equal(await emptyOriginRes.text(), 'missing_origin');
+
+  const missingUaRes = await worker.fetch(
+    new Request('https://tothedata.org/_v/e', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        origin: 'https://tothedata.org',
+      },
+      body: JSON.stringify(VALID_PAYLOAD),
+    }),
+    env,
+  );
+  assert.equal(missingUaRes.status, 403);
+  assert.equal(await missingUaRes.text(), 'missing_user_agent');
+  assert.equal(missingUaRes.headers.get('cache-control'), 'no-store');
+  assert.equal(missingUaRes.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(missingUaRes.headers.get('cross-origin-resource-policy'), 'same-origin');
+
+  for (const emptyUa of ['', '   ']) {
+    const emptyUaRes = await worker.fetch(
+      makeBeaconRequest(JSON.stringify(VALID_PAYLOAD), { 'user-agent': emptyUa }),
+      env,
+    );
+    assert.equal(emptyUaRes.status, 403);
+    assert.equal(await emptyUaRes.text(), 'missing_user_agent');
+  }
+
+  assert.equal(waeWrites.length, 0);
 });
 
 void test('rejects PII keys, emails, query strings, raw IPs, and oversized payloads', async () => {
@@ -254,4 +318,34 @@ void test('prebuilt Cloudflare Worker output bundle exists and serves verified b
 
   const getRes = await bundledMod.default.fetch(makeBeaconRequest('', {}, 'GET'), env);
   assert.equal(getRes.status, 405);
+
+  const bundledMissingOrigin = await bundledMod.default.fetch(
+    new Request('https://tothedata.org/_v/e', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',
+      },
+      body: JSON.stringify(VALID_PAYLOAD),
+    }),
+    env,
+  );
+  assert.equal(bundledMissingOrigin.status, 403);
+  assert.equal(await bundledMissingOrigin.text(), 'missing_origin');
+  assert.equal(waeWrites.length, 1);
+
+  const bundledMissingUa = await bundledMod.default.fetch(
+    new Request('https://tothedata.org/_v/e', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        origin: 'https://tothedata.org',
+      },
+      body: JSON.stringify(VALID_PAYLOAD),
+    }),
+    env,
+  );
+  assert.equal(bundledMissingUa.status, 403);
+  assert.equal(await bundledMissingUa.text(), 'missing_user_agent');
+  assert.equal(waeWrites.length, 1);
 });

@@ -479,14 +479,20 @@ function resolveOriginPolicy(
   request: Request,
   url: URL,
   env?: BeaconEnv,
-): { allowed: true; corsHeaders: Record<string, string> } | { allowed: false } {
+):
+  | { allowed: true; corsHeaders: Record<string, string> }
+  | { allowed: false; reason: 'missing_origin' | 'Forbidden' } {
   const secFetchSite = request.headers.get('sec-fetch-site');
   if (secFetchSite === 'cross-site') {
-    return { allowed: false };
+    return { allowed: false, reason: 'Forbidden' };
   }
 
-  const origin = request.headers.get('origin');
-  if (!origin || origin === url.origin) {
+  const origin = request.headers.get('origin')?.trim() ?? '';
+  if (!origin) {
+    return { allowed: false, reason: 'missing_origin' };
+  }
+
+  if (origin === url.origin) {
     return { allowed: true, corsHeaders: {} };
   }
 
@@ -506,7 +512,7 @@ function resolveOriginPolicy(
     }
   }
 
-  return { allowed: false };
+  return { allowed: false, reason: 'Forbidden' };
 }
 
 export async function handleBeaconRequest(
@@ -522,7 +528,7 @@ export async function handleBeaconRequest(
   const originPolicy = resolveOriginPolicy(request, url, env);
   if (request.method === 'OPTIONS') {
     if (!originPolicy.allowed) {
-      return beaconResponse(403, 'Forbidden');
+      return beaconResponse(403, originPolicy.reason);
     }
     if (!originPolicy.corsHeaders['Access-Control-Allow-Origin']) {
       return beaconResponse(405, 'Method Not Allowed', { Allow: 'POST' });
@@ -540,10 +546,15 @@ export async function handleBeaconRequest(
   }
 
   if (!originPolicy.allowed) {
-    return beaconResponse(403, 'Forbidden');
+    return beaconResponse(403, originPolicy.reason);
   }
 
   const extraHeaders = originPolicy.corsHeaders;
+
+  const ua = request.headers.get('user-agent')?.trim() ?? '';
+  if (!ua) {
+    return beaconResponse(403, 'missing_user_agent', extraHeaders);
+  }
 
   // Respect Global Privacy Control unconditionally with zero telemetry stored.
   if (request.headers.get('sec-gpc') === '1') {
@@ -569,13 +580,12 @@ export async function handleBeaconRequest(
     return beaconResponse(400, validation.reason, extraHeaders);
   }
 
-  const ua = request.headers.get('user-agent') ?? '';
   const allowSynthetic = env.ALLOW_SYNTHETIC === '1' && validation.record.syn === 1;
   if (validation.record.syn === 1 && env.ALLOW_SYNTHETIC !== '1') {
     hooks.onSuppressed?.('bot');
     return beaconResponse(204, undefined, extraHeaders);
   }
-  if (ua && BOT_UA_RE.test(ua) && !allowSynthetic) {
+  if (BOT_UA_RE.test(ua) && !allowSynthetic) {
     hooks.onSuppressed?.('bot');
     return beaconResponse(204, undefined, extraHeaders);
   }
