@@ -1,7 +1,9 @@
 ---
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { Image } from 'astro:assets';
 import '../styles/home-atlas.css';
+import portraitImg from '../assets/images/ruchir-attri-toronto-portrait.jpeg';
 import SocialIcon from '../components/primitives/SocialIcon.astro';
 import { HR_VERIFIED } from '../data/labs/analytics-verified';
 import {
@@ -449,10 +451,23 @@ const homeJsonLd = [
           <div class="atlas-brand-split">
             <div class="atlas-brand-left">
               <div class="atlas-hero-intro">
-                <p class="atlas-role-tag">
-                  Toronto, Canada &middot; Data Scientist &amp; AI Engineer
-                </p>
-                <h1 class="atlas-brand-name">Ruchir Attri</h1>
+                <div class="atlas-brand-identity">
+                  <Image
+                    src={portraitImg}
+                    alt="Ruchir Attri in Toronto"
+                    width={144}
+                    height={144}
+                    loading="eager"
+                    decoding="async"
+                    class="atlas-brand-avatar"
+                  />
+                  <div class="atlas-brand-identity-text">
+                    <p class="atlas-role-tag">
+                      Toronto, Canada &middot; Data Scientist &amp; AI Engineer
+                    </p>
+                    <h1 class="atlas-brand-name">Ruchir Attri</h1>
+                  </div>
+                </div>
                 <p class="atlas-brand-tagline">
                   I make complex data make sense for real people and <em>business teams.</em>
                 </p>

@@ -1357,13 +1357,24 @@ function initTtcCanvas(ttc: TtcPayload): void {
     }
   };
 
+  const interpTrack = (arr: number[], pos: number): number => {
+    const s0 = ((Math.floor(pos) % 168) + 168) % 168;
+    const s1 = (s0 + 1) % 168;
+    const f = pos - Math.floor(pos);
+    const v0 = arr[s0] ?? 0;
+    const v1 = arr[s1] ?? 0;
+    return v0 + (v1 - v0) * f;
+  };
+
   const syncDomReadout = (
     slot: number,
+    continuousSlot: number,
     busSev: SeverityClassification,
     tramSev: SeverityClassification,
     subSev: SeverityClassification,
   ): void => {
     const s = ((slot % 168) + 168) % 168;
+    const isLivePlay = hoveredSlot === null && lockedSlot === null && !paused;
     const label = formatHour12(ttc.days, s);
     if (slotLabelEl) slotLabelEl.textContent = label;
     if (slotStateEl) {
@@ -1382,9 +1393,27 @@ function initTtcCanvas(ttc: TtcPayload): void {
       count: number;
       sev: SeverityClassification;
     }> = [
-      { el: readoutCards.bus, count: ttc.tracks.bus.counts[s] ?? 0, sev: busSev },
-      { el: readoutCards.streetcar, count: ttc.tracks.streetcar.counts[s] ?? 0, sev: tramSev },
-      { el: readoutCards.subway, count: ttc.tracks.subway.counts[s] ?? 0, sev: subSev },
+      {
+        el: readoutCards.bus,
+        count: isLivePlay
+          ? Math.round(interpTrack(ttc.tracks.bus.counts, continuousSlot))
+          : (ttc.tracks.bus.counts[s] ?? 0),
+        sev: busSev,
+      },
+      {
+        el: readoutCards.streetcar,
+        count: isLivePlay
+          ? Math.round(interpTrack(ttc.tracks.streetcar.counts, continuousSlot))
+          : (ttc.tracks.streetcar.counts[s] ?? 0),
+        sev: tramSev,
+      },
+      {
+        el: readoutCards.subway,
+        count: isLivePlay
+          ? Math.round(interpTrack(ttc.tracks.subway.counts, continuousSlot))
+          : (ttc.tracks.subway.counts[s] ?? 0),
+        sev: subSev,
+      },
     ];
 
     for (const item of entries) {
@@ -1437,6 +1466,7 @@ function initTtcCanvas(ttc: TtcPayload): void {
     w: number,
     h: number,
     activeSlot: number,
+    continuousSlot: number,
     busSev: SeverityClassification,
     tramSev: SeverityClassification,
     subSev: SeverityClassification,
@@ -1621,7 +1651,7 @@ function initTtcCanvas(ttc: TtcPayload): void {
     }
 
     // Active radial sweep arm + severity-colored ring dots
-    const activeAngle = START_ANGLE + (activeSlot / 168) * TWO_PI;
+    const activeAngle = START_ANGLE + (continuousSlot / 168) * TWO_PI;
     ctx.beginPath();
     ctx.moveTo(cx + Math.cos(activeAngle) * rCore, cy + Math.sin(activeAngle) * rCore);
     ctx.lineTo(
@@ -1636,17 +1666,17 @@ function initTtcCanvas(ttc: TtcPayload): void {
 
     const ringDots = [
       {
-        r: rSubBase + (ttc.tracks.subway.norm[activeSlot] ?? 0) * rSubSpan,
+        r: rSubBase + interpTrack(ttc.tracks.subway.norm, continuousSlot) * rSubSpan,
         col: subSev.fill,
         alpha: subAlpha,
       },
       {
-        r: rStrBase + (ttc.tracks.streetcar.norm[activeSlot] ?? 0) * rStrSpan,
+        r: rStrBase + interpTrack(ttc.tracks.streetcar.norm, continuousSlot) * rStrSpan,
         col: tramSev.fill,
         alpha: tramAlpha,
       },
       {
-        r: rBusBase + (ttc.tracks.bus.norm[activeSlot] ?? 0) * rBusSpan,
+        r: rBusBase + interpTrack(ttc.tracks.bus.norm, continuousSlot) * rBusSpan,
         col: busSev.fill,
         alpha: busAlpha,
       },
@@ -1673,9 +1703,16 @@ function initTtcCanvas(ttc: TtcPayload): void {
     ctx.lineWidth = 1.15;
     ctx.stroke();
 
-    const bCnt = ttc.tracks.bus.counts[activeSlot] ?? 0;
-    const scCnt = ttc.tracks.streetcar.counts[activeSlot] ?? 0;
-    const subCnt = ttc.tracks.subway.counts[activeSlot] ?? 0;
+    const isLivePlay = hoveredSlot === null && lockedSlot === null && !paused;
+    const bCnt = isLivePlay
+      ? Math.round(interpTrack(ttc.tracks.bus.counts, continuousSlot))
+      : (ttc.tracks.bus.counts[activeSlot] ?? 0);
+    const scCnt = isLivePlay
+      ? Math.round(interpTrack(ttc.tracks.streetcar.counts, continuousSlot))
+      : (ttc.tracks.streetcar.counts[activeSlot] ?? 0);
+    const subCnt = isLivePlay
+      ? Math.round(interpTrack(ttc.tracks.subway.counts, continuousSlot))
+      : (ttc.tracks.subway.counts[activeSlot] ?? 0);
     const totalCount =
       activeMode === 'bus'
         ? bCnt
@@ -1726,6 +1763,7 @@ function initTtcCanvas(ttc: TtcPayload): void {
     w: number,
     h: number,
     activeSlot: number,
+    continuousSlot: number,
     busSev: SeverityClassification,
     tramSev: SeverityClassification,
     subSev: SeverityClassification,
@@ -1878,7 +1916,8 @@ function initTtcCanvas(ttc: TtcPayload): void {
     });
 
     // Pass 2: Active playhead crosshair & severity-colored dots (drawn BEFORE peak pill backdrops)
-    const playX = padL + (activeSlot / 167) * plotW;
+    const timelinePos = clamp(continuousSlot, 0, 167);
+    const playX = padL + (timelinePos / 167) * plotW;
     ctx.strokeStyle = palette.ink;
     ctx.lineWidth = 1;
     ctx.setLineDash([3, 3]);
@@ -1891,7 +1930,9 @@ function initTtcCanvas(ttc: TtcPayload): void {
     lanes.forEach((lane, li) => {
       const baseY = padT + (li + 1) * laneH + li * laneGap;
       const denom = rawScale ? globalMax : lane.max;
-      const v = rawScale ? (lane.counts[activeSlot] ?? 0) / denom : (lane.norm[activeSlot] ?? 0);
+      const v = rawScale
+        ? interpTrack(lane.counts, timelinePos) / denom
+        : interpTrack(lane.norm, timelinePos);
       const py = baseY - v * laneH * 0.84;
       ctx.beginPath();
       ctx.arc(playX, py, 4.8, 0, TWO_PI);
@@ -1985,9 +2026,16 @@ function initTtcCanvas(ttc: TtcPayload): void {
       });
     }
 
-    const bCnt = ttc.tracks.bus.counts[activeSlot] ?? 0;
-    const scCnt = ttc.tracks.streetcar.counts[activeSlot] ?? 0;
-    const subCnt = ttc.tracks.subway.counts[activeSlot] ?? 0;
+    const isLivePlay = hoveredSlot === null && lockedSlot === null && !paused;
+    const bCnt = isLivePlay
+      ? Math.round(interpTrack(ttc.tracks.bus.counts, continuousSlot))
+      : (ttc.tracks.bus.counts[activeSlot] ?? 0);
+    const scCnt = isLivePlay
+      ? Math.round(interpTrack(ttc.tracks.streetcar.counts, continuousSlot))
+      : (ttc.tracks.streetcar.counts[activeSlot] ?? 0);
+    const subCnt = isLivePlay
+      ? Math.round(interpTrack(ttc.tracks.subway.counts, continuousSlot))
+      : (ttc.tracks.subway.counts[activeSlot] ?? 0);
     const slotLabel = formatHour12(ttc.days, activeSlot);
 
     ctx.font = `600 ${compact ? 9.2 : 11}px ${FONT_MONO}`;
@@ -2023,16 +2071,20 @@ function initTtcCanvas(ttc: TtcPayload): void {
     ctx.fillStyle = palette.well;
     ctx.fillRect(0, 0, w, h);
 
-    const activeSlot =
-      hoveredSlot !== null
-        ? hoveredSlot
-        : lockedSlot !== null
-          ? lockedSlot
-          : ((Math.floor(playSlot) % 168) + 168) % 168;
+    const continuousSlot =
+      hoveredSlot !== null ? hoveredSlot : lockedSlot !== null ? lockedSlot : playSlot;
+    const activeSlot = ((Math.floor(continuousSlot) % 168) + 168) % 168;
+    const isLivePlay = hoveredSlot === null && lockedSlot === null && !paused;
 
-    const bCnt = ttc.tracks.bus.counts[activeSlot] ?? 0;
-    const scCnt = ttc.tracks.streetcar.counts[activeSlot] ?? 0;
-    const subCnt = ttc.tracks.subway.counts[activeSlot] ?? 0;
+    const bCnt = isLivePlay
+      ? Math.round(interpTrack(ttc.tracks.bus.counts, continuousSlot))
+      : (ttc.tracks.bus.counts[activeSlot] ?? 0);
+    const scCnt = isLivePlay
+      ? Math.round(interpTrack(ttc.tracks.streetcar.counts, continuousSlot))
+      : (ttc.tracks.streetcar.counts[activeSlot] ?? 0);
+    const subCnt = isLivePlay
+      ? Math.round(interpTrack(ttc.tracks.subway.counts, continuousSlot))
+      : (ttc.tracks.subway.counts[activeSlot] ?? 0);
     const noopCnt = ttc.tracks.noOperator.counts[activeSlot] ?? 0;
 
     const busSev = classifySeverity(bCnt, quantiles.bus);
@@ -2040,12 +2092,12 @@ function initTtcCanvas(ttc: TtcPayload): void {
     const subSev = classifySeverity(subCnt, quantiles.subway);
 
     if (viewMode === 'radial') {
-      drawRadialView(w, h, activeSlot, busSev, tramSev, subSev);
+      drawRadialView(w, h, activeSlot, continuousSlot, busSev, tramSev, subSev);
     } else {
-      drawTimelineView(w, h, activeSlot, busSev, tramSev, subSev);
+      drawTimelineView(w, h, activeSlot, continuousSlot, busSev, tramSev, subSev);
     }
 
-    syncDomReadout(activeSlot, busSev, tramSev, subSev);
+    syncDomReadout(activeSlot, continuousSlot, busSev, tramSev, subSev);
 
     const slotLabel = formatHour12(ttc.days, activeSlot);
     if (statusEl) {
@@ -2053,19 +2105,11 @@ function initTtcCanvas(ttc: TtcPayload): void {
     }
 
     if (pointer.active && hoveredSlot !== null) {
-      const tipX =
-        viewMode === 'radial'
-          ? pointer.x
-          : timelinePlot.padL + (activeSlot / 167) * timelinePlot.plotW;
-      const tipY =
-        viewMode === 'radial'
-          ? pointer.y
-          : clamp(pointer.y, timelinePlot.padT + 20, timelinePlot.padT + timelinePlot.plotH - 20);
       drawTooltip(
         ctx,
         {
-          x: tipX,
-          y: tipY,
+          x: pointer.x,
+          y: pointer.y,
           title: `${slotLabel} (22-mo total)`,
           lines: [
             `Bus:        ${String(bCnt).padStart(4)} delays (${busSev.badge})`,

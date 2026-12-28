@@ -248,8 +248,8 @@ function initFreightCanvas(freight: AtlasPayload['freight'], rt: AtlasRuntimeCon
             statusEl.textContent = `${row.title} (${pName}): ${seg.sharePct.toFixed(1)}% · Total $${(seg.totalM / 1000).toFixed(1)}B CAD (Exports $${(seg.exportM / 1000).toFixed(1)}B / Imports $${(seg.importM / 1000).toFixed(1)}B).`;
           }
           activeTip = {
-            x: cursorX + segW * 0.5,
-            y: by,
+            x: pointer.x,
+            y: pointer.y,
             title: `${row.title} · ${pName}`,
             lines: [
               `Mode share: ${seg.sharePct.toFixed(1)}%`,
@@ -375,8 +375,38 @@ function initFreightCanvas(freight: AtlasPayload['freight'], rt: AtlasRuntimeCon
       ctx.fillText('Aug–Oct peak', (augX + octX) * 0.5, rightY + rPadT + 3);
     }
 
-    const drawSeries = (vals: number[], col: string): void => {
+    const seasonSeries = [
+      { id: 0, name: 'Overseas Imports', vals: fromRow, col: palette.teal },
+      { id: 1, name: 'Overseas Exports', vals: toRow, col: palette.accent },
+      { id: 2, name: 'U.S. Ocean', vals: usCombined, col: palette.slate },
+    ];
+
+    const isSeasonHover =
+      pointer.active &&
+      pointer.x >= rightX + rPadL - 6 &&
+      pointer.x <= rightX + rPadL + rPlotW + 6 &&
+      pointer.y >= rightY + rPadT - 6 &&
+      pointer.y <= rightY + rPadT + rPlotH + 10;
+
+    let hoveredMIdx: number | null = null;
+    let focusedSeries: number | null = null;
+    if (isSeasonHover) {
+      hoveredMIdx = clamp(Math.round(((pointer.x - (rightX + rPadL)) / rPlotW) * 11), 0, 11);
+      let bestDist = Number.POSITIVE_INFINITY;
+      for (const s of seasonSeries) {
+        const val = s.vals[hoveredMIdx] ?? 0;
+        const dist = Math.abs(pointer.y - mapMY(val));
+        if (dist < bestDist) {
+          bestDist = dist;
+          focusedSeries = s.id;
+        }
+      }
+    }
+
+    const drawSeries = (vals: number[], col: string, lineWidth: number, alpha: number): void => {
       if (vals.length === 0) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
       ctx.beginPath();
       vals.forEach((v, m) => {
         const x = mapMX(m);
@@ -385,13 +415,26 @@ function initFreightCanvas(freight: AtlasPayload['freight'], rt: AtlasRuntimeCon
         else ctx.lineTo(x, y);
       });
       ctx.strokeStyle = col;
-      ctx.lineWidth = 2.1;
+      ctx.lineWidth = lineWidth;
       ctx.stroke();
+      ctx.restore();
     };
 
-    drawSeries(fromRow, palette.teal);
-    drawSeries(toRow, palette.accent);
-    drawSeries(usCombined, palette.slate);
+    for (const s of seasonSeries) {
+      if (focusedSeries !== null && s.id === focusedSeries) continue;
+      drawSeries(
+        s.vals,
+        s.col,
+        focusedSeries === null ? 2.1 : 1.6,
+        focusedSeries === null ? 1 : 0.45,
+      );
+    }
+    if (focusedSeries !== null) {
+      const focused = seasonSeries[focusedSeries];
+      if (focused) {
+        drawSeries(focused.vals, focused.col, 2.8, 1);
+      }
+    }
 
     // X month ticks
     for (let m = 0; m < 12; m += 1) {
@@ -427,14 +470,8 @@ function initFreightCanvas(freight: AtlasPayload['freight'], rt: AtlasRuntimeCon
     }
 
     // Hover interaction on seasonality chart
-    if (
-      pointer.active &&
-      pointer.x >= rightX + rPadL - 6 &&
-      pointer.x <= rightX + rPadL + rPlotW + 6 &&
-      pointer.y >= rightY + rPadT - 6 &&
-      pointer.y <= rightY + rPadT + rPlotH + 10
-    ) {
-      const mIdx = clamp(Math.round(((pointer.x - (rightX + rPadL)) / rPlotW) * 11), 0, 11);
+    if (hoveredMIdx !== null && focusedSeries !== null) {
+      const mIdx = hoveredMIdx;
       const hx = mapMX(mIdx);
       ctx.strokeStyle = palette.ink;
       ctx.lineWidth = 1;
@@ -445,44 +482,64 @@ function initFreightCanvas(freight: AtlasPayload['freight'], rt: AtlasRuntimeCon
       ctx.stroke();
       ctx.setLineDash([]);
 
-      const impVal = fromRow[mIdx] ?? 0;
-      const expVal = toRow[mIdx] ?? 0;
-      const usVal = usCombined[mIdx] ?? 0;
-      const pts = [
-        { y: mapMY(impVal), col: palette.teal },
-        { y: mapMY(expVal), col: palette.accent },
-        { y: mapMY(usVal), col: palette.slate },
-      ];
-      for (const pt of pts) {
+      const focused = seasonSeries[focusedSeries] ?? seasonSeries[0];
+      const otherSeries = seasonSeries.filter((s) => s.id !== focused?.id);
+
+      for (const s of otherSeries) {
+        const py = mapMY(s.vals[mIdx] ?? 0);
+        ctx.save();
+        ctx.globalAlpha = 0.85;
         ctx.beginPath();
-        ctx.arc(hx, pt.y, 4.2, 0, TWO_PI);
+        ctx.arc(hx, py, 3.2, 0, TWO_PI);
         ctx.fillStyle = palette.surface;
         ctx.fill();
-        ctx.strokeStyle = pt.col;
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = s.col;
+        ctx.lineWidth = 1.6;
         ctx.stroke();
+        ctx.restore();
       }
 
-      const mName = MONTH_NAMES[mIdx] ?? '';
-      if (statusEl) {
-        statusEl.textContent = `${mName} average ocean trade: Overseas imports $${(impVal / 1000).toFixed(2)}B · Overseas exports $${(expVal / 1000).toFixed(2)}B · U.S. ocean $${(usVal / 1000).toFixed(2)}B CAD.`;
+      if (focused) {
+        const fy = mapMY(focused.vals[mIdx] ?? 0);
+        // Subtle outer halo
+        ctx.beginPath();
+        ctx.arc(hx, fy, 10, 0, TWO_PI);
+        ctx.fillStyle = withAlpha(focused.col, palette.isDark ? 0.28 : 0.2);
+        ctx.fill();
+
+        // Bold ringed marker
+        ctx.beginPath();
+        ctx.arc(hx, fy, 6, 0, TWO_PI);
+        ctx.fillStyle = focused.col;
+        ctx.fill();
+        ctx.strokeStyle = palette.surface;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const impVal = fromRow[mIdx] ?? 0;
+        const expVal = toRow[mIdx] ?? 0;
+        const usVal = usCombined[mIdx] ?? 0;
+        const mName = MONTH_NAMES[mIdx] ?? '';
+        if (statusEl) {
+          statusEl.textContent = `${mName} average ocean trade (${focused.name}): Overseas imports $${(impVal / 1000).toFixed(2)}B · Overseas exports $${(expVal / 1000).toFixed(2)}B · U.S. ocean $${(usVal / 1000).toFixed(2)}B CAD.`;
+        }
+        const focusedVal = focused.vals[mIdx] ?? 0;
+        activeTip = {
+          x: pointer.x,
+          y: pointer.y,
+          title: `${mName} · ${focused.name}`,
+          lines: [
+            `▸ ${focused.name}: $${(focusedVal / 1000).toFixed(2)}B`,
+            ...otherSeries.map((s) => `  ${s.name}: $${((s.vals[mIdx] ?? 0) / 1000).toFixed(2)}B`),
+            mIdx === 1
+              ? 'Annual winter trough'
+              : mIdx >= 7 && mIdx <= 9
+                ? 'Peak fall shipping window'
+                : '2017–2026 monthly avg',
+          ],
+          accentColor: focused.col,
+        };
       }
-      activeTip = {
-        x: hx,
-        y: mapMY(impVal),
-        title: `${mName} · Ocean Trade Average`,
-        lines: [
-          `Overseas imports: $${(impVal / 1000).toFixed(2)}B`,
-          `Overseas exports: $${(expVal / 1000).toFixed(2)}B`,
-          `U.S. ocean trade: $${(usVal / 1000).toFixed(2)}B`,
-          mIdx === 1
-            ? 'Annual winter trough'
-            : mIdx >= 7 && mIdx <= 9
-              ? 'Peak fall shipping window'
-              : '2017–2026 monthly avg',
-        ],
-        accentColor: palette.teal,
-      };
     }
 
     if (activeTip) {
@@ -711,8 +768,8 @@ function initFreightCanvas(freight: AtlasPayload['freight'], rt: AtlasRuntimeCon
         drawTooltip(
           ctx,
           {
-            x: hx,
-            y: hy,
+            x: pointer.x,
+            y: pointer.y,
             title: `${date} · 4-Port Containers`,
             lines: [
               `Total:   ${tot.toFixed(1)}k containers`,
@@ -743,8 +800,8 @@ function initFreightCanvas(freight: AtlasPayload['freight'], rt: AtlasRuntimeCon
           drawTooltip(
             ctx,
             {
-              x: hx,
-              y: hy,
+              x: pointer.x,
+              y: pointer.y,
               title: `${f.date} · +${f.horizon} Mo Forecast`,
               lines: [
                 `Forecast:     ${f.point.toFixed(1)}k containers`,
@@ -838,6 +895,7 @@ function initCkanCanvas(ckan: AtlasPayload['ckan'], rt: AtlasRuntimeContext): vo
   if (!ctx) return;
 
   const {
+    clamp,
     withAlpha,
     drawRoundedRect,
     wrapCanvasText,
@@ -1069,8 +1127,8 @@ function initCkanCanvas(ckan: AtlasPayload['ckan'], rt: AtlasRuntimeContext): vo
           statusEl.textContent = `Step ${st.step} (${st.title}): ${st.tip[0]}`;
         }
         activeTip = {
-          x: nx + nodeW * 0.5,
-          y: traceTop + nodeH,
+          x: pointer.x,
+          y: pointer.y,
           title: `Step ${st.step} · ${st.title}`,
           lines: st.tip,
           accentColor: palette.accent,
@@ -1101,20 +1159,23 @@ function initCkanCanvas(ckan: AtlasPayload['ckan'], rt: AtlasRuntimeContext): vo
     ctx.fillStyle = palette.ink;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
-    ctx.fillText(`Trimming City File Clutter (-${savePct}%)`, padX + 14, botTop + 11, panelW - 28);
+    ctx.fillText(`Trimming City File Clutter (-${savePct}%)`, padX + 14, botTop + 9, panelW - 28);
 
     const barMaxW = panelW - 28;
     const compactW = Math.max(24, (sc.compactPayloadChars / sc.rawPayloadChars) * barMaxW);
-    const barH = compact ? 18 : 24;
-    const row1Y = botTop + (compact ? 42 : 50);
-    const row2Y = row1Y + barH + (compact ? 24 : 34);
+    const footY = botTop + botH - 12;
+    const avail = Math.max(44, footY - (botTop + 26) - 6);
+    const barH = clamp(Math.floor((avail - 30) / 2), 10, 15);
+    const rowGap = Math.max(18, Math.floor((avail - barH * 2) * 0.55));
+    const row1Y = botTop + 38;
+    const row2Y = row1Y + barH + rowGap;
 
     ctx.font = `500 ${compact ? 8.8 : 9.5}px ${FONT_MONO}`;
     ctx.fillStyle = palette.muted;
     ctx.fillText(
       `Original city file · ${sc.rawPayloadChars.toLocaleString('en-US')} characters`,
       padX + 14,
-      row1Y - 14,
+      row1Y - 12,
       barMaxW,
     );
     ctx.fillStyle = withAlpha(palette.slate, palette.isDark ? 0.45 : 0.35);
@@ -1125,26 +1186,25 @@ function initCkanCanvas(ckan: AtlasPayload['ckan'], rt: AtlasRuntimeContext): vo
     ctx.fillText(
       `Cleaned summary for AI · ${sc.compactPayloadChars.toLocaleString('en-US')} characters`,
       padX + 14,
-      row2Y - 14,
+      row2Y - 12,
       barMaxW,
     );
     drawRoundedRect(ctx, padX + 14, row2Y, compactW, barH, 4);
     ctx.fill();
 
     const savedChars = sc.rawPayloadChars - sc.compactPayloadChars;
-    const metaY = Math.min(botTop + botH - 20, row2Y + barH + 14);
-    if (metaY > row2Y + barH + 4) {
-      ctx.font = `500 ${compact ? 8.5 : 9.2}px ${FONT_MONO}`;
-      ctx.fillStyle = palette.muted;
-      ctx.fillText(
-        compact
-          ? `Removed ${sc.rawPackageExtraFieldCount} unused fields · Read-only`
-          : `Trimmed ${savedChars.toLocaleString('en-US')} chars · ${sc.rawPackageExtraFieldCount} unused portal fields removed`,
-        padX + 14,
-        metaY,
-        barMaxW,
-      );
-    }
+    ctx.font = `500 ${compact ? 8.5 : 9.2}px ${FONT_MONO}`;
+    ctx.fillStyle = palette.muted;
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(
+      compact
+        ? `Removed ${sc.rawPackageExtraFieldCount} unused fields · Read-only`
+        : `Trimmed ${savedChars.toLocaleString('en-US')} chars · ${sc.rawPackageExtraFieldCount} unused portal fields removed`,
+      padX + 14,
+      footY,
+      barMaxW,
+    );
+    ctx.textBaseline = 'top';
 
     if (
       pointer.active &&
@@ -1184,7 +1244,7 @@ function initCkanCanvas(ckan: AtlasPayload['ckan'], rt: AtlasRuntimeContext): vo
       ctx.fillText(
         'Why Exact Column Lookup Beats Keyword Search',
         rx + 14,
-        botTop + 11,
+        botTop + 9,
         panelW - 28,
       );
 
@@ -1232,31 +1292,34 @@ function initCkanCanvas(ckan: AtlasPayload['ckan'], rt: AtlasRuntimeContext): vo
       const qInnerW = panelW - 28;
       const rightLabelReserve = exactVerified ? 92 : 186;
       const barTrackW = Math.max(74, qInnerW - rightLabelReserve);
-      const qStep = (botH - 46) / qBars.length;
+      const qTop = botTop + 26;
+      const qAvail = Math.max(54, botH - 32);
+      const qStep = qAvail / qBars.length;
+      const qBarH = clamp(Math.floor(qStep - 15), 8, 12);
 
       qBars.forEach((qb, idx) => {
-        const qy = botTop + 40 + idx * qStep;
+        const qy = qTop + idx * qStep;
         ctx.font = `500 9.4px ${FONT_SANS}`;
         ctx.fillStyle = palette.ink2;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
         ctx.fillText(qb.label, rx + 14, qy, qInnerW);
 
-        const trackY = qy + 15;
+        const trackY = qy + 12;
         const bw = qb.val === 0 ? 6 : Math.max(18, (qb.val / qb.max) * barTrackW);
         ctx.fillStyle = palette.well;
-        drawRoundedRect(ctx, rx + 14, trackY, barTrackW, 16, 3);
+        drawRoundedRect(ctx, rx + 14, trackY, barTrackW, qBarH, 3);
         ctx.fill();
 
         ctx.fillStyle = qb.col;
-        drawRoundedRect(ctx, rx + 14, trackY, bw, 16, 3);
+        drawRoundedRect(ctx, rx + 14, trackY, bw, qBarH, 3);
         ctx.fill();
 
         ctx.font = `600 9.2px ${FONT_MONO}`;
         ctx.fillStyle = qb.col;
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
-        ctx.fillText(qb.note, rx + panelW - 14, trackY + 8);
+        ctx.fillText(qb.note, rx + panelW - 14, trackY + qBarH * 0.5);
       });
 
       if (
@@ -1594,8 +1657,8 @@ function initRetailCanvas(
           statusEl.textContent = `${pt.label}: ${pt.meanVoluntaryTurnover.toFixed(2)}% voluntary departures (${delta >= 0 ? '+' : ''}${delta.toFixed(2)} pts vs. 22-month avg) across ${counts.uniqueStores} stores.`;
         }
         activeTip = {
-          x: mapX(hoveredIdx),
-          y: mapY(pt.meanVoluntaryTurnover),
+          x: pointer.x,
+          y: pointer.y,
           title: `${pt.label}${pt.month === 8 ? ' · August Peak' : ''}`,
           lines: [
             `Staff departures: ${pt.meanVoluntaryTurnover.toFixed(2)}%`,
@@ -1723,8 +1786,8 @@ function initRetailCanvas(
         statusEl.textContent = `Store profit vs. turnover link: +${turnoverEbitdaPearsonR.toFixed(3)} across 13,002 store-months (near zero). Focus retention on August peaks.`;
       }
       activeTip = {
-        x: pinX,
-        y: pinY,
+        x: pointer.x,
+        y: pointer.y,
         title: 'Store Profit vs. Staff Turnover',
         lines: [
           `Measured link: +${turnoverEbitdaPearsonR.toFixed(3)} (scale -1 to +1)`,
@@ -1835,8 +1898,8 @@ function initRetailCanvas(
         statusEl.textContent = `Top-rated retention gap: ${topLeftCount} left early (${topLeftPct.toFixed(1)}%) vs. ${topStayedCount} stayed (${topStayedPct.toFixed(1)}%) — 1.55x more top performers exited early.`;
       }
       activeTip = {
-        x: sBarX + sBarW * 0.5,
-        y: sBarY,
+        x: pointer.x,
+        y: pointer.y,
         title: `Top-Rated Employees (${topTotalCount} Tracked)`,
         lines: [
           `Left early: ${topLeftCount} (${topLeftPct.toFixed(1)}%)`,
@@ -1955,15 +2018,14 @@ function initRetailCanvas(
       const c = cohorts[hovIdx];
       if (c) {
         const displayLabel = plainNames[c.id] ?? c.label;
-        const cy = padT + (hovIdx + 0.5) * rowStep;
         if (statusEl) {
           statusEl.textContent = `${displayLabel} (${c.count.toLocaleString('en-US')} staff): ${c.detail}`;
         }
         drawTooltip(
           ctx,
           {
-            x: padL + (c.count / maxCount) * plotW,
-            y: cy,
+            x: pointer.x,
+            y: pointer.y,
             title: displayLabel,
             lines: [`Headcount: ${c.count.toLocaleString('en-US')} employees`, c.detail],
             accentColor: paletteByCohort[hovIdx] ?? palette.teal,
@@ -2216,7 +2278,7 @@ function initBikesCanvas(bikes: AtlasPayload['bikes'], rt: AtlasRuntimeContext):
         '24': { label: 'W24 Scarborough (0 racks)', dx: 6, dy: -74, align: 'left' },
         '02': { label: 'W02 Etobicoke Ctr', dx: 18, dy: -32, align: 'left' },
         '13': { label: 'W13 Toronto Centre', dx: -30, dy: -16, align: 'right' },
-        '10': { label: 'W10 Spadina', dx: -26, dy: 24, align: 'right' },
+        '10': { label: 'W10 Spadina', dx: 8, dy: 52, align: 'right' },
       };
 
       ctx.font = `500 9.5px ${FONT_MONO}`;
@@ -2226,22 +2288,28 @@ function initBikesCanvas(bikes: AtlasPayload['bikes'], rt: AtlasRuntimeContext):
         const cfg = calloutConfig[item.ward.wardNum];
         if (!cfg) continue;
 
-        const lx = clamp(item.px + cfg.dx, padL + 4, padL + plotW - 4);
+        const lx = clamp(item.px + cfg.dx, padL + 4, padL + plotW - 6);
         const ly = clamp(item.py + cfg.dy, padT + 10, padT + plotH - 12);
-        const angle = Math.atan2(ly - item.py, lx - item.px);
+        const tw = ctx.measureText(cfg.label).width;
+        const bx = cfg.align === 'right' ? lx - tw - 3 : lx - 3;
+        const isW10 = item.ward.wardNum === '10';
+        const ex = isW10
+          ? clamp(item.px + 4, bx + 6, lx - 2)
+          : cfg.align === 'right'
+            ? lx + 3
+            : lx - 3;
+        const ey = isW10 ? ly - 7 : ly;
+        const angle = Math.atan2(ey - item.py, ex - item.px);
         const sx = item.px + Math.cos(angle) * (item.rad + 2);
         const sy = item.py + Math.sin(angle) * (item.rad + 2);
-        const ex = cfg.align === 'right' ? lx + 3 : lx - 3;
 
         ctx.strokeStyle = palette.ruleStrong;
         ctx.lineWidth = 0.9;
         ctx.beginPath();
         ctx.moveTo(sx, sy);
-        ctx.lineTo(ex, ly);
+        ctx.lineTo(ex, ey);
         ctx.stroke();
 
-        const tw = ctx.measureText(cfg.label).width;
-        const bx = cfg.align === 'right' ? lx - tw - 3 : lx - 3;
         ctx.fillStyle = withAlpha(palette.well, 0.9);
         ctx.fillRect(bx, ly - 7, tw + 6, 14);
 
@@ -2327,8 +2395,8 @@ function initBikesCanvas(bikes: AtlasPayload['bikes'], rt: AtlasRuntimeContext):
         drawTooltip(
           ctx,
           {
-            x: rx + hovHour * (barW + barGap),
-            y: barBaseY - (c / maxH) * barMaxH,
+            x: pointer.x,
+            y: pointer.y,
             title: `Time of Day · ${formatClockHour12(hovHour)}`,
             lines: [
               `Recorded thefts: ${c.toLocaleString('en-US')}`,
@@ -2356,8 +2424,8 @@ function initBikesCanvas(bikes: AtlasPayload['bikes'], rt: AtlasRuntimeContext):
       drawTooltip(
         ctx,
         {
-          x: hovered.x,
-          y: hovered.y,
+          x: pointer.x,
+          y: pointer.y,
           title: `Ward ${hWard.wardNum} · ${hWard.name}`,
           lines: [
             `Recorded thefts:   ${hWard.thefts.toLocaleString('en-US')}`,
@@ -2555,7 +2623,6 @@ function initBikesCanvas(bikes: AtlasPayload['bikes'], rt: AtlasRuntimeContext):
       const pt = ridership[hovRideIdx];
       if (pt) {
         const hx = mapX(hovRideIdx);
-        const hy = mapY(pt.trips);
         ctx.strokeStyle = palette.ink;
         ctx.lineWidth = 1;
         ctx.setLineDash([3, 3]);
@@ -2578,8 +2645,8 @@ function initBikesCanvas(bikes: AtlasPayload['bikes'], rt: AtlasRuntimeContext):
           statusEl.textContent = `${pt.year}: ${(pt.trips / 1_000_000).toFixed(2)}M Bike Share rides (${pt.kind === 'forecast' ? 'projected' : 'observed'}).`;
         }
         activeTip = {
-          x: hx,
-          y: hy,
+          x: pointer.x,
+          y: pointer.y,
           title: `Bike Share Toronto · ${pt.year}`,
           lines,
           accentColor: pt.kind === 'forecast' ? palette.accent : palette.teal,
@@ -2640,8 +2707,8 @@ function initBikesCanvas(bikes: AtlasPayload['bikes'], rt: AtlasRuntimeContext):
           statusEl.textContent = `${cur.year}: +${netM}M new Bike Share rides added over ${prev.year}.`;
         }
         activeTip = {
-          x: cx,
-          y: by,
+          x: pointer.x,
+          y: pointer.y,
           title: `${cur.year} · Net New Rides`,
           lines: [
             `Added rides: +${netM}M (+${netAdd.toLocaleString('en-US')})`,
@@ -2739,8 +2806,8 @@ function initBikesCanvas(bikes: AtlasPayload['bikes'], rt: AtlasRuntimeContext):
           statusEl.textContent = `${item.name}: ${item.thefts.toLocaleString('en-US')} recorded bike thefts (${exactPct}% of ${totalPremisesThefts.toLocaleString('en-US')}).`;
         }
         activeTip = {
-          x: rightX + pPadL + bw,
-          y: cy,
+          x: pointer.x,
+          y: pointer.y,
           title: `Stolen Location · ${item.name}`,
           lines: [
             `Recorded thefts: ${item.thefts.toLocaleString('en-US')}`,
@@ -2873,13 +2940,20 @@ function initBabCanvas(bab: AtlasPayload['bab'], rt: AtlasRuntimeContext): void 
     );
   const empIntercept = meanR - empSlope * meanB;
 
-  const drawOosInset = (x: number, y: number, boxW: number, boxH: number): void => {
+  const drawOosInset = (x: number, y: number, boxW: number, boxH: number): TooltipSpec | null => {
     const palette = rt.getPalette();
+    const isBoxHov =
+      pointer.active &&
+      pointer.x >= x &&
+      pointer.x <= x + boxW &&
+      pointer.y >= y &&
+      pointer.y <= y + boxH;
+
     drawRoundedRect(ctx, x, y, boxW, boxH, 6);
     ctx.fillStyle = palette.surface;
     ctx.fill();
-    ctx.strokeStyle = palette.ruleStrong;
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = isBoxHov ? palette.accent : palette.ruleStrong;
+    ctx.lineWidth = isBoxHov ? 1.4 : 1;
     ctx.stroke();
 
     ctx.font = `700 9.5px ${FONT_MONO}`;
@@ -2895,6 +2969,11 @@ function initBabCanvas(bab: AtlasPayload['bab'], rt: AtlasRuntimeContext): void 
         sub: `+${oos.canAlpha.toFixed(2)}%/yr over market`,
         pct: 1,
         col: palette.teal,
+        lines: [
+          `Annualized return: +${oos.canAnn.toFixed(2)}%/yr`,
+          `Over market: +${oos.canAlpha.toFixed(2)}%/yr`,
+          '2024–2026 live out-of-sample · before fees',
+        ],
       },
       {
         label: 'Global Developed',
@@ -2902,6 +2981,11 @@ function initBabCanvas(bab: AtlasPayload['bab'], rt: AtlasRuntimeContext): void 
         sub: `${oos.globalSharpe.toFixed(2)} return/risk`,
         pct: clamp(oos.globalAnn / 20, 0.08, 1),
         col: palette.slate,
+        lines: [
+          `Annualized return: +${oos.globalAnn.toFixed(2)}%/yr`,
+          `Return / risk: ${oos.globalSharpe.toFixed(2)}`,
+          '2024–2026 live out-of-sample · before fees',
+        ],
       },
       {
         label: 'U.S. Stocks',
@@ -2909,12 +2993,35 @@ function initBabCanvas(bab: AtlasPayload['bab'], rt: AtlasRuntimeContext): void 
         sub: `+${oos.usaAlpha.toFixed(2)}%/yr over market`,
         pct: clamp(oos.usaAnn / 20, 0.08, 1),
         col: palette.accent,
+        lines: [
+          `Annualized return: +${oos.usaAnn.toFixed(2)}%/yr`,
+          `Over market: +${oos.usaAlpha.toFixed(2)}%/yr`,
+          '2024–2026 live out-of-sample · before fees',
+        ],
       },
     ];
 
+    let insetTip: TooltipSpec | null = null;
     let ry = y + 30;
     const innerW = boxW - 24;
     for (const r of rows) {
+      const isRowHov = isBoxHov && pointer.y >= ry - 4 && pointer.y <= ry + 38;
+      if (isRowHov) {
+        drawRoundedRect(ctx, x + 6, ry - 4, boxW - 12, 41, 4);
+        ctx.fillStyle = withAlpha(r.col, palette.isDark ? 0.14 : 0.08);
+        ctx.fill();
+        if (statusEl) {
+          statusEl.textContent = `2024–2026 Live (${r.label}): ${r.val} (${r.sub}), before fees.`;
+        }
+        insetTip = {
+          x: pointer.x,
+          y: pointer.y,
+          title: `2024–2026 Live · ${r.label}`,
+          lines: r.lines,
+          accentColor: r.col,
+        };
+      }
+
       ctx.font = `600 10.5px ${FONT_SANS}`;
       ctx.fillStyle = palette.ink;
       ctx.textAlign = 'left';
@@ -2958,6 +3065,26 @@ function initBabCanvas(bab: AtlasPayload['bab'], rt: AtlasRuntimeContext): void 
       anchorY + 2,
       boxW - 24,
     );
+
+    if (isBoxHov && insetTip === null) {
+      if (statusEl) {
+        statusEl.textContent = `2024–2026 live out-of-sample (before fees): Canada +${oos.canAnn.toFixed(2)}%/yr, Global +${oos.globalAnn.toFixed(2)}%/yr, U.S. +${oos.usaAnn.toFixed(2)}%/yr · 96-Yr U.S. Edge +${fullEdge.toFixed(2)}%/yr.`;
+      }
+      insetTip = {
+        x: pointer.x,
+        y: pointer.y,
+        title: '2024–2026 Live & 96-Yr U.S. Edge',
+        lines: [
+          `Canadian Stocks: +${oos.canAnn.toFixed(2)}%/yr`,
+          `Global Developed: +${oos.globalAnn.toFixed(2)}%/yr`,
+          `U.S. Stocks: +${oos.usaAnn.toFixed(2)}%/yr`,
+          `96-Yr U.S. Edge: +${fullEdge.toFixed(2)}%/yr (${fullSharpe.toFixed(2)} return/risk)`,
+        ],
+        accentColor: palette.accent,
+      };
+    }
+
+    return insetTip;
   };
 
   const drawRiskReturnView = (w: number, h: number): void => {
@@ -3087,7 +3214,6 @@ function initBabCanvas(bab: AtlasPayload['bab'], rt: AtlasRuntimeContext): void 
 
     // Hit test G1..G5
     let hoveredIdx: number | null = null;
-    let hoveredPos: { x: number; y: number } | null = null;
     let bestD = 34;
 
     quintiles.forEach((p, idx) => {
@@ -3098,7 +3224,6 @@ function initBabCanvas(bab: AtlasPayload['bab'], rt: AtlasRuntimeContext): void 
         if (d < bestD) {
           bestD = d;
           hoveredIdx = idx;
-          hoveredPos = { x: px, y: py };
         }
       }
     });
@@ -3237,13 +3362,13 @@ function initBabCanvas(bab: AtlasPayload['bab'], rt: AtlasRuntimeContext): void 
       stripW - 14,
     );
 
+    let oosTip: TooltipSpec | null = null;
     if (!compact && oosW > 140) {
-      drawOosInset(padL + plotW + gap, padT + 8, oosW, Math.min(212, plotH + 14));
+      oosTip = drawOosInset(padL + plotW + gap, padT + 8, oosW, Math.min(212, plotH + 14));
     }
 
-    if (hoveredIdx !== null && hoveredPos !== null) {
+    if (hoveredIdx !== null) {
       const p = quintiles[hoveredIdx];
-      const pos = hoveredPos as { x: number; y: number };
       if (p) {
         const gName = groupName(p, hoveredIdx);
         const surplusPct = (p.excess.meanExact - p.capm.beta * mktRfMean) * 100;
@@ -3253,8 +3378,8 @@ function initBabCanvas(bab: AtlasPayload['bab'], rt: AtlasRuntimeContext): void 
         drawTooltip(
           ctx,
           {
-            x: pos.x,
-            y: pos.y,
+            x: pointer.x,
+            y: pointer.y,
             title: gName,
             lines: [
               `Market swing level: ${p.capm.beta.toFixed(2)}x market`,
@@ -3268,6 +3393,8 @@ function initBabCanvas(bab: AtlasPayload['bab'], rt: AtlasRuntimeContext): void 
           h,
         );
       }
+    } else if (oosTip) {
+      drawTooltip(ctx, oosTip, w, h);
     }
   };
 
@@ -3394,14 +3521,14 @@ function initBabCanvas(bab: AtlasPayload['bab'], rt: AtlasRuntimeContext): void 
       }
     });
 
+    let oosTip: TooltipSpec | null = null;
     if (!compact && oosW > 140) {
-      drawOosInset(padL + plotW + gap, padT + 8, oosW, Math.min(212, plotH + 14));
+      oosTip = drawOosInset(padL + plotW + gap, padT + 8, oosW, Math.min(212, plotH + 14));
     }
 
     if (hovIdx !== null) {
       const p = ordered[hovIdx];
       if (p) {
-        const cx = getCenterX(hovIdx);
         const pct = p.ff3.alpha * 100;
         const gName = groupName(p, hovIdx);
         if (statusEl) {
@@ -3410,8 +3537,8 @@ function initBabCanvas(bab: AtlasPayload['bab'], rt: AtlasRuntimeContext): void 
         drawTooltip(
           ctx,
           {
-            x: cx,
-            y: mapY(pct),
+            x: pointer.x,
+            y: pointer.y,
             title: `${gName} · Risk-Adjusted Return`,
             lines: [
               `Extra return:  ${pct >= 0 ? '+' : ''}${pct.toFixed(2)}% / mo`,
@@ -3425,6 +3552,8 @@ function initBabCanvas(bab: AtlasPayload['bab'], rt: AtlasRuntimeContext): void 
           h,
         );
       }
+    } else if (oosTip) {
+      drawTooltip(ctx, oosTip, w, h);
     }
   };
 
