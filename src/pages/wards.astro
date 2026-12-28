@@ -1,14 +1,115 @@
 ---
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import CivicSubnav from '../components/civic/CivicSubnav.astro';
+import { buildOrganizationEntity } from '../data/schema';
+import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface WardRecord {
+  ward_number: number;
+  ward_name: string;
+  population_2021: number;
+  sr_311: {
+    raw_requests: number;
+    requests_per_10k: number;
+    rank_per_10k: number;
+    top_category: string;
+    standout_category: string;
+  };
+  str: {
+    active_total: number;
+    condo_count: number;
+    city_share_pct: number;
+  };
+  rentsafe: {
+    evaluated_buildings: number;
+    confirmed_units: number;
+    median_score: number;
+  };
+}
+
+interface WardsPayload {
+  wards: WardRecord[];
+}
+
+const civicRaw = readFileSync(
+  resolve(process.cwd(), 'public/data/toronto-civic-data.json'),
+  'utf8',
+);
+const { wards } = JSON.parse(civicRaw) as WardsPayload;
+
+const intFmt = new Intl.NumberFormat('en-CA');
+const dec1Fmt = new Intl.NumberFormat('en-CA', {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+const dec2Fmt = new Intl.NumberFormat('en-CA', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+const wardsTitle = 'Toronto 25-Ward Civic Lookup | Open Data | TOtheData';
+const wardsDescription =
+  'Interactive 25-ward Toronto civic lookup merging 2026 YTD 311 requests, active short-term rentals, and ward-aggregated RentSafeTO evaluations.';
+
+const wardsJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    name: 'Toronto 25-Ward Civic Lookup Dataset (2026)',
+    description: wardsDescription,
+    url: `${SITE.url}/wards/`,
+    isAccessibleForFree: true,
+    temporalCoverage: '2023/2026',
+    license: 'https://open.toronto.ca/open-data-license/',
+    creator: buildOrganizationEntity(),
+    spatialCoverage: {
+      '@type': 'Place',
+      name: 'Toronto, Ontario, Canada',
+    },
+    distribution: [
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'application/json',
+        contentUrl: `${SITE.url}/data/toronto-civic-data.json`,
+      },
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'application/pdf',
+        contentUrl: `${SITE.url}/downloads/2026-Toronto-25-Ward-Data-Receipt.pdf`,
+      },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Toronto Civic Atlas',
+        item: `${SITE.url}/atlas/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: '25-Ward Civic Lookup',
+        item: `${SITE.url}/wards/`,
+      },
+    ],
+  },
+];
 ---
 
 <BaseLayout
-  title="25-Ward Civic Lookup | TOtheData"
-  description="Interactive 25-ward Toronto civic lookup merging 2026 YTD 311 requests, active short-term rentals, and ward-aggregated RentSafeTO evaluations."
+  title={wardsTitle}
+  description={wardsDescription}
   containerSize="wide"
   section="civic"
   ogImage="/og/wards.png"
+  jsonLd={wardsJsonLd}
 >
   <CivicSubnav activePath="/wards/" />
 
@@ -136,7 +237,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </div>
 
     <p class="atlas-meta-mono" id="ward-count">
-      Loading 25 wards...
+      Showing {wards.length} of {wards.length} wards
     </p>
   </div>
 
@@ -232,18 +333,79 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         </tr>
       </thead>
       <tbody>
-        <tr>
-          <th scope="row">Loading locked ward data...</th>
-          <td class="num col-311"></td>
-          <td class="num col-311"></td>
-          <td class="num col-311"></td>
-          <td class="col-311"></td>
-          <td class="num col-str"></td>
-          <td class="num col-str"></td>
-          <td class="num col-str"></td>
-          <td class="num col-rentsafe"></td>
-          <td class="num col-rentsafe"></td>
-        </tr>
+        {wards.map((w) => {
+          const searchText =
+            `ward ${w.ward_number} ${w.ward_name} ${w.sr_311.top_category} ${w.sr_311.standout_category}`.toLowerCase();
+          return (
+            <tr data-ward-number={String(w.ward_number)} data-search-text={searchText}>
+              <th scope="row" data-value={String(w.ward_number)}>
+                <button type="button" class="civic-ward-trigger">
+                  <span class="civic-ward-code">W{String(w.ward_number).padStart(2, '0')}</span>
+                  <span class="civic-ward-name">{w.ward_name}</span>
+                </button>
+              </th>
+              <td
+                class="num col-311"
+                data-label="311 / 10k"
+                data-value={String(w.sr_311.requests_per_10k)}
+              >
+                {dec1Fmt.format(w.sr_311.requests_per_10k)}
+              </td>
+              <td
+                class="num col-311"
+                data-label="311 Rank"
+                data-value={String(w.sr_311.rank_per_10k)}
+              >
+                #{w.sr_311.rank_per_10k}
+              </td>
+              <td
+                class="num col-311"
+                data-label="311 Raw"
+                data-value={String(w.sr_311.raw_requests)}
+              >
+                {intFmt.format(w.sr_311.raw_requests)}
+              </td>
+              <td class="col-311" data-label="Top 311" data-value={w.sr_311.top_category}>
+                {w.sr_311.top_category}
+              </td>
+              <td
+                class="num col-str"
+                data-label="Active STRs"
+                data-value={String(w.str.active_total)}
+              >
+                {intFmt.format(w.str.active_total)}
+              </td>
+              <td
+                class="num col-str"
+                data-label="Condo STRs"
+                data-value={String(w.str.condo_count)}
+              >
+                {intFmt.format(w.str.condo_count)}
+              </td>
+              <td
+                class="num col-str"
+                data-label="City STR %"
+                data-value={String(w.str.city_share_pct)}
+              >
+                {dec2Fmt.format(w.str.city_share_pct)}%
+              </td>
+              <td
+                class="num col-rentsafe"
+                data-label="RentSafe Bldgs"
+                data-value={String(w.rentsafe.evaluated_buildings)}
+              >
+                {intFmt.format(w.rentsafe.evaluated_buildings)}
+              </td>
+              <td
+                class="num col-rentsafe"
+                data-label="RentSafe Med."
+                data-value={String(w.rentsafe.median_score)}
+              >
+                {dec1Fmt.format(w.rentsafe.median_score)}%
+              </td>
+            </tr>
+          );
+        })}
       </tbody>
     </table>
   </div>

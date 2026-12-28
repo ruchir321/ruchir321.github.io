@@ -35,19 +35,42 @@ const AUDITED_LEDGERS: Record<string, AuditedLedger> = {
   },
 };
 
-const writingJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
-    { '@type': 'ListItem', position: 2, name: 'Writing', item: `${SITE.url}/writing/` },
-  ],
-};
+const writingTitle = 'Field Notes | Engineering & Data Writing | Ruchir Attri';
+const writingDescription =
+  'Audited engineering field notes on data governance, edit-access boundaries, preventing stale reporting logic, and keeping Python AI workflows reliable.';
+
+const writingJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: writingTitle,
+    url: `${SITE.url}/writing/`,
+    description: writingDescription,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: posts.length,
+      itemListElement: posts.map((post, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: post.data.title,
+        url: `${SITE.url}/writing/${post.id}/`,
+      })),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Writing', item: `${SITE.url}/writing/` },
+    ],
+  },
+];
 ---
 
 <BaseLayout
-  title={`Writing | ${SITE.name}`}
-  description={WRITING_PAGE.intro}
+  title={writingTitle}
+  description={writingDescription}
   containerSize="wide"
   ogImage="/og/writing.png"
   jsonLd={writingJsonLd}
@@ -133,7 +156,7 @@ const writingJsonLd = {
                   href={`/writing/${post.id}/`}
                   class="inline-flex min-h-10 items-center gap-1.5 font-mono text-xs font-semibold text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-deep"
                 >
-                  <span>Read field note</span>
+                  <span>Read: {post.data.seoTitle ?? post.data.title}</span>
                   <span aria-hidden="true">&rarr;</span>
                 </a>
               </div>

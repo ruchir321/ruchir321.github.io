@@ -1,6 +1,7 @@
 ---
 title: 'Toronto Bike Theft & Rack Gap Atlas'
 summary: 'Interactive municipal map dashboard uniting 39,969 recorded Toronto Police bicycle thefts with 17,137 city racks across 25 wards to pinpoint underserved areas for new racks. Forecasts Bike Share demand to reach 10.14 million annual trips by 2028 to guide fleet expansion.'
+seoDescription: 'Interactive Toronto map uniting 39,969 police bike thefts with 17,137 city racks across 25 wards, forecasting 10.14M annual Bike Share trips by 2028.'
 impact: 'Toronto cyclists and neighborhood planners usually have to piece together live bike-share status, police theft logs, municipal rack counts, and annual ridership reports from four separate civic sources. This public web application brings 39,969 recorded Toronto Police bicycle thefts (39,593 mapped across 25 wards; 1.00% recovery rate; TPS archives include legacy backdated entries alongside active 2014–2026 reporting) and 17,137 municipal bike parking assets (16,830 active; 17,128 mapped across 25 wards) into one interactive map alongside live Bike Share Toronto station feeds. It projects annual city-wide ridership from 7.8 million trips in 2025 to 10.14 million by 2028 and scores relative theft risk in the browser across 17 police divisions.'
 byline: 'Creator & Maintainer · Live public web application and open-source pipeline'
 tier: 'flagship'
@@ -73,3 +74,5 @@ The Python pipeline (`statsmodels`, `numpy`, `requests`) precomputes ward aggreg
 ## Client-side Naive Bayes risk scorer
 
 The browser application ships as a zero-build ES6 single-page app using Chart.js and Leaflet.js on GitHub Pages. Alongside live Bike Share Toronto GBFS station availability, an interactive Laplace-smoothed Naive Bayes classifier runs directly in JavaScript to score relative bicycle theft risk across 17 police divisions, 4 hour-of-day buckets, and 7 premises categories. Running inference client-side keeps hosting static and removes backend latency.
+
+To compare ward-level cycling rack gaps alongside municipal 311 requests, short-term rental concentration, and RentSafeTO medians on the same 25-ward City of Toronto model, inspect the [Toronto 25-Ward Civic Atlas](/atlas/) and the full [25-Ward Civic Lookup](/wards/).

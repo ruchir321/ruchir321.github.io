@@ -28,6 +28,7 @@ import {
   FREIGHT_TEU_TOTAL,
 } from '../data/labs/freight-verified';
 import { RESUME } from '../data/resume';
+import { buildOrganizationEntity, buildPersonEntity } from '../data/schema';
 import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
@@ -231,28 +232,6 @@ const credentials = [
   },
 ] as const;
 
-const knowsAbout = RESUME.skills.flatMap((group) => group.keywords);
-
-const personEntity = {
-  '@type': 'Person',
-  '@id': `${SITE.url}/#person`,
-  name: SITE.name,
-  jobTitle: RESUME.basics.label,
-  url: `${SITE.url}/`,
-  email: `mailto:${SITE.email}`,
-  homeLocation: {
-    '@type': 'Place',
-    name: SITE.location,
-  },
-  alumniOf: RESUME.education.map((edu) => ({
-    '@type': 'CollegeOrUniversity',
-    name: edu.institution,
-    ...(edu.url ? { sameAs: edu.url } : {}),
-  })),
-  knowsAbout,
-  sameAs: RESUME.basics.profiles.map((profile) => profile.url),
-};
-
 const homeJsonLd = [
   {
     '@context': 'https://schema.org',
@@ -260,17 +239,25 @@ const homeJsonLd = [
     name: SITE.title,
     url: `${SITE.url}/`,
     description: SITE.description,
-    mainEntity: personEntity,
+    mainEntity: buildPersonEntity(),
   },
   {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: SITE.title,
+    name: SITE.brandCivic,
+    alternateName: [SITE.name, 'tothedata.org'],
     url: `${SITE.url}/`,
     description: SITE.description,
     author: {
       '@id': `${SITE.url}/#person`,
     },
+    publisher: {
+      '@id': `${SITE.url}/#organization`,
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    ...buildOrganizationEntity({ founderRefOnly: true }),
   },
 ];
 ---
@@ -280,6 +267,7 @@ const homeJsonLd = [
   description={SITE.description}
   containerSize="full"
   flushMain={true}
+  preloadItalicFont={true}
   jsonLd={homeJsonLd}
 >
   {/* 1. Silky Continuous Carousel Slider Bar */}
@@ -619,7 +607,7 @@ const homeJsonLd = [
             </div>
             <div class="atlas-card-links">
               <a class="atlas-case-link" href="/projects/freight-flow/">
-                Open case study &rarr;
+                Freight Flow case study &rarr;
               </a>
             </div>
           </div>
@@ -740,7 +728,7 @@ const homeJsonLd = [
             </div>
             <div class="atlas-card-links">
               <a class="atlas-case-link" href="/projects/ckan-mcp-server/">
-                Open case study &rarr;
+                CKAN MCP case study &rarr;
               </a>
               <a
                 class="atlas-case-link atlas-case-link--muted"
@@ -862,7 +850,7 @@ const homeJsonLd = [
             </div>
             <div class="atlas-card-links">
               <a class="atlas-case-link" href="/projects/hr-analytics-canada-retail/">
-                Open case study &rarr;
+                Retail Turnover case study &rarr;
               </a>
             </div>
           </div>
@@ -979,7 +967,7 @@ const homeJsonLd = [
             </div>
             <div class="atlas-card-links">
               <a class="atlas-case-link" href="/projects/world-bicycle-day/">
-                Open case study &rarr;
+                Bike Theft Atlas case study &rarr;
               </a>
             </div>
           </div>
@@ -1114,7 +1102,7 @@ const homeJsonLd = [
             </div>
             <div class="atlas-card-links">
               <a class="atlas-case-link" href="/projects/civic-heartbeat-ttc/">
-                Open case study &rarr;
+                TTC Delay Audit case study &rarr;
               </a>
             </div>
           </div>
@@ -1224,7 +1212,7 @@ const homeJsonLd = [
             </div>
             <div class="atlas-card-links">
               <a class="atlas-case-link" href="/projects/betting-against-beta/">
-                Open case study &rarr;
+                Low-Risk Equity case study &rarr;
               </a>
             </div>
           </div>
@@ -1295,6 +1283,24 @@ const homeJsonLd = [
           </article>
         ))}
       </div>
+
+      <nav class="atlas-credentials-links" aria-label="Civic audits, writing, and background">
+        <span class="atlas-credentials-links-label">Also on TOtheData</span>
+        <div class="atlas-credentials-links-list">
+          <a class="atlas-case-link" href="/atlas/">
+            Toronto 25-Ward Civic Atlas &rarr;
+          </a>
+          <a class="atlas-case-link" href="/episodes/ep04-1987-zombie-permits/">
+            EP04: 1987 Building Permits Audit &rarr;
+          </a>
+          <a class="atlas-case-link" href="/writing/">
+            Engineering Field Notes &rarr;
+          </a>
+          <a class="atlas-case-link atlas-case-link--muted" href="/about/">
+            About Ruchir Attri &rarr;
+          </a>
+        </div>
+      </nav>
     </div>
   </section>
 

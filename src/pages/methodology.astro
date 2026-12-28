@@ -1,15 +1,32 @@
 ---
 import CivicSubnav from '../components/civic/CivicSubnav.astro';
 import { EP04 } from '../data/ep04';
+import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const methodologyJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Toronto Civic Atlas', item: `${SITE.url}/atlas/` },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: 'Methodology & Data Sources',
+      item: `${SITE.url}/methodology/`,
+    },
+  ],
+};
 ---
 
 <BaseLayout
   title="Methodology & Data Sources | TOtheData"
-  description="Exact City of Toronto Open Data CKAN datasets, pull dates, address normalization, deduplication rules, survivorship-bias corrections, and caveats behind tothedata.org."
+  description="City of Toronto Open Data CKAN datasets, pull dates, address normalization, deduplication rules, and survivorship-bias corrections behind tothedata.org."
   containerSize="narrow"
   section="civic"
   ogImage="/og/methodology.png"
+  jsonLd={methodologyJsonLd}
 >
   <CivicSubnav activePath="/methodology/" />
 

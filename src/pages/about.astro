@@ -1,9 +1,10 @@
 ---
 import { Image } from 'astro:assets';
-import portraitImg from '../assets/images/portrait.jpeg';
+import portraitImg from '../assets/images/ruchir-attri-toronto-portrait.jpeg';
 import Button from '../components/primitives/Button.astro';
 import { HOME_HERO } from '../data/home';
 import { RESUME } from '../data/resume';
+import { buildPersonEntity } from '../data/schema';
 import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
@@ -176,24 +177,18 @@ const linkedinUrl =
 
 const initialStop = trajectoryStops[trajectoryStops.length - 1];
 
+const aboutTitle = 'About Ruchir Attri | Data Science & BI (Toronto)';
+const aboutDescription =
+  'Ruchir Attri is a Toronto Data Scientist (CIBC, Accenture, UBC Sauder MBAN 3.8/4.0) building BI dashboards, risk models, and Toronto Open Data tools.';
+
 const aboutJsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'AboutPage',
-    name: `About | ${SITE.name}`,
+    name: aboutTitle,
     url: `${SITE.url}/about/`,
-    description: RESUME.basics.summary,
-    mainEntity: {
-      '@type': 'Person',
-      name: SITE.name,
-      jobTitle: RESUME.basics.label,
-      url: `${SITE.url}/`,
-      email: `mailto:${SITE.email}`,
-      homeLocation: {
-        '@type': 'Place',
-        name: SITE.location,
-      },
-    },
+    description: aboutDescription,
+    mainEntity: buildPersonEntity(),
   },
   {
     '@context': 'https://schema.org',
@@ -207,10 +202,11 @@ const aboutJsonLd = [
 ---
 
 <BaseLayout
-  title={`About | ${SITE.name}`}
-  description={RESUME.basics.summary}
+  title={aboutTitle}
+  description={aboutDescription}
   containerSize="wide"
   ogImage="/og/about.png"
+  preloadItalicFont={true}
   jsonLd={aboutJsonLd}
 >
   {/* Signature Personal Brand Dossier Card with Framed Archival Portrait */}
@@ -225,8 +221,8 @@ const aboutJsonLd = [
           id="about-heading"
           class="font-display text-4xl leading-[1.06] font-medium tracking-[-0.024em] text-ink-primary sm:text-[3.1rem]"
         >
-          Turning complex data into decisions teams can{' '}
-          <em class="italic text-accent-primary">audit.</em>
+          Ruchir Attri:{' '}
+          <em class="italic text-accent-primary">Data Science, BI &amp; Applied AI</em> in Toronto
         </h1>
 
         <p class="max-w-[44rem] text-[0.98rem] leading-[1.72] text-ink-secondary sm:text-[1.03rem]">
@@ -301,13 +297,14 @@ const aboutJsonLd = [
       <div class="about-portrait-frame">
         <Image
           src={portraitImg}
-          alt="Portrait of Ruchir Attri, AI, ML and Data Systems Engineer based in Toronto"
+          alt="Portrait of Ruchir Attri, Data Science, BI, Risk Analytics and Applied AI practitioner in Toronto"
           width={640}
           height={640}
           format="webp"
           quality={88}
           loading="eager"
           decoding="sync"
+          fetchpriority="high"
           class="about-portrait-img"
         />
       </div>
@@ -352,6 +349,7 @@ const aboutJsonLd = [
         <canvas
           id="about-trajectory-canvas"
           class="about-trajectory-canvas"
+          role="img"
           aria-label="Interactive career trajectory arc across Mumbai, Bengaluru, Vancouver, and Toronto from 2017 to 2026"
         ></canvas>
         <div class="flex flex-wrap items-center justify-between gap-2 px-1">

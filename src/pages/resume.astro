@@ -2,6 +2,7 @@
 import CopyMarkdownControl from '../components/interactive/CopyMarkdownControl.astro';
 import Button from '../components/primitives/Button.astro';
 import { RESUME, type ResumeProject } from '../data/resume';
+import { buildPersonEntity } from '../data/schema';
 import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { formatProjectPeriod } from '../utils/period';
@@ -18,33 +19,59 @@ function externalLinkLabel(url: string): string {
   }
 }
 
-const CASE_STUDY_MATCHERS: Array<{ pattern: RegExp; href: string }> = [
-  { pattern: /ckan\s+mcp|open\s+data\s+ai\s+assistant/i, href: '/projects/ckan-mcp-server/' },
+const CASE_STUDY_MATCHERS: Array<{ pattern: RegExp; href: string; label: string }> = [
+  {
+    pattern: /ckan\s+mcp|open\s+data\s+ai\s+assistant/i,
+    href: '/projects/ckan-mcp-server/',
+    label: 'CKAN MCP case study',
+  },
   {
     pattern: /toronto\s+on\s+two\s+wheels|world\s+bicycle\s+day|bike\s+theft/i,
     href: '/projects/world-bicycle-day/',
+    label: 'Bike Theft Atlas case study',
   },
   {
     pattern: /agentic\s+job-search|auditable\s+ai\s+workflow/i,
     href: '/projects/agentic-job-search-platform/',
+    label: 'AI Workflow case study',
   },
-  { pattern: /retail\s+turnover/i, href: '/projects/hr-analytics-canada-retail/' },
-  { pattern: /colorization/i, href: '/projects/image-colorization-gan/' },
+  {
+    pattern: /retail\s+turnover/i,
+    href: '/projects/hr-analytics-canada-retail/',
+    label: 'Retail Turnover case study',
+  },
+  {
+    pattern: /colorization/i,
+    href: '/projects/image-colorization-gan/',
+    label: 'Colorization GAN case study',
+  },
   {
     pattern: /betting\s+against\s+beta|low-risk\s+equity/i,
     href: '/projects/betting-against-beta/',
+    label: 'Low-Risk Equity case study',
   },
-  { pattern: /kidney\s+paired\s+donation|transplant/i, href: '/projects/kidney-paired-donation/' },
-  { pattern: /freight\s+flow/i, href: '/projects/freight-flow/' },
+  {
+    pattern: /kidney\s+paired\s+donation|transplant/i,
+    href: '/projects/kidney-paired-donation/',
+    label: 'Kidney Exchange case study',
+  },
+  {
+    pattern: /freight\s+flow/i,
+    href: '/projects/freight-flow/',
+    label: 'Freight Flow case study',
+  },
 ];
 
-function resolveCaseStudyHref(project: ResumeProject): string | null {
-  if (project.url?.startsWith('/projects/')) {
-    return project.url;
-  }
+function resolveCaseStudy(project: ResumeProject): { href: string; label: string } | null {
   const haystack = `${project.name} ${project.summary}`;
   const match = CASE_STUDY_MATCHERS.find(({ pattern }) => pattern.test(haystack));
-  return match ? match.href : null;
+  if (project.url?.startsWith('/projects/')) {
+    return {
+      href: project.url,
+      label: match ? match.label : `${project.name} case study`,
+    };
+  }
+  return match ? { href: match.href, label: match.label } : null;
 }
 
 const leadProjects = RESUME.projects.slice(0, 3);
@@ -57,19 +84,32 @@ const careerKpis = [
   { value: '3.8 / 4.0', label: 'Master of Business Analytics', sub: 'UBC Sauder · BTech 8.45/10' },
 ];
 
-const resumeJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
-    { '@type': 'ListItem', position: 2, name: 'Resume', item: `${SITE.url}/resume/` },
-  ],
-};
+const resumeTitle = 'Resume | Ruchir Attri, Data Science & BI (Toronto)';
+const resumeDescription = `Resume of ${RESUME.basics.name}: Data Science, BI, Risk Analytics, and Applied AI at CIBC and Accenture, selected projects, skills, and UBC Sauder MBAN.`;
+
+const resumeJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    name: resumeTitle,
+    url: `${SITE.url}/resume/`,
+    description: resumeDescription,
+    mainEntity: buildPersonEntity(),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Resume', item: `${SITE.url}/resume/` },
+    ],
+  },
+];
 ---
 
 <BaseLayout
-  title={`Resume | ${SITE.name}`}
-  description={`Resume of ${RESUME.basics.name}: Data Science, Business Intelligence, Risk Analytics, and Applied AI experience at CIBC and Accenture, selected projects, skills, and UBC Sauder MBAN education.`}
+  title={resumeTitle}
+  description={resumeDescription}
   containerSize="wide"
   ogImage="/og/resume.png"
   jsonLd={resumeJsonLd}
@@ -290,7 +330,8 @@ const resumeJsonLd = {
 
         <div class="space-y-4">
           {leadProjects.map((project) => {
-            const caseStudyHref = resolveCaseStudyHref(project);
+            const caseStudy = resolveCaseStudy(project);
+            const caseStudyHref = caseStudy?.href ?? null;
             const externalUrl =
               project.url && !project.url.startsWith('/projects/') ? project.url : null;
             return (
@@ -314,14 +355,14 @@ const resumeJsonLd = {
                     </h3>
                   </div>
 
-                  {(caseStudyHref || externalUrl) && (
+                  {(caseStudy || externalUrl) && (
                     <div class="flex flex-wrap items-center gap-3 font-mono text-xs">
-                      {caseStudyHref && (
+                      {caseStudy && (
                         <a
-                          href={caseStudyHref}
+                          href={caseStudy.href}
                           class="font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
                         >
-                          Case study &rarr;
+                          {caseStudy.label} &rarr;
                         </a>
                       )}
                       {externalUrl && (
@@ -329,6 +370,7 @@ const resumeJsonLd = {
                           href={externalUrl}
                           target="_blank"
                           rel="noopener noreferrer"
+                          aria-label={`${externalLinkLabel(externalUrl)} for ${project.name}`}
                           class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary"
                         >
                           {externalLinkLabel(externalUrl)} &rarr;
@@ -373,7 +415,7 @@ const resumeJsonLd = {
 
             <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
               {earlierProjects.map((project) => {
-                const caseStudyHref = resolveCaseStudyHref(project);
+                const caseStudy = resolveCaseStudy(project);
                 const externalUrl =
                   project.url && !project.url.startsWith('/projects/') ? project.url : null;
                 return (
@@ -390,14 +432,14 @@ const resumeJsonLd = {
                       </p>
                     </div>
 
-                    {(caseStudyHref || externalUrl) && (
+                    {(caseStudy || externalUrl) && (
                       <div class="flex flex-wrap items-center gap-3 border-t border-rule-hairline pt-2 font-mono text-xs">
-                        {caseStudyHref && (
+                        {caseStudy && (
                           <a
-                            href={caseStudyHref}
+                            href={caseStudy.href}
                             class="font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
                           >
-                            Case study &rarr;
+                            {caseStudy.label} &rarr;
                           </a>
                         )}
                         {externalUrl && (
@@ -405,6 +447,7 @@ const resumeJsonLd = {
                             href={externalUrl}
                             target="_blank"
                             rel="noopener noreferrer"
+                            aria-label={`${externalLinkLabel(externalUrl)} for ${project.name}`}
                             class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary"
                           >
                             {externalLinkLabel(externalUrl)} &rarr;

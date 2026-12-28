@@ -1,6 +1,8 @@
 ---
 title: 'Auditable AI Workflow & Source-Cited Drafting System'
+seoTitle: 'Auditable AI Workflow & Drafting System'
 summary: 'Core engineering build testing automated AI safety controls across 9,400+ job-posting records in Python. Uses human approval checkpoints and source-cited drafting rules to prevent unsupported AI claims.'
+seoDescription: 'Python AI safety testbed screening 9,400+ job postings into 860+ target roles with human approval gates and source-cited drafting rules.'
 impact: 'Unconstrained AI drafting tools frequently fabricate credentials or break document layouts at scale. This self-hosted Python testbed monitors 40+ alert senders and 230+ employer boards across 10 hiring systems, filtering 9,400+ job postings into 860+ target roles. Targeted human review checkpoints (240-second inline Telegram Q&A and bounded 5-to-10-minute attended browser handoffs) handle uncertain calls while tying every resume edit to verified career records and exact job-posting passages.'
 byline: 'Architect & Sole Developer · Core AI engineering & safety testbed'
 tier: 'lab'
@@ -85,3 +87,5 @@ Operational reliability and trust boundaries sit at the platform layer:
 - **Process-isolated credentials:** Model API keys, read-only mail OAuth tokens, and bot credentials stay outside the web process and worker environment behind Unix domain sockets (`SO_PEERCRED`).
 - **Targeted human escalation:** A local FastAPI review interface and interactive messaging bot handle owner approvals, 240-second inline Q&A replies on uncertain fields, and bounded 5-to-10-minute attended browser handoffs for authentication or anti-bot checks.
 - **Local telemetry and read-only MCP:** Local `TranscriptLogger` and `RuntimeGauges` modules paired with 5-minute `systemd` alert-only monitors track worker throughput, alert relay health, and error rates (replacing earlier self-hosted Docker, Langfuse, and Prometheus/Grafana stacks retired in Dec 2026), while a read-only FastMCP stdio server exposes structured query tools for inspection.
+
+Two engineering field notes document the build-week governance and post-build pruning of this platform: [From 9 tangled build lanes to 4 isolated ones in a 46-hour build week](/writing/multi-agent-build-week-4-lanes/) and [Deleting 46% of an AI codebase without losing a feature](/writing/deleting-46-percent-ai-codebase/).

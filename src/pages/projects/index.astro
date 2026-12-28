@@ -67,21 +67,45 @@ const filters = [
 
 const githubUrl = SITE.socials.find((s) => s.label === 'GitHub')?.href;
 
-const projectsJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
-    { '@type': 'ListItem', position: 2, name: 'Projects', item: `${SITE.url}/projects/` },
-  ],
-};
+const projectsTitle = 'Projects | Data Science, BI & Applied AI | Ruchir Attri';
+const projectsDescription =
+  'Fourteen audited Data Science, Business Intelligence, Risk, Forecasting, and Applied AI case studies with live interactive labs by Ruchir Attri.';
+
+const projectsJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: projectsTitle,
+    url: `${SITE.url}/projects/`,
+    description: projectsDescription,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: allProjects.length,
+      itemListElement: allProjects.map((project, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: project.data.title,
+        url: `${SITE.url}/projects/${project.id}/`,
+      })),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Projects', item: `${SITE.url}/projects/` },
+    ],
+  },
+];
 ---
 
 <BaseLayout
-  title={`Projects | ${SITE.name}`}
-  description={PROJECTS_PAGE.intro}
+  title={projectsTitle}
+  description={projectsDescription}
   containerSize="wide"
   ogImage="/og/projects.png"
+  preloadItalicFont={true}
   jsonLd={projectsJsonLd}
 >
   {/* Spatial Civic Atlas Exhibition Catalog Masthead */}
@@ -192,7 +216,7 @@ const projectsJsonLd = {
           project={project}
           variant="flagship"
           categories={categories}
-          headingLevel="h2"
+          headingLevel="h3"
           showLabLink={true}
         />
       ))}
@@ -223,7 +247,7 @@ const projectsJsonLd = {
             project={project}
             variant="archive"
             categories={categories}
-            headingLevel="h2"
+            headingLevel="h3"
             showLabLink={true}
           />
         ))}

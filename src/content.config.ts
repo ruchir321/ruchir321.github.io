@@ -12,7 +12,9 @@ const projects = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/projects' }),
   schema: z.object({
     title: z.string(),
+    seoTitle: z.string().max(55).optional(),
     summary: z.string(),
+    seoDescription: z.string().min(80).max(160).optional(),
     impact: z.string().optional(),
     byline: z.string().optional(),
     tier: z.enum(['flagship', 'lab']),
@@ -41,7 +43,9 @@ const writing = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/writing' }),
   schema: z.object({
     title: z.string(),
+    seoTitle: z.string().max(55).optional(),
     description: z.string(),
+    seoDescription: z.string().min(80).max(160).optional(),
     publishedAt: z.coerce.date(),
     updatedAt: z.coerce.date().optional(),
     draft: z.boolean().default(false),

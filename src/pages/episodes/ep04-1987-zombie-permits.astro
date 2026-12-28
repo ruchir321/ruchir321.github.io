@@ -1,28 +1,71 @@
 ---
 import CivicSubnav from '../../components/civic/CivicSubnav.astro';
 import { EP04 } from '../../data/ep04';
+import { buildOrganizationEntity } from '../../data/schema';
 import { SITE } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 const intFmt = new Intl.NumberFormat('en-CA');
-const ep04JsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Dataset',
-  name: `EP04 Evidence Receipt: ${EP04.title}`,
-  description: EP04.summary,
-  url: `${SITE.url}/episodes/${EP04.slug}/`,
-  datePublished: EP04.publishedDate,
-  license: 'https://open.toronto.ca/open-data-license/',
-  spatialCoverage: {
-    '@type': 'Place',
-    name: 'Toronto, Ontario, Canada',
+const ep04Title = `EP04: ${EP04.title} | TOtheData`;
+const ep04Description =
+  'Audit of 1.10M Toronto building permits: 86,781 pre-2020 active backlog files (46.96%), led by an unclosed 1987 residential permit open 39.69 years.';
+
+const ep04JsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    name: `EP04 Evidence Receipt: ${EP04.title}`,
+    description: EP04.summary,
+    url: `${SITE.url}/episodes/${EP04.slug}/`,
+    datePublished: EP04.publishedDate,
+    isAccessibleForFree: true,
+    temporalCoverage: '1987/2026',
+    keywords: ['Toronto building permits', 'City of Toronto Open Data', 'civic data audit'],
+    license: 'https://open.toronto.ca/open-data-license/',
+    creator: buildOrganizationEntity(),
+    spatialCoverage: {
+      '@type': 'Place',
+      name: 'Toronto, Ontario, Canada',
+    },
+    isBasedOn: [
+      'https://open.toronto.ca/dataset/building-permits-active-permits/',
+      'https://open.toronto.ca/dataset/building-permits-cleared-permits/',
+      'https://open.toronto.ca/dataset/ward-profiles-25-ward-model/',
+    ],
+    distribution: [
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'application/json',
+        contentUrl: `${SITE.url}/data/ep04-building-permits.json`,
+      },
+    ],
   },
-};
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Toronto Civic Atlas',
+        item: `${SITE.url}/atlas/`,
+      },
+      { '@type': 'ListItem', position: 3, name: 'Episodes', item: `${SITE.url}/episodes/` },
+      {
+        '@type': 'ListItem',
+        position: 4,
+        name: `EP04: ${EP04.title}`,
+        item: `${SITE.url}/episodes/${EP04.slug}/`,
+      },
+    ],
+  },
+];
 ---
 
 <BaseLayout
-  title={`EP04: ${EP04.title} | TOtheData`}
-  description={EP04.summary}
+  title={ep04Title}
+  description={ep04Description}
   containerSize="wide"
   section="civic"
   ogImage="/og/ep04.png"

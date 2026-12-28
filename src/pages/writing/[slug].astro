@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
+import { buildOrganizationEntity } from '../../data/schema';
 import { SITE } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { formatWritingDate, resolveReadingTime } from '../../utils/writing';
@@ -35,16 +36,23 @@ const articleJsonLd = [
     '@type': 'BlogPosting',
     headline: entry.data.title,
     description: entry.data.description,
+    image: [`${SITE.url}/og/writing/${entry.id}.png`],
     url: articleUrl,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': articleUrl,
+    },
     datePublished: publishedIso.slice(0, 10),
     ...(entry.data.updatedAt
       ? { dateModified: entry.data.updatedAt.toISOString().slice(0, 10) }
       : {}),
     author: {
       '@type': 'Person',
+      '@id': `${SITE.url}/#person`,
       name: SITE.name,
       url: `${SITE.url}/`,
     },
+    publisher: buildOrganizationEntity(),
     ...(entry.data.tags.length > 0 ? { keywords: entry.data.tags } : {}),
   },
   {
@@ -60,8 +68,8 @@ const articleJsonLd = [
 ---
 
 <BaseLayout
-  title={`${entry.data.title} | ${SITE.name}`}
-  description={entry.data.description}
+  title={`${entry.data.seoTitle ?? entry.data.title} | ${SITE.name}`}
+  description={entry.data.seoDescription ?? entry.data.description}
   containerSize="wide"
   jsonLd={articleJsonLd}
   ogType="article"

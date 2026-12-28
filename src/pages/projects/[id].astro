@@ -4,6 +4,7 @@ import CopyMarkdownControl from '../../components/interactive/CopyMarkdownContro
 import Button from '../../components/primitives/Button.astro';
 import MetricStrip from '../../components/primitives/MetricStrip.astro';
 import { INTERACTIVE_LAB_IDS, PROJECT_LAB_ANCHORS } from '../../data/home';
+import { buildOrganizationEntity } from '../../data/schema';
 import { SITE } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { compareProjectPeriodsDesc, formatProjectPeriod } from '../../utils/period';
@@ -81,22 +82,36 @@ const hasTechnicalNotes = Boolean(entry.data.architectureSummary || entry.data.a
 
 const projectUrl = `${SITE.url}/projects/${entry.id}/`;
 const publishedIso = entry.data.publishedAt.toISOString();
+const isSourceCode = Boolean(entry.data.repoUrl);
 const projectJsonLd = [
   {
     '@context': 'https://schema.org',
-    '@type': entry.data.repoUrl ? 'SoftwareSourceCode' : 'ScholarlyArticle',
+    '@type': isSourceCode ? 'SoftwareSourceCode' : 'ScholarlyArticle',
     name: entry.data.title,
-    headline: entry.data.title,
+    ...(isSourceCode
+      ? {
+          programmingLanguage: entry.data.stack,
+          codeRepository: entry.data.repoUrl,
+        }
+      : {
+          headline: entry.data.title,
+          publisher: buildOrganizationEntity(),
+        }),
     description: entry.data.summary,
+    image: `${SITE.url}/og/projects/${entry.id}.png`,
     url: projectUrl,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': projectUrl,
+    },
     datePublished: publishedIso.slice(0, 10),
     author: {
       '@type': 'Person',
+      '@id': `${SITE.url}/#person`,
       name: SITE.name,
       url: `${SITE.url}/`,
     },
     keywords: [...entry.data.stack, ...entry.data.domains],
-    ...(entry.data.repoUrl ? { codeRepository: entry.data.repoUrl } : {}),
     ...(entry.data.demoUrl ? { sameAs: entry.data.demoUrl } : {}),
   },
   {
@@ -112,8 +127,8 @@ const projectJsonLd = [
 ---
 
 <BaseLayout
-  title={`${entry.data.title} | ${SITE.name}`}
-  description={entry.data.summary}
+  title={`${entry.data.seoTitle ?? entry.data.title} | ${SITE.name}`}
+  description={entry.data.seoDescription ?? entry.data.summary}
   containerSize="wide"
   jsonLd={projectJsonLd}
   ogType="article"

@@ -1,34 +1,53 @@
 ---
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import CivicSubnav from '../components/civic/CivicSubnav.astro';
 import { EP04 } from '../data/ep04';
+import { buildOrganizationEntity } from '../data/schema';
 import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface CivicWardOption {
+  ward_number: number;
+  ward_name: string;
+}
+
+interface CivicTowerPreview {
+  rank: number;
+  address: string;
+  condominium_registrations: number;
+}
+
+interface CivicAtlasBootstrapData {
+  wards: CivicWardOption[];
+  top_15_condo_towers: CivicTowerPreview[];
+}
+
+const civicRaw = readFileSync(
+  resolve(process.cwd(), 'public/data/toronto-civic-data.json'),
+  'utf8',
+);
+const civicData = JSON.parse(civicRaw) as CivicAtlasBootstrapData;
+const topPreviewTowers = civicData.top_15_condo_towers.slice(0, 6);
+const maxPreviewCondo = Math.max(...topPreviewTowers.map((t) => t.condominium_registrations), 1);
+
+const atlasTitle = 'Toronto Civic Atlas | 25-Ward Open Data | TOtheData';
+const atlasDescription =
+  'Interactive 25-ward Toronto Civic Atlas from City of Toronto Open Data: 311 requests, short-term rental towers, RentSafeTO scores, TTC delays, and permits.';
 
 const atlasJsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
-    {
-      '@type': 'Organization',
-      '@id': `${SITE.url}/#organization`,
-      name: SITE.brandCivic,
-      url: `${SITE.url}/atlas/`,
-      email: SITE.civicEmail,
-      founder: {
-        '@type': 'Person',
-        name: SITE.name,
-        url: `${SITE.url}/`,
-      },
-      sameAs: [SITE.instagram],
-      description:
-        'Independent civic open-data project auditing City of Toronto municipal datasets.',
-    },
+    buildOrganizationEntity(),
     {
       '@type': 'Dataset',
       '@id': `${SITE.url}/atlas/#dataset`,
       name: 'Toronto 25-Ward Civic Open-Data Receipt (2026)',
       description:
         'Merged ward-level summary of City of Toronto 311 Service Requests (Jan-Nov 2026), Short-Term Rental Registrations (Dec 2026 snapshot), RentSafeTO 2023-2026 Apartment Building Evaluations (deduplicated per building RSN), TTC Operational Delay feeds (Jan 2025-Oct 2026), and Building Permits (1987-2026).',
-      url: `${SITE.url}/wards/`,
+      url: `${SITE.url}/atlas/`,
+      isAccessibleForFree: true,
+      temporalCoverage: '1987/2026',
       license: 'https://open.toronto.ca/open-data-license/',
       creator: {
         '@id': `${SITE.url}/#organization`,
@@ -51,32 +70,15 @@ const atlasJsonLd = {
       ],
     },
     {
-      '@type': 'FAQPage',
-      '@id': `${SITE.url}/atlas/#faq`,
-      mainEntity: [
+      '@type': 'BreadcrumbList',
+      '@id': `${SITE.url}/atlas/#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
         {
-          '@type': 'Question',
-          name: 'Where do TOtheData figures come from?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Every number is computed directly from City of Toronto Open Data CKAN exports under the Open Government Licence - Toronto, with exact pull timestamps and methodology documented on tothedata.org/methodology/.',
-          },
-        },
-        {
-          '@type': 'Question',
-          name: 'Do short-term rental tower counts include unregistered Airbnb listings?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'No. The City of Toronto Short-Term Rentals Registration dataset lists only active, City-registered operators and represents a legal registered floor of supply.',
-          },
-        },
-        {
-          '@type': 'Question',
-          name: 'Why are RentSafeTO scores shown only at the ward level?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'TOtheData publishes RentSafeTO 2023-2026 metrics strictly aggregated by ward after deduplicating to the latest evaluation per unique building RSN so readers can inspect structural scoring patterns without individual building targeting.',
-          },
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Toronto Civic Atlas',
+          item: `${SITE.url}/atlas/`,
         },
       ],
     },
@@ -85,8 +87,8 @@ const atlasJsonLd = {
 ---
 
 <BaseLayout
-  title="Toronto Civic Atlas | TOtheData"
-  description="Interactive 25-ward Toronto Civic Atlas built from locked City of Toronto Open Data exports: 311 requests, short-term rental condo towers, RentSafeTO scores, TTC delays, and 1987 building permits."
+  title={atlasTitle}
+  description={atlasDescription}
   containerSize="wide"
   section="civic"
   ogImage="/og/atlas.png"
@@ -195,7 +197,11 @@ const atlasJsonLd = {
             Jump directly to your ward
           </label>
           <select id="home-ward-select" class="civic-select">
-            <option value="14">W14 Toronto-Danforth</option>
+            {civicData.wards.map((ward) => (
+              <option value={String(ward.ward_number)} selected={ward.ward_number === 14}>
+                W{String(ward.ward_number).padStart(2, '0')} {ward.ward_name}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -353,7 +359,36 @@ const atlasJsonLd = {
       <p class="mt-2.5 text-xs text-ink-muted">
         Dec 23, 2026 active snapshot &middot; 57 towers (10+ STRs) hold 81.86% of condo supply.
       </p>
-      <div class="mt-3" id="home-tower-list"></div>
+      <div class="mt-3" id="home-tower-list">
+        {topPreviewTowers.map((tower) => {
+          const pct = Math.max(
+            4,
+            Math.min(100, Math.round((tower.condominium_registrations / maxPreviewCondo) * 100)),
+          );
+          return (
+            <div class="civic-tower-mini-row">
+              <span class="civic-tower-mini-addr">{tower.address}</span>
+              <svg
+                viewBox="0 0 100 8"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                class="civic-inline-bar"
+              >
+                <rect x="0" y="0" width="100" height="8" rx="1.5" class="civic-bar-track"></rect>
+                <rect
+                  x="0"
+                  y="0"
+                  width={String(pct)}
+                  height="8"
+                  rx="1.5"
+                  class={tower.rank === 1 ? 'civic-bar-fill--accent' : 'civic-bar-fill--slate'}
+                ></rect>
+              </svg>
+              <span class="civic-tower-mini-num">{tower.condominium_registrations} condo</span>
+            </div>
+          );
+        })}
+      </div>
     </article>
 
     <article class="atlas-page-card p-5" id="episodes" aria-labelledby="home-episodes-heading">

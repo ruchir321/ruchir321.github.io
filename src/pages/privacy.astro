@@ -2,14 +2,24 @@
 import CivicSubnav from '../components/civic/CivicSubnav.astro';
 import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const privacyJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Privacy Policy', item: `${SITE.url}/privacy/` },
+  ],
+};
 ---
 
 <BaseLayout
   title="Privacy Policy | TOtheData"
-  description="PIPEDA and Quebec Law 25 Privacy Policy for tothedata.org and go.tothedata.org."
+  description="PIPEDA and Quebec Law 25 Privacy Policy for tothedata.org: zero tracking cookies, zero ad pixels, opt-in first-party analytics, and GPC support."
   containerSize="narrow"
   section="civic"
   ogImage="/og/civic-legal.png"
+  jsonLd={privacyJsonLd}
 >
   <CivicSubnav activePath="/privacy/" />
 

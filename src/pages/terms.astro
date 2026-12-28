@@ -2,6 +2,15 @@
 import CivicSubnav from '../components/civic/CivicSubnav.astro';
 import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const termsJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Terms of Use', item: `${SITE.url}/terms/` },
+  ],
+};
 ---
 
 <BaseLayout
@@ -10,6 +19,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   containerSize="narrow"
   section="civic"
   ogImage="/og/civic-legal.png"
+  jsonLd={termsJsonLd}
 >
   <CivicSubnav activePath="/terms/" />
 

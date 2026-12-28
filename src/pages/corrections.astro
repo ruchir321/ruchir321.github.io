@@ -2,14 +2,30 @@
 import CivicSubnav from '../components/civic/CivicSubnav.astro';
 import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const correctionsJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Toronto Civic Atlas', item: `${SITE.url}/atlas/` },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: 'Corrections Ledger',
+      item: `${SITE.url}/corrections/`,
+    },
+  ],
+};
 ---
 
 <BaseLayout
   title="Corrections Ledger | TOtheData"
-  description="Public corrections ledger, 3-tier 24-hour correction policy, and right-of-reply contact for tothedata.org."
+  description="Public corrections ledger, three-tier 24-hour correction policy, CKAN audit review process, and right-of-reply contact for tothedata.org."
   containerSize="narrow"
   section="civic"
   ogImage="/og/civic-legal.png"
+  jsonLd={correctionsJsonLd}
 >
   <CivicSubnav activePath="/corrections/" />
 

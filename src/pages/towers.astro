@@ -1,14 +1,95 @@
 ---
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import CivicSubnav from '../components/civic/CivicSubnav.astro';
+import { buildOrganizationEntity } from '../data/schema';
+import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface TowerRecord {
+  rank: number;
+  address: string;
+  ward_number: number;
+  ward_name: string;
+  postal_code_fsa: string;
+  condominium_registrations: number;
+  all_registrations_at_address: number;
+  pct_of_city: number;
+}
+
+interface TowersPayload {
+  top_15_condo_towers: TowerRecord[];
+}
+
+const civicRaw = readFileSync(
+  resolve(process.cwd(), 'public/data/toronto-civic-data.json'),
+  'utf8',
+);
+const { top_15_condo_towers: towers } = JSON.parse(civicRaw) as TowersPayload;
+const maxCondo = Math.max(...towers.map((t) => t.condominium_registrations), 1);
+
+const intFmt = new Intl.NumberFormat('en-CA');
+const dec2Fmt = new Intl.NumberFormat('en-CA', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+const towersTitle = 'Top 15 Toronto Condo STR Towers | Open Data | TOtheData';
+const towersDescription =
+  'Top 15 Toronto condominium addresses ranked by active City-registered short-term rentals from the Dec 23, 2026 municipal registry snapshot.';
+
+const towersJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    name: 'Toronto Top 15 Condo Short-Term Rental Towers (Dec 2026)',
+    description: towersDescription,
+    url: `${SITE.url}/towers/`,
+    isAccessibleForFree: true,
+    temporalCoverage: '2026-12-23',
+    license: 'https://open.toronto.ca/open-data-license/',
+    creator: buildOrganizationEntity(),
+    spatialCoverage: {
+      '@type': 'Place',
+      name: 'Toronto, Ontario, Canada',
+    },
+    distribution: [
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'application/json',
+        contentUrl: `${SITE.url}/data/toronto-civic-data.json`,
+      },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Toronto Civic Atlas',
+        item: `${SITE.url}/atlas/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: 'Top 15 Condo STR Towers',
+        item: `${SITE.url}/towers/`,
+      },
+    ],
+  },
+];
 ---
 
 <BaseLayout
-  title="Top 15 Condo STR Towers | TOtheData"
-  description="Top 15 Toronto condominium addresses ranked by active City-registered short-term rentals from the Dec 23, 2026 municipal registry snapshot."
+  title={towersTitle}
+  description={towersDescription}
   containerSize="wide"
   section="civic"
   ogImage="/og/towers.png"
+  jsonLd={towersJsonLd}
 >
   <CivicSubnav activePath="/towers/" />
 
@@ -92,7 +173,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </div>
 
     <p class="atlas-meta-mono" id="tower-count">
-      Loading top 15 towers...
+      Showing {towers.length} of {towers.length} towers
     </p>
   </div>
 
@@ -150,15 +231,72 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         </tr>
       </thead>
       <tbody>
-        <tr>
-          <th scope="row">Loading locked tower data...</th>
-          <td class="num"></td>
-          <td></td>
-          <td class="num"></td>
-          <td class="num"></td>
-          <td class="num"></td>
-          <td class="num"></td>
-        </tr>
+        {towers.map((t) => {
+          const searchText =
+            `${t.rank} ${t.address} ward ${t.ward_number} ${t.ward_name} ${t.postal_code_fsa}`.toLowerCase();
+          const barPct = Math.max(
+            4,
+            Math.min(100, Math.round((t.condominium_registrations / maxCondo) * 100)),
+          );
+          return (
+            <tr data-tower-rank={String(t.rank)} data-search-text={searchText}>
+              <th scope="row" data-value={t.address}>
+                {t.address}
+              </th>
+              <td class="num" data-label="Rank" data-value={String(t.rank)}>
+                #{t.rank}
+              </td>
+              <td data-label="Ward" data-value={t.ward_name}>
+                W{String(t.ward_number).padStart(2, '0')} {t.ward_name}
+              </td>
+              <td class="num" data-label="Postal FSA" data-value={t.postal_code_fsa}>
+                {t.postal_code_fsa}
+              </td>
+              <td
+                class="num"
+                data-label="Condo STRs"
+                data-value={String(t.condominium_registrations)}
+              >
+                <span class="civic-tower-bar-cell">
+                  <svg
+                    viewBox="0 0 100 8"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                    class="civic-tower-bar-svg"
+                  >
+                    <rect
+                      x="0"
+                      y="0"
+                      width="100"
+                      height="8"
+                      rx="1.5"
+                      class="civic-bar-track"
+                    ></rect>
+                    <rect
+                      x="0"
+                      y="0"
+                      width={String(barPct)}
+                      height="8"
+                      rx="1.5"
+                      class={t.rank === 1 ? 'civic-bar-fill--accent' : 'civic-bar-fill--slate'}
+                    ></rect>
+                  </svg>
+                  <span>{intFmt.format(t.condominium_registrations)}</span>
+                </span>
+              </td>
+              <td
+                class="num"
+                data-label="All STRs"
+                data-value={String(t.all_registrations_at_address)}
+              >
+                {intFmt.format(t.all_registrations_at_address)}
+              </td>
+              <td class="num" data-label="% of City" data-value={String(t.pct_of_city)}>
+                {dec2Fmt.format(t.pct_of_city)}%
+              </td>
+            </tr>
+          );
+        })}
       </tbody>
     </table>
   </div>

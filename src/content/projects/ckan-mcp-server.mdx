@@ -1,6 +1,7 @@
 ---
 title: 'Toronto Open Data AI Assistant'
 summary: 'Lets non-technical city staff and analysts query Toronto public datasets in plain English behind read-only safeguards, citing exact source datasets behind every answer and built to cut ad-hoc SQL wait times. Earned a Toronto Open Data Awards 2025 Honorable Mention.'
+seoDescription: 'Read-only CKAN MCP assistant for querying Toronto public datasets in plain English with source citations. Toronto Open Data Awards 2025 Honorable Mention.'
 impact: "Toronto's open-data portal holds hundreds of civic datasets, yet most staff and journalists cannot inspect them without writing SQL or API code. This open-source Model Context Protocol (CKAN MCP) assistant lets non-technical users ask plain-language questions of municipal datasets directly through an AI assistant, trimming raw portal metadata by 62–63% behind 8 read-only tools and network-safety guards."
 byline: 'Maintainer · Toronto Open Data Awards 2025 Honorable Mention (Innovation) · Live demo to the City of Toronto Open Data Team'
 tier: 'flagship'
@@ -88,3 +89,5 @@ Extracted text splits into 1,200-character paragraph chunks indexed by a pure-Py
 ## Verification
 
 An offline `pytest` suite exercises tool parameter validation, CKAN pagination, SSRF IP filtering, crawl caps, PDF parsing, and BM25 ranking using mocked HTTP responses. Continuous integration runs `pytest` and `ruff` on GitHub Actions with zero live portal network calls.
+
+The same City of Toronto CKAN datasets tested in the interactive workbench above also back the public [Toronto 25-Ward Civic Atlas](/atlas/), the [25-Ward Civic Lookup](/wards/), the [Top 15 Condo STR Towers](/towers/) registry audit, and the locked CKAN pull receipts documented on [Methodology & Data Sources](/methodology/).
