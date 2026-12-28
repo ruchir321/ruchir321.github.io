@@ -45,14 +45,32 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       </div>
     </dl>
 
-    <h2>2. Zero Cookies, Zero Ad Pixels, Cookieless Aggregated Analytics</h2>
+    <h2>2. Zero Cookies, Zero Ad Pixels, Opt-In First-Party Analytics</h2>
     <ul>
       <li>
-        <strong>No cookies or tracking storage:</strong> <code>tothedata.org</code> and{' '}
+        <strong>No tracking cookies or third-party scripts:</strong> <code>tothedata.org</code> and{' '}
         <code>go.tothedata.org</code> set zero tracking cookies, zero advertising pixels, and zero
-        third-party fingerprinting scripts. If you manually toggle dark/light theme or animation
-        preferences, your browser stores only that local display preference in{' '}
-        <code>localStorage</code> on your device.
+        third-party fingerprinting scripts.
+      </li>
+      <li>
+        <strong>Strictly necessary browser storage:</strong> Your browser stores only your display
+        theme, motion preference, and your analytics consent choice (<code>tothedata_consent</code>)
+        in <code>localStorage</code> on your device.
+      </li>
+      <li>
+        <strong>Opt-in first-party aggregated analytics (off by default):</strong> First-party
+        analytics remain disabled until you explicitly click <strong>Accept analytics</strong> in
+        the site consent prompt. When accepted, a first-party Cloudflare Worker owned by TOtheData (
+        <code>tothedata.org/_v/e</code>) receives aggregate route paths, UTM campaign tags (held in
+        tab-scoped <code>sessionStorage</code> under <code>tothedata_utm</code> and cleared when the
+        tab closes), UI interaction counts, coarse two-letter country code, and viewport size
+        bucket. Raw IP addresses, user-agent strings, search inputs, and personal profiles are never
+        stored.
+      </li>
+      <li>
+        <strong>Global Privacy Control (GPC):</strong> When your browser sends{' '}
+        <code>navigator.globalPrivacyControl</code> or HTTP header <code>Sec-GPC: 1</code>,
+        analytics remain unconditionally suppressed in both the browser and the Cloudflare Worker.
       </li>
       <li>
         <strong>Aggregated operational metrics:</strong> Shortlink redirects on{' '}
@@ -114,11 +132,23 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         longer required for legal or correction-ledger verification.
       </li>
       <li>
-        <strong>Unsubscribe &amp; Consent Withdrawal:</strong> Unsubscribe at any time from optional
+        <strong>Unsubscribe &amp; Consent Withdrawal:</strong> Change or withdraw analytics consent
+        at any time without penalty using the button below or the{' '}
+        <strong>Analytics preferences</strong> link in the site footer, or unsubscribe from optional
         external newsletter services via the one-click unsubscribe link or by emailing{' '}
         <a href={`mailto:${SITE.civicEmail}`}>{SITE.civicEmail}</a>.
       </li>
     </ul>
+
+    <p class="mt-4">
+      <button
+        type="button"
+        data-consent-open=""
+        class="inline-flex min-h-11 cursor-pointer items-center rounded-sm border border-border-strong bg-bg-canvas px-4 py-2 text-sm font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:bg-bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      >
+        Manage analytics preferences
+      </button>
+    </p>
 
     <h2>5. Incident Response &amp; Updates</h2>
     <p>

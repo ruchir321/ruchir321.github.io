@@ -11,6 +11,7 @@
     "build": "astro build && node scripts/generate-agent-outputs.mjs && node scripts/generate-og.mjs && npx --no-install pagefind --site dist",
     "build:gh-redirect": "node scripts/build-gh-pages-redirect.mjs",
     "build:redirect-worker": "node scripts/build-redirect-worker.mjs",
+    "build:beacon-worker": "node scripts/build-beacon-worker.mjs",
     "preview": "astro preview",
     "check": "astro check && tsc --noEmit",
     "lint": "eslint .",
@@ -21,7 +22,7 @@
     "security:pii": "node scripts/check-pii.mjs",
     "qa:links": "node scripts/qa-links.mjs",
     "qa:browser": "node scripts/qa-browser.mjs",
-    "test:workers": "node --test workers/redirect/test/redirect.test.ts scripts/test-gh-pages-redirect.mjs"
+    "test:workers": "node --test workers/redirect/test/redirect.test.ts workers/beacon/test/beacon.test.ts workers/beacon/test/beacon-regressions.test.ts scripts/test-gh-pages-redirect.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "8.1.6",

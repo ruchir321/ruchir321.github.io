@@ -50,12 +50,12 @@ jobs:
       - name: Verify internal links and build outputs
         run: npm run qa:links
 
-      - name: Build GitHub Pages canonical redirect stub (cname null) and redirect Worker bundle
+      - name: Build GitHub Pages canonical redirect stub (cname null), redirect Worker, and beacon Worker bundles
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npm run build:gh-redirect && npm run build:redirect-worker
+        run: npm run build:gh-redirect && npm run build:redirect-worker && npm run build:beacon-worker
 
-      - name: Verify redirect worker and GitHub Pages stub
+      - name: Verify redirect worker, beacon worker, and GitHub Pages stub
         run: npm run test:workers
 
       - name: Upload Pages artifact
@@ -72,6 +72,8 @@ jobs:
             cloudflare.config.ts
             workers/redirect/.cloudflare/output/v1
             workers/redirect/cloudflare.config.ts
+            workers/beacon/.cloudflare/output/v1
+            workers/beacon/cloudflare.config.ts
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 1
@@ -119,6 +121,10 @@ jobs:
           test -f workers/redirect/.cloudflare/output/v1/config.json
           test -f workers/redirect/.cloudflare/output/v1/workers/default/worker.config.json
           test -f workers/redirect/.cloudflare/output/v1/workers/default/bundle/index.js
+          test -f workers/beacon/cloudflare.config.ts
+          test -f workers/beacon/.cloudflare/output/v1/config.json
+          test -f workers/beacon/.cloudflare/output/v1/workers/default/worker.config.json
+          test -f workers/beacon/.cloudflare/output/v1/workers/default/bundle/index.js
 
       - name: Install isolated Cloudflare CLI (zero install scripts)
         run: |
@@ -126,7 +132,7 @@ jobs:
           (cd "${RUNNER_TEMP}" && npm install --prefix "${RUNNER_TEMP}/cf-cli" --ignore-scripts --no-audit --no-fund --strict-ssl=true cf@1.4.0)
           echo "${RUNNER_TEMP}/cf-cli/node_modules/.bin" >> "${GITHUB_PATH}"
 
-      - name: Dry-run validate tothedata-web and tothedata-redirect deployments
+      - name: Dry-run validate tothedata-web, tothedata-redirect, and tothedata-beacon deployments
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
@@ -137,8 +143,9 @@ jobs:
           cf --version
           cf deploy ./dist --dry-run --message "${DEPLOY_MSG}"
           (cd workers/redirect && cf deploy --prebuilt --dry-run --message "${DEPLOY_MSG}")
+          (cd workers/beacon && cf deploy --prebuilt --dry-run --message "${DEPLOY_MSG}")
 
-      - name: Deploy tothedata-web and tothedata-redirect to Cloudflare Workers
+      - name: Deploy tothedata-web, tothedata-redirect, and tothedata-beacon to Cloudflare Workers
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -153,9 +160,10 @@ jobs:
             exit 0
           fi
           if [ -z "${CLOUDFLARE_ACCOUNT_ID}" ]; then
-            echo "::error::CLOUDFLARE_ACCOUNT_ID secret must be configured alongside CLOUDFLARE_API_TOKEN so cf skips /accounts discovery on least-privilege tokens and matches workers/redirect prebuilt output."
+            echo "::error::CLOUDFLARE_ACCOUNT_ID secret must be configured alongside CLOUDFLARE_API_TOKEN so cf skips /accounts discovery on least-privilege tokens and matches prebuilt Worker outputs."
             exit 1
           fi
           DEPLOY_MSG="CI deploy ${GITHUB_SHA:0:7}"
           cf deploy ./dist --message "${DEPLOY_MSG}"
           (cd workers/redirect && cf deploy --prebuilt --message "${DEPLOY_MSG}")
+          (cd workers/beacon && cf deploy --prebuilt --message "${DEPLOY_MSG}")
