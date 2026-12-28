@@ -121,12 +121,14 @@ const normPath = (raw: string): string => {
     if (trigger) lastTrigger = trigger;
     syncBannerUi();
     banner.hidden = false;
+    D.documentElement.dataset.consentBarOpen = 'true';
     if (focusHeading) titleEl?.focus();
   };
 
   const closeBanner = (restoreFocus = false): void => {
     if (!banner || banner.hidden) return;
     banner.hidden = true;
+    delete D.documentElement.dataset.consentBarOpen;
     const target = lastTrigger;
     lastTrigger = null;
     if (restoreFocus && target?.isConnected) target.focus();
