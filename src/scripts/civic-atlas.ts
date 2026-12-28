@@ -318,14 +318,16 @@ function initCivicAtlas(
     },
   };
 
-  const selectFrag = document.createDocumentFragment();
-  for (const w of data.wards) {
-    const opt = document.createElement('option');
-    opt.value = String(w.ward_number);
-    opt.textContent = `W${String(w.ward_number).padStart(2, '0')} ${w.ward_name}`;
-    selectFrag.append(opt);
+  if (homeWardSelect.options.length !== data.wards.length) {
+    const selectFrag = document.createDocumentFragment();
+    for (const w of data.wards) {
+      const opt = document.createElement('option');
+      opt.value = String(w.ward_number);
+      opt.textContent = `W${String(w.ward_number).padStart(2, '0')} ${w.ward_name}`;
+      selectFrag.append(opt);
+    }
+    homeWardSelect.replaceChildren(selectFrag);
   }
-  homeWardSelect.replaceChildren(selectFrag);
 
   function renderLegend(): void {
     const meta = LAYER_META[activeLayer];
@@ -485,7 +487,7 @@ function initCivicAtlas(
     }
   });
 
-  if (homeTowerList) {
+  if (homeTowerList && homeTowerList.children.length !== 6) {
     const frag = document.createDocumentFragment();
     for (const t of data.top_15_condo_towers.slice(0, 6)) {
       const row = document.createElement('div');
@@ -588,84 +590,103 @@ function initWardsPage(wardTable: HTMLTableElement, data: CivicDataPayload): voi
     }
   }
 
-  const fragment = document.createDocumentFragment();
-  for (const w of data.wards) {
-    wardByNum.set(w.ward_number, w);
-    const tr = document.createElement('tr');
-    tr.dataset.wardNumber = String(w.ward_number);
-    tr.dataset.searchText =
-      `ward ${w.ward_number} ${w.ward_name} ${w.sr_311.top_category} ${w.sr_311.standout_category}`.toLowerCase();
+  const existingSsrRows = Array.from(
+    wardBody.querySelectorAll<HTMLTableRowElement>('tr[data-ward-number]'),
+  );
+  if (existingSsrRows.length === data.wards.length) {
+    for (const w of data.wards) {
+      wardByNum.set(w.ward_number, w);
+    }
+    for (const tr of existingSsrRows) {
+      const wardNumber = Number(tr.dataset.wardNumber);
+      if (Number.isInteger(wardNumber) && wardByNum.has(wardNumber)) {
+        rowByNum.set(wardNumber, tr);
+        const trigger = tr.querySelector<HTMLButtonElement>('.civic-ward-trigger');
+        if (trigger) {
+          trigger.addEventListener('click', () => selectWard(wardNumber, true));
+        }
+      }
+    }
+  } else {
+    const fragment = document.createDocumentFragment();
+    for (const w of data.wards) {
+      wardByNum.set(w.ward_number, w);
+      const tr = document.createElement('tr');
+      tr.dataset.wardNumber = String(w.ward_number);
+      tr.dataset.searchText =
+        `ward ${w.ward_number} ${w.ward_name} ${w.sr_311.top_category} ${w.sr_311.standout_category}`.toLowerCase();
 
-    const th = document.createElement('th');
-    th.setAttribute('scope', 'row');
-    th.dataset.value = String(w.ward_number);
-    const trigger = document.createElement('button');
-    trigger.type = 'button';
-    trigger.className = 'civic-ward-trigger';
-    const code = document.createElement('span');
-    code.className = 'civic-ward-code';
-    code.textContent = `W${String(w.ward_number).padStart(2, '0')}`;
-    const nameSpan = document.createElement('span');
-    nameSpan.className = 'civic-ward-name';
-    nameSpan.textContent = w.ward_name;
-    trigger.append(code, nameSpan);
-    trigger.addEventListener('click', () => selectWard(w.ward_number, true));
-    th.append(trigger);
+      const th = document.createElement('th');
+      th.setAttribute('scope', 'row');
+      th.dataset.value = String(w.ward_number);
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'civic-ward-trigger';
+      const code = document.createElement('span');
+      code.className = 'civic-ward-code';
+      code.textContent = `W${String(w.ward_number).padStart(2, '0')}`;
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'civic-ward-name';
+      nameSpan.textContent = w.ward_name;
+      trigger.append(code, nameSpan);
+      trigger.addEventListener('click', () => selectWard(w.ward_number, true));
+      th.append(trigger);
 
-    tr.append(
-      th,
-      createCell('td', dec1Fmt.format(w.sr_311.requests_per_10k), {
-        className: 'num col-311',
-        label: '311 / 10k',
-        value: w.sr_311.requests_per_10k,
-      }),
-      createCell('td', `#${w.sr_311.rank_per_10k}`, {
-        className: 'num col-311',
-        label: '311 Rank',
-        value: w.sr_311.rank_per_10k,
-      }),
-      createCell('td', intFmt.format(w.sr_311.raw_requests), {
-        className: 'num col-311',
-        label: '311 Raw',
-        value: w.sr_311.raw_requests,
-      }),
-      createCell('td', w.sr_311.top_category, {
-        className: 'col-311',
-        label: 'Top 311',
-        value: w.sr_311.top_category,
-      }),
-      createCell('td', intFmt.format(w.str.active_total), {
-        className: 'num col-str',
-        label: 'Active STRs',
-        value: w.str.active_total,
-      }),
-      createCell('td', intFmt.format(w.str.condo_count), {
-        className: 'num col-str',
-        label: 'Condo STRs',
-        value: w.str.condo_count,
-      }),
-      createCell('td', `${dec2Fmt.format(w.str.city_share_pct)}%`, {
-        className: 'num col-str',
-        label: 'City STR %',
-        value: w.str.city_share_pct,
-      }),
-      createCell('td', intFmt.format(w.rentsafe.evaluated_buildings), {
-        className: 'num col-rentsafe',
-        label: 'RentSafe Bldgs',
-        value: w.rentsafe.evaluated_buildings,
-      }),
-      createCell('td', `${dec1Fmt.format(w.rentsafe.median_score)}%`, {
-        className: 'num col-rentsafe',
-        label: 'RentSafe Med.',
-        value: w.rentsafe.median_score,
-      }),
-    );
+      tr.append(
+        th,
+        createCell('td', dec1Fmt.format(w.sr_311.requests_per_10k), {
+          className: 'num col-311',
+          label: '311 / 10k',
+          value: w.sr_311.requests_per_10k,
+        }),
+        createCell('td', `#${w.sr_311.rank_per_10k}`, {
+          className: 'num col-311',
+          label: '311 Rank',
+          value: w.sr_311.rank_per_10k,
+        }),
+        createCell('td', intFmt.format(w.sr_311.raw_requests), {
+          className: 'num col-311',
+          label: '311 Raw',
+          value: w.sr_311.raw_requests,
+        }),
+        createCell('td', w.sr_311.top_category, {
+          className: 'col-311',
+          label: 'Top 311',
+          value: w.sr_311.top_category,
+        }),
+        createCell('td', intFmt.format(w.str.active_total), {
+          className: 'num col-str',
+          label: 'Active STRs',
+          value: w.str.active_total,
+        }),
+        createCell('td', intFmt.format(w.str.condo_count), {
+          className: 'num col-str',
+          label: 'Condo STRs',
+          value: w.str.condo_count,
+        }),
+        createCell('td', `${dec2Fmt.format(w.str.city_share_pct)}%`, {
+          className: 'num col-str',
+          label: 'City STR %',
+          value: w.str.city_share_pct,
+        }),
+        createCell('td', intFmt.format(w.rentsafe.evaluated_buildings), {
+          className: 'num col-rentsafe',
+          label: 'RentSafe Bldgs',
+          value: w.rentsafe.evaluated_buildings,
+        }),
+        createCell('td', `${dec1Fmt.format(w.rentsafe.median_score)}%`, {
+          className: 'num col-rentsafe',
+          label: 'RentSafe Med.',
+          value: w.rentsafe.median_score,
+        }),
+      );
 
-    rowByNum.set(w.ward_number, tr);
-    fragment.append(tr);
+      rowByNum.set(w.ward_number, tr);
+      fragment.append(tr);
+    }
+
+    wardBody.replaceChildren(fragment);
   }
-
-  wardBody.replaceChildren(fragment);
   updateCount(wardBody, wardCountEl, 'wards');
 
   if (spotlightClose) {
@@ -726,62 +747,69 @@ function initTowersPage(towerTable: HTMLTableElement, data: CivicDataPayload): v
   const towerStatusEl = document.getElementById('tower-status');
   setupSortableTable(towerTable, towerStatusEl, towerMobileSort);
 
-  const maxCondo = Math.max(...data.top_15_condo_towers.map((t) => t.condominium_registrations), 1);
-
-  const fragment = document.createDocumentFragment();
-  for (const t of data.top_15_condo_towers) {
-    const tr = document.createElement('tr');
-    tr.dataset.searchText =
-      `${t.rank} ${t.address} ward ${t.ward_number} ${t.ward_name} ${t.postal_code_fsa}`.toLowerCase();
-
-    const condoCell = createCell('td', null, {
-      className: 'num',
-      label: 'Condo STRs',
-      value: t.condominium_registrations,
-    });
-    const barWrap = document.createElement('span');
-    barWrap.className = 'civic-tower-bar-cell';
-    const countText = document.createElement('span');
-    countText.textContent = intFmt.format(t.condominium_registrations);
-    barWrap.append(
-      createSvgBar(
-        t.condominium_registrations,
-        maxCondo,
-        t.rank === 1 ? 'civic-bar-fill--accent' : 'civic-bar-fill--slate',
-        'civic-tower-bar-svg',
-      ),
-      countText,
-    );
-    condoCell.append(barWrap);
-
-    tr.append(
-      createCell('th', t.address, { scope: 'row', value: t.address }),
-      createCell('td', `#${t.rank}`, { className: 'num', label: 'Rank', value: t.rank }),
-      createCell('td', `W${String(t.ward_number).padStart(2, '0')} ${t.ward_name}`, {
-        label: 'Ward',
-        value: t.ward_name,
-      }),
-      createCell('td', t.postal_code_fsa, {
-        className: 'num',
-        label: 'Postal FSA',
-        value: t.postal_code_fsa,
-      }),
-      condoCell,
-      createCell('td', intFmt.format(t.all_registrations_at_address), {
-        className: 'num',
-        label: 'All STRs',
-        value: t.all_registrations_at_address,
-      }),
-      createCell('td', `${dec2Fmt.format(t.pct_of_city)}%`, {
-        className: 'num',
-        label: '% of City',
-        value: t.pct_of_city,
-      }),
+  const existingTowerRows = towerBody.querySelectorAll('tr[data-tower-rank]');
+  if (existingTowerRows.length !== data.top_15_condo_towers.length) {
+    const maxCondo = Math.max(
+      ...data.top_15_condo_towers.map((t) => t.condominium_registrations),
+      1,
     );
 
-    fragment.append(tr);
+    const fragment = document.createDocumentFragment();
+    for (const t of data.top_15_condo_towers) {
+      const tr = document.createElement('tr');
+      tr.dataset.towerRank = String(t.rank);
+      tr.dataset.searchText =
+        `${t.rank} ${t.address} ward ${t.ward_number} ${t.ward_name} ${t.postal_code_fsa}`.toLowerCase();
+
+      const condoCell = createCell('td', null, {
+        className: 'num',
+        label: 'Condo STRs',
+        value: t.condominium_registrations,
+      });
+      const barWrap = document.createElement('span');
+      barWrap.className = 'civic-tower-bar-cell';
+      const countText = document.createElement('span');
+      countText.textContent = intFmt.format(t.condominium_registrations);
+      barWrap.append(
+        createSvgBar(
+          t.condominium_registrations,
+          maxCondo,
+          t.rank === 1 ? 'civic-bar-fill--accent' : 'civic-bar-fill--slate',
+          'civic-tower-bar-svg',
+        ),
+        countText,
+      );
+      condoCell.append(barWrap);
+
+      tr.append(
+        createCell('th', t.address, { scope: 'row', value: t.address }),
+        createCell('td', `#${t.rank}`, { className: 'num', label: 'Rank', value: t.rank }),
+        createCell('td', `W${String(t.ward_number).padStart(2, '0')} ${t.ward_name}`, {
+          label: 'Ward',
+          value: t.ward_name,
+        }),
+        createCell('td', t.postal_code_fsa, {
+          className: 'num',
+          label: 'Postal FSA',
+          value: t.postal_code_fsa,
+        }),
+        condoCell,
+        createCell('td', intFmt.format(t.all_registrations_at_address), {
+          className: 'num',
+          label: 'All STRs',
+          value: t.all_registrations_at_address,
+        }),
+        createCell('td', `${dec2Fmt.format(t.pct_of_city)}%`, {
+          className: 'num',
+          label: '% of City',
+          value: t.pct_of_city,
+        }),
+      );
+
+      fragment.append(tr);
+    }
+    towerBody.replaceChildren(fragment);
   }
-  towerBody.replaceChildren(fragment);
   updateCount(towerBody, towerCountEl, 'towers');
 
   if (towerSearch) {

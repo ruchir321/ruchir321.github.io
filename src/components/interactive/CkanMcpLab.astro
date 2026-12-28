@@ -29,6 +29,28 @@ const initialCompactBarWidth = Math.max(
   Math.round((initialScenario.compactPayloadChars / initialScenario.rawPayloadChars) * 320),
 );
 const maxInitialBm25Score = initialBm25.ranked[0]?.score || 1;
+const initialRequestJson = JSON.stringify(
+  {
+    jsonrpc: '2.0',
+    id: 1,
+    method: 'tools/call',
+    params: {
+      name: 'ckan_package_search',
+      arguments: { q: initialScenario.searchQuery, rows: 2, full: false },
+    },
+    annotations: CKAN_SNAPSHOT_META.readOnlyAnnotations,
+  },
+  null,
+  2,
+);
+const initialResponseJson = JSON.stringify(
+  {
+    count: initialScenario.searchHitCount,
+    results: initialScenario.searchTopResults,
+  },
+  null,
+  2,
+);
 ---
 
 <section
@@ -214,8 +236,8 @@ const maxInitialBm25Score = initialBm25.ranked[0]?.score || 1;
           tabindex="0"
           role="region"
           aria-label="JSON-RPC 2.0 request payload"
-          class="!my-0 max-h-64 overflow-auto whitespace-pre-wrap break-words border-t border-b border-rule-hairline bg-bg-surface p-3 font-mono text-xs leading-relaxed text-ink-primary"
-        ></pre>
+          class="!my-0 max-h-64 min-h-48 overflow-auto whitespace-pre-wrap break-words border-t border-b border-rule-hairline bg-bg-surface p-3 font-mono text-xs leading-relaxed text-ink-primary"
+        >{initialRequestJson}</pre>
       </div>
 
       <div class="min-w-0 space-y-2">
@@ -224,7 +246,7 @@ const maxInitialBm25Score = initialBm25.ranked[0]?.score || 1;
             Response Preview (PII-free municipal fields)
           </span>
           <span data-ckan-response-meta="" class="font-mono text-xs text-ink-muted tabular-nums">
-            {initialScenario.searchHitCount} hits
+            {initialScenario.searchHitCount} hits &middot; compact
           </span>
         </div>
         <pre
@@ -232,8 +254,8 @@ const maxInitialBm25Score = initialBm25.ranked[0]?.score || 1;
           tabindex="0"
           role="region"
           aria-label="CKAN MCP tool response preview"
-          class="!my-0 max-h-64 overflow-auto whitespace-pre-wrap break-words border-t border-b border-rule-hairline bg-bg-surface p-3 font-mono text-xs leading-relaxed text-ink-primary"
-        ></pre>
+          class="!my-0 max-h-64 min-h-48 overflow-auto whitespace-pre-wrap break-words border-t border-b border-rule-hairline bg-bg-surface p-3 font-mono text-xs leading-relaxed text-ink-primary"
+        >{initialResponseJson}</pre>
       </div>
     </div>
 
@@ -610,7 +632,7 @@ const maxInitialBm25Score = initialBm25.ranked[0]?.score || 1;
                 rel="noopener noreferrer"
                 class="truncate text-accent-primary underline decoration-border-strong underline-offset-2 hover:text-accent-hover"
               >
-                Source: toronto.ca
+                Source: {item.chunk.heading} (toronto.ca)
               </a>
             </div>
           </article>
@@ -1272,7 +1294,7 @@ const maxInitialBm25Score = initialBm25.ranked[0]?.score || 1;
           link.rel = 'noopener noreferrer';
           link.className =
             'truncate text-accent-primary underline decoration-border-strong underline-offset-2 hover:text-accent-hover';
-          link.textContent = `Cite: ${item.chunk.url.replace(/^https?:\/\//, '').slice(0, 56)}...`;
+          link.textContent = `Source: ${item.chunk.heading} (toronto.ca)`;
 
           footer.append(metaSpan, link);
           article.append(header, bodyP, footer);
