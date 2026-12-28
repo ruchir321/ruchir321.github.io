@@ -154,7 +154,7 @@ const linkedinUrl =
           <span class="font-display text-[1.24rem] font-medium tracking-[-0.02em] whitespace-nowrap text-ink-primary">
             {SITE.name}
           </span>
-          <span class="hidden font-mono text-[0.72rem] whitespace-nowrap text-ink-muted lg:inline">
+          <span class="hidden font-mono text-xs whitespace-nowrap text-ink-muted lg:inline">
             {SITE.location}
           </span>
         </a>
@@ -302,60 +302,90 @@ const linkedinUrl =
               <div class="flex flex-col gap-2 sm:items-end">
                 <nav
                   aria-label="Civic footer navigation"
-                  class="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[0.82rem]"
+                  class="flex flex-wrap items-center gap-x-3.5 gap-y-0 text-[0.82rem] sm:gap-y-1"
                 >
-                  <a href="/atlas/" class="text-ink-secondary hover:text-accent-primary">
+                  <a
+                    href="/atlas/"
+                    class="inline-flex min-h-11 items-center text-ink-secondary hover:text-accent-primary sm:min-h-0"
+                  >
                     Atlas
                   </a>
-                  <a href="/wards/" class="text-ink-secondary hover:text-accent-primary">
+                  <a
+                    href="/wards/"
+                    class="inline-flex min-h-11 items-center text-ink-secondary hover:text-accent-primary sm:min-h-0"
+                  >
                     Wards
                   </a>
-                  <a href="/towers/" class="text-ink-secondary hover:text-accent-primary">
+                  <a
+                    href="/towers/"
+                    class="inline-flex min-h-11 items-center text-ink-secondary hover:text-accent-primary sm:min-h-0"
+                  >
                     Towers
                   </a>
-                  <a href="/episodes/" class="text-ink-secondary hover:text-accent-primary">
+                  <a
+                    href="/episodes/"
+                    class="inline-flex min-h-11 items-center text-ink-secondary hover:text-accent-primary sm:min-h-0"
+                  >
                     Episodes
                   </a>
-                  <a href="/methodology/" class="text-ink-secondary hover:text-accent-primary">
+                  <a
+                    href="/methodology/"
+                    class="inline-flex min-h-11 items-center text-ink-secondary hover:text-accent-primary sm:min-h-0"
+                  >
                     Methodology
                   </a>
-                  <a href="/corrections/" class="text-ink-secondary hover:text-accent-primary">
+                  <a
+                    href="/corrections/"
+                    class="inline-flex min-h-11 items-center text-ink-secondary hover:text-accent-primary sm:min-h-0"
+                  >
                     Corrections
                   </a>
                   <a
                     href="/editorial-standards/"
-                    class="text-ink-secondary hover:text-accent-primary"
+                    class="inline-flex min-h-11 items-center text-ink-secondary hover:text-accent-primary sm:min-h-0"
                   >
                     Standards
                   </a>
-                  <a href="/privacy/" class="text-ink-secondary hover:text-accent-primary">
+                  <a
+                    href="/privacy/"
+                    class="inline-flex min-h-11 items-center text-ink-secondary hover:text-accent-primary sm:min-h-0"
+                  >
                     Privacy
                   </a>
-                  <a href="/terms/" class="text-ink-secondary hover:text-accent-primary">
+                  <a
+                    href="/terms/"
+                    class="inline-flex min-h-11 items-center text-ink-secondary hover:text-accent-primary sm:min-h-0"
+                  >
                     Terms
                   </a>
                   <a
                     href={SITE.instagram}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="text-ink-secondary hover:text-accent-primary"
+                    class="inline-flex min-h-11 items-center text-ink-secondary hover:text-accent-primary sm:min-h-0"
                   >
                     Instagram
                   </a>
                 </nav>
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-0 font-mono text-xs text-ink-muted">
-                  <a href="/" class="hover:text-ink-primary">
+                  <a
+                    href="/"
+                    class="inline-flex min-h-11 items-center hover:text-ink-primary sm:min-h-0"
+                  >
                     Portfolio
                   </a>
                   <span aria-hidden="true">/</span>
-                  <a href="/data/toronto-civic-data.json" class="hover:text-ink-primary">
+                  <a
+                    href="/data/toronto-civic-data.json"
+                    class="inline-flex min-h-11 items-center hover:text-ink-primary sm:min-h-0"
+                  >
                     JSON Receipt
                   </a>
                   <span aria-hidden="true">/</span>
                   <a
                     href="/downloads/2026-Toronto-25-Ward-Data-Receipt.pdf"
                     download
-                    class="hover:text-ink-primary"
+                    class="inline-flex min-h-11 items-center hover:text-ink-primary sm:min-h-0"
                   >
                     25-Ward PDF
                   </a>
@@ -396,7 +426,7 @@ const linkedinUrl =
               <div class="flex flex-wrap items-center gap-2.5 text-[0.82rem]">
                 <a
                   href={`mailto:${SITE.email}`}
-                  class="inline-flex min-h-9 items-center rounded-sm border border-border-strong bg-bg-canvas px-3 py-1.5 font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:text-accent-primary"
+                  class="inline-flex min-h-11 items-center rounded-sm border border-border-strong bg-bg-canvas px-3 py-1.5 font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:text-accent-primary sm:min-h-9"
                 >
                   Email
                 </a>
@@ -404,7 +434,7 @@ const linkedinUrl =
                   href={githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex min-h-9 items-center rounded-sm border border-border-strong bg-bg-canvas px-3 py-1.5 font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:text-accent-primary"
+                  class="inline-flex min-h-11 items-center rounded-sm border border-border-strong bg-bg-canvas px-3 py-1.5 font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:text-accent-primary sm:min-h-9"
                 >
                   GitHub
                 </a>
@@ -412,7 +442,7 @@ const linkedinUrl =
                   href={linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex min-h-9 items-center rounded-sm border border-border-strong bg-bg-canvas px-3 py-1.5 font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:text-accent-primary"
+                  class="inline-flex min-h-11 items-center rounded-sm border border-border-strong bg-bg-canvas px-3 py-1.5 font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:text-accent-primary sm:min-h-9"
                 >
                   LinkedIn
                 </a>
@@ -420,7 +450,7 @@ const linkedinUrl =
                   href="/assets/pdf/Resume_Ruchir_Attri.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex min-h-9 items-center rounded-sm border border-border-strong bg-bg-canvas px-3 py-1.5 font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:text-accent-primary"
+                  class="inline-flex min-h-11 items-center rounded-sm border border-border-strong bg-bg-canvas px-3 py-1.5 font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:text-accent-primary sm:min-h-9"
                 >
                   Resume PDF
                 </a>
@@ -428,7 +458,7 @@ const linkedinUrl =
               <div class="flex flex-wrap items-center gap-x-3 gap-y-0 font-mono text-xs text-ink-muted">
                 <a
                   href="/atlas/"
-                  class="inline-flex min-h-9 items-center py-1 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary sm:min-h-0"
+                  class="inline-flex min-h-11 items-center py-1 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary sm:min-h-0"
                   title="TOtheData Toronto Civic Atlas"
                 >
                   /atlas
@@ -436,7 +466,7 @@ const linkedinUrl =
                 <span aria-hidden="true">/</span>
                 <a
                   href="/llms.txt"
-                  class="inline-flex min-h-9 items-center py-1 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary sm:min-h-0"
+                  class="inline-flex min-h-11 items-center py-1 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary sm:min-h-0"
                   title="Machine-readable site summary (llms.txt)"
                 >
                   /llms.txt
@@ -444,7 +474,7 @@ const linkedinUrl =
                 <span aria-hidden="true">/</span>
                 <a
                   href="/rss.xml"
-                  class="inline-flex min-h-9 items-center py-1 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary sm:min-h-0"
+                  class="inline-flex min-h-11 items-center py-1 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary sm:min-h-0"
                   title="RSS feed for flagship projects"
                 >
                   /rss.xml
@@ -452,7 +482,7 @@ const linkedinUrl =
                 <span aria-hidden="true">/</span>
                 <a
                   href="/privacy/"
-                  class="inline-flex min-h-9 items-center py-1 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary sm:min-h-0"
+                  class="inline-flex min-h-11 items-center py-1 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary sm:min-h-0"
                 >
                   Privacy
                 </a>
@@ -460,7 +490,7 @@ const linkedinUrl =
                 <button
                   type="button"
                   data-consent-open=""
-                  class="inline-flex min-h-9 cursor-pointer items-center py-1 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus sm:min-h-0"
+                  class="inline-flex min-h-11 cursor-pointer items-center py-1 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus sm:min-h-0"
                 >
                   Analytics preferences
                 </button>

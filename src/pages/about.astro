@@ -278,13 +278,13 @@ const aboutJsonLd = [
         <div class="about-proof-grid" aria-label="Verified career highlights">
           {HOME_HERO.proofLedger.map((item) => (
             <div class="about-proof-cell">
-              <p class="font-mono text-[0.7rem] tracking-[0.06em] uppercase text-ink-muted">
+              <p class="font-mono text-xs tracking-[0.06em] uppercase text-ink-muted">
                 {item.organization}
               </p>
               <p class="mt-1 font-display text-lg font-medium tracking-[-0.015em] text-ink-primary">
                 {item.highlight}
               </p>
-              <p class="mt-0.5 font-mono text-[0.71rem] text-accent-primary">{item.detail}</p>
+              <p class="mt-0.5 font-mono text-xs text-accent-primary">{item.detail}</p>
             </div>
           ))}
         </div>
@@ -479,12 +479,12 @@ const aboutJsonLd = [
       <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {RESUME.skills.map((group) => (
           <div class="atlas-well p-3.5">
-            <h3 class="font-mono text-[0.72rem] font-semibold tracking-[0.08em] uppercase text-ink-primary">
+            <h3 class="font-mono text-xs font-semibold tracking-[0.08em] uppercase text-ink-primary">
               {group.name}
             </h3>
             <div class="project-stack-list mt-2.5">
               {group.keywords.map((kw) => (
-                <span class="atlas-well-tile px-2 py-1 font-mono text-[0.7rem] text-ink-secondary">
+                <span class="atlas-well-tile px-2 py-1 font-mono text-xs text-ink-secondary">
                   {kw}
                 </span>
               ))}
@@ -505,7 +505,7 @@ const aboutJsonLd = [
       <div class="mt-4 space-y-3">
         {ecosystemGroups.map((group) => (
           <div class="atlas-well p-3.5">
-            <h3 class="font-mono text-[0.72rem] font-semibold tracking-[0.08em] uppercase text-accent-primary">
+            <h3 class="font-mono text-xs font-semibold tracking-[0.08em] uppercase text-accent-primary">
               {group.label}
             </h3>
             <ul class="mt-2 space-y-1.5 text-sm text-ink-secondary">

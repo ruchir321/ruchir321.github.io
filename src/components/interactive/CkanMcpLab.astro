@@ -657,7 +657,7 @@ const maxInitialBm25Score = initialBm25.ranked[0]?.score || 1;
                   {preset.expectedVerdict}
                 </span>
               </span>
-              <span class="font-mono text-[0.7rem] text-ink-muted">{preset.tag}</span>
+              <span class="font-mono text-xs text-ink-muted">{preset.tag}</span>
             </button>
           ))}
         </div>
@@ -718,7 +718,7 @@ const maxInitialBm25Score = initialBm25.ranked[0]?.score || 1;
             <span class="font-medium text-ink-primary">{gate.label}</span>
             <span class="uppercase text-viz-series-3">{gate.status}</span>
           </div>
-          <div class="font-mono text-[0.7rem] text-ink-muted">{gate.guardName}</div>
+          <div class="font-mono text-xs text-ink-muted">{gate.guardName}</div>
           <div class="text-xs leading-snug text-ink-secondary">{gate.detail}</div>
         </li>
       ))}
@@ -1337,7 +1337,7 @@ const maxInitialBm25Score = initialBm25.ranked[0]?.score || 1;
           top.append(nameSpan, statusSpan);
 
           const guardDiv = document.createElement('div');
-          guardDiv.className = 'font-mono text-[0.7rem] text-ink-muted';
+          guardDiv.className = 'font-mono text-xs text-ink-muted';
           guardDiv.textContent = gate.guardName;
 
           const detailDiv = document.createElement('div');

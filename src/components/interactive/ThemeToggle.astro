@@ -17,7 +17,7 @@ const { showLabel = false, pill = false, class: className = '' } = Astro.props;
   class:list={[
     'inline-flex cursor-pointer items-center justify-center gap-1.5 border border-border-strong bg-bg-card text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
     pill
-      ? 'h-8 rounded-full px-3 font-mono text-[0.71rem] font-medium whitespace-nowrap'
+      ? 'h-8 rounded-full px-3 font-mono text-xs font-medium whitespace-nowrap'
       : showLabel
         ? 'min-h-11 w-full justify-start rounded-sm px-3 py-2 text-sm'
         : 'h-11 w-11 rounded-sm lg:h-9 lg:w-9',

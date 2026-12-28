@@ -22,7 +22,7 @@
     align-items: baseline;
     gap: 0.5rem;
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--accent-primary);
@@ -104,7 +104,7 @@
 
   .civic-kpi-label {
     font-family: var(--font-mono);
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--ink-muted);
@@ -157,7 +157,7 @@
     align-items: center;
     gap: 8px;
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--ink-muted);
     font-variant-numeric: tabular-nums;
   }
@@ -318,7 +318,7 @@
 
   .civic-toronto-svg .ward-label {
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     text-anchor: middle;
     dominant-baseline: central;
@@ -331,7 +331,7 @@
   }
 
   .civic-toronto-svg .ward-label.is-selected {
-    font-size: 12.5px;
+    font-size: 13px;
     fill: var(--accent-primary);
   }
 
@@ -341,7 +341,7 @@
     justify-content: space-between;
     gap: 6px 12px;
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--ink-muted);
   }
 
@@ -469,7 +469,7 @@
     padding: 0.75rem 1rem;
     text-align: left;
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     color: var(--ink-muted);
     border-bottom: 1px solid var(--rule-hairline);
   }
@@ -496,7 +496,7 @@
     padding: 4px 2px;
     cursor: pointer;
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -584,7 +584,7 @@
 
   .civic-ward-code {
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     font-weight: 600;
     color: var(--accent-primary);
   }
@@ -651,20 +651,21 @@
 
   .civic-svg-plate .svg-label {
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: 12px;
     fill: var(--ink-secondary);
   }
 
   .civic-svg-plate .svg-label-strong {
     font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 700;
     fill: var(--ink-primary);
   }
 
   .civic-svg-plate .svg-label-muted {
     font-family: var(--font-mono);
-    font-size: 9.5px;
+    font-size: 12px;
+    letter-spacing: -0.04em;
     fill: var(--ink-muted);
   }
 

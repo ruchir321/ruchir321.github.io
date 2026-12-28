@@ -38,16 +38,16 @@
 
   .atlas-coord-tag {
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 500;
-    letter-spacing: 0.09em;
+    letter-spacing: 0.03em;
     text-transform: uppercase;
     color: var(--accent-primary);
   }
 
   .atlas-meta-mono {
     font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     color: var(--ink-muted);
     font-variant-numeric: tabular-nums;
   }
@@ -75,7 +75,7 @@
     background: transparent;
     color: var(--ink-secondary);
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     font-weight: 500;
     cursor: pointer;
     white-space: nowrap;
@@ -99,7 +99,7 @@
   }
 
   .atlas-pill-count {
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     color: var(--ink-muted);
     font-variant-numeric: tabular-nums;
   }
@@ -336,7 +336,7 @@
 
   .project-stack-chip {
     font-family: var(--font-mono);
-    font-size: 0.69rem;
+    font-size: 0.75rem;
     line-height: 1.2;
     color: var(--ink-secondary);
     background-color: var(--bg-surface);
@@ -420,14 +420,14 @@
     width: 100%;
     border-collapse: collapse;
     font-family: var(--font-mono);
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
   }
 
   .writing-ledger th {
     padding: 6px 8px;
     text-align: left;
-    font-size: 0.66rem;
+    font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.07em;
     text-transform: uppercase;
@@ -567,5 +567,102 @@
       box-shadow: none;
       break-inside: avoid;
     }
+  }
+}
+
+/* Unlayered breakpoint overrides so utility classes (e.g. px-3, bg-bg-surface)
+   on /projects/ masthead tiles and mobile hit-target pills yield cleanly. */
+@media (min-width: 1024px) {
+  header.atlas-page-card .atlas-well-tile {
+    padding-inline: 0.55rem;
+  }
+}
+
+@media (max-width: 680px) {
+  .atlas-pill-group {
+    row-gap: 0;
+  }
+
+  .atlas-pill-btn {
+    min-height: 44px;
+    padding-block: 10px;
+    margin-block: -4px;
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    position: relative;
+    isolation: isolate;
+  }
+
+  .atlas-pill-btn > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .atlas-pill-btn:hover {
+    background-color: transparent;
+  }
+
+  .atlas-pill-btn:hover::before {
+    content: '';
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    left: 0;
+    right: 0;
+    border-radius: 5px;
+    background-color: var(--bg-card);
+    border: 1px solid transparent;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .atlas-pill-btn[data-lab-only-btn] {
+    background-color: transparent;
+    border-color: transparent;
+  }
+
+  .atlas-pill-btn[data-lab-only-btn]::before {
+    content: '';
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    left: 0;
+    right: 0;
+    border-radius: 5px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .atlas-pill-btn[data-lab-only-btn]:hover::before {
+    background-color: var(--bg-card);
+  }
+
+  .atlas-pill-btn[aria-pressed='true'] {
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .atlas-pill-btn[aria-pressed='true']::before {
+    content: '';
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    left: 0;
+    right: 0;
+    border-radius: 5px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--accent-fill);
+    box-shadow: var(--thumb-shadow);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .atlas-pill-btn:focus-visible {
+    outline: 2px solid var(--ring-focus);
+    outline-offset: -2px;
   }
 }

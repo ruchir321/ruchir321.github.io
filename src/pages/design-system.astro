@@ -360,9 +360,7 @@ const sampleMetricsTwo = [
                   <p class="font-mono text-xs text-ink-muted tabular-nums">
                     <code>{lightTokens[item.token] ?? ''}</code>
                   </p>
-                  <p class="font-mono text-[0.7rem] text-ink-muted tabular-nums">
-                    {item.lightContrast}
-                  </p>
+                  <p class="font-mono text-xs text-ink-muted tabular-nums">{item.lightContrast}</p>
                 </li>
               ))}
             </ul>
@@ -387,9 +385,7 @@ const sampleMetricsTwo = [
                   <p class="font-mono text-xs text-ink-muted tabular-nums">
                     <code>{darkTokens[item.token] ?? ''}</code>
                   </p>
-                  <p class="font-mono text-[0.7rem] text-ink-muted tabular-nums">
-                    {item.darkContrast}
-                  </p>
+                  <p class="font-mono text-xs text-ink-muted tabular-nums">{item.darkContrast}</p>
                 </li>
               ))}
             </ul>
@@ -458,6 +454,7 @@ const sampleMetricsTwo = [
       description="Zero-JS Astro primitives framed by booktabs rules and semantic tokens."
       actionLabel="View projects"
       actionHref="/projects/"
+      class="[&>a]:min-h-11 sm:[&>a]:min-h-0"
     />
 
     {/* EditorialList & EditorialRow */}
@@ -724,7 +721,7 @@ const sampleMetricsTwo = [
           y="112"
           text-anchor="middle"
           fill="var(--ink-muted)"
-          font-size="11"
+          font-size="12"
           font-family="var(--font-mono)"
         >
           MDX + data/*.ts
@@ -766,7 +763,7 @@ const sampleMetricsTwo = [
           y="112"
           text-anchor="middle"
           fill="var(--accent-deep)"
-          font-size="11"
+          font-size="12"
           font-family="var(--font-mono)"
         >
           Strict CSP + JSON-LD

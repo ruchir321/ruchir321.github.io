@@ -50,7 +50,7 @@ const neutralWeight = (
   {/* Live Monthly AQR + Ken French Extension Strip (hydrated on ruchir321.github.io; SSR fallback locally) */}
   <dl class="grid grid-cols-1 gap-3 border-b border-rule-hairline py-4 sm:grid-cols-3">
     <div class="border-l-2 border-accent-primary pl-3">
-      <dt class="font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-ink-muted">
+      <dt class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
         Live AQR USA Full Sample ({BAB_LIVE_SNAPSHOT.aqrUsa.startMonth} to{' '}
         {BAB_LIVE_SNAPSHOT.latestMonth})
       </dt>
@@ -63,7 +63,7 @@ const neutralWeight = (
       </dd>
     </div>
     <div class="border-l-2 border-rule-strong pl-3">
-      <dt class="font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-ink-muted">
+      <dt class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
         Post-2023 OOS ({BAB_LIVE_SNAPSHOT.oosStart} to {BAB_LIVE_SNAPSHOT.latestMonth})
       </dt>
       <dd
@@ -75,7 +75,7 @@ const neutralWeight = (
       </dd>
     </div>
     <div class="border-l-2 border-rule-hairline pl-3">
-      <dt class="font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-ink-muted">
+      <dt class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
         Ken French Beta Quintiles ({BAB_LIVE_SNAPSHOT.kenFrenchBeta.startMonth} to{' '}
         {BAB_LIVE_SNAPSHOT.kenFrenchBeta.endMonth})
       </dt>
@@ -248,7 +248,7 @@ const neutralWeight = (
         class="!m-0 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-b border-rule-strong py-3.5 sm:grid-cols-3 lg:grid-cols-5"
       >
         <div>
-          <dt class="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-ink-muted">
+          <dt class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">
             Mean Excess (Exact)
           </dt>
           <dd
@@ -260,9 +260,7 @@ const neutralWeight = (
           </dd>
         </div>
         <div>
-          <dt class="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-ink-muted">
-            Mean t-stat
-          </dt>
+          <dt class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">Mean t-stat</dt>
           <dd
             data-bab-stat="tstat"
             class="!m-0 font-mono text-sm font-medium text-ink-primary tabular-nums"
@@ -271,7 +269,7 @@ const neutralWeight = (
           </dd>
         </div>
         <div>
-          <dt class="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-ink-muted">
+          <dt class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">
             Monthly Sharpe
           </dt>
           <dd
@@ -282,9 +280,7 @@ const neutralWeight = (
           </dd>
         </div>
         <div>
-          <dt class="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-ink-muted">
-            Monthly SD
-          </dt>
+          <dt class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">Monthly SD</dt>
           <dd
             data-bab-stat="sd"
             class="!m-0 font-mono text-sm font-medium text-ink-primary tabular-nums"
@@ -293,7 +289,7 @@ const neutralWeight = (
           </dd>
         </div>
         <div>
-          <dt class="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-ink-muted">
+          <dt class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">
             Skew / Ex. Kurt
           </dt>
           <dd
@@ -305,9 +301,7 @@ const neutralWeight = (
           </dd>
         </div>
         <div>
-          <dt class="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-ink-muted">
-            Model Alpha
-          </dt>
+          <dt class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">Model Alpha</dt>
           <dd
             data-bab-stat="alpha"
             class="!m-0 font-mono text-sm font-medium text-accent-primary tabular-nums"
@@ -317,9 +311,7 @@ const neutralWeight = (
           </dd>
         </div>
         <div>
-          <dt class="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-ink-muted">
-            Market Beta
-          </dt>
+          <dt class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">Market Beta</dt>
           <dd
             data-bab-stat="beta"
             class="!m-0 font-mono text-sm font-medium text-ink-primary tabular-nums"
@@ -328,9 +320,7 @@ const neutralWeight = (
           </dd>
         </div>
         <div>
-          <dt class="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-ink-muted">
-            R-squared
-          </dt>
+          <dt class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">R-squared</dt>
           <dd
             data-bab-stat="r2"
             class="!m-0 font-mono text-sm font-medium text-ink-primary tabular-nums"
@@ -339,7 +329,7 @@ const neutralWeight = (
           </dd>
         </div>
         <div>
-          <dt class="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-ink-muted">RMSE</dt>
+          <dt class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">RMSE</dt>
           <dd
             data-bab-stat="rmse"
             class="!m-0 font-mono text-sm font-medium text-ink-primary tabular-nums"
@@ -348,7 +338,7 @@ const neutralWeight = (
           </dd>
         </div>
         <div>
-          <dt class="font-mono text-[0.7rem] uppercase tracking-[0.06em] text-ink-muted">
+          <dt class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">
             Min / Max Month
           </dt>
           <dd
@@ -1404,7 +1394,7 @@ const neutralWeight = (
         for (const it of items) {
           const box = document.createElement('div');
           const lbl = document.createElement('div');
-          lbl.className = 'text-[0.68rem] uppercase text-ink-muted';
+          lbl.className = 'text-xs uppercase text-ink-muted';
           lbl.textContent = it.label;
           const val = document.createElement('div');
           val.className = `text-sm font-medium ${it.cls}`;

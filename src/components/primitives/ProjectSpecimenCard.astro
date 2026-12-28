@@ -51,14 +51,12 @@ const stackPreview = project.data.stack.slice(0, variant === 'flagship' ? 4 : 3)
       </p>
       <div class="flex items-center gap-2.5">
         {project.data.featured && (
-          <span class="font-mono text-[0.68rem] font-semibold tracking-[0.07em] uppercase text-accent-primary">
+          <span class="font-mono text-xs font-semibold tracking-[0.07em] uppercase text-accent-primary">
             Featured
           </span>
         )}
         {hasInteractiveLab && (
-          <span class="font-mono text-[0.68rem] font-medium text-status-positive-text">
-            Live lab
-          </span>
+          <span class="font-mono text-xs font-medium text-status-positive-text">Live lab</span>
         )}
       </div>
     </div>
@@ -94,7 +92,7 @@ const stackPreview = project.data.stack.slice(0, variant === 'flagship' ? 4 : 3)
             >
               {metric.value}
             </strong>
-            <span class="atlas-meta-mono text-[0.68rem] leading-snug">{metric.label}</span>
+            <span class="atlas-meta-mono text-xs leading-snug">{metric.label}</span>
           </div>
         ))}
       </div>
@@ -112,7 +110,7 @@ const stackPreview = project.data.stack.slice(0, variant === 'flagship' ? 4 : 3)
       <a
         href={detailHref}
         aria-label={`Case study for ${project.data.title}`}
-        class="inline-flex min-h-9 items-center gap-1 font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-deep hover:decoration-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus sm:min-h-0"
+        class="inline-flex min-h-11 items-center gap-1 font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-deep hover:decoration-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus sm:min-h-0"
       >
         <span>Case study</span>
         <span aria-hidden="true">&rarr;</span>
@@ -123,7 +121,7 @@ const stackPreview = project.data.stack.slice(0, variant === 'flagship' ? 4 : 3)
           <a
             href={labHref}
             aria-label={`Live lab for ${project.data.title}`}
-            class="inline-flex min-h-9 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus sm:min-h-0"
+            class="inline-flex min-h-11 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus sm:min-h-0"
           >
             Live lab
           </a>
@@ -135,7 +133,7 @@ const stackPreview = project.data.stack.slice(0, variant === 'flagship' ? 4 : 3)
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`GitHub repository for ${project.data.title}`}
-            class="inline-flex min-h-9 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus sm:min-h-0"
+            class="inline-flex min-h-11 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus sm:min-h-0"
           >
             GitHub
           </a>
