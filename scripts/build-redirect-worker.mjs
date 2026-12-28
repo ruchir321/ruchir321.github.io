@@ -48,9 +48,6 @@ function main() {
 
   const rootConfig = {
     producer: { name: 'build-redirect-worker', version: '1.0.0' },
-    ...(process.env.CLOUDFLARE_ACCOUNT_ID
-      ? { settings: { accountId: process.env.CLOUDFLARE_ACCOUNT_ID } }
-      : {}),
     buildContext: { isPreview: false },
   };
 
@@ -60,9 +57,18 @@ function main() {
     domains: ['www.tothedata.org', 'go.tothedata.org'],
     observability: {
       enabled: true,
-      logs: { enabled: true, headSamplingRate: 0.1 },
-      traces: { enabled: true, headSamplingRate: 0.1 },
-      issues: { enabled: true },
+      redactQueryString: true,
+      logs: {
+        enabled: true,
+        invocationLogs: false,
+        headSamplingRate: 0.1,
+      },
+      traces: {
+        enabled: false,
+      },
+      issues: {
+        enabled: true,
+      },
     },
     manifest: {
       type: 'partial',

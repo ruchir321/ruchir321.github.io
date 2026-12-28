@@ -15,13 +15,14 @@ const config = {
     },
     observability: {
       enabled: true,
+      redactQueryString: true,
       logs: {
         enabled: true,
+        invocationLogs: false,
         headSamplingRate: 0.1,
       },
       traces: {
-        enabled: true,
-        headSamplingRate: 0.1,
+        enabled: false,
       },
       issues: {
         enabled: true,

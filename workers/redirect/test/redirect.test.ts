@@ -167,9 +167,14 @@ void test('unexpected host safely redirects to apex root without echoing host or
 
 void test('prebuilt Cloudflare Worker output bundle exists and serves verified redirects', async () => {
   const outRoot = resolve(process.cwd(), 'workers/redirect/.cloudflare/output/v1');
+  const rootConfigPath = resolve(outRoot, 'config.json');
   const workerConfigPath = resolve(outRoot, 'workers/default/worker.config.json');
   const bundleEntryPath = resolve(outRoot, 'workers/default/bundle/index.js');
 
+  assert.ok(
+    existsSync(rootConfigPath),
+    'Missing prebuilt config.json (run npm run build:redirect-worker)',
+  );
   assert.ok(
     existsSync(workerConfigPath),
     'Missing prebuilt worker.config.json (run npm run build:redirect-worker)',
@@ -179,9 +184,15 @@ void test('prebuilt Cloudflare Worker output bundle exists and serves verified r
     'Missing prebuilt bundle/index.js (run npm run build:redirect-worker)',
   );
 
+  const rootConfig = JSON.parse(readFileSync(rootConfigPath, 'utf8'));
+  assert.equal(rootConfig.settings?.accountId, undefined);
+
   const workerConfig = JSON.parse(readFileSync(workerConfigPath, 'utf8'));
   assert.equal(workerConfig.name, 'tothedata-redirect');
   assert.deepEqual(workerConfig.domains, ['www.tothedata.org', 'go.tothedata.org']);
+  assert.equal(workerConfig.observability?.redactQueryString, true);
+  assert.equal(workerConfig.observability?.logs?.invocationLogs, false);
+  assert.equal(workerConfig.observability?.traces?.enabled, false);
   assert.equal(workerConfig.manifest?.mainModule, 'index.js');
 
   const bundledMod = (await import(pathToFileURL(bundleEntryPath).href)) as {

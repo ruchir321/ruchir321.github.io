@@ -139,6 +139,11 @@ const SAFE_TOKEN_RE = /^[A-Za-z0-9_.:/-]{1,64}$/;
 
 const EMAIL_PII_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
 const IPV4_PII_RE = /\b(?:\d{1,3}\.){3}\d{1,3}\b/;
+const IPV6_PII_RE =
+  /\[[0-9a-f.]*:[0-9a-f:.]*\]|(?:^|[^0-9a-z])(?:(?:[0-9a-f]{1,4}:){7}[0-9a-f]{1,4}|(?:[0-9a-f]{1,4}:){1,6}:[0-9a-f]{1,4}(?::[0-9a-f]{1,4}){0,5}|(?:[0-9a-f]{1,4}:){1,7}:|:(?::[0-9a-f]{1,4}){1,7})(?:$|[^0-9a-z])/i;
+const PHONE_PII_RE = /(?:^|[^0-9])(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}(?:$|[^0-9])/;
+const CA_POSTAL_PII_RE = /\b[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z][\s-]?\d[ABCEGHJ-NPRSTV-Z]\d\b/i;
+const NUMERIC_HOST_RE = /^\d+(?:\.\d+)*$/;
 const QUERY_OR_FRAGMENT_RE = /[?&#=]/;
 
 const BOT_UA_RE =
@@ -169,7 +174,55 @@ export function utf8ByteLength(text: string): number {
 }
 
 function hasPiiPattern(value: string): boolean {
-  return EMAIL_PII_RE.test(value) || IPV4_PII_RE.test(value) || QUERY_OR_FRAGMENT_RE.test(value);
+  return (
+    EMAIL_PII_RE.test(value) ||
+    IPV4_PII_RE.test(value) ||
+    IPV6_PII_RE.test(value) ||
+    PHONE_PII_RE.test(value) ||
+    CA_POSTAL_PII_RE.test(value) ||
+    QUERY_OR_FRAGMENT_RE.test(value)
+  );
+}
+
+export async function readBoundedText(
+  request: Request,
+  maxBytes: number,
+): Promise<{ ok: true; text: string } | { ok: false; reason: 'payload_too_large' }> {
+  if (request.body === null) {
+    return { ok: true, text: '' };
+  }
+
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let totalBytes = 0;
+  let text = '';
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) {
+        break;
+      }
+      if (!value || value.byteLength === 0) {
+        continue;
+      }
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel('payload_too_large');
+        return { ok: false, reason: 'payload_too_large' };
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+    text += decoder.decode();
+  } finally {
+    reader.releaseLock();
+  }
+
+  if (utf8ByteLength(text) > maxBytes) {
+    return { ok: false, reason: 'payload_too_large' };
+  }
+
+  return { ok: true, text };
 }
 
 function beaconResponse(status: number, body?: string, extraHeaders?: Record<string, string>) {
@@ -277,28 +330,36 @@ export function validateBeaconPayload(
 
   if (
     obj.utm_source !== undefined &&
-    (typeof obj.utm_source !== 'string' || !UTM_SHORT_RE.test(obj.utm_source))
+    (typeof obj.utm_source !== 'string' ||
+      !UTM_SHORT_RE.test(obj.utm_source) ||
+      hasPiiPattern(obj.utm_source))
   ) {
     return { ok: false, reason: 'invalid_utm_source' };
   }
 
   if (
     obj.utm_medium !== undefined &&
-    (typeof obj.utm_medium !== 'string' || !UTM_SHORT_RE.test(obj.utm_medium))
+    (typeof obj.utm_medium !== 'string' ||
+      !UTM_SHORT_RE.test(obj.utm_medium) ||
+      hasPiiPattern(obj.utm_medium))
   ) {
     return { ok: false, reason: 'invalid_utm_medium' };
   }
 
   if (
     obj.utm_campaign !== undefined &&
-    (typeof obj.utm_campaign !== 'string' || !UTM_LONG_RE.test(obj.utm_campaign))
+    (typeof obj.utm_campaign !== 'string' ||
+      !UTM_LONG_RE.test(obj.utm_campaign) ||
+      hasPiiPattern(obj.utm_campaign))
   ) {
     return { ok: false, reason: 'invalid_utm_campaign' };
   }
 
   if (
     obj.utm_content !== undefined &&
-    (typeof obj.utm_content !== 'string' || !UTM_LONG_RE.test(obj.utm_content))
+    (typeof obj.utm_content !== 'string' ||
+      !UTM_LONG_RE.test(obj.utm_content) ||
+      hasPiiPattern(obj.utm_content))
   ) {
     return { ok: false, reason: 'invalid_utm_content' };
   }
@@ -306,7 +367,15 @@ export function validateBeaconPayload(
   if (
     obj.ref_host !== undefined &&
     (typeof obj.ref_host !== 'string' ||
-      (obj.ref_host.length > 0 && (!HOSTNAME_RE.test(obj.ref_host) || hasPiiPattern(obj.ref_host))))
+      (obj.ref_host.length > 0 &&
+        (!HOSTNAME_RE.test(obj.ref_host) ||
+          obj.ref_host.includes('..') ||
+          obj.ref_host.startsWith('.') ||
+          obj.ref_host.endsWith('.') ||
+          obj.ref_host.startsWith('-') ||
+          obj.ref_host.endsWith('-') ||
+          NUMERIC_HOST_RE.test(obj.ref_host) ||
+          hasPiiPattern(obj.ref_host))))
   ) {
     return { ok: false, reason: 'invalid_ref_host' };
   }
@@ -486,16 +555,16 @@ export async function handleBeaconRequest(
   if (contentLengthHeader) {
     const declaredLength = Number.parseInt(contentLengthHeader, 10);
     if (Number.isFinite(declaredLength) && declaredLength > MAX_BEACON_BYTES) {
-      return beaconResponse(413, 'Payload Too Large', extraHeaders);
+      return beaconResponse(413, 'payload_too_large', extraHeaders);
     }
   }
 
-  const rawText = await request.text();
-  if (utf8ByteLength(rawText) > MAX_BEACON_BYTES) {
-    return beaconResponse(413, 'Payload Too Large', extraHeaders);
+  const bodyResult = await readBoundedText(request, MAX_BEACON_BYTES);
+  if (!bodyResult.ok) {
+    return beaconResponse(413, bodyResult.reason, extraHeaders);
   }
 
-  const validation = validateBeaconPayload(rawText);
+  const validation = validateBeaconPayload(bodyResult.text);
   if (!validation.ok) {
     return beaconResponse(400, validation.reason, extraHeaders);
   }
