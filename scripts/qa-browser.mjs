@@ -1158,7 +1158,7 @@ async function runInteractiveChecks(browser, baseUrl) {
     await page.waitForFunction(
       () =>
         document.querySelector('[data-atlas-counter]')?.textContent?.trim() === '08 / 08' &&
-        (document.querySelector('[data-atlas-live]')?.textContent ?? '').includes('Plate 08 of 08'),
+        (document.querySelector('[data-atlas-live]')?.textContent ?? '').includes('08 of 08'),
       null,
       { timeout: 5000 },
     );

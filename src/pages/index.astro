@@ -368,7 +368,7 @@ const homeJsonLd = [
           Intro
         </span>
         <span class="sr-only" aria-live="polite" data-atlas-live>
-          Plate 01 of 08: Ruchir Attri
+          01 of 08: Ruchir Attri
         </span>
       </div>
 
@@ -381,10 +381,10 @@ const homeJsonLd = [
           max="1000"
           step="1"
           value="0"
-          aria-label="Scrub across all 8 exhibition plates"
-          aria-valuetext="Plate 01 of 08: Ruchir Attri"
+          aria-label="Scrub across all 8 exhibition cards"
+          aria-valuetext="01 of 08: Ruchir Attri"
         />
-        <div class="atlas-plate-ticks" role="group" aria-label="Jump to plate">
+        <div class="atlas-plate-ticks" role="group" aria-label="Jump to section">
           {plateIndex.map((item, idx) => (
             <button
               type="button"
@@ -401,13 +401,8 @@ const homeJsonLd = [
       </div>
 
       <div class="atlas-scrubber-arrows">
-        <button
-          type="button"
-          class="atlas-circle-btn"
-          data-atlas-prev
-          aria-label="Previous carousel plate"
-        >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <button type="button" class="atlas-circle-btn" data-atlas-prev aria-label="Previous card">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path
               d="M10 3.5L5.5 8L10 12.5"
               stroke="currentColor"
@@ -417,13 +412,8 @@ const homeJsonLd = [
             ></path>
           </svg>
         </button>
-        <button
-          type="button"
-          class="atlas-circle-btn"
-          data-atlas-next
-          aria-label="Next carousel plate"
-        >
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <button type="button" class="atlas-circle-btn" data-atlas-next aria-label="Next card">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <path
               d="M6 3.5L10.5 8L6 12.5"
               stroke="currentColor"
@@ -460,7 +450,7 @@ const homeJsonLd = [
             <div class="atlas-brand-left">
               <div class="atlas-hero-intro">
                 <p class="atlas-role-tag">
-                  Toronto, Canada &middot; Data Scientist &amp; Creator of TOtheData
+                  Toronto, Canada &middot; Data Scientist &amp; AI Engineer
                 </p>
                 <h1 class="atlas-brand-name">Ruchir Attri</h1>
                 <p class="atlas-brand-tagline">
@@ -485,37 +475,6 @@ const homeJsonLd = [
                     Resume PDF &nearr;
                   </a>
                 </div>
-              </div>
-
-              <div class="atlas-social-strip" aria-label="Direct contact and profiles">
-                <a
-                  class="atlas-social-link"
-                  href={`mailto:${SITE.email}`}
-                  aria-label="Email Ruchir Attri"
-                >
-                  <SocialIcon name="email" size={16} />
-                  <span>Email</span>
-                </a>
-                <a
-                  class="atlas-social-link"
-                  href={githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Ruchir Attri on GitHub"
-                >
-                  <SocialIcon name="github" size={16} />
-                  <span>GitHub</span>
-                </a>
-                <a
-                  class="atlas-social-link"
-                  href={linkedinUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Ruchir Attri on LinkedIn"
-                >
-                  <SocialIcon name="linkedin" size={16} />
-                  <span>LinkedIn</span>
-                </a>
               </div>
             </div>
 
@@ -553,6 +512,47 @@ const homeJsonLd = [
               </div>
             </div>
           </div>
+
+          <div class="atlas-social-strip" aria-label="Direct contact and profiles">
+            <a
+              class="atlas-social-link"
+              href={`mailto:${SITE.email}`}
+              aria-label="Email Ruchir Attri"
+            >
+              <SocialIcon name="email" size={16} />
+              <span>Email</span>
+            </a>
+            <a
+              class="atlas-social-link"
+              href={githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Ruchir Attri on GitHub"
+            >
+              <SocialIcon name="github" size={16} />
+              <span>GitHub</span>
+            </a>
+            <a
+              class="atlas-social-link"
+              href={linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Ruchir Attri on LinkedIn"
+            >
+              <SocialIcon name="linkedin" size={16} />
+              <span>LinkedIn</span>
+            </a>
+            <a
+              class="atlas-social-link"
+              href={SITE.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="@to.the.data on Instagram"
+            >
+              <SocialIcon name="instagram" size={16} />
+              <span>@to.the.data</span>
+            </a>
+          </div>
         </article>
       </div>
 
@@ -566,7 +566,7 @@ const homeJsonLd = [
           data-title="Toronto Transit Delay Audit"
         >
           <header class="atlas-card-head">
-            <span class="atlas-card-kicker">PLATE 02 &middot; TORONTO TRANSIT</span>
+            <span class="atlas-card-kicker">TORONTO TRANSIT</span>
             <div class="atlas-card-head-top">
               <h2 class="atlas-card-title">
                 <a href="/projects/civic-heartbeat-ttc/">Toronto Transit Delay Audit</a>
@@ -817,7 +817,7 @@ const homeJsonLd = [
           data-title="Canadian Marine Trade Flow"
         >
           <header class="atlas-card-head">
-            <span class="atlas-card-kicker">PLATE 03 &middot; CANADIAN TRADE</span>
+            <span class="atlas-card-kicker">CANADIAN TRADE</span>
             <div class="atlas-card-head-top">
               <h2 class="atlas-card-title">
                 <a href="/projects/freight-flow/">Canadian Marine Trade Flow</a>
@@ -967,9 +967,7 @@ const homeJsonLd = [
           data-title="Toronto Open Data AI Assistant"
         >
           <header class="atlas-card-head">
-            <span class="atlas-card-kicker">
-              PLATE 04 &middot; CIVIC AI &middot; 2025 HONORABLE MENTION
-            </span>
+            <span class="atlas-card-kicker">CIVIC AI &middot; 2025 HONORABLE MENTION</span>
             <div class="atlas-card-head-top">
               <h2 class="atlas-card-title">
                 <a href="/projects/ckan-mcp-server/">Toronto Open Data AI Assistant</a>
@@ -1107,7 +1105,7 @@ const homeJsonLd = [
           data-title="Canadian Retail Turnover & Store Profit"
         >
           <header class="atlas-card-head">
-            <span class="atlas-card-kicker">PLATE 05 &middot; RETAIL ANALYTICS</span>
+            <span class="atlas-card-kicker">RETAIL ANALYTICS</span>
             <div class="atlas-card-head-top">
               <h2 class="atlas-card-title">
                 <a href="/projects/hr-analytics-canada-retail/">
@@ -1227,7 +1225,7 @@ const homeJsonLd = [
           data-title="Toronto Bike Thefts & Bike Share Growth"
         >
           <header class="atlas-card-head">
-            <span class="atlas-card-kicker">PLATE 06 &middot; TORONTO CYCLING</span>
+            <span class="atlas-card-kicker">TORONTO CYCLING</span>
             <div class="atlas-card-head-top">
               <h2 class="atlas-card-title">
                 <a href="/projects/world-bicycle-day/">
@@ -1349,7 +1347,7 @@ const homeJsonLd = [
           data-title="Low-Risk Equity Monitor"
         >
           <header class="atlas-card-head">
-            <span class="atlas-card-kicker">PLATE 07 &middot; EQUITY RESEARCH</span>
+            <span class="atlas-card-kicker">EQUITY RESEARCH</span>
             <div class="atlas-card-head-top">
               <h2 class="atlas-card-title">
                 <a href="/projects/betting-against-beta/">Low-Risk Equity Monitor</a>
@@ -1464,7 +1462,7 @@ const homeJsonLd = [
           data-title="Experience, Recognition & Education"
         >
           <header class="atlas-card-head">
-            <span class="atlas-card-kicker">PLATE 08 &middot; VERIFIED BACKGROUND</span>
+            <span class="atlas-card-kicker">VERIFIED BACKGROUND</span>
             <div class="atlas-card-head-top">
               <h2 class="atlas-card-title">Experience, Recognition &amp; Education</h2>
               <div class="atlas-card-links">

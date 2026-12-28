@@ -505,6 +505,7 @@ function createCanvasLoopLifecycle(options: CanvasLoopLifecycleOptions): {
   const resizeObserver = new ResizeObserver(() => options.onDraw());
   resizeObserver.observe(options.canvas);
 
+  const observeTarget = card ?? options.canvas;
   const intersectionObserver =
     typeof IntersectionObserver !== 'undefined'
       ? new IntersectionObserver(
@@ -514,10 +515,10 @@ function createCanvasLoopLifecycle(options: CanvasLoopLifecycleOptions): {
             visible = entry.isIntersecting;
             sync();
           },
-          { threshold: options.threshold },
+          { threshold: 0.01, rootMargin: '0px 80px 0px 80px' },
         )
       : null;
-  intersectionObserver?.observe(options.canvas);
+  intersectionObserver?.observe(observeTarget);
 
   const onCanvasContentVisibility = (ev: Event): void => {
     const cvEv = ev as ContentVisibilityEvent;
@@ -948,10 +949,10 @@ function initCarousel(onNavigate: () => void): void {
       activeNameEl.textContent = shortLabel;
     }
     if (liveEl) {
-      liveEl.textContent = `Plate ${num} of ${total}: ${title}`;
+      liveEl.textContent = `${num} of ${total}: ${title}`;
     }
     if (slider) {
-      slider.setAttribute('aria-valuetext', `Plate ${num} of ${total}: ${title}`);
+      slider.setAttribute('aria-valuetext', `${num} of ${total}: ${title}`);
     }
 
     syncTrackHeight(clamped);
