@@ -50,6 +50,8 @@ jobs:
         run: npm run build:gh-redirect && npm run build:redirect-worker && npm run build:beacon-worker && npm run test:workers
 
       - name: Scan build output for PII and secrets
+        env:
+          PII_DENYLIST_JSON: ${{ secrets.PII_DENYLIST_JSON }}
         run: npm run security:pii
 
       - name: Verify internal links and llms.txt targets

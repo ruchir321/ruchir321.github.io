@@ -54,6 +54,8 @@ jobs:
         run: npm run test:workers
 
       - name: Scan build output for PII and secrets
+        env:
+          PII_DENYLIST_JSON: ${{ secrets.PII_DENYLIST_JSON }}
         run: npm run security:pii
 
       - name: Verify internal links and build outputs
