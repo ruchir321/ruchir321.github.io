@@ -361,9 +361,11 @@ const homeJsonLd = [
   <section class="atlas-scrubber" aria-label="Exhibition carousel controls">
     <div class="atlas-scrubber-inner">
       <div class="atlas-scrubber-meta">
-        <span class="atlas-scrubber-label">Exhibition</span>
         <span class="atlas-scrubber-counter" data-atlas-counter>
           01 / 08
+        </span>
+        <span class="atlas-scrubber-active-name" data-atlas-active-name>
+          Intro
         </span>
         <span class="sr-only" aria-live="polite" data-atlas-live>
           Plate 01 of 08: Ruchir Attri
@@ -391,7 +393,7 @@ const homeJsonLd = [
               aria-current={idx === 0 ? 'true' : undefined}
               title={item.title}
             >
-              <span class="atlas-plate-num">{item.num}</span>{' '}
+              <span class="atlas-plate-num">{item.num}</span>
               <span class="atlas-plate-name">{item.short}</span>
             </button>
           ))}
@@ -471,9 +473,9 @@ const homeJsonLd = [
                   get used.
                 </p>
                 <div class="atlas-hero-actions">
-                  <a class="atlas-btn-primary" href="/projects/">
-                    Explore projects &rarr;
-                  </a>
+                  <button type="button" class="atlas-btn-primary" data-atlas-jump="1">
+                    Tour the work &rarr;
+                  </button>
                   <a
                     class="atlas-btn-secondary"
                     href="/assets/pdf/Resume_Ruchir_Attri.pdf"
@@ -543,12 +545,6 @@ const homeJsonLd = [
                 </div>
               </div>
             </div>
-          </div>
-
-          <div class="atlas-card-foot atlas-card-foot--quiet">
-            <button type="button" class="atlas-case-link" data-atlas-jump="1">
-              Start tour: Plate 02 &rarr;
-            </button>
           </div>
         </article>
       </div>

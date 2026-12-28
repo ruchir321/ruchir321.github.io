@@ -13,29 +13,31 @@
     <div class="consent-bar-lead">
       <div class="consent-bar-head">
         <h2 id="analytics-consent-title" tabindex="-1" class="consent-bar-title">
-          Analytics preferences
+          Privacy
         </h2>
+        <p data-consent-status="" role="status" aria-live="polite" class="consent-bar-status">
+          Off (default)
+        </p>
         <details class="consent-bar-details">
-          <summary class="consent-bar-summary">Details &amp; rights</summary>
+          <summary class="consent-bar-summary">Details</summary>
           <div class="consent-bar-drawer">
             <div class="consent-bar-drawer-inner">
               <ul class="consent-bar-list">
                 <li>
-                  <strong>Strictly necessary:</strong> <code>localStorage</code> stores only theme,
-                  motion, and your analytics choice.
+                  <strong>Essential storage:</strong> Your browser saves only your theme, motion
+                  preference, and analytics choice locally.
                 </li>
                 <li>
-                  <strong>Optional analytics (opt-in only):</strong> Route path,{' '}
-                  <code>landing_path</code>, UTM campaign tags, ephemeral per-tab session ID (
-                  <code>sid</code>) in <code>sessionStorage</code>, external referrer hostname only
-                  (<code>ref_host</code>), interaction counts, viewport size bucket, and coarse
-                  country code via a first-party Cloudflare Worker with 3-month retention in
-                  Cloudflare Workers Analytics Engine. Zero raw IP addresses, cookies, User-Agent
-                  strings, search queries, or personal profiles are stored.
+                  <strong>Optional visit counts (off unless allowed):</strong> Anonymous page path,
+                  landing route, campaign tags, temporary per-tab session ID, external referring
+                  domain, interaction counts, screen size group, and coarse country code sent to a
+                  first-party Cloudflare Worker and kept for 3 months in Cloudflare Workers
+                  Analytics Engine. Zero cookies, raw IP addresses, browser fingerprints, search
+                  queries, or personal profiles are stored.
                 </li>
                 <li>
-                  <strong>Global Privacy Control (GPC):</strong> Honored unconditionally to keep
-                  analytics off. Change or withdraw consent anytime via the footer or{' '}
+                  <strong>Global Privacy Control (GPC):</strong> Honored automatically to keep
+                  analytics off. Change or withdraw consent anytime from the footer or the{' '}
                   <a href="/privacy/" class="consent-bar-privacy-link">
                     Privacy Policy
                   </a>
@@ -47,23 +49,17 @@
         </details>
       </div>
 
-      <div class="consent-bar-copy">
-        <p id="analytics-consent-desc" class="consent-bar-desc">
-          First-party aggregate analytics are off by default. Zero cookies, ad pixels, or personal
-          profiles.
-        </p>
-        <p data-consent-status="" role="status" aria-live="polite" class="consent-bar-status">
-          Status: Analytics off (default).
-        </p>
-      </div>
+      <p id="analytics-consent-desc" class="consent-bar-desc">
+        No cookies. Optional anonymous visit counts are off.
+      </p>
     </div>
 
     <div class="consent-bar-actions">
       <button type="button" data-consent-choice="denied" class="consent-bar-btn">
-        Reject analytics
+        Keep off
       </button>
       <button type="button" data-consent-choice="granted" class="consent-bar-btn">
-        Accept analytics
+        Allow
       </button>
       <button
         type="button"
@@ -71,7 +67,7 @@
         aria-label="Close analytics preferences without enabling analytics"
         class="consent-bar-close"
       >
-        Close
+        &times;
       </button>
     </div>
   </div>

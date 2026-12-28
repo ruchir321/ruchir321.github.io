@@ -838,6 +838,7 @@ function initCarousel(onNavigate: () => void): void {
   const prevBtn = document.querySelector<HTMLButtonElement>('[data-atlas-prev]');
   const nextBtn = document.querySelector<HTMLButtonElement>('[data-atlas-next]');
   const counterEl = document.querySelector<HTMLElement>('[data-atlas-counter]');
+  const activeNameEl = document.querySelector<HTMLElement>('[data-atlas-active-name]');
   const liveEl = document.querySelector<HTMLElement>('[data-atlas-live]');
 
   if (!track || cards.length === 0) return;
@@ -930,6 +931,13 @@ function initCarousel(onNavigate: () => void): void {
 
     if (counterEl) {
       counterEl.textContent = `${num} / ${total}`;
+    }
+    if (activeNameEl) {
+      const shortLabel =
+        tickBtns[clamped]?.querySelector('.atlas-plate-name')?.textContent?.trim() ??
+        card?.dataset.title ??
+        '';
+      activeNameEl.textContent = shortLabel;
     }
     if (liveEl) {
       liveEl.textContent = `Plate ${num} of ${total}: ${title}`;

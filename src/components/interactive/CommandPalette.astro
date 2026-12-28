@@ -43,14 +43,16 @@ const renderDialog = mode === 'full' || mode === 'dialog-only';
     type="button"
     data-command-palette-trigger=""
     data-command-palette-open=""
+    aria-label="Search site"
+    title="Search site"
     class:list={[
-      'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-sm border border-rule-hairline bg-transparent px-2.5 text-[0.8125rem] text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus lg:h-9 lg:min-h-9',
+      'inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-rule-hairline bg-bg-card text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
       className,
     ]}
   >
     <svg
-      width="13"
-      height="13"
+      width="16"
+      height="16"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -62,14 +64,6 @@ const renderDialog = mode === 'full' || mode === 'dialog-only';
       <circle cx="11" cy="11" r="8"></circle>
       <path d="m21 21-4.3-4.3"></path>
     </svg>
-    <span>Search</span>
-    <kbd
-      data-palette-shortcut=""
-      aria-hidden="true"
-      class="hidden font-mono text-[0.8125rem] tracking-[0.04em] text-ink-muted lg:inline"
-    >
-      Ctrl K
-    </kbd>
   </button>
 )}
 
@@ -86,7 +80,7 @@ const renderDialog = mode === 'full' || mode === 'dialog-only';
       Command palette and site search
     </h2>
     <p id="command-palette-description" class="sr-only">
-      Search site pages with Pagefind or trigger navigation and theme actions.
+      Search projects, civic audits, writing, resume, or trigger navigation and theme actions.
     </p>
 
     <div class="flex items-center gap-3 border-b border-rule-hairline px-4 py-2">
@@ -111,7 +105,7 @@ const renderDialog = mode === 'full' || mode === 'dialog-only';
       <input
         id="command-palette-input"
         type="search"
-        placeholder="Search projects, writing, resume, or run a command..."
+        placeholder="Search projects, civic audits, writing, or resume..."
         autocomplete="off"
         class="w-full rounded-sm bg-transparent px-1.5 py-1.5 text-sm text-ink-primary placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
       />
@@ -131,7 +125,7 @@ const renderDialog = mode === 'full' || mode === 'dialog-only';
       <span data-palette-status="" role="status" aria-live="polite">
         Arrow keys to move, Enter to select
       </span>
-      <span>Pagefind static index</span>
+      <span>Instant site search</span>
     </div>
   </dialog>
 )}
@@ -241,57 +235,57 @@ const renderDialog = mode === 'full' || mode === 'dialog-only';
         {
           id: 'lab-colorization',
           group: 'Interactive labs',
-          label: 'CIE LAB Colorization Sandbox',
-          hint: 'TF.js GAN',
-          keywords: 'colorization gan pix2pix cnn lab interactive',
+          label: 'Image Colorization',
+          hint: 'Visual demo',
+          keywords: 'cie colorization gan pix2pix cnn tfjs lab interactive',
           run: () => navigate('/projects/image-colorization-gan/'),
         },
         {
           id: 'lab-kpd',
           group: 'Interactive labs',
-          label: 'KPD 3D Matching & Cycle Lab',
-          hint: '3D ILP',
-          keywords: 'kidney paired donation optimization cycle 3d lab',
+          label: 'Kidney Match Optimizer',
+          hint: '3D model',
+          keywords: 'kpd ilp kidney paired donation optimization cycle 3d lab',
           run: () => navigate('/projects/kidney-paired-donation/'),
         },
         {
           id: 'lab-ckan',
           group: 'Interactive labs',
-          label: 'CKAN MCP & BM25 Simulator',
-          hint: 'MCP / BM25',
+          label: 'Toronto Open Data AI',
+          hint: 'Civic AI',
           keywords: 'ckan mcp server toronto open data bm25 lab',
           run: () => navigate('/projects/ckan-mcp-server/'),
         },
         {
           id: 'lab-bab',
           group: 'Interactive labs',
-          label: 'Betting Against Beta SML Explorer',
-          hint: 'Factor SML',
+          label: 'Low-Risk Stock Monitor',
+          hint: 'Equity research',
           keywords: 'betting against beta finance sml alpha quant lab',
           run: () => navigate('/projects/betting-against-beta/'),
         },
         {
           id: 'lab-freight',
           group: 'Interactive labs',
-          label: 'Marine Freight Shock Scrubber',
-          hint: '93m STL',
+          label: 'Canadian Marine Trade',
+          hint: 'Trade & ports',
           keywords: 'freight flow maritime port teu shock stl lab',
           run: () => navigate('/projects/freight-flow/'),
         },
         {
           id: 'lab-cycling',
           group: 'Interactive labs',
-          label: 'Toronto Cycling Risk Lab',
-          hint: 'Forecast',
-          keywords: 'world bicycle day toronto cycling ksi forecast lab',
+          label: 'Toronto Bike Theft & Share',
+          hint: 'Cycling atlas',
+          keywords: 'world bicycle day toronto cycling ksi forecast bike theft share lab',
           run: () => navigate('/projects/world-bicycle-day/'),
         },
         {
           id: 'lab-civic-heartbeat',
           group: 'Interactive labs',
-          label: 'TTC Civic Heartbeat Instrument',
-          hint: 'Web Audio',
-          keywords: 'civic heartbeat ttc transit subway streetcar bus sonification audio',
+          label: 'Toronto Transit Delay Audit',
+          hint: 'Audio & delays',
+          keywords: 'civic heartbeat ttc transit subway streetcar bus sonification audio delay',
           run: () => navigate('/projects/civic-heartbeat-ttc/#heartbeat-lab'),
         },
         {
@@ -377,9 +371,9 @@ const renderDialog = mode === 'full' || mode === 'dialog-only';
         {
           id: 'action-llms',
           group: 'Actions',
-          label: 'Open /llms.txt',
-          hint: 'Markdown index',
-          keywords: 'llm agent markdown context',
+          label: 'Open AI site summary',
+          hint: 'Plain text',
+          keywords: 'llms.txt llm agent markdown context',
           run: () => navigate('/llms.txt'),
         },
         {
