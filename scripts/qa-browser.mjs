@@ -106,6 +106,7 @@ const MIME_TYPES = {
 
 function parseArgs(argv) {
   let screenshotsDir = null;
+  const routePrefixes = [];
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--screenshots') {
@@ -116,12 +117,44 @@ function parseArgs(argv) {
       }
       screenshotsDir = resolve(process.cwd(), next);
       i += 1;
+    } else if (arg === '--route') {
+      const next = argv[i + 1];
+      if (!next || next.startsWith('-')) {
+        console.error('Missing route prefix after --route');
+        process.exit(1);
+      }
+      routePrefixes.push(next);
+      i += 1;
+    } else if (arg.startsWith('--route=')) {
+      const value = arg.slice('--route='.length);
+      if (!value) {
+        console.error('Missing route prefix after --route=');
+        process.exit(1);
+      }
+      routePrefixes.push(value);
     } else {
       console.error(`Unrecognized argument: ${arg}`);
       process.exit(1);
     }
   }
-  return { screenshotsDir };
+  return { screenshotsDir, routePrefixes };
+}
+
+function routeMatchesPrefix(route, rawPrefix) {
+  const normalized = rawPrefix.startsWith('/') ? rawPrefix : `/${rawPrefix}`;
+  if (normalized === '/') {
+    return route === '/';
+  }
+  if (route === normalized || route.startsWith(normalized)) {
+    return true;
+  }
+  if (normalized.endsWith('/') && route === normalized.slice(0, -1)) {
+    return true;
+  }
+  if (!normalized.endsWith('/') && route === `${normalized}/`) {
+    return true;
+  }
+  return false;
 }
 
 function resolveBrowserExecutable() {
@@ -495,7 +528,7 @@ function slugForRoute(route) {
   return route.replace(/^\/|\/$/g, '').replace(/\//g, '-');
 }
 
-async function runAuditMatrix(browser, baseUrl, screenshotsDir) {
+async function runAuditMatrix(browser, baseUrl, screenshotsDir, routes = ROUTES) {
   const failures = [];
   let checksCompleted = 0;
 
@@ -523,7 +556,7 @@ async function runAuditMatrix(browser, baseUrl, screenshotsDir) {
         }
       }, theme);
 
-      for (const route of ROUTES) {
+      for (const route of routes) {
         const label = `${route} [${viewport.name}, ${theme}]`;
         const page = await context.newPage();
         const runtimeIssues = attachPageMonitors(page);
@@ -2491,10 +2524,23 @@ async function runTabletHomeChecks(browser, baseUrl) {
 }
 
 async function main() {
-  const { screenshotsDir } = parseArgs(process.argv.slice(2));
+  const startedAt = Date.now();
+  const { screenshotsDir, routePrefixes } = parseArgs(process.argv.slice(2));
 
   if (!existsSync(DIST_DIR)) {
     console.error(`Build output directory not found: ${DIST_DIR}. Run npm run build first.`);
+    process.exit(1);
+  }
+
+  const isTargeted = routePrefixes.length > 0;
+  const targetRoutes = isTargeted
+    ? ROUTES.filter((route) => routePrefixes.some((prefix) => routeMatchesPrefix(route, prefix)))
+    : ROUTES;
+
+  if (isTargeted && targetRoutes.length === 0) {
+    console.error(
+      `No routes matched --route ${routePrefixes.join(', ')}. Available routes:\n  ${ROUTES.join('\n  ')}`,
+    );
     process.exit(1);
   }
 
@@ -2513,8 +2559,40 @@ async function main() {
       args: ['--no-sandbox', '--disable-dev-shm-usage'],
     });
 
+    if (isTargeted) {
+      const perf = targetRoutes.includes('/')
+        ? await measureHomeLabPerformance(browser, baseUrl)
+        : { failures: [], metrics: null };
+      const matrix = await runAuditMatrix(browser, baseUrl, screenshotsDir, targetRoutes);
+      const allFailures = [...perf.failures, ...matrix.failures];
+
+      if (perf.metrics) {
+        const jsKb = (perf.metrics.jsDecodedBytes / 1024).toFixed(1);
+        console.log(
+          `Lab performance (/ desktop light): FCP=${perf.metrics.fcpMs ?? 'n/a'}ms, LCP=${perf.metrics.lcpMs ?? 'n/a'}ms, CLS=${perf.metrics.cls}, DOMContentLoaded=${perf.metrics.domContentLoadedMs ?? 'n/a'}ms, JS=${jsKb} KB decoded (${perf.metrics.jsDecodedBytes} B), requests=${perf.metrics.requestCount} (${perf.metrics.externalOriginCount} external origins).`,
+        );
+      }
+
+      const elapsedSec = ((Date.now() - startedAt) / 1000).toFixed(1);
+      if (allFailures.length > 0) {
+        console.error(
+          `Targeted browser QA failed for --route ${routePrefixes.join(', ')} (${allFailures.length} issue(s), ${elapsedSec}s):`,
+        );
+        for (const failure of allFailures) {
+          console.error(`  - ${failure}`);
+        }
+        process.exitCode = 1;
+        return;
+      }
+
+      console.log(
+        `Targeted browser QA passed (${executablePath ?? 'playwright-default'}, ${elapsedSec}s): ${matrix.checksCompleted} route/viewport/theme checks across ${targetRoutes.length} route(s) [${targetRoutes.join(', ')}] (1440x900 + 375x812, axe WCAG 2.1 AA, CSP, console, viewport + inner-container overflow). Run bare \`npm run qa:browser\` for the full interactive gate.`,
+      );
+      return;
+    }
+
     const perf = await measureHomeLabPerformance(browser, baseUrl);
-    const matrix = await runAuditMatrix(browser, baseUrl, screenshotsDir);
+    const matrix = await runAuditMatrix(browser, baseUrl, screenshotsDir, ROUTES);
     const interactiveFailures = await runInteractiveChecks(browser, baseUrl);
     const civicInteractiveFailures = await runCivicInteractiveChecks(browser, baseUrl);
     const reducedMotionFailures = await runReducedMotionChecks(browser, baseUrl);

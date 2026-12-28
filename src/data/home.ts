@@ -72,9 +72,9 @@ export const HOME_HERO = {
 
 export const HOME_CTA = {
   eyebrow: 'Open to opportunities · Canada',
-  title: 'Open to Data Science, BI, Risk Analytics, and Applied AI roles',
+  title: 'Open to Data Scientist and AI Engineer roles',
   description:
-    'Based in Toronto and open to roles across Canada. Reach out directly if your team builds analytics dashboards, credit or operational risk models, forecasting systems, or governed AI workflows.',
+    'Based in Toronto and open to roles across Canada. Reach out directly if your team builds analytics dashboards, forecasting systems, data storytelling, or governed AI workflows.',
 } as const;
 
 export const INTERACTIVE_LAB_IDS = new Set<string>([

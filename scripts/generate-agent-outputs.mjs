@@ -409,9 +409,9 @@ function renderLlmsTxt(projects, writing) {
   const lines = [
     `# ${SITE.name} (${SITE.brandCivic})`,
     '',
-    `> ${SITE.description}`,
+    `> ${RESUME.basics.label} | ${SITE.description}`,
     '',
-    `Location: ${SITE.location} | Email: ${SITE.email} | Civic Desk: ${SITE.civicEmail} | Website: ${SITE.url}/`,
+    `Role: ${RESUME.basics.label} | Location: ${SITE.location} | Email: ${SITE.email} | Civic Desk: ${SITE.civicEmail} | Website: ${SITE.url}/`,
     '',
     '## Core',
     '',
