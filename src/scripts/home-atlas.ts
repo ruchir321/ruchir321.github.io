@@ -252,8 +252,14 @@ function readPalette(): ThemePalette {
       pick('--kpd-4', isDark ? 'rgb(25, 148, 136)' : 'rgb(44, 140, 131)'),
       pick('--kpd-5', isDark ? 'rgb(45, 212, 191)' : 'rgb(15, 104, 96)'),
     ],
-    weekendShade: isDark ? 'rgba(148, 163, 184, 0.07)' : 'rgba(51, 65, 85, 0.055)',
-    tooltipShadow: isDark ? 'rgba(0, 0, 0, 0.55)' : 'rgba(17, 17, 17, 0.14)',
+    weekendShade: pick(
+      '--canvas-weekend-shade',
+      isDark ? 'rgba(148, 163, 184, 0.07)' : 'rgba(51, 65, 85, 0.055)',
+    ),
+    tooltipShadow: pick(
+      '--canvas-tooltip-shadow',
+      isDark ? 'rgba(0, 0, 0, 0.55)' : 'rgba(17, 17, 17, 0.14)',
+    ),
   };
 }
 
@@ -271,6 +277,157 @@ function enableExplicitMotion(): void {
 
 function isReducedMotionActive(): boolean {
   return prefersReducedMedia.matches && document.documentElement.dataset.motion !== 'on';
+}
+
+type ContentVisibilityEvent = Event & { skipped?: boolean };
+
+interface CanvasLoopLifecycleOptions {
+  canvas: HTMLCanvasElement;
+  initialVisible: boolean;
+  threshold: number;
+  isPaused: () => boolean;
+  onReducedMotionChange: (reduced: boolean) => void;
+  onFrame: (dt: number) => void;
+  onDraw: () => void;
+}
+
+function createCanvasLoopLifecycle(options: CanvasLoopLifecycleOptions): {
+  sync: () => void;
+} {
+  const card = options.canvas.closest<HTMLElement>('.atlas-card');
+  let visible = options.initialVisible;
+  let canvasSkipped = false;
+  let cardSkipped = false;
+  let docHidden = document.hidden;
+  let rafId = 0;
+  let lastTs = 0;
+
+  const isSkipped = (): boolean => canvasSkipped || cardSkipped;
+  const canAnimate = (): boolean => !options.isPaused() && visible && !isSkipped() && !docHidden;
+
+  const stop = (): void => {
+    if (rafId !== 0) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    lastTs = 0;
+  };
+
+  const tick = (ts: number): void => {
+    if (!canAnimate()) {
+      rafId = 0;
+      lastTs = 0;
+      return;
+    }
+    if (lastTs === 0) lastTs = ts;
+    const dt = Math.min(0.1, (ts - lastTs) / 1000);
+    lastTs = ts;
+    options.onFrame(dt);
+    rafId = window.requestAnimationFrame(tick);
+  };
+
+  const sync = (): void => {
+    if (canAnimate()) {
+      if (rafId === 0) {
+        lastTs = 0;
+        rafId = window.requestAnimationFrame(tick);
+      }
+    } else {
+      stop();
+    }
+  };
+
+  const resizeObserver = new ResizeObserver(() => options.onDraw());
+  resizeObserver.observe(options.canvas);
+
+  const intersectionObserver =
+    typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver(
+          (entries) => {
+            const entry = entries[entries.length - 1];
+            if (!entry) return;
+            visible = entry.isIntersecting;
+            sync();
+          },
+          { threshold: options.threshold },
+        )
+      : null;
+  intersectionObserver?.observe(options.canvas);
+
+  const onCanvasContentVisibility = (ev: Event): void => {
+    const cvEv = ev as ContentVisibilityEvent;
+    canvasSkipped = Boolean(cvEv.skipped);
+    if (!isSkipped()) {
+      options.onDraw();
+    }
+    sync();
+  };
+
+  const onCardContentVisibility = (ev: Event): void => {
+    const cvEv = ev as ContentVisibilityEvent;
+    cardSkipped = Boolean(cvEv.skipped);
+    if (!isSkipped()) {
+      options.onDraw();
+    }
+    sync();
+  };
+
+  const onDocumentVisibility = (): void => {
+    docHidden = document.hidden;
+    if (!docHidden) {
+      options.onDraw();
+    }
+    sync();
+  };
+
+  const onReducedMotion = (ev: MediaQueryListEvent): void => {
+    options.onReducedMotionChange(ev.matches);
+    sync();
+  };
+
+  const cleanup = (): void => {
+    stop();
+    resizeObserver.disconnect();
+    intersectionObserver?.disconnect();
+    options.canvas.removeEventListener(
+      'contentvisibilityautostatechange',
+      onCanvasContentVisibility,
+    );
+    if (card && card !== options.canvas) {
+      card.removeEventListener('contentvisibilityautostatechange', onCardContentVisibility);
+    }
+    document.removeEventListener('visibilitychange', onDocumentVisibility);
+    prefersReducedMedia.removeEventListener('change', onReducedMotion);
+    window.removeEventListener('pagehide', onPageHide);
+    window.removeEventListener('pageshow', onPageShow);
+  };
+
+  const onPageHide = (ev: PageTransitionEvent): void => {
+    if (ev.persisted) {
+      stop();
+      return;
+    }
+    cleanup();
+  };
+
+  const onPageShow = (ev: PageTransitionEvent): void => {
+    if (ev.persisted) {
+      docHidden = document.hidden;
+      options.onDraw();
+      sync();
+    }
+  };
+
+  options.canvas.addEventListener('contentvisibilityautostatechange', onCanvasContentVisibility);
+  if (card && card !== options.canvas) {
+    card.addEventListener('contentvisibilityautostatechange', onCardContentVisibility);
+  }
+  document.addEventListener('visibilitychange', onDocumentVisibility);
+  prefersReducedMedia.addEventListener('change', onReducedMotion);
+  window.addEventListener('pagehide', onPageHide);
+  window.addEventListener('pageshow', onPageShow);
+
+  return { sync };
 }
 
 function drawRoundedRect(
@@ -818,9 +975,7 @@ function initRadialPulseCanvas(ttc: TtcPayload, wards: WardGapRecord[]): void {
   let hoveredWardIdx: number | null = null;
   let hoverRing: 'none' | 'ttc' | 'ward' = 'none';
   let paused = isReducedMotionActive();
-  let visible = true;
-  let rafId = 0;
-  let lastTs = 0;
+  let userPaused = false;
 
   let width = 560;
   let height = 440;
@@ -841,6 +996,7 @@ function initRadialPulseCanvas(ttc: TtcPayload, wards: WardGapRecord[]): void {
   const syncUi = (): void => {
     if (toggleBtn) {
       toggleBtn.dataset.state = paused ? 'paused' : 'running';
+      toggleBtn.setAttribute('aria-pressed', String(paused));
       toggleBtn.setAttribute(
         'aria-label',
         paused ? 'Play radial weekly sweep' : 'Pause radial weekly sweep',
@@ -1212,53 +1368,46 @@ function initRadialPulseCanvas(ttc: TtcPayload, wards: WardGapRecord[]): void {
     }
   });
 
-  const tick = (ts: number): void => {
-    if (paused || !visible) {
-      rafId = 0;
-      return;
-    }
-    if (lastTs === 0) lastTs = ts;
-    const dt = Math.min(0.1, (ts - lastTs) / 1000);
-    lastTs = ts;
-    if (hoverRing === 'none') {
-      sweepSlot = (sweepSlot + dt * 5.6) % 168;
-      draw();
-    }
-    rafId = window.requestAnimationFrame(tick);
-  };
+  const loop = createCanvasLoopLifecycle({
+    canvas: rawCanvas,
+    initialVisible: true,
+    threshold: 0.05,
+    isPaused: () => paused,
+    onReducedMotionChange: (reduced) => {
+      if (reduced) {
+        paused = true;
+        syncUi();
+        draw();
+      } else if (!userPaused && paused) {
+        paused = false;
+        syncUi();
+        draw();
+      }
+    },
+    onFrame: (dt) => {
+      if (hoverRing === 'none') {
+        sweepSlot = (sweepSlot + dt * 5.6) % 168;
+        draw();
+      }
+    },
+    onDraw: draw,
+  });
 
   if (toggleBtn) {
     toggleBtn.addEventListener('click', () => {
       paused = !paused;
+      userPaused = paused;
       if (!paused) enableExplicitMotion();
       syncUi();
-      if (!paused && visible && rafId === 0) {
-        lastTs = 0;
-        rafId = window.requestAnimationFrame(tick);
-      } else {
-        draw();
-      }
+      draw();
+      loop.sync();
     });
   }
-
-  new ResizeObserver(() => draw()).observe(rawCanvas);
-  new IntersectionObserver(
-    (entries) => {
-      visible = Boolean(entries[0]?.isIntersecting);
-      if (visible && !paused && rafId === 0) {
-        lastTs = 0;
-        rafId = window.requestAnimationFrame(tick);
-      }
-    },
-    { threshold: 0.05 },
-  ).observe(rawCanvas);
 
   canvasRegistry.push({ draw });
   syncUi();
   draw();
-  if (!paused) {
-    rafId = window.requestAnimationFrame(tick);
-  }
+  loop.sync();
 }
 
 // ============================================================================
@@ -1279,15 +1428,14 @@ function initTtcCanvas(ttc: TtcPayload): void {
   let activeMode: 'all' | 'bus' | 'streetcar' | 'subway' = 'all';
   let rawScale = false;
   let paused = isReducedMotionActive();
-  let visible = false;
+  let userPaused = false;
   let playSlot = 65;
   let pointer = { x: 0, y: 0, active: false };
-  let rafId = 0;
-  let lastTs = 0;
 
   const syncPlayBtn = (): void => {
     if (!playBtn) return;
     playBtn.dataset.state = paused ? 'paused' : 'running';
+    playBtn.setAttribute('aria-pressed', String(paused));
     playBtn.setAttribute(
       'aria-label',
       paused ? 'Play TTC weekly playhead' : 'Pause TTC weekly playhead',
@@ -1551,20 +1699,30 @@ function initTtcCanvas(ttc: TtcPayload): void {
     }
   };
 
-  const tick = (ts: number): void => {
-    if (paused || !visible) {
-      rafId = 0;
-      return;
-    }
-    if (lastTs === 0) lastTs = ts;
-    const dt = Math.min(0.1, (ts - lastTs) / 1000);
-    lastTs = ts;
-    if (!pointer.active) {
-      playSlot = (playSlot + dt * 7.5) % 168;
-      draw();
-    }
-    rafId = window.requestAnimationFrame(tick);
-  };
+  const loop = createCanvasLoopLifecycle({
+    canvas: rawCanvas,
+    initialVisible: false,
+    threshold: 0.08,
+    isPaused: () => paused,
+    onReducedMotionChange: (reduced) => {
+      if (reduced) {
+        paused = true;
+        syncPlayBtn();
+        draw();
+      } else if (!userPaused && paused) {
+        paused = false;
+        syncPlayBtn();
+        draw();
+      }
+    },
+    onFrame: (dt) => {
+      if (!pointer.active) {
+        playSlot = (playSlot + dt * 7.5) % 168;
+        draw();
+      }
+    },
+    onDraw: draw,
+  });
 
   modeBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1588,14 +1746,11 @@ function initTtcCanvas(ttc: TtcPayload): void {
   if (playBtn) {
     playBtn.addEventListener('click', () => {
       paused = !paused;
+      userPaused = paused;
       if (!paused) enableExplicitMotion();
       syncPlayBtn();
-      if (!paused && visible && rafId === 0) {
-        lastTs = 0;
-        rafId = window.requestAnimationFrame(tick);
-      } else {
-        draw();
-      }
+      draw();
+      loop.sync();
     });
   }
 
@@ -1609,21 +1764,10 @@ function initTtcCanvas(ttc: TtcPayload): void {
     draw();
   });
 
-  new ResizeObserver(() => draw()).observe(rawCanvas);
-  new IntersectionObserver(
-    (entries) => {
-      visible = Boolean(entries[0]?.isIntersecting);
-      if (visible && !paused && rafId === 0) {
-        lastTs = 0;
-        rafId = window.requestAnimationFrame(tick);
-      }
-    },
-    { threshold: 0.08 },
-  ).observe(rawCanvas);
-
   canvasRegistry.push({ draw });
   syncPlayBtn();
   draw();
+  loop.sync();
 }
 
 // ============================================================================
@@ -3299,15 +3443,14 @@ function initCkanCanvas(ckan: AtlasPayload['ckan']): void {
 
   let scenarioId: CkanScenarioId = 'rentsafe';
   let paused = isReducedMotionActive();
-  let visible = false;
+  let userPaused = false;
   let phase = 0;
-  let rafId = 0;
-  let lastTs = 0;
   let pointer = { x: 0, y: 0, active: false };
 
   const syncPlayBtn = (): void => {
     if (!playBtn) return;
     playBtn.dataset.state = paused ? 'paused' : 'running';
+    playBtn.setAttribute('aria-pressed', String(paused));
     playBtn.setAttribute('aria-label', paused ? 'Play MCP packet flow' : 'Pause MCP packet flow');
     playBtn.textContent = paused ? 'Play' : 'Pause';
   };
@@ -3728,18 +3871,28 @@ function initCkanCanvas(ckan: AtlasPayload['ckan']): void {
     }
   };
 
-  const tick = (ts: number): void => {
-    if (paused || !visible) {
-      rafId = 0;
-      return;
-    }
-    if (lastTs === 0) lastTs = ts;
-    const dt = Math.min(0.1, (ts - lastTs) / 1000);
-    lastTs = ts;
-    phase = (phase + dt * 0.42) % 1;
-    draw();
-    rafId = window.requestAnimationFrame(tick);
-  };
+  const loop = createCanvasLoopLifecycle({
+    canvas: rawCanvas,
+    initialVisible: false,
+    threshold: 0.08,
+    isPaused: () => paused,
+    onReducedMotionChange: (reduced) => {
+      if (reduced) {
+        paused = true;
+        syncPlayBtn();
+        draw();
+      } else if (!userPaused && paused) {
+        paused = false;
+        syncPlayBtn();
+        draw();
+      }
+    },
+    onFrame: (dt) => {
+      phase = (phase + dt * 0.42) % 1;
+      draw();
+    },
+    onDraw: draw,
+  });
 
   scenBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -3754,14 +3907,11 @@ function initCkanCanvas(ckan: AtlasPayload['ckan']): void {
   if (playBtn) {
     playBtn.addEventListener('click', () => {
       paused = !paused;
+      userPaused = paused;
       if (!paused) enableExplicitMotion();
       syncPlayBtn();
-      if (!paused && visible && rafId === 0) {
-        lastTs = 0;
-        rafId = window.requestAnimationFrame(tick);
-      } else {
-        draw();
-      }
+      draw();
+      loop.sync();
     });
   }
 
@@ -3775,21 +3925,10 @@ function initCkanCanvas(ckan: AtlasPayload['ckan']): void {
     draw();
   });
 
-  new ResizeObserver(() => draw()).observe(rawCanvas);
-  new IntersectionObserver(
-    (entries) => {
-      visible = Boolean(entries[0]?.isIntersecting);
-      if (visible && !paused && rafId === 0) {
-        lastTs = 0;
-        rafId = window.requestAnimationFrame(tick);
-      }
-    },
-    { threshold: 0.08 },
-  ).observe(rawCanvas);
-
   canvasRegistry.push({ draw });
   syncPlayBtn();
   draw();
+  loop.sync();
 }
 
 // ============================================================================

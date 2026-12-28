@@ -24,6 +24,8 @@ export interface ProjectedPoint {
   scale: number;
 }
 
+type ContentVisibilityEvent = Event & { skipped?: boolean };
+
 export function projectPoint3D(
   x: number,
   y: number,
@@ -90,10 +92,12 @@ export function createOrbitController(
   let rafId = 0;
   let destroyed = false;
   let isVisible = true;
+  let isSkipped = false;
   let isDocumentVisible =
     typeof document === 'undefined' ? true : document.visibilityState !== 'hidden';
 
   const clamp = (val: number, min: number, max: number) => Math.max(min, Math.min(max, val));
+  const canAnimate = () => !destroyed && isVisible && !isSkipped && isDocumentVisible;
 
   const stopLoop = () => {
     if (rafId) {
@@ -109,7 +113,7 @@ export function createOrbitController(
   };
 
   const tick = () => {
-    if (destroyed || !isVisible || !isDocumentVisible) {
+    if (!canAnimate()) {
       rafId = 0;
       return;
     }
@@ -140,7 +144,7 @@ export function createOrbitController(
   };
 
   const ensureLoop = () => {
-    if (!rafId && !destroyed && isVisible && isDocumentVisible) {
+    if (!rafId && canAnimate()) {
       rafId = window.requestAnimationFrame(tick);
     }
   };
@@ -220,10 +224,23 @@ export function createOrbitController(
 
   const onVisibilityChange = () => {
     isDocumentVisible = document.visibilityState !== 'hidden';
-    if (isVisible && isDocumentVisible && !state.paused) {
+    if (canAnimate() && !state.paused) {
       ensureLoop();
     } else if (!isDocumentVisible) {
       stopLoop();
+    }
+  };
+
+  const onContentVisibilityChange = (event: Event) => {
+    const cvEvent = event as ContentVisibilityEvent;
+    isSkipped = Boolean(cvEvent.skipped);
+    if (isSkipped) {
+      stopLoop();
+    } else {
+      renderOnce();
+      if (canAnimate() && !state.paused) {
+        ensureLoop();
+      }
     }
   };
 
@@ -234,7 +251,7 @@ export function createOrbitController(
         const entry = entries[entries.length - 1];
         if (!entry) return;
         isVisible = entry.isIntersecting;
-        if (isVisible && isDocumentVisible && !state.paused) {
+        if (canAnimate() && !state.paused) {
           ensureLoop();
         } else if (!isVisible) {
           stopLoop();
@@ -250,6 +267,7 @@ export function createOrbitController(
   canvas.addEventListener('pointerup', onPointerUp);
   canvas.addEventListener('pointercancel', onPointerUp);
   canvas.addEventListener('keydown', onKeyDown);
+  canvas.addEventListener('contentvisibilityautostatechange', onContentVisibilityChange);
   mq.addEventListener('change', onReducedMotionChange);
   document.addEventListener('visibilitychange', onVisibilityChange);
 
@@ -287,6 +305,7 @@ export function createOrbitController(
       canvas.removeEventListener('pointerup', onPointerUp);
       canvas.removeEventListener('pointercancel', onPointerUp);
       canvas.removeEventListener('keydown', onKeyDown);
+      canvas.removeEventListener('contentvisibilityautostatechange', onContentVisibilityChange);
       mq.removeEventListener('change', onReducedMotionChange);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     },

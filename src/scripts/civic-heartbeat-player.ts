@@ -110,6 +110,8 @@ export interface CivicHeartbeatPayload {
 
 type TrackKey = 'subway' | 'streetcar' | 'bus';
 
+type ContentVisibilityEvent = Event & { skipped?: boolean };
+
 interface ThemeTokens {
   bgCanvas: string;
   bgSurface: string;
@@ -474,6 +476,10 @@ async function mountPlayer(root: HTMLElement): Promise<void> {
   let rafId: number | null = null;
   let reducedTimerId: number | null = null;
   let lastStepMs = 0;
+  let isVisible = true;
+  let isSkipped = false;
+
+  const isCanvasVisible = (): boolean => isVisible && !isSkipped;
 
   const trackMuted: Record<TrackKey, boolean> = {
     subway: false,
@@ -552,6 +558,7 @@ async function mountPlayer(root: HTMLElement): Promise<void> {
   };
 
   const drawCanvas = (): void => {
+    if (!isCanvasVisible()) return;
     const rect = canvas.getBoundingClientRect();
     const cssW = Math.max(240, Math.round(rect.width));
     const cssH = Math.max(180, Math.round(rect.height));
@@ -746,7 +753,9 @@ async function mountPlayer(root: HTMLElement): Promise<void> {
     // Throttle aria-live announcements to day boundaries during playback
     const isDayBoundary = currentSlot % 24 === 0;
     updateSlotReadout(isDayBoundary);
-    drawCanvas();
+    if (isCanvasVisible()) {
+      drawCanvas();
+    }
   };
 
   const startLoop = (): void => {
@@ -944,6 +953,34 @@ async function mountPlayer(root: HTMLElement): Promise<void> {
     drawCanvas();
   });
 
+  // Offscreen canvas visibility gating (skip canvas repaints without stopping Web Audio playback)
+  let intersectionObserver: IntersectionObserver | null = null;
+  if (typeof IntersectionObserver !== 'undefined') {
+    intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        if (!entry) return;
+        const wasVisible = isCanvasVisible();
+        isVisible = entry.isIntersecting;
+        if (!wasVisible && isCanvasVisible()) {
+          drawCanvas();
+        }
+      },
+      { threshold: 0 },
+    );
+    intersectionObserver.observe(canvas);
+  }
+
+  const onContentVisibilityChange = (ev: Event): void => {
+    const cvEv = ev as ContentVisibilityEvent;
+    const wasVisible = isCanvasVisible();
+    isSkipped = Boolean(cvEv.skipped);
+    if (!wasVisible && isCanvasVisible()) {
+      drawCanvas();
+    }
+  };
+  canvas.addEventListener('contentvisibilityautostatechange', onContentVisibilityChange);
+
   // Auto-pause on tab hide / page unload
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden' && isPlaying) {
@@ -951,9 +988,14 @@ async function mountPlayer(root: HTMLElement): Promise<void> {
       synth.suspend();
     }
   });
-  window.addEventListener('pagehide', () => {
+  window.addEventListener('pagehide', (ev) => {
     stopLoops();
     synth.suspend();
+    if (!ev.persisted) {
+      intersectionObserver?.disconnect();
+      intersectionObserver = null;
+      canvas.removeEventListener('contentvisibilityautostatechange', onContentVisibilityChange);
+    }
   });
 
   // Initial render
