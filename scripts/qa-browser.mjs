@@ -1,4 +1,4 @@
-/* global document, window, localStorage, fetch, performance, PerformanceObserver, URL, HTMLCanvasElement, SVGElement */
+/* global document, window, localStorage, fetch, performance, PerformanceObserver, URL, HTMLCanvasElement, SVGElement, Navigator */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -2003,6 +2003,110 @@ async function runCivicInteractiveChecks(browser, baseUrl) {
   return failures;
 }
 
+async function runConsentBannerAuditChecks(browser, baseUrl) {
+  const failures = [];
+  const consentRoutes = ['/', '/privacy/'];
+
+  for (const theme of THEMES) {
+    for (const viewport of VIEWPORTS) {
+      const context = await browser.newContext({
+        viewport: { width: viewport.width, height: viewport.height },
+      });
+
+      await context.addInitScript((selectedTheme) => {
+        Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', {
+          get: () => false,
+          configurable: true,
+        });
+        window.__qaCspViolations = [];
+        document.addEventListener('securitypolicyviolation', (event) => {
+          window.__qaCspViolations.push({
+            directive: event.violatedDirective,
+            effectiveDirective: event.effectiveDirective,
+            blockedURI: event.blockedURI,
+          });
+        });
+        localStorage.removeItem('tothedata_consent');
+        localStorage.removeItem('tothedata_optout');
+        localStorage.removeItem('tothedata_owner_ignore');
+        if (selectedTheme === 'dark') {
+          localStorage.setItem('theme', 'dark');
+        } else {
+          localStorage.removeItem('theme');
+        }
+      }, theme);
+
+      try {
+        for (const route of consentRoutes) {
+          const label = `consent-banner ${route} [${viewport.name}, ${theme}]`;
+          const page = await context.newPage();
+          const runtimeIssues = attachPageMonitors(page);
+
+          try {
+            await page.goto(`${baseUrl}${route}`, { waitUntil: 'networkidle' });
+
+            const banner = page.locator('#analytics-consent-banner');
+            await banner.waitFor({ state: 'visible', timeout: 5000 });
+            const bannerVisible = await page.evaluate(() => {
+              const el = document.getElementById('analytics-consent-banner');
+              return Boolean(el && !el.hidden);
+            });
+            if (!bannerVisible) {
+              failures.push(`${label}: expected #analytics-consent-banner to be visible (!hidden)`);
+            }
+
+            await runAxeCheck(page, baseUrl, label, failures);
+
+            await page.keyboard.press('Escape');
+            await banner.waitFor({ state: 'hidden', timeout: 5000 });
+
+            const trigger =
+              route === '/privacy/'
+                ? page.getByRole('button', { name: 'Manage analytics preferences' })
+                : page.locator('[data-consent-open]').first();
+            await trigger.scrollIntoViewIfNeeded();
+            await trigger.click();
+            await banner.waitFor({ state: 'visible', timeout: 5000 });
+
+            await page.keyboard.press('Escape');
+            await banner.waitFor({ state: 'hidden', timeout: 5000 });
+
+            const focusRestored = await trigger.evaluate((el) => document.activeElement === el);
+            if (!focusRestored) {
+              const activeTag = await page.evaluate(() => {
+                const active = document.activeElement;
+                return active ? `${active.tagName.toLowerCase()}#${active.id}` : 'null';
+              });
+              failures.push(
+                `${label}: Escape did not restore focus to trigger button (activeElement=${activeTag})`,
+              );
+            }
+
+            const cspViolations = await collectCspViolations(page);
+            for (const csp of cspViolations) {
+              failures.push(
+                `${label}: CSP violation (${csp.effectiveDirective || csp.directive}) blocked "${csp.blockedURI}"`,
+              );
+            }
+
+            for (const issue of runtimeIssues) {
+              failures.push(`${label}: ${issue}`);
+            }
+          } catch (err) {
+            failures.push(`${label}: ${err instanceof Error ? err.message : String(err)}`);
+          } finally {
+            await page.close();
+          }
+        }
+      } finally {
+        await context.close();
+      }
+    }
+  }
+
+  return failures;
+}
+
 async function main() {
   const { screenshotsDir } = parseArgs(process.argv.slice(2));
 
@@ -2033,6 +2137,7 @@ async function main() {
     const reducedMotionFailures = await runReducedMotionChecks(browser, baseUrl);
     const mobileInteractiveFailures = await runMobileInteractiveChecks(browser, baseUrl);
     const mobileHeaderFailures = await runMobileScrolledHeaderCheck(browser, baseUrl);
+    const consentBannerFailures = await runConsentBannerAuditChecks(browser, baseUrl);
     const allFailures = [
       ...perf.failures,
       ...matrix.failures,
@@ -2041,6 +2146,7 @@ async function main() {
       ...reducedMotionFailures,
       ...mobileInteractiveFailures,
       ...mobileHeaderFailures,
+      ...consentBannerFailures,
     ];
 
     if (perf.metrics) {

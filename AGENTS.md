@@ -11,19 +11,25 @@ Run all commands from the repository root with Node 24+:
 - `npm run lint` - run ESLint flat config across source and scripts
 - `npm run format:check` - verify Prettier formatting (`npm run format` to write)
 - `npm run build` - build static site (`dist/`), generate Markdown/llms outputs, render OG PNGs, and index with Pagefind
+- `npm run build:gh-redirect` - build GitHub Pages canonical redirect stub for `ruchir321.github.io`
+- `npm run build:redirect-worker` - build the `tothedata-redirect` Cloudflare Worker bundle
+- `npm run build:beacon-worker` - build the `tothedata-beacon` first-party telemetry Worker bundle
 - `npm run security:lockfile` - verify `package-lock.json` registry URLs, SHA-512 integrity, and install scripts
 - `npm run security:audit` - run `npm audit --audit-level=moderate` and `npm audit signatures`
 - `npm run security:pii` - scan `dist/` for PII, secrets, and unvetted PDFs
 - `npm run qa:links` - verify internal links in `dist/**/*.html` and URLs in `dist/llms.txt`
 - `npm run qa:browser` - run headless Chromium/Brave verification (console, CSP, overflow, axe-core WCAG 2.1 AA, WebGL/interactive islands)
+- `npm run qa:telemetry` - run headless telemetry, consent, GPC, and EasyPrivacy verification (`scripts/qa-telemetry.mjs`)
+- `npm run test:workers` - run unit and regression tests for redirect, beacon, and GitHub Pages redirect workers
 
 ## Structure
 
 - `src/styles/tokens.css`, `src/styles/global.css`, `src/styles/home-atlas.css` - semantic CSS custom properties, Tailwind `@theme inline`, and 3D exhibition carousel styles
 - `src/layouts/BaseLayout.astro` - shared layout, strict CSP script hashing, JSON-LD, navigation, footer
 - `src/components/primitives/` - zero-JS Astro UI primitives
-- `src/components/interactive/` - zero-React Astro interactive controls (`ThemeToggle`, `CommandPalette`, `CopyMarkdownControl`, `DiagramZoom`, and project labs) using native `<dialog>` and CSP-safe static ES modules
-- `src/scripts/` - interactive canvas modules (`home-atlas.ts`, `civic-heartbeat-player.ts`)
+- `src/components/interactive/` - zero-React Astro interactive controls (`ThemeToggle`, `CommandPalette`, `ConsentBanner`, `CopyMarkdownControl`, `DiagramZoom`, and project labs) using native `<dialog>` and CSP-safe static ES modules
+- `src/scripts/` - interactive canvas and client telemetry modules (`home-atlas.ts`, `civic-heartbeat-player.ts`, `analytics-beacon.ts`, `consent-runtime.ts`)
+- `workers/beacon/` - first-party Cloudflare Worker (`tothedata-beacon`) handling opt-in `POST /_v/e` events into Workers Analytics Engine (`tothedata_web_events`)
 - `src/content/projects/` - Content Layer MDX collection (`src/content.config.ts`)
 - `src/data/` - structured site metadata (`site.ts`), home copy (`home.ts`), interactive lab snapshots (`labs/`), and resume (`resume.ts`)
 - `scripts/` - dependency vetting, lockfile checks, PII scanning, agent Markdown generation, OG and resume PDF generation, QA, and public repo audit
@@ -37,7 +43,7 @@ Separate **hard engineering invariants** (never break) from the **active visual 
 - Define colors only in `src/styles/tokens.css`. Use semantic token utilities (`bg-bg-canvas`, `text-ink-primary`, `border-rule-strong`, `var(--...)`) in `.astro`, `.ts`, and `.css` components; keep zero raw hex colors in components.
 - Meet WCAG 2.1 AA contrast across both dark and light themes (`npm run qa:browser` axe-core gate).
 - Respect `@media (prefers-reduced-motion: reduce)` and provide a visible Pause/Play control for continuous auto-running motion (WCAG 2.2.2). Pause offscreen WebGL/canvas loops with `contentvisibilityautostatechange` and `IntersectionObserver`.
-- Use self-hosted `@fontsource-variable` fonts (Newsreader roman + italic, Plus Jakarta Sans, JetBrains Mono) and keep zero external origin requests at runtime.
+- Use self-hosted `@fontsource-variable` fonts (Newsreader roman + italic, Plus Jakarta Sans, JetBrains Mono) and keep zero external origin requests at runtime on load; the only allowed runtime telemetry endpoint is the bounded first-party opt-in `POST /_v/e` beacon (default-off until explicit consent, unconditionally suppressed under GPC).
 - Avoid JS animation frameworks or Astro `<ClientRouter />` (incompatible with Astro 7 strict CSP); use native CSS transitions, `@view-transition { navigation: auto; }`, and zero-dependency WebGL2/Canvas modules.
 - Verify token and primitive changes on `/design-system/` (excluded from sitemap and search indexing).
 

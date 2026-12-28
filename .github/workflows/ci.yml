@@ -46,17 +46,20 @@ jobs:
       - name: Build site and search index
         run: npm run build
 
+      - name: Build redirect and beacon Worker outputs and run Worker tests
+        run: npm run build:gh-redirect && npm run build:redirect-worker && npm run build:beacon-worker && npm run test:workers
+
       - name: Scan build output for PII and secrets
         run: npm run security:pii
 
       - name: Verify internal links and llms.txt targets
         run: npm run qa:links
 
-      - name: Build redirect and beacon Worker outputs and run Worker tests
-        run: npm run build:gh-redirect && npm run build:redirect-worker && npm run build:beacon-worker && npm run test:workers
-
       - name: Run headless browser, CSP, and accessibility QA
         run: npm run qa:browser
+
+      - name: Run headless telemetry, consent, and GPC QA
+        run: npm run qa:telemetry
 
   dependency-review:
     if: github.event_name == 'pull_request'

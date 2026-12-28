@@ -41,8 +41,17 @@ jobs:
       - name: Install locked dependencies
         run: npm ci --ignore-scripts
 
+      - name: Audit dependencies and signatures
+        run: npm run security:audit
+
       - name: Build site and search index
         run: npm run build
+
+      - name: Build GitHub Pages canonical redirect stub (cname null), redirect Worker, and beacon Worker bundles
+        run: npm run build:gh-redirect && npm run build:redirect-worker && npm run build:beacon-worker
+
+      - name: Verify redirect worker, beacon worker, and GitHub Pages stub
+        run: npm run test:workers
 
       - name: Scan build output for PII and secrets
         run: npm run security:pii
@@ -50,13 +59,8 @@ jobs:
       - name: Verify internal links and build outputs
         run: npm run qa:links
 
-      - name: Build GitHub Pages canonical redirect stub (cname null), redirect Worker, and beacon Worker bundles
-        env:
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npm run build:gh-redirect && npm run build:redirect-worker && npm run build:beacon-worker
-
-      - name: Verify redirect worker, beacon worker, and GitHub Pages stub
-        run: npm run test:workers
+      - name: Run headless telemetry, consent, and GPC QA
+        run: npm run qa:telemetry
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

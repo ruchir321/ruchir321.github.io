@@ -573,7 +573,7 @@ function formatTable(report) {
     '',
     'Candidate | Strict CSP | JS Overhead | EasyPrivacy | MPA UTM | $0 API Export Fit',
     '---|---|---|---|---|---',
-    `A: CF Worker + WAE/D1 | PASS (0 violations) | +${report.candidateA.homePerf.addedJsDecodedBytes} B decoded (${report.candidateA.homePerf.baseLayoutGzipBytes} B gz) | SURVIVED (/_v/e) | PASS (tab sessionStorage / stateless) | PASS ($0 100k/day WAE + SQL API)`,
+    `A: CF Worker + WAE/D1 | PASS (0 violations) | +${report.candidateA.homePerf.addedJsDecodedBytes} B decoded (${report.candidateA.homePerf.baseLayoutGzipBytes} B gz) | ${report.candidateA.adblockSurvived ? 'SURVIVED' : 'BLOCKED'} (/_v/e) | PASS (tab sessionStorage / stateless) | PASS ($0 100k/day WAE + SQL API)`,
   ];
 
   for (const ext of report.externalCandidates) {
@@ -622,11 +622,14 @@ async function main() {
 
     if (
       !candidateA.homePerf.withinBudget ||
+      candidateA.homePerf.baseLayoutGzipBytes <= 0 ||
       candidateA.homePerf.baseLayoutGzipBytes >= 4096 ||
       candidateA.homePerf.cspViolationsCount > 0 ||
       candidateA.homePerf.externalRequestsCount > 0 ||
       candidateA.privacy.cookieCount > 0 ||
+      !candidateA.privacy.documentCookieEmpty ||
       candidateA.privacy.gpcClientSentCount > 0 ||
+      !candidateA.privacy.statelessModeZeroStorage ||
       !candidateA.adblockSurvived ||
       !candidateA.mpaUtmPersisted
     ) {

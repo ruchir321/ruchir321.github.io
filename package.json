@@ -22,6 +22,7 @@
     "security:pii": "node scripts/check-pii.mjs",
     "qa:links": "node scripts/qa-links.mjs",
     "qa:browser": "node scripts/qa-browser.mjs",
+    "qa:telemetry": "node scripts/qa-telemetry.mjs",
     "test:workers": "node --test workers/redirect/test/redirect.test.ts workers/beacon/test/beacon.test.ts workers/beacon/test/beacon-regressions.test.ts scripts/test-gh-pages-redirect.mjs"
   },
   "dependencies": {
@@ -53,6 +54,8 @@
     "typescript-eslint": "8.74.0"
   },
   "overrides": {
-    "cross-spawn": "7.1.2"
+    "cross-spawn": "7.1.2",
+    "css-what": "8.1.0",
+    "domutils": "4.1.2"
   }
 }

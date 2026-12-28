@@ -1,8 +1,12 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { extname, join, relative, resolve } from 'node:path';
+import { basename, extname, join, relative, resolve } from 'node:path';
 import { inflateRawSync, inflateSync } from 'node:zlib';
 
 const DIST_DIR = resolve(process.cwd(), 'dist');
+const WORKER_OUTPUT_DIRS = [
+  resolve(process.cwd(), 'workers/beacon/.cloudflare/output/v1'),
+  resolve(process.cwd(), 'workers/redirect/.cloudflare/output/v1'),
+];
 const LOCAL_DENYLIST_PATH = resolve(process.cwd(), '.pii-denylist.local.json');
 
 const ALLOWED_PUBLIC_PDFS = new Set([
@@ -398,6 +402,79 @@ function collectFiles(dir, out = { textFiles: [], pdfFiles: [] }) {
   return out;
 }
 
+function hasNonEmptyAccountId(value) {
+  if (!value || typeof value !== 'object') {
+    return false;
+  }
+  if (Array.isArray(value)) {
+    return value.some((item) => hasNonEmptyAccountId(item));
+  }
+  for (const [key, entry] of Object.entries(value)) {
+    if (key === 'accountId' || key === 'account_id') {
+      if (typeof entry === 'string' && entry.trim().length > 0) {
+        return true;
+      }
+      if (typeof entry === 'number' && Number.isFinite(entry)) {
+        return true;
+      }
+    }
+    if (entry && typeof entry === 'object' && hasNonEmptyAccountId(entry)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function scanWorkerOutputDirs(rules, findings) {
+  let scannedCount = 0;
+
+  for (const workerOutDir of WORKER_OUTPUT_DIRS) {
+    if (!existsSync(workerOutDir)) {
+      continue;
+    }
+    const { textFiles } = collectFiles(workerOutDir);
+    for (const filePath of textFiles) {
+      const ext = extname(filePath).toLowerCase();
+      if (ext !== '.js' && ext !== '.json') {
+        continue;
+      }
+      scannedCount += 1;
+      const relPath = relative(process.cwd(), filePath).replace(/\\/g, '/');
+      const rawContent = readFileSync(filePath, 'utf8');
+      const normalized = normalizeText(rawContent);
+      const isContentFile = CONTENT_EXTENSIONS.has(ext);
+
+      for (const rule of rules) {
+        if (rule.scope === 'content' && !isContentFile) {
+          continue;
+        }
+        if (rule.pattern.test(normalized)) {
+          findings.push({ file: relPath, rule: rule.label });
+        }
+      }
+
+      if (basename(filePath) === 'config.json' || ext === '.json') {
+        try {
+          const parsed = JSON.parse(rawContent);
+          if (hasNonEmptyAccountId(parsed)) {
+            findings.push({
+              file: relPath,
+              rule: 'prebuilt-worker-config-accountId (accountId must not be embedded in prebuilt artifacts)',
+            });
+          }
+        } catch {
+          findings.push({
+            file: relPath,
+            rule: 'invalid-json-in-worker-output',
+          });
+        }
+      }
+    }
+  }
+
+  return scannedCount;
+}
+
 function main() {
   if (!existsSync(DIST_DIR)) {
     console.error(`Build output directory not found: ${DIST_DIR}`);
@@ -460,6 +537,8 @@ function main() {
     }
   }
 
+  const workerFilesScanned = scanWorkerOutputDirs(rules, findings);
+
   if (findings.length > 0) {
     console.error(`PII and secret scan failed (${findings.length} match(es)):`);
     for (const finding of findings) {
@@ -468,8 +547,10 @@ function main() {
     process.exit(1);
   }
 
+  const workerSummary =
+    workerFilesScanned > 0 ? ` and ${workerFilesScanned} prebuilt worker file(s)` : '';
   console.log(
-    `PII and secret scan passed across ${textFiles.length} text file(s) and ${pdfFiles.length} scanned PDF file(s) in dist/.`,
+    `PII and secret scan passed across ${textFiles.length} text file(s), ${pdfFiles.length} scanned PDF file(s)${workerSummary}.`,
   );
 }
 
