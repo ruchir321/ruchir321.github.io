@@ -20,8 +20,8 @@
     <button
       type="button"
       data-consent-close=""
-      aria-label="Dismiss analytics preferences without enabling analytics"
-      class="inline-flex min-h-9 min-w-9 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-rule-hairline bg-transparent px-2 font-mono text-xs text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      aria-label="Close analytics preferences without enabling analytics"
+      class="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-rule-hairline bg-transparent px-2 font-mono text-xs text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus sm:min-h-9 sm:min-w-9"
     >
       Close
     </button>
@@ -43,7 +43,7 @@
   </p>
 
   <details class="mt-2.5 border-t border-rule-hairline pt-2 text-xs text-ink-secondary">
-    <summary class="cursor-pointer font-mono text-xs text-ink-muted transition-colors hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus">
+    <summary class="inline-flex min-h-11 cursor-pointer items-center py-2 font-mono text-xs text-ink-muted transition-colors hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus sm:min-h-0 sm:py-0">
       What is collected &amp; your rights
     </summary>
     <ul class="mt-2 list-disc space-y-1 pl-4 leading-relaxed">
@@ -52,16 +52,19 @@
         and your analytics choice.
       </li>
       <li>
-        <strong>Optional analytics (opt-in only):</strong> Route path, UTM campaign tags,
+        <strong>Optional analytics (opt-in only):</strong> Route path, <code>landing_path</code>,
+        UTM campaign tags, ephemeral per-tab session ID (<code>sid</code>) in{' '}
+        <code>sessionStorage</code>, external referrer hostname only (<code>ref_host</code>),
         interaction counts, viewport size bucket, and coarse country code via a first-party
-        Cloudflare Worker. Never stores IP addresses, cookies, search text, or user identities.
+        Cloudflare Worker with 3-month retention in Cloudflare Workers Analytics Engine. Zero raw IP
+        addresses, cookies, User-Agent strings, search queries, or personal profiles are stored.
       </li>
       <li>
         <strong>Global Privacy Control (GPC):</strong> Honored unconditionally to keep analytics
         off. Change or withdraw consent anytime via the footer or{' '}
         <a
           href="/privacy/"
-          class="text-accent-primary underline decoration-rule-accent underline-offset-2 hover:text-accent-deep"
+          class="inline-flex min-h-11 items-center py-2 text-accent-primary underline decoration-rule-accent underline-offset-2 hover:text-accent-deep sm:min-h-0 sm:py-0"
         >
           Privacy Policy
         </a>

@@ -877,3 +877,27 @@
   color: var(--ink-primary);
   font-weight: 500;
 }
+
+/* CSP-safe static scroll-depth sentinel markers for analytics-beacon.ts */
+.analytics-depth-sentinel {
+  position: absolute;
+  height: 0;
+  width: 0;
+  pointer-events: none;
+}
+
+.analytics-depth-25 {
+  top: 25%;
+}
+
+.analytics-depth-50 {
+  top: 50%;
+}
+
+.analytics-depth-75 {
+  top: 75%;
+}
+
+.analytics-depth-90 {
+  top: 90%;
+}

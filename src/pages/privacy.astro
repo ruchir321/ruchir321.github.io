@@ -61,11 +61,14 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <strong>Opt-in first-party aggregated analytics (off by default):</strong> First-party
         analytics remain disabled until you explicitly click <strong>Accept analytics</strong> in
         the site consent prompt. When accepted, a first-party Cloudflare Worker owned by TOtheData (
-        <code>tothedata.org/_v/e</code>) receives aggregate route paths, UTM campaign tags (held in
-        tab-scoped <code>sessionStorage</code> under <code>tothedata_utm</code> and cleared when the
-        tab closes), UI interaction counts, coarse two-letter country code, and viewport size
-        bucket. Raw IP addresses, user-agent strings, search inputs, and personal profiles are never
-        stored.
+        <code>tothedata.org/_v/e</code>) receives aggregate route paths, <code>landing_path</code>,
+        UTM campaign tags, an ephemeral per-tab session ID (<code>sid</code>) held in tab-scoped{' '}
+        <code>sessionStorage</code> under <code>tothedata_utm</code> (cleared when the tab closes),
+        external referrer hostname only (<code>ref_host</code>), UI interaction counts, coarse
+        two-letter country code, and viewport size bucket. Records are retained for{' '}
+        <strong>3 months</strong> in Cloudflare Workers Analytics Engine. Raw IP addresses,
+        User-Agent strings, search inputs, and personal profiles are never stored, and Cloudflare
+        Workers invocation logs are disabled on the beacon collector.
       </li>
       <li>
         <strong>Global Privacy Control (GPC):</strong> When your browser sends{' '}
@@ -93,8 +96,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <ul>
       <li>
         <strong>Cloudflare, Inc.</strong> hosts static assets, edge TLS termination, DDoS
-        protection, and shortlink routing for <code>tothedata.org</code> and{' '}
-        <code>go.tothedata.org</code>.
+        protection, shortlink routing, and Cloudflare Workers Analytics Engine for{' '}
+        <code>tothedata.org</code> and <code>go.tothedata.org</code>.
       </li>
       <li>
         <strong>Substack, Inc.</strong> (optional external newsletter links, when enabled) processes
