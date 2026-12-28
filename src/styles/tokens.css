@@ -19,6 +19,8 @@
 
   --border-hairline: #dad7ce;
   --border-strong: #b8b4a8;
+  --slider-track-bg: #858177;
+  --slider-thumb-halo: rgba(200, 67, 27, 0.22);
 
   --rule-hairline: #dad7ce;
   --rule-strong: #111111;
@@ -37,6 +39,20 @@
   --status-positive: #0f766e;
   --status-positive-text: #0f766e;
   --status-positive-soft: #dfeeec;
+
+  /* 4-band severity scale (Low / Moderate / High / Peak) */
+  --sev-low-ink: #0f766e;
+  --sev-low-fill: #0f766e;
+  --sev-low-soft: #dfeeec;
+  --sev-mod-ink: #8c4d06;
+  --sev-mod-fill: #9a5507;
+  --sev-mod-soft: #f6ebd8;
+  --sev-high-ink: #a93412;
+  --sev-high-fill: #c8431b;
+  --sev-high-soft: #f7e6df;
+  --sev-peak-ink: #8e1b24;
+  --sev-peak-fill: #a61c28;
+  --sev-peak-soft: #f9e0e2;
 
   /* Data-earned series encodings */
   --viz-focal: #a93412;
@@ -83,6 +99,7 @@
   --card-shadow-active:
     0 28px 64px -30px rgba(17, 17, 17, 0.34), 0 4px 12px rgba(200, 67, 27, 0.09);
   --thumb-shadow: 0 1px 4px rgba(17, 17, 17, 0.28);
+  --thumb-shadow-elevated: 0 2px 6px rgba(17, 17, 17, 0.24), 0 1px 2px rgba(17, 17, 17, 0.16);
   --canvas-weekend-shade: rgba(51, 65, 85, 0.055);
   --canvas-tooltip-shadow: rgba(17, 17, 17, 0.14);
 
@@ -111,6 +128,8 @@
 
   --border-hairline: #262830;
   --border-strong: #3e4250;
+  --slider-track-bg: #646a7d;
+  --slider-thumb-halo: rgba(240, 113, 72, 0.28);
 
   --rule-hairline: #262830;
   --rule-strong: #e4e3dc;
@@ -129,6 +148,20 @@
   --status-positive: #2dd4bf;
   --status-positive-text: #2dd4bf;
   --status-positive-soft: #122926;
+
+  /* 4-band severity scale (Low / Moderate / High / Peak) */
+  --sev-low-ink: #2dd4bf;
+  --sev-low-fill: #2dd4bf;
+  --sev-low-soft: #122926;
+  --sev-mod-ink: #f5b041;
+  --sev-mod-fill: #f59e0b;
+  --sev-mod-soft: #2b2110;
+  --sev-high-ink: #f58a67;
+  --sev-high-fill: #f07148;
+  --sev-high-soft: #2b1a15;
+  --sev-peak-ink: #ff7b89;
+  --sev-peak-fill: #f25767;
+  --sev-peak-soft: #331419;
 
   /* Data-earned series encodings */
   --viz-focal: #f07148;
@@ -174,6 +207,7 @@
   --card-shadow: 0 22px 48px -28px rgba(0, 0, 0, 0.72), 0 2px 8px rgba(0, 0, 0, 0.4);
   --card-shadow-active: 0 32px 72px -28px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(240, 113, 72, 0.28);
   --thumb-shadow: 0 1px 5px rgba(0, 0, 0, 0.6);
+  --thumb-shadow-elevated: 0 2px 8px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(244, 243, 238, 0.08);
   --canvas-weekend-shade: rgba(148, 163, 184, 0.07);
   --canvas-tooltip-shadow: rgba(0, 0, 0, 0.55);
 

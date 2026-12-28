@@ -127,6 +127,26 @@
           "role": "Teal wash for verified positive deltas and core-served status",
           "kind": "surface"
         },
+        "color/bg/sev-low-soft": {
+          "hex": "#DFEEEC",
+          "role": "Low severity band soft pill surface",
+          "kind": "surface"
+        },
+        "color/bg/sev-mod-soft": {
+          "hex": "#F6EBD8",
+          "role": "Moderate severity band soft pill surface",
+          "kind": "surface"
+        },
+        "color/bg/sev-high-soft": {
+          "hex": "#F7E6DF",
+          "role": "High severity band soft pill surface",
+          "kind": "surface"
+        },
+        "color/bg/sev-peak-soft": {
+          "hex": "#F9E0E2",
+          "role": "Peak severity band soft pill surface",
+          "kind": "surface"
+        },
         "color/border/hairline": {
           "hex": "#DAD7CE",
           "role": "1px hairline dividers, nav border, and chart gridlines",
@@ -134,8 +154,14 @@
         },
         "color/border/strong": {
           "hex": "#B8B4A8",
-          "role": "Secondary button, slider track, and interactive control outline",
+          "role": "Secondary button and interactive control outline",
           "kind": "border"
+        },
+        "color/border/slider-track": {
+          "hex": "#858177",
+          "role": "Range scrubber inactive track background",
+          "kind": "border",
+          "checkUiContrast": true
         },
         "color/rule/strong": {
           "hex": "#111111",
@@ -211,6 +237,38 @@
           "role": "Data-viz Series 4 slate track (subway, baseline reference)",
           "kind": "text",
           "minContrast": 4.5
+        },
+        "color/sev/low": {
+          "hex": "#0F766E",
+          "role": "Low severity band ink and meter fill",
+          "kind": "text",
+          "minContrast": 4.5
+        },
+        "color/sev/mod": {
+          "hex": "#8C4D06",
+          "role": "Moderate severity band ink",
+          "kind": "text",
+          "minContrast": 4.5
+        },
+        "color/sev/high": {
+          "hex": "#A93412",
+          "role": "High severity band ink",
+          "kind": "text",
+          "minContrast": 4.5
+        },
+        "color/sev/peak": {
+          "hex": "#8E1B24",
+          "role": "Peak severity band ink",
+          "kind": "text",
+          "minContrast": 4.5
+        },
+        "color/sev/peak-fill": {
+          "hex": "#A61C28",
+          "role": "Peak severity band meter fill",
+          "kind": "fill",
+          "onFillHex": "#FFFFFF",
+          "minTextOnFill": 4.5,
+          "minUiOnSurface": 3.0
         }
       }
     },
@@ -242,6 +300,26 @@
           "role": "Teal wash for verified positive deltas and core-served status",
           "kind": "surface"
         },
+        "color/bg/sev-low-soft": {
+          "hex": "#122926",
+          "role": "Low severity band soft pill surface",
+          "kind": "surface"
+        },
+        "color/bg/sev-mod-soft": {
+          "hex": "#2B2110",
+          "role": "Moderate severity band soft pill surface",
+          "kind": "surface"
+        },
+        "color/bg/sev-high-soft": {
+          "hex": "#2B1A15",
+          "role": "High severity band soft pill surface",
+          "kind": "surface"
+        },
+        "color/bg/sev-peak-soft": {
+          "hex": "#331419",
+          "role": "Peak severity band soft pill surface",
+          "kind": "surface"
+        },
         "color/border/hairline": {
           "hex": "#262830",
           "role": "1px hairline dividers, nav border, and chart gridlines",
@@ -249,8 +327,14 @@
         },
         "color/border/strong": {
           "hex": "#3E4250",
-          "role": "Secondary button, slider track, and interactive control outline",
+          "role": "Secondary button and interactive control outline",
           "kind": "border"
+        },
+        "color/border/slider-track": {
+          "hex": "#646A7D",
+          "role": "Range scrubber inactive track background",
+          "kind": "border",
+          "checkUiContrast": true
         },
         "color/rule/strong": {
           "hex": "#E4E3DC",
@@ -326,6 +410,38 @@
           "role": "Data-viz Series 4 slate track",
           "kind": "text",
           "minContrast": 4.5
+        },
+        "color/sev/low": {
+          "hex": "#2DD4BF",
+          "role": "Low severity band ink and meter fill",
+          "kind": "text",
+          "minContrast": 4.5
+        },
+        "color/sev/mod": {
+          "hex": "#F5B041",
+          "role": "Moderate severity band ink",
+          "kind": "text",
+          "minContrast": 4.5
+        },
+        "color/sev/high": {
+          "hex": "#F58A67",
+          "role": "High severity band ink",
+          "kind": "text",
+          "minContrast": 4.5
+        },
+        "color/sev/peak": {
+          "hex": "#FF7B89",
+          "role": "Peak severity band ink",
+          "kind": "text",
+          "minContrast": 4.5
+        },
+        "color/sev/peak-fill": {
+          "hex": "#F25767",
+          "role": "Peak severity band meter fill",
+          "kind": "fill",
+          "onFillHex": "#0D0E10",
+          "minTextOnFill": 4.5,
+          "minUiOnSurface": 3.0
         }
       }
     }

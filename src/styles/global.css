@@ -278,6 +278,8 @@
   }
 
   body {
+    min-height: 100vh;
+    min-height: 100dvh;
     background-color: var(--bg-canvas);
     color: var(--ink-primary);
     font-family: var(--font-sans);
@@ -302,7 +304,7 @@
 
 /* Subtle archival SVG paper grain overlay (CSP-safe: zero inline style attributes) */
 .paper-grain {
-  position: fixed;
+  position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
@@ -990,18 +992,18 @@
 }
 
 /* Slim full-width bottom consent utility bar (CSP-safe: zero inline styles) */
-html[data-consent-bar-open='true'] body {
+html[data-consent-bar-open='true'] [data-site-footer] {
   padding-bottom: 4.5rem;
 }
 
 @media (max-width: 1023px) {
-  html[data-consent-bar-open='true'] body {
+  html[data-consent-bar-open='true'] [data-site-footer] {
     padding-bottom: 6.5rem;
   }
 }
 
 @media (max-width: 639px) {
-  html[data-consent-bar-open='true'] body {
+  html[data-consent-bar-open='true'] [data-site-footer] {
     padding-bottom: 11rem;
   }
 }

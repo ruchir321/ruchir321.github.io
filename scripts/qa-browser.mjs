@@ -692,6 +692,13 @@ async function assertStickyHeaderHeight(page, route, failures) {
     );
   }
 
+  const canScroll = await page.evaluate(
+    () => document.documentElement.scrollHeight > window.innerHeight + 32,
+  );
+  if (!canScroll) {
+    return;
+  }
+
   await page.evaluate(() => window.scrollTo(0, 600));
   await page.waitForFunction(
     () => document.querySelector('[data-site-header]')?.getAttribute('data-scrolled') === 'true',
@@ -714,6 +721,59 @@ async function assertStickyHeaderHeight(page, route, failures) {
     null,
     { timeout: 5000 },
   );
+}
+
+async function checkHomeFooterFlush(page, label, failures) {
+  const flushState = await page.evaluate(() => {
+    const footer = document.querySelector('[data-site-footer]');
+    if (!footer) return { found: false, blankBelowFooterPx: 9999 };
+    const rect = footer.getBoundingClientRect();
+    const docHeight = Math.max(
+      document.documentElement.scrollHeight,
+      document.body.scrollHeight,
+      window.innerHeight,
+    );
+    const footerBottom = rect.bottom + window.scrollY;
+    return {
+      found: true,
+      blankBelowFooterPx: Math.round(docHeight - footerBottom),
+      docHeight: Math.round(docHeight),
+      footerBottom: Math.round(footerBottom),
+    };
+  });
+  if (!flushState.found || flushState.blankBelowFooterPx > 1) {
+    failures.push(
+      `${label}: footer not flush with bottom of document (${JSON.stringify(flushState)})`,
+    );
+  }
+}
+
+async function checkVisibleHomeNavLink(page, label, failures) {
+  const navHome = await page.evaluate(() => {
+    const links = Array.from(document.querySelectorAll('header nav a[href="/"]'));
+    for (const link of links) {
+      const style = window.getComputedStyle(link);
+      const rect = link.getBoundingClientRect();
+      if (
+        style.display !== 'none' &&
+        style.visibility !== 'hidden' &&
+        Number.parseFloat(style.opacity) > 0 &&
+        rect.width > 0 &&
+        rect.height > 0
+      ) {
+        return {
+          ok: /home/i.test((link.textContent ?? '').trim()),
+          text: (link.textContent ?? '').trim(),
+          width: Math.round(rect.width),
+          height: Math.round(rect.height),
+        };
+      }
+    }
+    return { ok: false, count: links.length };
+  });
+  if (!navHome.ok) {
+    failures.push(`${label}: visible Home nav link missing (${JSON.stringify(navHome)})`);
+  }
 }
 
 async function runInteractiveChecks(browser, baseUrl) {
@@ -760,9 +820,12 @@ async function runInteractiveChecks(browser, baseUrl) {
       );
     }
 
-    // Verify dual-theme canvas repaint in dark mode (sampled corner pixel matches dark well)
+    // Verify dual-theme canvas repaint in dark mode on Card 02 (#atlas-canvas-ttc) & footer flush
+    await checkHomeFooterFlush(page, 'interactive/home-footer-dark', failures);
+    await page.locator('.atlas-plate-ticks [data-atlas-jump="1"]').click();
+    await page.waitForTimeout(350);
     const darkCanvasPainted = await page.evaluate(() => {
-      const canvas = document.getElementById('atlas-canvas-pulse');
+      const canvas = document.getElementById('atlas-canvas-ttc');
       if (!(canvas instanceof HTMLCanvasElement)) return { ok: false, reason: 'missing' };
       const ctx = canvas.getContext('2d');
       if (!ctx) return { ok: false, reason: 'no-ctx' };
@@ -771,69 +834,271 @@ async function runInteractiveChecks(browser, baseUrl) {
     });
     if (!darkCanvasPainted.ok) {
       failures.push(
-        `interactive/home-atlas-theme: pulse canvas did not repaint to dark well (${JSON.stringify(darkCanvasPainted)})`,
+        `interactive/home-atlas-theme: TTC canvas did not repaint to dark well (${JSON.stringify(darkCanvasPainted)})`,
       );
     }
 
-    // Toggle back to light default
+    // Toggle back to light default and return to Card 01
     await themeButton.click();
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'light', null, {
       timeout: 5000,
     });
+    await page.locator('.atlas-plate-ticks [data-atlas-jump="0"]').click();
+    await page.waitForFunction(
+      () =>
+        document.querySelector('[data-atlas-counter]')?.textContent?.trim() === '01 / 08' &&
+        document.querySelector('[data-atlas-track]')?.getAttribute('data-scrubbing') === 'false',
+      null,
+      { timeout: 5000 },
+    );
 
-    // 1b. Spatial Civic Atlas 3D Carousel: 7 cards, 7 painted canvases, jump buttons, slider scrub, view toggles
+    // 1a-pre. Visible Home nav link, footer flush in light mode, social SVG icons on Card 01 & footer, circular slider thumb
+    await checkVisibleHomeNavLink(page, 'interactive/desktop-home-nav', failures);
+    await checkHomeFooterFlush(page, 'interactive/home-footer-light', failures);
+
+    const socialSvgAudit = await page.evaluate(() => {
+      const checkScope = (rootSelector) => {
+        const root = document.querySelector(rootSelector);
+        if (!root) return { ok: false, reason: `missing ${rootSelector}` };
+        const targets = [
+          { name: 'email', sel: 'a[href^="mailto:"] svg' },
+          { name: 'github', sel: 'a[href*="github.com"] svg' },
+          { name: 'linkedin', sel: 'a[href*="linkedin.com"] svg' },
+        ];
+        const results = targets.map((t) => {
+          const svg = root.querySelector(t.sel);
+          if (!svg) return { name: t.name, ok: false, reason: 'missing-svg' };
+          const rect = svg.getBoundingClientRect();
+          const shapes = svg.querySelectorAll('path, circle, rect, line, polyline, polygon').length;
+          return {
+            name: t.name,
+            ok: rect.width >= 12 && rect.height >= 12 && shapes >= 1,
+            w: Math.round(rect.width),
+            h: Math.round(rect.height),
+            shapes,
+          };
+        });
+        return { ok: results.every((r) => r.ok), results };
+      };
+      return {
+        card01: checkScope('[data-atlas-card][data-index="0"]'),
+        footer: checkScope('[data-site-footer]'),
+      };
+    });
+    if (!socialSvgAudit.card01.ok || !socialSvgAudit.footer.ok) {
+      failures.push(
+        `interactive/social-icons: missing or zero-size inline SVG icons (${JSON.stringify(socialSvgAudit)})`,
+      );
+    }
+
+    const sliderThumbAudit = await page.evaluate(() => {
+      const slider = document.getElementById('atlas-carousel-slider');
+      if (!slider) return { ok: false, reason: 'missing-slider' };
+
+      const matchingRules = [];
+      const visitRules = (ruleList) => {
+        if (!ruleList) return;
+        for (const rule of Array.from(ruleList)) {
+          if (
+            'selectorText' in rule &&
+            typeof rule.selectorText === 'string' &&
+            /atlas-slider[^\s,]*::-webkit-slider-thumb/i.test(rule.selectorText) &&
+            !/:(?:hover|active|focus)/i.test(rule.selectorText)
+          ) {
+            matchingRules.push(rule);
+          }
+          if ('cssRules' in rule && rule.cssRules) {
+            visitRules(rule.cssRules);
+          }
+        }
+      };
+
+      for (const sheet of Array.from(document.styleSheets)) {
+        try {
+          visitRules(sheet.cssRules);
+        } catch {
+          // Ignore cross-origin stylesheets
+        }
+      }
+
+      let cssWidth = '';
+      let cssHeight = '';
+      let cssBorderRadius = '';
+      let matchedSelector = null;
+      for (const rule of matchingRules) {
+        matchedSelector = matchedSelector ?? rule.selectorText;
+        const st = rule.style;
+        if (!cssWidth && st.width) cssWidth = st.width.trim();
+        if (!cssHeight && st.height) cssHeight = st.height.trim();
+        if (!cssBorderRadius) {
+          cssBorderRadius = (st.borderRadius || st.borderTopLeftRadius || '').trim();
+        }
+      }
+
+      const thumbSizeVar = window
+        .getComputedStyle(slider)
+        .getPropertyValue('--slider-thumb-size')
+        .trim();
+      const thumbSizePx = Number.parseFloat(thumbSizeVar);
+      const thumbSizeOk = Number.isFinite(thumbSizePx) && thumbSizePx >= 20;
+
+      const isCircularRadius = /^50%(?:\s+50%)*$/.test(cssBorderRadius);
+      const widthNum = Number.parseFloat(cssWidth);
+      const heightNum = Number.parseFloat(cssHeight);
+      const dimsOk =
+        (cssWidth.includes('--slider-thumb-size') && cssHeight.includes('--slider-thumb-size')) ||
+        (Number.isFinite(widthNum) &&
+          Number.isFinite(heightNum) &&
+          widthNum >= 20 &&
+          Math.abs(widthNum - heightNum) <= 1);
+
+      const controlVal = slider.style.getPropertyValue('--control-value').trim();
+      return {
+        ok:
+          matchingRules.length > 0 &&
+          isCircularRadius &&
+          dimsOk &&
+          thumbSizeOk &&
+          controlVal.length > 0,
+        selector: matchedSelector,
+        width: cssWidth,
+        height: cssHeight,
+        borderRadius: cssBorderRadius,
+        thumbSizeVar,
+        controlVal,
+      };
+    });
+    if (!sliderThumbAudit.ok) {
+      failures.push(
+        `interactive/home-atlas-slider: expected circular slider thumb with synced --control-value (${JSON.stringify(sliderThumbAudit)})`,
+      );
+    }
+
+    // 1b. Spatial Civic Atlas 3D Carousel: 8 cards, 6 painted canvases (Cards 02-07), editorial Cards 01 & 08
+    await page.waitForFunction(
+      () => document.documentElement.dataset.atlasPlatesLoaded === 'true',
+      null,
+      { timeout: 5000 },
+    );
     const atlasState = await page.evaluate(() => {
       const cards = Array.from(document.querySelectorAll('[data-atlas-card]'));
-      const canvases = cards.map((card, i) => {
-        const c = card.querySelector('canvas');
-        if (!c) return { idx: i, ok: false };
+      const expectedCanvasIds = [
+        'atlas-canvas-ttc',
+        'atlas-canvas-freight',
+        'atlas-canvas-ckan',
+        'atlas-canvas-retail',
+        'atlas-canvas-bikes',
+        'atlas-canvas-bab',
+      ];
+      const canvases = expectedCanvasIds.map((id, i) => {
+        const card = cards[i + 1];
+        const c = card?.querySelector(`#${id}`);
+        if (!(c instanceof HTMLCanvasElement)) return { id, ok: false, reason: 'missing' };
         const rect = c.getBoundingClientRect();
         return {
-          idx: i,
+          id,
           ok: rect.width > 120 && rect.height > 120 && c.width > 0 && c.height > 0,
           w: Math.round(rect.width),
           h: Math.round(rect.height),
         };
       });
-      return { cardCount: cards.length, canvases };
+      const card0Rect = cards[0]?.getBoundingClientRect() ?? { width: 0, height: 0 };
+      const card7Rect = cards[7]?.getBoundingClientRect() ?? { width: 0, height: 0 };
+      const editorialOk =
+        Boolean(cards[0] && !cards[0].querySelector('canvas')) &&
+        Boolean(cards[7] && !cards[7].querySelector('canvas')) &&
+        card0Rect.width > 200 &&
+        card0Rect.height > 160 &&
+        card7Rect.width > 200 &&
+        card7Rect.height > 160;
+      return {
+        cardCount: cards.length,
+        canvases,
+        editorialOk,
+        card0H: Math.round(card0Rect.height),
+        card7H: Math.round(card7Rect.height),
+      };
     });
-    if (atlasState.cardCount !== 7 || atlasState.canvases.some((c) => !c.ok)) {
+    if (
+      atlasState.cardCount !== 8 ||
+      atlasState.canvases.some((c) => !c.ok) ||
+      !atlasState.editorialOk
+    ) {
       failures.push(
-        `interactive/home-atlas: expected 7 painted canvases (${JSON.stringify(atlasState)})`,
+        `interactive/home-atlas: expected 8 cards, 6 painted canvases (02-07), and editorial Cards 01 & 08 (${JSON.stringify(atlasState)})`,
       );
     }
 
-    // Exercise jump buttons across plates & verify active title/meta updates (Plate 03 = Open Data AI Assistant)
-    await page.locator('.atlas-plate-ticks [data-atlas-jump="2"]').click();
+    // Exercise Card 02 (Unified TTC Transit Delays): view toggle + Pause/Play motion toggle
+    await page.locator('.atlas-plate-ticks [data-atlas-jump="1"]').click();
     await page.waitForFunction(
-      () =>
-        document
-          .querySelector('[data-atlas-active-title]')
-          ?.textContent?.includes('Open Data AI Assistant'),
+      () => document.querySelector('[data-atlas-counter]')?.textContent?.trim() === '02 / 08',
       null,
       { timeout: 5000 },
     );
+    await page.locator('[data-ttc-view="timeline"]').click();
+    const ttcTimelinePressed = await page
+      .locator('[data-ttc-view="timeline"]')
+      .getAttribute('aria-pressed');
+    if (ttcTimelinePressed !== 'true') {
+      failures.push('interactive/home-atlas: Card 02 TTC timeline view toggle failed');
+    }
+    await page.locator('[data-ttc-view="radial"]').click();
 
-    // Toggle Plate 03 scenario (RentSafeTO -> Short-Term Rentals -> RentSafeTO)
+    const ttcPlayBtn = page.locator('[data-ttc-play]');
+    const beforeTtcLabel = (await ttcPlayBtn.textContent())?.trim() ?? '';
+    await ttcPlayBtn.click();
+    const afterTtcLabel = (await ttcPlayBtn.textContent())?.trim() ?? '';
+    if (beforeTtcLabel !== 'Pause' || afterTtcLabel !== 'Play') {
+      failures.push(
+        `interactive/home-atlas: expected Pause -> Play toggle on Card 02 [data-ttc-play], got "${beforeTtcLabel}" -> "${afterTtcLabel}"`,
+      );
+    }
+    await ttcPlayBtn.click();
+
+    // Exercise Card 03 (Marine Trade Flow): Geometry -> 4-Port Disruptions -> Geometry
+    await page.locator('.atlas-plate-ticks [data-atlas-jump="2"]').click();
+    await page.waitForFunction(
+      () => document.querySelector('[data-atlas-counter]')?.textContent?.trim() === '03 / 08',
+      null,
+      { timeout: 5000 },
+    );
+    await page.locator('[data-freight-view="ports"]').click();
+    const portsPressed = await page
+      .locator('[data-freight-view="ports"]')
+      .getAttribute('aria-pressed');
+    const shockVisible = await page.locator('[data-freight-shock-group]').isVisible();
+    if (portsPressed !== 'true' || !shockVisible) {
+      failures.push(
+        `interactive/home-atlas: Card 03 Marine Trade ports view toggle failed (pressed=${portsPressed}, shockVisible=${shockVisible})`,
+      );
+    }
+    await page.locator('[data-freight-view="geometry"]').click();
+
+    // Exercise Card 04 (Civic AI / Open Data Assistant): RentSafeTO -> STR -> RentSafeTO
+    await page.locator('.atlas-plate-ticks [data-atlas-jump="3"]').click();
+    await page.waitForFunction(
+      () => document.querySelector('[data-atlas-counter]')?.textContent?.trim() === '04 / 08',
+      null,
+      { timeout: 5000 },
+    );
     await page.locator('[data-ckan-scenario="str"]').click();
     const strPressed = await page
       .locator('[data-ckan-scenario="str"]')
       .getAttribute('aria-pressed');
     if (strPressed !== 'true') {
-      failures.push('interactive/home-atlas: Card 03 STR scenario toggle failed');
+      failures.push('interactive/home-atlas: Card 04 STR scenario toggle failed');
     }
     const strSummary = (await page.locator('[data-ckan-summary]').textContent()) ?? '';
     if (!strSummary.includes('-63%')) {
-      failures.push(`interactive/home-atlas: Card 03 STR summary did not update ("${strSummary}")`);
+      failures.push(`interactive/home-atlas: Card 04 STR summary did not update ("${strSummary}")`);
     }
     await page.locator('[data-ckan-scenario="rentsafe"]').click();
 
-    // Verify Plate 04 (Canadian Retail Turnover & Profit) toggle (Trend -> Cohorts -> Trend)
-    await page.locator('.atlas-plate-ticks [data-atlas-jump="3"]').click();
+    // Exercise Card 05 (Retail BI): Scorecard -> Cohorts -> Scorecard
+    await page.locator('.atlas-plate-ticks [data-atlas-jump="4"]').click();
     await page.waitForFunction(
-      () =>
-        document.querySelector('[data-atlas-active-title]')?.textContent?.trim() ===
-        'Canadian Retail Turnover & Profit',
+      () => document.querySelector('[data-atlas-counter]')?.textContent?.trim() === '05 / 08',
       null,
       { timeout: 5000 },
     );
@@ -842,46 +1107,72 @@ async function runInteractiveChecks(browser, baseUrl) {
       .locator('[data-retail-view="cohorts"]')
       .getAttribute('aria-pressed');
     if (cohortsPressed !== 'true') {
-      failures.push('interactive/home-atlas: Card 04 Retail Cohorts view toggle failed');
+      failures.push('interactive/home-atlas: Card 05 Retail Cohorts view toggle failed');
     }
-    await page.locator('[data-retail-view="trend"]').click();
+    await page.locator('[data-retail-view="scorecard"]').click();
 
-    // Verify Plate 05 (Toronto Bike Theft & Rack Gaps) view toggle
-    await page.locator('.atlas-plate-ticks [data-atlas-jump="4"]').click();
+    // Exercise Card 06 (Toronto Bike Thefts & Bike Share): Wards -> Ridership -> Wards
+    await page.locator('.atlas-plate-ticks [data-atlas-jump="5"]').click();
     await page.waitForFunction(
-      () =>
-        document.querySelector('[data-atlas-active-title]')?.textContent?.trim() ===
-        'Toronto Bike Theft & Rack Gaps',
+      () => document.querySelector('[data-atlas-counter]')?.textContent?.trim() === '06 / 08',
       null,
       { timeout: 5000 },
     );
-    await page.locator('[data-bikes-view="forecast"]').click();
-    const forecastPressed = await page
-      .locator('[data-bikes-view="forecast"]')
+    await page.locator('[data-bikes-view="ridership"]').click();
+    const ridershipPressed = await page
+      .locator('[data-bikes-view="ridership"]')
       .getAttribute('aria-pressed');
-    if (forecastPressed !== 'true') {
-      failures.push('interactive/home-atlas: Card 05 Ridership Forecast view toggle failed');
+    if (ridershipPressed !== 'true') {
+      failures.push('interactive/home-atlas: Card 06 Ridership view toggle failed');
     }
     await page.locator('[data-bikes-view="wards"]').click();
 
-    // Exercise continuous range slider scrubbing to plate 07 (Low-Risk Equity Monitor) and back to plate 01
+    // Exercise Card 07 (Low-Risk Equity Monitor): Risk vs. Return -> Extra Return -> Risk vs. Return
+    await page.locator('.atlas-plate-ticks [data-atlas-jump="6"]').click();
+    await page.waitForFunction(
+      () => document.querySelector('[data-atlas-counter]')?.textContent?.trim() === '07 / 08',
+      null,
+      { timeout: 5000 },
+    );
+    await page.locator('[data-bab-view="alphas"]').click();
+    const alphasPressed = await page
+      .locator('[data-bab-view="alphas"]')
+      .getAttribute('aria-pressed');
+    if (alphasPressed !== 'true') {
+      failures.push('interactive/home-atlas: Card 07 Equity alphas view toggle failed');
+    }
+    await page.locator('[data-bab-view="sml"]').click();
+
+    // Exercise continuous range slider scrubbing to Plate 08 (08 / 08) and verify centered geometry
+    await page.locator('.atlas-plate-ticks [data-atlas-jump="0"]').click();
+    await page.waitForFunction(
+      () =>
+        document.querySelector('[data-atlas-counter]')?.textContent?.trim() === '01 / 08' &&
+        document.querySelector('[data-atlas-track]')?.getAttribute('data-scrubbing') === 'false',
+      null,
+      { timeout: 5000 },
+    );
     await page.locator('#atlas-carousel-slider').fill('1000');
     await page.locator('#atlas-carousel-slider').dispatchEvent('input');
     await page.locator('#atlas-carousel-slider').dispatchEvent('change');
     await page.waitForFunction(
       () =>
-        document
-          .querySelector('[data-atlas-active-title]')
-          ?.textContent?.includes('Low-Risk Equity Monitor'),
+        document.querySelector('[data-atlas-counter]')?.textContent?.trim() === '08 / 08' &&
+        (document.querySelector('[data-atlas-live]')?.textContent ?? '').includes('Plate 08 of 08'),
       null,
       { timeout: 5000 },
     );
 
-    // Verify centered Card 07 geometry on desktop (scroll-snap wrapper prevents 3D transform drift)
-    await page.waitForTimeout(700);
-    const deskCard7Center = await page.evaluate(() => {
+    await page.waitForFunction(
+      () =>
+        document.querySelector('[data-atlas-track]')?.getAttribute('data-scrubbing') === 'false',
+      null,
+      { timeout: 5000 },
+    );
+    await page.waitForTimeout(150);
+    const deskCard8Center = await page.evaluate(() => {
       const track = document.querySelector('[data-atlas-track]');
-      const card = document.querySelectorAll('[data-atlas-card]')[6];
+      const card = document.querySelectorAll('[data-atlas-card]')[7];
       if (!track || !card) return { ok: false };
       const tr = track.getBoundingClientRect();
       const cr = card.getBoundingClientRect();
@@ -893,18 +1184,18 @@ async function runInteractiveChecks(browser, baseUrl) {
         rightGap,
       };
     });
-    if (!deskCard7Center.ok) {
+    if (!deskCard8Center.ok) {
       failures.push(
-        `interactive/home-atlas-center(desktop): Card 07 off-center (${JSON.stringify(deskCard7Center)})`,
+        `interactive/home-atlas-center(desktop): Card 08 off-center (${JSON.stringify(deskCard8Center)})`,
       );
     }
 
-    // Jump back to Card 01, verify slider ArrowRight/ArrowLeft keyboard navigation, and test Pause / Play toggle
+    // Jump back to Card 01 and verify slider ArrowRight/ArrowLeft smooth glide
     await page.locator('.atlas-plate-ticks [data-atlas-jump="0"]').click();
     await page.waitForFunction(
       () =>
-        document.querySelector('[data-atlas-active-title]')?.textContent?.trim() ===
-        'Toronto Weekly Civic Pulse',
+        document.querySelector('[data-atlas-counter]')?.textContent?.trim() === '01 / 08' &&
+        document.querySelector('[data-atlas-track]')?.getAttribute('data-scrubbing') === 'false',
       null,
       { timeout: 5000 },
     );
@@ -927,42 +1218,40 @@ async function runInteractiveChecks(browser, baseUrl) {
       );
     }
     await page.waitForFunction(
-      () =>
-        document.querySelector('[data-atlas-active-title]')?.textContent?.trim() ===
-        'Canadian Marine Freight Flow',
+      () => document.querySelector('[data-atlas-counter]')?.textContent?.trim() === '02 / 08',
       null,
       { timeout: 5000 },
     );
     await page.keyboard.press('ArrowLeft');
     await page.waitForFunction(
-      () =>
-        document.querySelector('[data-atlas-active-title]')?.textContent?.trim() ===
-        'Toronto Weekly Civic Pulse',
+      () => document.querySelector('[data-atlas-counter]')?.textContent?.trim() === '01 / 08',
       null,
       { timeout: 5000 },
     );
 
-    const pulseToggle = page.locator('[data-atlas-pulse-toggle]');
-    const beforeLabel = (await pulseToggle.textContent())?.trim() ?? '';
-    await pulseToggle.click();
-    const afterLabel = (await pulseToggle.textContent())?.trim() ?? '';
-    if (beforeLabel !== 'Pause' || afterLabel !== 'Play') {
-      failures.push(
-        `interactive/home-atlas: expected Pause -> Play toggle on Card 01, got "${beforeLabel}" -> "${afterLabel}"`,
-      );
-    }
-    await pulseToggle.click();
-
-    // 1a. Sticky header height <= 56px at scrollY=0 and scrollY=600, scrolled-header axe, and unique view-transition-name check
+    // 1a. Sticky header height <= 56px at scrollY=0 (and scrollY=600 when scrollable), scrolled-header axe, and unique view-transition-name check
     await assertStickyHeaderHeight(page, '/', failures);
 
-    await page.evaluate(() => window.scrollTo(0, 520));
-    await page.waitForFunction(
-      () => document.querySelector('[data-site-header]')?.getAttribute('data-scrolled') === 'true',
-      null,
-      { timeout: 5000 },
+    const homeCanScroll = await page.evaluate(
+      () => document.documentElement.scrollHeight > window.innerHeight + 32,
     );
-    await runAxeCheck(page, baseUrl, 'interactive/home-scrolled-header', failures);
+    if (homeCanScroll) {
+      await page.evaluate(() => window.scrollTo(0, 520));
+      await page.waitForFunction(
+        () =>
+          document.querySelector('[data-site-header]')?.getAttribute('data-scrolled') === 'true',
+        null,
+        { timeout: 5000 },
+      );
+      await runAxeCheck(page, baseUrl, 'interactive/home-scrolled-header', failures);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForFunction(
+        () =>
+          document.querySelector('[data-site-header]')?.getAttribute('data-scrolled') === 'false',
+        null,
+        { timeout: 5000 },
+      );
+    }
 
     const dupVtHome = await page.evaluate(() => {
       const seen = new Set();
@@ -983,13 +1272,6 @@ async function runInteractiveChecks(browser, baseUrl) {
         `interactive/view-transitions(/): duplicate view-transition-name: ${dupVtHome.join(', ')}`,
       );
     }
-
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForFunction(
-      () => document.querySelector('[data-site-header]')?.getAttribute('data-scrolled') === 'false',
-      null,
-      { timeout: 5000 },
-    );
 
     // 2. CommandPalette (Ctrl+K), hover DOM stability, arrow nav, + Pagefind search for CKAN
     await page.keyboard.press('Control+k');
@@ -1496,7 +1778,7 @@ async function runReducedMotionChecks(browser, baseUrl) {
   try {
     await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
     const initialReduced = await page.evaluate(() => {
-      const btn = document.querySelector('[data-atlas-pulse-toggle]');
+      const btn = document.querySelector('[data-ttc-play]');
       return {
         state: btn?.getAttribute('data-state') ?? '',
         label: btn?.textContent?.trim() ?? '',
@@ -1509,15 +1791,17 @@ async function runReducedMotionChecks(browser, baseUrl) {
       initialReduced.motionAttr !== ''
     ) {
       failures.push(
-        `reduced-motion/home-atlas: expected initial paused state with "Play" label, got ${JSON.stringify(initialReduced)}`,
+        `reduced-motion/home-atlas: expected initial paused state with "Play" label on [data-ttc-play], got ${JSON.stringify(initialReduced)}`,
       );
     }
 
-    // Explicit Play opt-in MUST enable motion even under OS prefers-reduced-motion: reduce
-    await page.locator('[data-atlas-pulse-toggle]').click();
+    // Explicit Play opt-in on Card 02 MUST enable motion even under OS prefers-reduced-motion: reduce
+    const ttcPlayBtn = page.locator('[data-ttc-play]');
+    await ttcPlayBtn.scrollIntoViewIfNeeded();
+    await ttcPlayBtn.click();
     await page.waitForTimeout(200);
     const optedIn = await page.evaluate(() => {
-      const btn = document.querySelector('[data-atlas-pulse-toggle]');
+      const btn = document.querySelector('[data-ttc-play]');
       return {
         state: btn?.getAttribute('data-state') ?? '',
         label: btn?.textContent?.trim() ?? '',
@@ -1589,8 +1873,8 @@ async function runMobileInteractiveChecks(browser, baseUrl) {
     const mobileSummary = page.locator('[data-mobile-nav] > summary');
     await mobileSummary.waitFor({ state: 'visible', timeout: 5000 });
 
-    // 1. Mobile carousel centering check on Card 02 & Card 06 (zero right-edge clipping)
-    for (const cardIdx of [1, 5]) {
+    // 1. Mobile carousel centering check on Card 02 & Card 07 (zero right-edge clipping)
+    for (const cardIdx of [1, 6]) {
       await page.locator(`.atlas-plate-ticks [data-atlas-jump="${cardIdx}"]`).click();
       await page.waitForTimeout(800);
       const mobCenter = await page.evaluate((idx) => {
@@ -1744,6 +2028,12 @@ async function runMobileScrolledHeaderCheck(browser, baseUrl) {
 
   try {
     await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+    const homeCanScroll = await page.evaluate(
+      () => document.documentElement.scrollHeight > window.innerHeight + 32,
+    );
+    if (!homeCanScroll) {
+      await page.goto(`${baseUrl}/projects/`, { waitUntil: 'networkidle' });
+    }
 
     // Verify scrolled mobile header pins flush to top: 0 with zero top gap and <= 56px height
     await page.evaluate(() => window.scrollTo(0, 420));
@@ -2107,6 +2397,99 @@ async function runConsentBannerAuditChecks(browser, baseUrl) {
   return failures;
 }
 
+async function runTabletHomeChecks(browser, baseUrl) {
+  const failures = [];
+  for (const theme of THEMES) {
+    const label = `/ [tablet-768x1024, ${theme}]`;
+    const context = await browser.newContext({
+      viewport: { width: 768, height: 1024 },
+    });
+
+    await context.addInitScript((selectedTheme) => {
+      window.__qaCspViolations = [];
+      document.addEventListener('securitypolicyviolation', (event) => {
+        window.__qaCspViolations.push({
+          directive: event.violatedDirective,
+          effectiveDirective: event.effectiveDirective,
+          blockedURI: event.blockedURI,
+        });
+      });
+      if (selectedTheme === 'dark') {
+        localStorage.setItem('theme', 'dark');
+      } else {
+        localStorage.removeItem('theme');
+      }
+    }, theme);
+
+    const page = await context.newPage();
+    const runtimeIssues = attachPageMonitors(page);
+
+    try {
+      await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+
+      const appliedTheme = await page.evaluate(() => document.documentElement.dataset.theme);
+      if (appliedTheme !== theme) {
+        failures.push(`${label}: expected data-theme="${theme}", got "${appliedTheme}"`);
+      }
+
+      const overflow = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      }));
+      if (overflow.scrollWidth > overflow.innerWidth + 1) {
+        failures.push(
+          `${label}: horizontal overflow detected (scrollWidth=${overflow.scrollWidth}, innerWidth=${overflow.innerWidth})`,
+        );
+      }
+
+      await checkVisibleHomeNavLink(page, label, failures);
+      await checkHomeFooterFlush(page, label, failures);
+
+      const tabletCanvasState = await page.evaluate(() => {
+        const cards = Array.from(document.querySelectorAll('[data-atlas-card]'));
+        const ids = [
+          'atlas-canvas-ttc',
+          'atlas-canvas-freight',
+          'atlas-canvas-ckan',
+          'atlas-canvas-retail',
+          'atlas-canvas-bikes',
+          'atlas-canvas-bab',
+        ];
+        const canvases = ids.map((id) => {
+          const c = document.getElementById(id);
+          if (!(c instanceof HTMLCanvasElement)) return { id, ok: false };
+          const r = c.getBoundingClientRect();
+          return { id, ok: r.width > 120 && r.height > 120 && c.width > 0 && c.height > 0 };
+        });
+        return { cardCount: cards.length, canvases };
+      });
+      if (tabletCanvasState.cardCount !== 8 || tabletCanvasState.canvases.some((c) => !c.ok)) {
+        failures.push(
+          `${label}: invalid tablet deck/canvases (${JSON.stringify(tabletCanvasState)})`,
+        );
+      }
+
+      await runAxeCheck(page, baseUrl, label, failures);
+
+      const cspViolations = await collectCspViolations(page);
+      for (const csp of cspViolations) {
+        failures.push(
+          `${label}: CSP violation (${csp.effectiveDirective || csp.directive}) blocked "${csp.blockedURI}"`,
+        );
+      }
+      for (const issue of runtimeIssues) {
+        failures.push(`${label}: ${issue}`);
+      }
+    } catch (err) {
+      failures.push(`${label}: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      await page.close();
+      await context.close();
+    }
+  }
+  return failures;
+}
+
 async function main() {
   const { screenshotsDir } = parseArgs(process.argv.slice(2));
 
@@ -2137,6 +2520,7 @@ async function main() {
     const reducedMotionFailures = await runReducedMotionChecks(browser, baseUrl);
     const mobileInteractiveFailures = await runMobileInteractiveChecks(browser, baseUrl);
     const mobileHeaderFailures = await runMobileScrolledHeaderCheck(browser, baseUrl);
+    const tabletHomeFailures = await runTabletHomeChecks(browser, baseUrl);
     const consentBannerFailures = await runConsentBannerAuditChecks(browser, baseUrl);
     const allFailures = [
       ...perf.failures,
@@ -2146,6 +2530,7 @@ async function main() {
       ...reducedMotionFailures,
       ...mobileInteractiveFailures,
       ...mobileHeaderFailures,
+      ...tabletHomeFailures,
       ...consentBannerFailures,
     ];
 

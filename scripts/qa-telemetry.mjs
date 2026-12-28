@@ -792,7 +792,7 @@ async function runPrivacyAndResilienceSuite(browser, qa) {
     await statelessCtx.close();
   }
 
-  // 8. Regression: theme_toggle & atlasPulseToggle log the NEW state (not inverted)
+  // 8. Regression: theme_toggle & ttcPlay motion toggle log the NEW state (not inverted)
   qa.reset();
   qa.state.stripBrowserDefaultGpc = true;
   const toggleCtx = await createQaContext(browser, { consent: 'granted' });
@@ -816,22 +816,22 @@ async function runPrivacyAndResilienceSuite(browser, qa) {
     });
     await page.waitForTimeout(150);
 
-    const pulseBtn = page.locator('[data-atlas-pulse-toggle]');
-    await pulseBtn.click();
+    // Jump to Card 02 (TTC Transit Delays) where the primary motion toggle lives
+    await page.locator('.atlas-plate-ticks [data-atlas-jump="1"]').click();
+    await page.waitForTimeout(250);
+
+    const motionBtn = page.locator('[data-ttc-play]').first();
+    await motionBtn.click();
     await page.waitForFunction(
-      () =>
-        document.querySelector('[data-atlas-pulse-toggle]')?.getAttribute('data-state') ===
-        'paused',
+      () => document.querySelector('[data-ttc-play]')?.getAttribute('data-state') === 'paused',
       null,
       { timeout: 5000 },
     );
     await page.waitForTimeout(150);
 
-    await pulseBtn.click();
+    await motionBtn.click();
     await page.waitForFunction(
-      () =>
-        document.querySelector('[data-atlas-pulse-toggle]')?.getAttribute('data-state') ===
-        'running',
+      () => document.querySelector('[data-ttc-play]')?.getAttribute('data-state') === 'running',
       null,
       { timeout: 5000 },
     );
@@ -855,7 +855,7 @@ async function runPrivacyAndResilienceSuite(browser, qa) {
       pulseEvents.length === 2 &&
         pulseEvents[0].label === 'paused' &&
         pulseEvents[1].label === 'running',
-      `atlasPulseToggle must log NEW state [paused, running], got ${JSON.stringify(pulseEvents.map((e) => e.label))}`,
+      `ttcPlay toggle must log NEW state [paused, running], got ${JSON.stringify(pulseEvents.map((e) => e.label))}`,
     );
     await assertPageClean(page, monitors, 'toggle-state-regression');
   } finally {

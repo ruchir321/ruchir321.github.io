@@ -269,9 +269,15 @@ const bindTracking = (): void => {
       );
       return;
     }
-    if ('atlasPulseToggle' in ds) {
+    if ('ttcPlay' in ds || 'atlasMotionToggle' in ds || 'atlasPulseToggle' in ds) {
+      const cardIdx = closest('[data-atlas-card]')?.dataset.index ?? '1';
       queueMicrotask(() =>
-        sendEvent(CS, 'plate-00', 'pulse_toggle', ds.state === 'paused' ? 'paused' : 'running'),
+        sendEvent(
+          CS,
+          `plate-0${cardIdx}`,
+          'pulse_toggle',
+          ds.state === 'paused' ? 'paused' : 'running',
+        ),
       );
       return;
     }
@@ -331,7 +337,8 @@ const bindTracking = (): void => {
     const target = event.target as HTMLInputElement | null;
     if (!target) return;
     if (target.id === 'atlas-carousel-slider') {
-      const idx = Math.min(6, Math.max(0, Math.round((+target.value / 1000) * 6))) || 0;
+      const maxIdx = Math.max(1, document.querySelectorAll('[data-atlas-card]').length - 1);
+      const idx = Math.min(maxIdx, Math.max(0, Math.round((+target.value / 1000) * maxIdx))) || 0;
       sendEvent(CS, `plate-0${idx}`, SP, 'slider', idx);
       return;
     }

@@ -29,20 +29,20 @@ export interface BackgroundEducationItem {
 }
 
 export const HOME_HERO = {
-  availability: 'Toronto, ON · Open to Data Science, BI, Risk & Applied AI roles',
-  eyebrow: 'Data Science, BI, Risk Analytics & Applied AI · Toronto, ON',
-  role: 'Data Science, BI, Risk Analytics & Applied AI',
+  availability: 'Toronto, Canada · Data Scientist & Creator of TOtheData',
+  eyebrow: 'Toronto, Canada · Data Scientist & Creator of TOtheData',
+  role: 'Data Science, BI, Forecasting & Applied AI',
   roles: [
     'Data Scientist',
     'Business Intelligence & Analytics',
-    'Risk Analytics & Governance',
+    'Forecasting & Data Storytelling',
     'Applied AI Engineer',
   ] as const,
-  headlinePrefix: 'Turning complex data into',
-  headlineEmphasis: 'decisions teams can audit.',
-  headline: 'Turning complex data into decisions teams can audit.',
+  headlinePrefix: 'I make complex data make sense for real people and',
+  headlineEmphasis: 'business teams.',
+  headline: 'I make complex data make sense for real people and business teams.',
   pitch:
-    'Former Data Scientist at CIBC (SAS and SQL credit modeling) and ML Engineer at Accenture (reporting and data governance). I build auditable BI dashboards, risk models, forecasts, and governed AI tools in Toronto.',
+    "From retail banking and global enterprise systems to Toronto's public transit and housing records, I turn messy datasets into plain-English answers. Teams bring me in to bridge technical modeling and everyday decision-making so analytics actually get used.",
   actions: [
     { label: 'Explore projects', href: '/projects/', variant: 'primary' },
     {
@@ -60,7 +60,7 @@ export const HOME_HERO = {
     {
       organization: 'CIBC',
       highlight: '14M client records',
-      detail: 'SAS/SQL credit models & Tableau BI',
+      detail: 'Credit models & live Tableau BI',
     },
     {
       organization: 'Toronto Open Data',

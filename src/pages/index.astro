@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import '../styles/home-atlas.css';
+import SocialIcon from '../components/primitives/SocialIcon.astro';
 import { HR_VERIFIED } from '../data/labs/analytics-verified';
 import {
   BAB_FACTOR_MOMENTS,
@@ -13,6 +14,7 @@ import {
   BICYCLE_META,
   RIDERSHIP_SERIES,
   THEFTS_BY_HOUR,
+  THEFTS_BY_PREMISES,
   WARD_INFRASTRUCTURE_GAP,
 } from '../data/labs/bicycle-verified';
 import { CKAN_SCENARIOS } from '../data/labs/ckan-snapshots';
@@ -21,7 +23,9 @@ import {
   FREIGHT_DECOMPOSITION_RESIDUAL,
   FREIGHT_DECOMPOSITION_TREND,
   FREIGHT_FORECAST,
+  FREIGHT_MARINE_HEATMAP,
   FREIGHT_META,
+  FREIGHT_MULTIMODAL,
   FREIGHT_TEU_EXPORT,
   FREIGHT_TEU_IMPORT,
   FREIGHT_TEU_NET,
@@ -64,11 +68,51 @@ interface TtcJson {
   };
 }
 
+interface TrackQuantiles {
+  p50: number;
+  p75: number;
+  p90: number;
+}
+
+type SeverityLevel = 'low' | 'mod' | 'high' | 'peak';
+
+function computeQuantiles(counts: number[]): TrackQuantiles {
+  const sorted = [...counts].sort((a, b) => a - b);
+  const pick = (q: number): number => {
+    if (sorted.length === 0) return 0;
+    const idx = q * (sorted.length - 1);
+    const lo = Math.floor(idx);
+    const hi = Math.ceil(idx);
+    const loVal = sorted[lo] ?? 0;
+    const hiVal = sorted[hi] ?? loVal;
+    return Number((loVal + (hiVal - loVal) * (idx - lo)).toFixed(2));
+  };
+  return {
+    p50: pick(0.5),
+    p75: pick(0.75),
+    p90: pick(0.9),
+  };
+}
+
+function getSeverityBand(
+  count: number,
+  quantiles: TrackQuantiles,
+): { key: SeverityLevel; label: string; filled: number } {
+  if (count <= quantiles.p50) return { key: 'low', label: '○ LOW', filled: 1 };
+  if (count <= quantiles.p75) return { key: 'mod', label: '▪ MOD', filled: 2 };
+  if (count <= quantiles.p90) return { key: 'high', label: '▲ HIGH', filled: 3 };
+  return { key: 'peak', label: '◆ PEAK', filled: 4 };
+}
+
 const ttcRaw = readFileSync(
   resolve(process.cwd(), 'public/data/civic-heartbeat/issue-01-ttc.json'),
   'utf8',
 );
 const ttcData = JSON.parse(ttcRaw) as TtcJson;
+
+const busQuantiles = computeQuantiles(ttcData.tracks.bus.counts);
+const streetcarQuantiles = computeQuantiles(ttcData.tracks.streetcar.counts);
+const subwayQuantiles = computeQuantiles(ttcData.tracks.subway.counts);
 
 const sortedWards = [...WARD_INFRASTRUCTURE_GAP].sort(
   (a, b) => Number(a.wardNum) - Number(b.wardNum),
@@ -82,16 +126,19 @@ const ttcPayload = {
       counts: ttcData.tracks.subway.counts,
       norm: ttcData.tracks.subway.norm,
       max: ttcData.tracks.subway.maxSlotCount,
+      quantiles: subwayQuantiles,
     },
     streetcar: {
       counts: ttcData.tracks.streetcar.counts,
       norm: ttcData.tracks.streetcar.norm,
       max: ttcData.tracks.streetcar.maxSlotCount,
+      quantiles: streetcarQuantiles,
     },
     bus: {
       counts: ttcData.tracks.bus.counts,
       norm: ttcData.tracks.bus.norm,
       max: ttcData.tracks.bus.maxSlotCount,
+      quantiles: busQuantiles,
     },
     noOperator: {
       counts: ttcData.tracks.noOperator.counts,
@@ -113,6 +160,7 @@ const compactCkan = (sc: (typeof CKAN_SCENARIOS)['rentsafe'] | (typeof CKAN_SCEN
   compactPayloadChars: sc.compactPayloadChars,
   rawPackageExtraFieldCount: sc.rawPackageExtraFieldCount,
   docChunkCount: sc.docChunks.length,
+  filtersCountVerified: sc.filterVsQ.filtersCountVerified,
   filterVsQ: sc.filterVsQ,
 });
 
@@ -129,6 +177,12 @@ const atlasPayload = {
     })),
     theftsByHour: THEFTS_BY_HOUR,
     ridership: RIDERSHIP_SERIES,
+    premises: THEFTS_BY_PREMISES,
+    recovery: {
+      total: BICYCLE_META.totalThefts,
+      recovered: BICYCLE_META.recoveredCount,
+      pct: BICYCLE_META.recoveryRatePct,
+    },
   },
   freight: {
     dates: FREIGHT_DATES,
@@ -139,6 +193,23 @@ const atlasPayload = {
     trend: FREIGHT_DECOMPOSITION_TREND,
     residual: FREIGHT_DECOMPOSITION_RESIDUAL,
     forecast: FREIGHT_FORECAST,
+    multimodal: FREIGHT_MULTIMODAL,
+    marineHeatmap: FREIGHT_MARINE_HEATMAP,
+    meta: {
+      tradeYtdYoyPct: FREIGHT_META.tradeYtdYoyPct,
+      latestMarineDate: FREIGHT_META.latestMarineDate,
+      latestMarineValueM: FREIGHT_META.latestMarineValueM,
+      marineTotalM: FREIGHT_META.marineTotalM,
+      marineRowTotalM: FREIGHT_META.marineRowTotalM,
+      marineUsTotalM: FREIGHT_META.marineUsTotalM,
+      marineRowUsRatio: FREIGHT_META.marineRowUsRatio,
+      intermodalLatestDate: FREIGHT_META.intermodalDateEnd,
+      intermodalLatestTeuK: FREIGHT_META.intermodalLatestTeuK,
+      intermodalYtdYoyPct: FREIGHT_META.intermodalYtdYoyPct,
+      intermodalWesternSharePct: FREIGHT_META.intermodalWesternSharePct,
+      intermodalForecastMape: FREIGHT_META.intermodalForecastMape,
+      forecastMape: FREIGHT_META.forecastMape,
+    },
   },
   bab: {
     mktRfMean: BAB_FACTOR_MOMENTS.mktRf.mean,
@@ -149,6 +220,8 @@ const atlasPayload = {
       globalSharpe: BAB_LIVE_SNAPSHOT.aqrGlobal.post2023SharpeAnnual,
       usaAnn: BAB_LIVE_SNAPSHOT.aqrUsa.post2023.annReturnPct,
       usaAlpha: BAB_LIVE_SNAPSHOT.aqrUsa.post2023.capmAlphaAnnPct,
+      usa96AnnAlpha: BAB_LIVE_SNAPSHOT.aqrUsa.fullSample.capmAlphaAnnPct,
+      usa96Sharpe: BAB_LIVE_SNAPSHOT.aqrUsa.fullSample.sharpeAnnual,
     },
     portfolios: BAB_PORTFOLIOS.map((p) => ({
       shortLabel: p.shortLabel,
@@ -180,55 +253,69 @@ const atlasPayload = {
 
 const serializedAtlas = JSON.stringify(atlasPayload).replace(/</g, '\\u003c');
 
-// Initial Wed 17:00 peak slot (slot 65 = 2 * 24 + 17)
+// Initial Wed 5:00 p.m. peak slot (slot 65 = 2 * 24 + 17)
 const initSlot = 65;
-const initWard =
-  sortedWards[Math.floor((initSlot / 168) * sortedWards.length) % sortedWards.length] ??
-  sortedWards[0];
+const initBusCount = ttcData.tracks.bus.counts[initSlot] ?? 0;
+const initStreetcarCount = ttcData.tracks.streetcar.counts[initSlot] ?? 0;
+const initSubwayCount = ttcData.tracks.subway.counts[initSlot] ?? 0;
+
+const initBusBand = getSeverityBand(initBusCount, busQuantiles);
+const initStreetcarBand = getSeverityBand(initStreetcarCount, streetcarQuantiles);
+const initSubwayBand = getSeverityBand(initSubwayCount, subwayQuantiles);
+
+const severitySteps = [0, 1, 2, 3] as const;
 
 const rentsafe = CKAN_SCENARIOS.rentsafe;
 const rentsafeReductionPct = Math.round(
   (1 - rentsafe.compactPayloadChars / rentsafe.rawPayloadChars) * 100,
 );
 
+const githubUrl =
+  SITE.socials.find((s) => s.label === 'GitHub')?.href ?? 'https://github.com/ruchir321';
+const linkedinUrl =
+  SITE.socials.find((s) => s.label === 'LinkedIn')?.href ??
+  'https://www.linkedin.com/in/ruchirattri/';
+
 const plateIndex = [
-  { num: '01', short: 'Pulse', title: 'Toronto Weekly Civic Pulse' },
-  { num: '02', short: 'Freight', title: 'Canadian Marine Freight Flow' },
-  { num: '03', short: 'Civic AI', title: 'Open Data AI Assistant' },
-  { num: '04', short: 'Retail BI', title: 'Canadian Retail Turnover & Profit' },
-  { num: '05', short: 'Cycling', title: 'Toronto Bike Theft & Rack Gaps' },
-  { num: '06', short: 'Transit', title: 'Toronto Transit Delay Audit' },
+  { num: '01', short: 'Intro', title: 'Ruchir Attri' },
+  { num: '02', short: 'Transit', title: 'Toronto Transit Delay Audit' },
+  { num: '03', short: 'Trade', title: 'Canadian Marine Trade Flow' },
+  { num: '04', short: 'Civic AI', title: 'Toronto Open Data AI Assistant' },
+  { num: '05', short: 'Retail', title: 'Canadian Retail Turnover & Store Profit' },
+  { num: '06', short: 'Cycling', title: 'Toronto Bike Thefts & Bike Share Growth' },
   { num: '07', short: 'Equity', title: 'Low-Risk Equity Monitor' },
+  { num: '08', short: 'Career', title: 'Experience, Recognition & Education' },
 ] as const;
 
 const cibcWork = RESUME.work.find((w) => w.organization === 'CIBC')!;
 const accentureWork = RESUME.work.find((w) => w.organization === 'Accenture')!;
 const ubcEdu = RESUME.education.find((e) => e.institution.includes('UBC'))!;
+const mumbaiEdu = RESUME.education.find((e) => e.institution.includes('Mumbai'))!;
 
-const credentials = [
+const careerCards = [
   {
     org: cibcWork.organization,
     year: 'Sep–Dec 2024',
     role: `${cibcWork.position} · ${cibcWork.location}`,
-    fact: 'Built a 250+ variable SAS/SQL dataset across 14M client records, explainable credit models, a live Tableau dashboard wired to monthly tables, and SAS-to-Python workflows.',
+    fact: 'Combined 250+ customer indicators across 14 million banking records to model credit acquisition and retention, then connected a live Tableau dashboard so marketing teams could track customer drivers every month.',
   },
   {
     org: accentureWork.organization,
     year: 'Jul 2021–Jul 2023',
     role: `${accentureWork.position} · Bengaluru`,
-    fact: 'Automated enterprise reporting across 10+ sources (Snowflake, Redshift, SAS), improved sensitive-data detection recall by 60%, and saved ~$3K/mo on AWS.',
+    fact: 'Automated reporting across 10+ enterprise data platforms, lifted sensitive-data detection recall by 60% for Fortune 500 clients, cut roughly $3,000 a month in cloud spend, and raised 8-person team delivery velocity by 50%.',
   },
   {
-    org: 'Toronto Open Data',
+    org: 'City of Toronto Open Data Awards',
     year: '2025',
     role: 'Honorable Mention · Innovation',
-    fact: 'Earned a Toronto Open Data Awards 2025 Honorable Mention for plain-English civic data lookup with read-only safeguards, demonstrated live to the City team.',
+    fact: 'Recognized for building a plain-English civic data assistant with strict read-only safeguards and presenting a live proof of concept to the City of Toronto Open Data team.',
   },
   {
-    org: 'UBC Sauder',
-    year: '2023–2024',
-    role: `${ubcEdu.degree} · GPA ${ubcEdu.gpa}`,
-    fact: 'Coursework in forecasting, BI visualization, data management, and applied ML. Bachelor of Technology in Electronics & Telecom (8.45 / 10).',
+    org: 'Education',
+    year: '2017–2024',
+    role: `UBC Sauder MBAN (${ubcEdu.gpa}) · University of Mumbai BTech (${mumbaiEdu.gpa})`,
+    fact: 'Master of Business Analytics at UBC Sauder School of Business (forecasting, visualization, data management, and applied ML) following a BTech in Electronics and Telecommunication Engineering at the University of Mumbai.',
   },
 ] as const;
 
@@ -270,15 +357,16 @@ const homeJsonLd = [
   preloadItalicFont={true}
   jsonLd={homeJsonLd}
 >
-  {/* 1. Silky Continuous Carousel Slider Bar */}
+  {/* 1. Quiet Top Scrubber Bar */}
   <section class="atlas-scrubber" aria-label="Exhibition carousel controls">
     <div class="atlas-scrubber-inner">
-      <div class="atlas-scrubber-meta" aria-live="polite">
-        <span class="atlas-active-title" data-atlas-active-title>
-          Toronto Weekly Civic Pulse
+      <div class="atlas-scrubber-meta">
+        <span class="atlas-scrubber-label">Exhibition</span>
+        <span class="atlas-scrubber-counter" data-atlas-counter>
+          01 / 08
         </span>
-        <span class="atlas-active-sub" data-atlas-active-meta>
-          Day-by-hour weekly view &middot; 189,335 transit &amp; 39,969 bike theft records
+        <span class="sr-only" aria-live="polite" data-atlas-live>
+          Plate 01 of 08: Ruchir Attri
         </span>
       </div>
 
@@ -291,8 +379,8 @@ const homeJsonLd = [
           max="1000"
           step="1"
           value="0"
-          aria-label="Scrub continuously across all 7 interactive exhibition plates"
-          aria-valuetext="Plate 01 of 07: Toronto Weekly Civic Pulse"
+          aria-label="Scrub across all 8 exhibition plates"
+          aria-valuetext="Plate 01 of 08: Ruchir Attri"
         />
         <div class="atlas-plate-ticks" role="group" aria-label="Jump to plate">
           {plateIndex.map((item, idx) => (
@@ -311,7 +399,6 @@ const homeJsonLd = [
       </div>
 
       <div class="atlas-scrubber-arrows">
-        <span class="atlas-kbd-hint">Keys &larr; &rarr;</span>
         <button
           type="button"
           class="atlas-circle-btn"
@@ -348,11 +435,8 @@ const homeJsonLd = [
     </div>
   </section>
 
-  {/* 2. Full-Viewport 3D Rotating Perspective Carousel */}
-  <section
-    class="atlas-carousel-stage"
-    aria-label="Interactive analytics, BI, risk, and AI exhibition carousel"
-  >
+  {/* 2. Unified 8-Card 3D Exhibition Deck */}
+  <section class="atlas-carousel-stage" aria-label="Interactive portfolio exhibition carousel">
     <div
       class="atlas-track"
       data-atlas-track
@@ -361,29 +445,30 @@ const homeJsonLd = [
       role="region"
       aria-label="Horizontal 3D exhibition carousel"
     >
-      {/* PLATE 1: Opening Signature Tile — Radial Toronto Weekly Civic Pulse */}
+      {/* PLATE 01: Brand Introduction */}
       <div class="atlas-slide" data-atlas-slide>
         <article
-          class="atlas-card"
+          class="atlas-card atlas-card--brand"
           data-atlas-card
           data-index="0"
           data-active="true"
-          data-title="Toronto Weekly Civic Pulse"
-          data-meta="Day-by-hour weekly view · 189,335 transit & 39,969 bike theft records"
+          data-title="Ruchir Attri"
         >
-          <div class="atlas-hero-split">
-            <div class="atlas-hero-left">
+          <div class="atlas-brand-split">
+            <div class="atlas-brand-left">
               <div class="atlas-hero-intro">
                 <p class="atlas-role-tag">
-                  Data Science, BI, Risk Analytics &amp; Applied AI &middot; Toronto
+                  Toronto, Canada &middot; Data Scientist &amp; Creator of TOtheData
                 </p>
-                <h1 class="atlas-hero-headline">
-                  Turning complex data into decisions teams can <em>audit.</em>
-                </h1>
+                <h1 class="atlas-brand-name">Ruchir Attri</h1>
+                <p class="atlas-brand-tagline">
+                  I make complex data make sense for real people and <em>business teams.</em>
+                </p>
                 <p class="atlas-hero-lead">
-                  Former Data Scientist at CIBC (SAS and SQL credit modeling) and ML Engineer at
-                  Accenture (reporting and data governance). I build auditable BI dashboards, risk
-                  models, forecasts, and governed AI tools in Toronto.
+                  From retail banking and global enterprise systems to Toronto's public transit and
+                  housing records, I turn messy datasets into plain-English answers. Teams bring me
+                  in to bridge technical modeling and everyday decision-making so analytics actually
+                  get used.
                 </p>
                 <div class="atlas-hero-actions">
                   <a class="atlas-btn-primary" href="/projects/">
@@ -400,638 +485,129 @@ const homeJsonLd = [
                 </div>
               </div>
 
-              <div class="atlas-telemetry" aria-live="polite">
-                <div class="atlas-telemetry-head">
-                  <span class="atlas-telemetry-slot" id="atlas-pulse-slot">
-                    WED &middot; 17:00
-                  </span>
-                  <span class="atlas-telemetry-state" id="atlas-pulse-state">
-                    Live Toronto civic view
-                  </span>
-                </div>
-
-                <div class="atlas-telemetry-grid">
-                  <div class="atlas-stat-pill atlas-stat-pill--accent">
-                    <span class="atlas-stat-k">Bus</span>
-                    <span class="atlas-stat-v" id="atlas-pulse-bus">
-                      {(ttcData.tracks.bus.counts[initSlot] ?? 0).toLocaleString('en-US')}
-                    </span>
-                  </div>
-                  <div class="atlas-stat-pill atlas-stat-pill--teal">
-                    <span class="atlas-stat-k">Tram</span>
-                    <span class="atlas-stat-v" id="atlas-pulse-streetcar">
-                      {(ttcData.tracks.streetcar.counts[initSlot] ?? 0).toLocaleString('en-US')}
-                    </span>
-                  </div>
-                  <div class="atlas-stat-pill atlas-stat-pill--slate">
-                    <span class="atlas-stat-k">Subway</span>
-                    <span class="atlas-stat-v" id="atlas-pulse-subway">
-                      {(ttcData.tracks.subway.counts[initSlot] ?? 0).toLocaleString('en-US')}
-                    </span>
-                  </div>
-                  <div class="atlas-stat-pill atlas-stat-pill--ochre">
-                    <span class="atlas-stat-k">No driver</span>
-                    <span class="atlas-stat-v" id="atlas-pulse-noop">
-                      {(ttcData.tracks.noOperator.counts[initSlot] ?? 0).toLocaleString('en-US')}
-                    </span>
-                  </div>
-                </div>
-
-                <div
-                  class="atlas-ward-readout"
-                  id="atlas-pulse-ward-box"
-                  data-severity={
-                    initWard && initWard.theftsPerRack >= 25
-                      ? 'high'
-                      : initWard && initWard.theftsPerRack >= 5
-                        ? 'mid'
-                        : 'low'
-                  }
+              <div class="atlas-social-strip" aria-label="Direct contact and profiles">
+                <a
+                  class="atlas-social-link"
+                  href={`mailto:${SITE.email}`}
+                  aria-label="Email Ruchir Attri"
                 >
-                  <div class="atlas-ward-top">
-                    <span class="atlas-ward-name" id="atlas-pulse-ward-name">
-                      Ward {initWard?.wardNum} &middot; {initWard?.name}
-                    </span>
-                    <span class="atlas-ward-ratio" id="atlas-pulse-ward-ratio">
-                      {initWard?.racks === 0
-                        ? '0 racks'
-                        : `${initWard?.theftsPerRack.toFixed(2)} / rack`}
-                    </span>
-                  </div>
-                  <span class="atlas-ward-meta" id="atlas-pulse-ward-meta">
-                    {initWard?.thefts.toLocaleString('en-US')} bike thefts &middot;{' '}
-                    {initWard?.racks.toLocaleString('en-US')} municipal racks
-                  </span>
-                </div>
+                  <SocialIcon name="email" size={16} />
+                  <span>Email</span>
+                </a>
+                <a
+                  class="atlas-social-link"
+                  href={githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Ruchir Attri on GitHub"
+                >
+                  <SocialIcon name="github" size={16} />
+                  <span>GitHub</span>
+                </a>
+                <a
+                  class="atlas-social-link"
+                  href={linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Ruchir Attri on LinkedIn"
+                >
+                  <SocialIcon name="linkedin" size={16} />
+                  <span>LinkedIn</span>
+                </a>
               </div>
             </div>
 
-            <div class="atlas-stage-well">
-              <div class="atlas-stage-bar">
-                <div class="atlas-legend-row">
-                  <span class="atlas-legend-chip">
-                    <span class="atlas-swatch atlas-swatch--accent" aria-hidden="true"></span>Bus
-                  </span>
-                  <span class="atlas-legend-chip">
-                    <span class="atlas-swatch atlas-swatch--teal" aria-hidden="true"></span>
-                    Streetcar
-                  </span>
-                  <span class="atlas-legend-chip">
-                    <span class="atlas-swatch atlas-swatch--slate" aria-hidden="true"></span>Subway
-                  </span>
-                  <span class="atlas-legend-chip">
-                    <span class="atlas-swatch atlas-swatch--ochre" aria-hidden="true"></span>25
-                    Wards
-                  </span>
+            <div class="atlas-pillars-well">
+              <p class="atlas-well-label">What I bring to a team</p>
+              <div class="atlas-pillars-list">
+                <div class="atlas-pillar-card atlas-pillar-card--accent">
+                  <h2 class="atlas-pillar-title">Decision-Ready Dashboards &amp; Forecasts</h2>
+                  <p class="atlas-pillar-body">
+                    Clear scorecards and demand forecasts built for business owners, marketing
+                    teams, and operations leaders.
+                  </p>
                 </div>
-
-                <button
-                  type="button"
-                  class="atlas-motion-btn"
-                  data-atlas-pulse-toggle
-                  data-state="running"
-                  aria-label="Pause radial weekly sweep"
-                >
-                  <span data-atlas-pulse-label>Pause</span>
-                </button>
-              </div>
-
-              <div class="atlas-canvas-box">
-                <canvas
-                  id="atlas-canvas-pulse"
-                  class="atlas-canvas"
-                  tabindex="0"
-                  role="img"
-                  aria-label="Concentric radial chart of full-week Toronto transit delays and 25-ward bicycle theft to rack gaps. Hover to inspect hours and wards."
-                ></canvas>
-              </div>
-
-              <div class="atlas-stage-foot">
-                <span>Hover inner rings (weekly delays) &middot; outer ring (25 wards)</span>
-                <span>
-                  {ttcData.systemSummary.totalLoggedRows.toLocaleString('en-US')} transit &amp;{' '}
-                  {BICYCLE_META.totalThefts.toLocaleString('en-US')} bike thefts
-                </span>
+                <div class="atlas-pillar-card atlas-pillar-card--teal">
+                  <h2 class="atlas-pillar-title">Plain-English Data Storytelling</h2>
+                  <p class="atlas-pillar-body">
+                    Turning messy spreadsheets, city registries, and enterprise tables into visual
+                    narratives anyone on a team can act on.
+                  </p>
+                </div>
+                <div class="atlas-pillar-card atlas-pillar-card--ochre">
+                  <h2 class="atlas-pillar-title">Safe, Source-Cited AI Tools</h2>
+                  <p class="atlas-pillar-body">
+                    Practical AI assistants locked to verified records with read-only rules so every
+                    answer traces back to real data.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="atlas-card-foot atlas-card-foot--hero">
-            <span class="atlas-card-metric">
-              Interactive Portfolio Atlas &middot; 7 live BI, forecasting, risk &amp; AI panels
-              &middot; Drag slider or press &larr; &rarr;
-            </span>
+          <div class="atlas-card-foot atlas-card-foot--quiet">
             <button type="button" class="atlas-case-link" data-atlas-jump="1">
-              Next: Marine Freight Flow &rarr;
+              Start tour: Plate 02 &rarr;
             </button>
           </div>
         </article>
       </div>
 
-      {/* PLATE 2: Canadian Marine Freight Flow */}
+      {/* PLATE 02: Toronto Transit Delay Audit */}
       <div class="atlas-slide" data-atlas-slide>
         <article
           class="atlas-card"
           data-atlas-card
           data-index="1"
           data-active="false"
-          data-title="Canadian Marine Freight Flow"
-          data-meta="Live BI dashboard · +13.95% YoY Canadian trade (2026 YTD) · 4.73% 6-mo forecast error"
-        >
-          <div class="atlas-stage-well">
-            <div class="atlas-stage-bar">
-              <div class="atlas-stage-caption">
-                <span class="atlas-stage-source">
-                  Statistics Canada &middot; Halifax, Montreal, Prince Rupert, Vancouver (
-                  {FREIGHT_META.dateStart}&ndash;2025-03 forecast)
-                </span>
-              </div>
-              <div class="atlas-controls" role="group" aria-label="Freight shock highlight">
-                <button
-                  type="button"
-                  class="atlas-seg-btn"
-                  data-freight-shock="all"
-                  aria-pressed="true"
-                >
-                  All
-                </button>
-                <button
-                  type="button"
-                  class="atlas-seg-btn"
-                  data-freight-shock="peak-2020"
-                  aria-pressed="false"
-                >
-                  Oct 2020 Peak
-                </button>
-                <button
-                  type="button"
-                  class="atlas-seg-btn"
-                  data-freight-shock="strike-2023"
-                  aria-pressed="false"
-                >
-                  Jul 2023 BC Strike
-                </button>
-              </div>
-            </div>
-
-            <div class="atlas-canvas-box">
-              <canvas
-                id="atlas-canvas-freight"
-                class="atlas-canvas"
-                role="img"
-                aria-label="Interactive 93-month Canadian 4-port container volume timeline with 12-month trend and 6-month capacity forecast range"
-              ></canvas>
-            </div>
-
-            <div class="atlas-stage-foot">
-              <span class="atlas-stage-status" data-freight-status>
-                Hover any month to inspect container volume, imports vs exports, disruption shocks,
-                and 6-month capacity ranges.
-              </span>
-              <span>
-                {FREIGHT_META.totalTeuSumK.toLocaleString('en-US')}k containers &middot;{' '}
-                {FREIGHT_META.forecastMape}% forecast error
-              </span>
-            </div>
-          </div>
-
-          <div class="atlas-card-foot">
-            <div class="atlas-card-title-group">
-              <h2 class="atlas-card-title">
-                <a href="/projects/freight-flow/">Canadian Marine Freight Flow</a>
-              </h2>
-              <span class="atlas-card-metric">
-                +{FREIGHT_META.tradeYtdYoyPct}% YoY marine trade (2026 YTD) &middot;{' '}
-                {FREIGHT_META.forecastMape}% 6-mo forecast error
-              </span>
-            </div>
-            <div class="atlas-card-links">
-              <a class="atlas-case-link" href="/projects/freight-flow/">
-                Freight Flow case study &rarr;
-              </a>
-            </div>
-          </div>
-
-          <details class="atlas-details">
-            <summary class="atlas-details-summary">
-              <svg class="atlas-chevron" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-                <path
-                  d="M3 1.5L7 5L3 8.5"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                ></path>
-              </svg>
-              Metrics &amp; architecture
-            </summary>
-            <div class="atlas-details-body">
-              <p class="atlas-details-text">
-                Automated monthly Statistics Canada WDS pipeline via GitHub Actions unifying 118
-                months of customs marine trade (Table 12-10-0177-01), 117 months of rail intermodal
-                containers (Table 23-10-0216-01, 4.73% MAPE), and 93 archival 4-port container
-                months with statsmodels seasonal decomposition and damped Holt-Winters forecasting.
-              </p>
-              <div class="atlas-details-kpis">
-                <div class="atlas-kpi">
-                  <span class="atlas-kpi-val">681.8k</span>
-                  <span class="atlas-kpi-key">Oct 2020 peak (+64.2k shock)</span>
-                </div>
-                <div class="atlas-kpi">
-                  <span class="atlas-kpi-val">419.4k</span>
-                  <span class="atlas-kpi-key">Jul 2023 BC strike (-74.0k)</span>
-                </div>
-                <div class="atlas-kpi">
-                  <span class="atlas-kpi-val">5.87&times;</span>
-                  <span class="atlas-kpi-key">Non-US vs US marine share</span>
-                </div>
-              </div>
-            </div>
-          </details>
-        </article>
-      </div>
-
-      {/* PLATE 3: Open Data AI Assistant */}
-      <div class="atlas-slide" data-atlas-slide>
-        <article
-          class="atlas-card"
-          data-atlas-card
-          data-index="2"
-          data-active="false"
-          data-title="Open Data AI Assistant"
-          data-meta="Award-winning civic AI (2025) · Built to cut ad-hoc SQL wait times behind read-only safeguards"
-        >
-          <div class="atlas-stage-well">
-            <div class="atlas-stage-bar">
-              <div class="atlas-stage-caption">
-                <span class="atlas-stage-source">
-                  Toronto Open Data Awards 2025 Honorable Mention &middot; Read-Only Civic Lookup
-                </span>
-              </div>
-              <div class="atlas-controls" role="group" aria-label="Civic dataset scenario">
-                <button
-                  type="button"
-                  class="atlas-seg-btn"
-                  data-ckan-scenario="rentsafe"
-                  aria-pressed="true"
-                >
-                  RentSafeTO (7,159)
-                </button>
-                <button
-                  type="button"
-                  class="atlas-seg-btn"
-                  data-ckan-scenario="str"
-                  aria-pressed="false"
-                >
-                  Short-Term Rentals (8,561)
-                </button>
-                <button
-                  type="button"
-                  class="atlas-motion-btn"
-                  data-ckan-play
-                  data-state="running"
-                  aria-label="Pause lookup trace flow"
-                >
-                  Pause
-                </button>
-              </div>
-            </div>
-
-            <div class="atlas-canvas-box">
-              <canvas
-                id="atlas-canvas-ckan"
-                class="atlas-canvas"
-                role="img"
-                aria-label="Interactive read-only civic AI lookup showing source-cited query stages, metadata trimming, and exact column filters versus keyword search"
-              ></canvas>
-            </div>
-
-            <div class="atlas-stage-foot">
-              <span class="atlas-stage-status" data-ckan-status>
-                Hover any stage or bar to see how read-only safeguards and exact filters prevent
-                false-zero answers.
-              </span>
-              <span data-ckan-summary>
-                -{rentsafeReductionPct}% smaller metadata &middot; 8 read-only tools
-              </span>
-            </div>
-          </div>
-
-          <div class="atlas-card-foot">
-            <div class="atlas-card-title-group">
-              <h2 class="atlas-card-title">
-                <a href="/projects/ckan-mcp-server/">Open Data AI Assistant</a>
-              </h2>
-              <span class="atlas-card-metric">
-                Toronto Open Data 2025 Hon. Mention &middot; 52 exact vs 0 keyword rows
-              </span>
-            </div>
-            <div class="atlas-card-links">
-              <a class="atlas-case-link" href="/projects/ckan-mcp-server/">
-                CKAN MCP case study &rarr;
-              </a>
-              <a
-                class="atlas-case-link atlas-case-link--muted"
-                href="/projects/agentic-job-search-platform/"
-              >
-                AI Safety Testbed &rarr;
-              </a>
-            </div>
-          </div>
-
-          <details class="atlas-details">
-            <summary class="atlas-details-summary">
-              <svg class="atlas-chevron" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-                <path
-                  d="M3 1.5L7 5L3 8.5"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                ></path>
-              </svg>
-              Metrics &amp; architecture
-            </summary>
-            <div class="atlas-details-body">
-              <p class="atlas-details-text">
-                FastMCP 3.4+ open-source server (CKAN MCP) exposing 8 read-only default tools with
-                PublicAddressResolver SSRF guards and pure-Python BM25 document grounding. Cuts raw
-                portal metadata by 62% (RentSafeTO) and 63% (Short-Term Rentals) and prevents
-                PostgreSQL plainto_tsquery false zeros.
-              </p>
-              <div class="atlas-details-kpis">
-                <div class="atlas-kpi">
-                  <span class="atlas-kpi-val">52 vs 0</span>
-                  <span class="atlas-kpi-key">Exact filters vs text search</span>
-                </div>
-                <div class="atlas-kpi">
-                  <span class="atlas-kpi-val">62–63%</span>
-                  <span class="atlas-kpi-key">Portal metadata trimmed</span>
-                </div>
-                <div class="atlas-kpi">
-                  <span class="atlas-kpi-val">8 tools</span>
-                  <span class="atlas-kpi-key">Read-only default safety lock</span>
-                </div>
-              </div>
-            </div>
-          </details>
-        </article>
-      </div>
-
-      {/* PLATE 4: Canadian Retail Turnover & Profit (NEW Option B Corporate BI Canvas) */}
-      <div class="atlas-slide" data-atlas-slide>
-        <article
-          class="atlas-card"
-          data-atlas-card
-          data-index="3"
-          data-active="false"
-          data-title="Canadian Retail Turnover & Profit"
-          data-meta="Store KPI scorecard · 591 Canadian stores · Aug 7.47% turnover peak vs. store profit"
-        >
-          <div class="atlas-stage-well">
-            <div class="atlas-stage-bar">
-              <div class="atlas-stage-caption">
-                <span class="atlas-stage-source">
-                  591 Canadian Retail Stores &middot; 13,002 Store-Months &amp; 8,798 Employees
-                  (2018&ndash;2019)
-                </span>
-              </div>
-              <div class="atlas-controls" role="group" aria-label="Retail turnover explorer view">
-                <button
-                  type="button"
-                  class="atlas-seg-btn"
-                  data-retail-view="trend"
-                  aria-pressed="true"
-                >
-                  22-Month Turnover Trend
-                </button>
-                <button
-                  type="button"
-                  class="atlas-seg-btn"
-                  data-retail-view="cohorts"
-                  aria-pressed="false"
-                >
-                  Employee Cohorts (8,798)
-                </button>
-              </div>
-            </div>
-
-            <div class="atlas-canvas-box">
-              <canvas
-                id="atlas-canvas-retail"
-                class="atlas-canvas"
-                role="img"
-                aria-label="Interactive 22-month Canadian retail voluntary turnover trend showing recurring August spikes of 7.07 and 7.47 percent alongside employee performance cohorts"
-              ></canvas>
-            </div>
-
-            <div class="atlas-stage-foot">
-              <span class="atlas-stage-status" data-retail-status>
-                Hover any month to inspect voluntary turnover spikes (Aug 7.47%) vs. store profit (r
-                = 0.0158).
-              </span>
-              <span>
-                {HR_VERIFIED.counts.uniqueStores} stores &middot; r ={' '}
-                {HR_VERIFIED.turnoverEbitdaPearsonR.toFixed(4)} vs. profit
-              </span>
-            </div>
-          </div>
-
-          <div class="atlas-card-foot">
-            <div class="atlas-card-title-group">
-              <h2 class="atlas-card-title">
-                <a href="/projects/hr-analytics-canada-retail/">
-                  Canadian Retail Turnover &amp; Profit
-                </a>
-              </h2>
-              <span class="atlas-card-metric">
-                591 stores &middot; Aug 7.47% peak &middot; curbs seasonal replacement costs
-              </span>
-            </div>
-            <div class="atlas-card-links">
-              <a class="atlas-case-link" href="/projects/hr-analytics-canada-retail/">
-                Retail Turnover case study &rarr;
-              </a>
-            </div>
-          </div>
-
-          <details class="atlas-details">
-            <summary class="atlas-details-summary">
-              <svg class="atlas-chevron" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-                <path
-                  d="M3 1.5L7 5L3 8.5"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                ></path>
-              </svg>
-              Metrics &amp; architecture
-            </summary>
-            <div class="atlas-details-body">
-              <p class="atlas-details-text">
-                Store-level KPI scorecard and Python regression/k-means analysis across 591 Canadian
-                retail stores (13,002 store-month rows) and 8,798 employee records, benchmarked
-                against public FY2019 Canadian Tire filings. Shows voluntary turnover spikes every
-                August (7.07% in 2018, 7.47% in 2019) while correlating at r = 0.0158 with store
-                EBITDA, guiding targeted seasonal retention over blanket wage hikes.
-              </p>
-              <div class="atlas-details-kpis">
-                <div class="atlas-kpi">
-                  <span class="atlas-kpi-val">7.47%</span>
-                  <span class="atlas-kpi-key">Aug 2019 turnover peak</span>
-                </div>
-                <div class="atlas-kpi">
-                  <span class="atlas-kpi-val">r = 0.016</span>
-                  <span class="atlas-kpi-key">Turnover vs. store EBITDA</span>
-                </div>
-                <div class="atlas-kpi">
-                  <span class="atlas-kpi-val">241 vs 155</span>
-                  <span class="atlas-kpi-key">Top-rated exits vs. retained</span>
-                </div>
-              </div>
-            </div>
-          </details>
-        </article>
-      </div>
-
-      {/* PLATE 5: Toronto Bike Theft & Rack Gaps */}
-      <div class="atlas-slide" data-atlas-slide>
-        <article
-          class="atlas-card"
-          data-atlas-card
-          data-index="4"
-          data-active="false"
-          data-title="Toronto Bike Theft & Rack Gaps"
-          data-meta="Live map dashboard · 39,969 police thefts vs 17,137 racks · 10.14M Bike Share trips by 2028"
-        >
-          <div class="atlas-stage-well">
-            <div class="atlas-stage-bar">
-              <div class="atlas-stage-caption">
-                <span class="atlas-stage-source">
-                  Toronto Police &amp; Bike Share &middot; 25 Wards &amp; 2015&ndash;2028 Ridership
-                  Planning
-                </span>
-              </div>
-              <div class="atlas-controls" role="group" aria-label="Cycling explorer view">
-                <button
-                  type="button"
-                  class="atlas-seg-btn"
-                  data-bikes-view="wards"
-                  aria-pressed="true"
-                >
-                  25-Ward Theft vs Racks
-                </button>
-                <button
-                  type="button"
-                  class="atlas-seg-btn"
-                  data-bikes-view="forecast"
-                  aria-pressed="false"
-                >
-                  2015&ndash;2028 Ridership Forecast
-                </button>
-              </div>
-            </div>
-
-            <div class="atlas-canvas-box">
-              <canvas
-                id="atlas-canvas-bikes"
-                class="atlas-canvas"
-                role="img"
-                aria-label="Interactive chart of 25 Toronto wards comparing bike thefts to municipal racks, with view toggle to 2015 to 2028 Bike Share ridership forecast"
-              ></canvas>
-            </div>
-
-            <div class="atlas-stage-foot">
-              <span class="atlas-stage-status" data-bikes-status>
-                Hover any ward bubble to pinpoint where bike thefts outpace public racks for new
-                rack placement.
-              </span>
-              <span>
-                {BICYCLE_META.mappedWardThefts.toLocaleString('en-US')} mapped thefts &middot;{' '}
-                {BICYCLE_META.recoveryRatePct.toFixed(1)}% recovered
-              </span>
-            </div>
-          </div>
-
-          <div class="atlas-card-foot">
-            <div class="atlas-card-title-group">
-              <h2 class="atlas-card-title">
-                <a href="/projects/world-bicycle-day/">Toronto Bike Theft &amp; Rack Gaps</a>
-              </h2>
-              <span class="atlas-card-metric">
-                {BICYCLE_META.totalThefts.toLocaleString('en-US')} thefts &middot;{' '}
-                {BICYCLE_META.totalParking.toLocaleString('en-US')} racks &middot; 10.14M trips by
-                2028
-              </span>
-            </div>
-            <div class="atlas-card-links">
-              <a class="atlas-case-link" href="/projects/world-bicycle-day/">
-                Bike Theft Atlas case study &rarr;
-              </a>
-            </div>
-          </div>
-
-          <details class="atlas-details">
-            <summary class="atlas-details-summary">
-              <svg class="atlas-chevron" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-                <path
-                  d="M3 1.5L7 5L3 8.5"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                ></path>
-              </svg>
-              Metrics &amp; architecture
-            </summary>
-            <div class="atlas-details-body">
-              <p class="atlas-details-text">
-                Offline Python pipeline using pure-Python ray-casting Point-in-Polygon (zero GIS
-                dependencies) to join 39,593 theft coordinates and 17,128 parking assets across 25
-                wards, paired with Holt exponential smoothing and a browser Naive Bayes risk scorer
-                across 17 police divisions.
-              </p>
-              <div class="atlas-details-kpis">
-                <div class="atlas-kpi">
-                  <span class="atlas-kpi-val">312 : 0</span>
-                  <span class="atlas-kpi-key">Ward 24 thefts vs racks</span>
-                </div>
-                <div class="atlas-kpi">
-                  <span class="atlas-kpi-val">18:00</span>
-                  <span class="atlas-kpi-key">Peak theft hour (2,782)</span>
-                </div>
-                <div class="atlas-kpi">
-                  <span class="atlas-kpi-val">10.14M</span>
-                  <span class="atlas-kpi-key">2028 Bike Share forecast</span>
-                </div>
-              </div>
-            </div>
-          </details>
-        </article>
-      </div>
-
-      {/* PLATE 6: Toronto Transit Delay Audit */}
-      <div class="atlas-slide" data-atlas-slide>
-        <article
-          class="atlas-card"
-          data-atlas-card
-          data-index="5"
-          data-active="false"
           data-title="Toronto Transit Delay Audit"
-          data-meta="Data-quality scorecard · 65.9% zero-minute subway logs (reporting noise) · 1.24M bus delay min"
         >
+          <header class="atlas-card-head">
+            <span class="atlas-card-kicker">PLATE 02 &middot; TORONTO TRANSIT</span>
+            <div class="atlas-card-head-top">
+              <h2 class="atlas-card-title">
+                <a href="/projects/civic-heartbeat-ttc/">Toronto Transit Delay Audit</a>
+              </h2>
+              <div class="atlas-card-links">
+                <a class="atlas-case-link" href="/projects/civic-heartbeat-ttc/">
+                  Transit Delay Audit case study &rarr;
+                </a>
+              </div>
+            </div>
+            <p class="atlas-card-takeaway">
+              Subway holds dominate daily conversation, yet 65.9% of subway logs report zero minutes
+              of actual delay while surface buses absorb 1.24 million real delay minutes. Filtering
+              out reporting noise shows planners that bus reliability and driver staffing deserve
+              top focus alongside rail upgrades.
+            </p>
+          </header>
+
           <div class="atlas-stage-well">
             <div class="atlas-stage-bar">
               <div class="atlas-stage-caption">
                 <span class="atlas-stage-source">
-                  City of Toronto Open Data &middot; {ttcData.coverage.windowStart} to{' '}
-                  {ttcData.coverage.windowEnd} (22-month weekly fold)
+                  City of Toronto Open Data &middot; Jan 2025 to Oct 2026 (22-month weekly view)
                 </span>
               </div>
-              <div class="atlas-controls" role="group" aria-label="Transit mode controls">
+              <div class="atlas-controls" role="group" aria-label="Transit view and mode controls">
+                <button
+                  type="button"
+                  class="atlas-seg-btn"
+                  data-ttc-view="radial"
+                  aria-pressed="true"
+                >
+                  Radial Clock
+                </button>
+                <button
+                  type="button"
+                  class="atlas-seg-btn"
+                  data-ttc-view="timeline"
+                  aria-pressed="false"
+                >
+                  Weekly Timeline
+                </button>
                 <button type="button" class="atlas-seg-btn" data-ttc-mode="all" aria-pressed="true">
-                  All 3
+                  All modes
                 </button>
                 <button
                   type="button"
@@ -1058,14 +634,384 @@ const homeJsonLd = [
                   Subway
                 </button>
                 <button type="button" class="atlas-seg-btn" data-ttc-scale aria-pressed="false">
-                  Raw counts
+                  Compare peak timing
                 </button>
                 <button
                   type="button"
                   class="atlas-motion-btn"
                   data-ttc-play
+                  data-atlas-motion-toggle
                   data-state="running"
-                  aria-label="Pause transit weekly playhead"
+                  aria-label="Pause transit weekly sweep"
+                >
+                  Pause
+                </button>
+              </div>
+            </div>
+
+            <div class="atlas-sev-strip" aria-live="polite">
+              <div class="atlas-sev-clock">
+                <span id="ttc-slot-label">WED &middot; 5:00 p.m.</span>
+                <span id="ttc-slot-state">Live weekly sweep</span>
+              </div>
+
+              <div
+                class="atlas-sev-card atlas-sev-card--bus"
+                id="ttc-readout-bus"
+                data-severity={initBusBand.key}
+              >
+                <div class="atlas-sev-top">
+                  <span class="atlas-sev-label">Bus</span>
+                  <span class="atlas-sev-pill" data-ttc-badge>
+                    {initBusBand.label}
+                  </span>
+                </div>
+                <span class="atlas-sev-val" data-ttc-count>
+                  {initBusCount.toLocaleString('en-US')}
+                </span>
+                <div class="atlas-sev-meter" aria-hidden="true">
+                  {severitySteps.map((step) => (
+                    <span
+                      class={`atlas-sev-seg${step < initBusBand.filled ? ' is-on' : ''}`}
+                    ></span>
+                  ))}
+                </div>
+              </div>
+
+              <div
+                class="atlas-sev-card atlas-sev-card--streetcar"
+                id="ttc-readout-streetcar"
+                data-severity={initStreetcarBand.key}
+              >
+                <div class="atlas-sev-top">
+                  <span class="atlas-sev-label">Streetcar</span>
+                  <span class="atlas-sev-pill" data-ttc-badge>
+                    {initStreetcarBand.label}
+                  </span>
+                </div>
+                <span class="atlas-sev-val" data-ttc-count>
+                  {initStreetcarCount.toLocaleString('en-US')}
+                </span>
+                <div class="atlas-sev-meter" aria-hidden="true">
+                  {severitySteps.map((step) => (
+                    <span
+                      class={`atlas-sev-seg${step < initStreetcarBand.filled ? ' is-on' : ''}`}
+                    ></span>
+                  ))}
+                </div>
+              </div>
+
+              <div
+                class="atlas-sev-card atlas-sev-card--subway"
+                id="ttc-readout-subway"
+                data-severity={initSubwayBand.key}
+              >
+                <div class="atlas-sev-top">
+                  <span class="atlas-sev-label">Subway</span>
+                  <span class="atlas-sev-pill" data-ttc-badge>
+                    {initSubwayBand.label}
+                  </span>
+                </div>
+                <span class="atlas-sev-val" data-ttc-count>
+                  {initSubwayCount.toLocaleString('en-US')}
+                </span>
+                <div class="atlas-sev-meter" aria-hidden="true">
+                  {severitySteps.map((step) => (
+                    <span
+                      class={`atlas-sev-seg${step < initSubwayBand.filled ? ' is-on' : ''}`}
+                    ></span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div class="atlas-canvas-box">
+              <canvas
+                id="atlas-canvas-ttc"
+                class="atlas-canvas"
+                tabindex="0"
+                role="img"
+                aria-label="Interactive Toronto transit delay radial clock and weekly timeline for Bus, Streetcar, and Subway operational delays"
+              ></canvas>
+            </div>
+
+            <p class="atlas-viewer-cue">
+              <strong>Why does the subway spike on Sunday at 8 a.m.?</strong> Every day peaks at
+              subway opening (6 a.m. Mon to Sat, 8 a.m. Sun). Weekdays split morning pull-out delays
+              across 5 a.m. and 6 a.m., while Sunday opens later and concentrates them into the 8
+              a.m. hour (220 delays across 22 months, averaging about 2.3 per Sunday).
+            </p>
+
+            <div class="atlas-stage-foot">
+              <span class="atlas-stage-status" data-ttc-status>
+                Hover or click any hour to compare bus, streetcar, and subway delays.
+              </span>
+              <span>103,880 real service delays &middot; 1.24M bus delay minutes</span>
+            </div>
+          </div>
+
+          <details class="atlas-details">
+            <summary class="atlas-details-summary">
+              <svg class="atlas-chevron" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                <path
+                  d="M3 1.5L7 5L3 8.5"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path>
+              </svg>
+              Technical architecture &amp; methodology
+            </summary>
+            <div class="atlas-details-body">
+              <p class="atlas-details-text">
+                Reproducible Python pipeline ingesting 7 City of Toronto CKAN feeds (2025-01 to
+                2026-10) into a 168-hour weekly JSON fold (raw minute-level timestamps remain in the
+                upstream CKAN CSV). Strips 53,735 zero-minute logs, 21,320 excluded trauma rows, and
+                10,400 route diversions (MFDV and MTDV) to isolate 103,880 operational delays
+                (1,562,087 minutes), including 9,767 operator-shortage bus delays (TFCNO and MFESA)
+                that eased from 518.0/mo in 2025 to 355.1/mo in 2026 YTD.
+              </p>
+              <div class="atlas-details-kpis">
+                <div class="atlas-kpi">
+                  <span class="atlas-kpi-val">80,121</span>
+                  <span class="atlas-kpi-key">Bus delays &middot; peak Wed 5 p.m.</span>
+                </div>
+                <div class="atlas-kpi">
+                  <span class="atlas-kpi-val">13,177</span>
+                  <span class="atlas-kpi-key">Streetcar &middot; peak Sat 4 p.m.</span>
+                </div>
+                <div class="atlas-kpi">
+                  <span class="atlas-kpi-val">10,582</span>
+                  <span class="atlas-kpi-key">Subway &middot; peak Sun 8 a.m.</span>
+                </div>
+              </div>
+            </div>
+          </details>
+        </article>
+      </div>
+
+      {/* PLATE 03: Canadian Marine Trade Flow */}
+      <div class="atlas-slide" data-atlas-slide>
+        <article
+          class="atlas-card"
+          data-atlas-card
+          data-index="2"
+          data-active="false"
+          data-title="Canadian Marine Trade Flow"
+        >
+          <header class="atlas-card-head">
+            <span class="atlas-card-kicker">PLATE 03 &middot; CANADIAN TRADE</span>
+            <div class="atlas-card-head-top">
+              <h2 class="atlas-card-title">
+                <a href="/projects/freight-flow/">Canadian Marine Trade Flow</a>
+              </h2>
+              <div class="atlas-card-links">
+                <a class="atlas-case-link" href="/projects/freight-flow/">
+                  Marine Trade Flow case study &rarr;
+                </a>
+              </div>
+            </div>
+            <p class="atlas-card-takeaway">
+              Ocean shipping carries 58.2% of Canada's trade with countries outside the United
+              States (nearly six times more than U.S. sea trade), and Canadian ocean trade rose
+              13.95% in 2026 to $331.6 billion. Separating normal fall retail rushes from shocks
+              like the 2020 import surge and the July 2023 B.C. port strike helps supply chain
+              planners prepare for global disruptions.
+            </p>
+          </header>
+
+          <div class="atlas-stage-well">
+            <div class="atlas-stage-bar">
+              <div class="atlas-stage-caption">
+                <span class="atlas-stage-source">
+                  Statistics Canada &middot; Ocean Trade &amp; Major Canadian Ports
+                  (2017&ndash;2026)
+                </span>
+              </div>
+              <div class="atlas-controls" role="group" aria-label="Marine trade view controls">
+                <button
+                  type="button"
+                  class="atlas-seg-btn"
+                  data-freight-view="geometry"
+                  aria-pressed="true"
+                >
+                  Non-U.S. vs. U.S. Trade (2017&ndash;2026)
+                </button>
+                <button
+                  type="button"
+                  class="atlas-seg-btn"
+                  data-freight-view="ports"
+                  aria-pressed="false"
+                >
+                  4-Port Shocks &amp; Forecast
+                </button>
+                <div
+                  class="atlas-controls"
+                  data-freight-shock-group
+                  hidden
+                  role="group"
+                  aria-label="Port shock highlight"
+                >
+                  <button
+                    type="button"
+                    class="atlas-seg-btn"
+                    data-freight-shock="all"
+                    aria-pressed="true"
+                  >
+                    All
+                  </button>
+                  <button
+                    type="button"
+                    class="atlas-seg-btn"
+                    data-freight-shock="peak-2020"
+                    aria-pressed="false"
+                  >
+                    Oct 2020 Surge
+                  </button>
+                  <button
+                    type="button"
+                    class="atlas-seg-btn"
+                    data-freight-shock="strike-2023"
+                    aria-pressed="false"
+                  >
+                    Jul 2023 B.C. Strike
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="atlas-canvas-box">
+              <canvas
+                id="atlas-canvas-freight"
+                class="atlas-canvas"
+                tabindex="0"
+                role="img"
+                aria-label="Interactive chart comparing Canada's non-U.S. and U.S. ocean trade shares from 2017 to 2026, with view toggle to 4-port container volume shocks and 6-month forecast"
+              ></canvas>
+            </div>
+
+            <div class="atlas-stage-foot">
+              <span class="atlas-stage-status" data-freight-status>
+                Hover any trade mode or corridor to compare non-U.S. ocean share against U.S. trade,
+                or switch to 4-port shocks.
+              </span>
+              <span>51.2M containers &middot; +13.95% ocean trade growth (2026)</span>
+            </div>
+          </div>
+
+          <details class="atlas-details">
+            <summary class="atlas-details-summary">
+              <svg class="atlas-chevron" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                <path
+                  d="M3 1.5L7 5L3 8.5"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path>
+              </svg>
+              Technical architecture &amp; methodology
+            </summary>
+            <div class="atlas-details-body">
+              <p class="atlas-details-text">
+                Automated monthly Statistics Canada WDS pipeline via GitHub Actions unifying Table
+                12-10-0177-01 (118 months of customs marine trade through 2026-10, $2,908.2B CAD
+                cumulative, 5.87&times; non-U.S. to U.S. sea ratio), Table 23-10-0216-01 (117 months
+                of rail intermodal containers, 4.73% 6-month MAPE), and Table 23-10-0269-01 (93
+                archival 4-port container months, 4.82% 6-month MAPE) using statsmodels seasonal
+                decomposition and damped Holt-Winters forecasting.
+              </p>
+              <div class="atlas-details-kpis">
+                <div class="atlas-kpi">
+                  <span class="atlas-kpi-val">681.8k TEUs</span>
+                  <span class="atlas-kpi-key">Oct 2020 peak (+64.2k shock)</span>
+                </div>
+                <div class="atlas-kpi">
+                  <span class="atlas-kpi-val">419.4k TEUs</span>
+                  <span class="atlas-kpi-key">Jul 2023 B.C. strike (-74.0k)</span>
+                </div>
+                <div class="atlas-kpi">
+                  <span class="atlas-kpi-val">5.87&times;</span>
+                  <span class="atlas-kpi-key">Non-U.S. vs. U.S. marine ratio</span>
+                </div>
+              </div>
+            </div>
+          </details>
+        </article>
+      </div>
+
+      {/* PLATE 04: Toronto Open Data AI Assistant */}
+      <div class="atlas-slide" data-atlas-slide>
+        <article
+          class="atlas-card"
+          data-atlas-card
+          data-index="3"
+          data-active="false"
+          data-title="Toronto Open Data AI Assistant"
+        >
+          <header class="atlas-card-head">
+            <span class="atlas-card-kicker">
+              PLATE 04 &middot; CIVIC AI &middot; 2025 HONORABLE MENTION
+            </span>
+            <div class="atlas-card-head-top">
+              <h2 class="atlas-card-title">
+                <a href="/projects/ckan-mcp-server/">Toronto Open Data AI Assistant</a>
+              </h2>
+              <div class="atlas-card-links">
+                <a class="atlas-case-link" href="/projects/ckan-mcp-server/">
+                  Open Data AI case study &rarr;
+                </a>
+                <a
+                  class="atlas-case-link atlas-case-link--muted"
+                  href={SITE.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  @to.the.data on Instagram &nearr;
+                </a>
+              </div>
+            </div>
+            <p class="atlas-card-takeaway">
+              Public city portals hold thousands of housing and safety records, yet answering one
+              question usually takes coding skills. This open-source MCP bridge connects Toronto's
+              official data catalog to an AI assistant under strict read-only rules so plain-English
+              questions return source-cited answers, powering civic stories behind @to.the.data on
+              Instagram.
+            </p>
+          </header>
+
+          <div class="atlas-stage-well">
+            <div class="atlas-stage-bar">
+              <div class="atlas-stage-caption">
+                <span class="atlas-stage-source">
+                  Toronto Open Data Awards 2025 Honorable Mention &middot; Read-Only Civic Lookup
+                </span>
+              </div>
+              <div class="atlas-controls" role="group" aria-label="Civic dataset scenario">
+                <button
+                  type="button"
+                  class="atlas-seg-btn"
+                  data-ckan-scenario="rentsafe"
+                  aria-pressed="true"
+                >
+                  Apartment Inspections (7,159)
+                </button>
+                <button
+                  type="button"
+                  class="atlas-seg-btn"
+                  data-ckan-scenario="str"
+                  aria-pressed="false"
+                >
+                  Short-Term Rentals (8,561)
+                </button>
+                <button
+                  type="button"
+                  class="atlas-motion-btn"
+                  data-ckan-play
+                  data-atlas-motion-toggle
+                  data-state="running"
+                  aria-label="Pause lookup trace flow"
                 >
                   Pause
                 </button>
@@ -1074,36 +1020,23 @@ const homeJsonLd = [
 
             <div class="atlas-canvas-box">
               <canvas
-                id="atlas-canvas-ttc"
+                id="atlas-canvas-ckan"
                 class="atlas-canvas"
+                tabindex="0"
                 role="img"
-                aria-label="Interactive full-week three-track delay waveform for Toronto Bus, Streetcar, and Subway operational delays"
+                aria-label="Interactive read-only civic AI lookup showing source-cited query stages, clutter reduction, and exact field filters versus keyword search"
               ></canvas>
             </div>
 
             <div class="atlas-stage-foot">
-              <span class="atlas-stage-status" data-ttc-status>
-                Hover across Mon&ndash;Sun to inspect hourly bus, streetcar, subway, and
-                operator-shortage delays.
+              <span class="atlas-stage-status" data-ckan-status>
+                Hover any stage or bar to see how read-only rules and exact field lookups prevent
+                empty answers.
               </span>
-              <span>103,880 real delays &middot; 1.24M bus minutes</span>
-            </div>
-          </div>
-
-          <div class="atlas-card-foot">
-            <div class="atlas-card-title-group">
-              <h2 class="atlas-card-title">
-                <a href="/projects/civic-heartbeat-ttc/">Toronto Transit Delay Audit</a>
-              </h2>
-              <span class="atlas-card-metric">
-                189,335 records &middot; {ttcData.modes.subway.zeroMinutePct.toFixed(1)}%
-                zero-minute subway noise
+              <span data-ckan-summary>
+                {rentsafeReductionPct}% less file clutter &middot; read-only access to official city
+                records
               </span>
-            </div>
-            <div class="atlas-card-links">
-              <a class="atlas-case-link" href="/projects/civic-heartbeat-ttc/">
-                TTC Delay Audit case study &rarr;
-              </a>
             </div>
           </div>
 
@@ -1118,27 +1051,29 @@ const homeJsonLd = [
                   stroke-linejoin="round"
                 ></path>
               </svg>
-              Metrics &amp; architecture
+              Technical architecture &amp; methodology
             </summary>
             <div class="atlas-details-body">
               <p class="atlas-details-text">
-                Reproducible Python audit pipeline ingesting 7 City of Toronto CKAN transit feeds
-                into an interactive weekly scorecard and Web Audio player, stripping 53,735
-                zero-minute logs, 21,320 excluded trauma rows, and 10,400 diversions to isolate
-                103,880 real operational delays (1,562,087 minutes).
+                FastMCP 3.4+ open-source server exposing 8 read-only default tools
+                (ckan_package_search, ckan_dataset_schema, ckan_datastore_search,
+                ckan_search_dataset_docs, and companion catalog tools) behind a
+                PublicAddressResolver SSRF DNS guard and pure-Python BM25 document grounding. Cuts
+                raw portal payloads by 62% to 63% and inspects schemas first to avoid PostgreSQL
+                plainto_tsquery false zeros (52 exact rows vs. 0 full-text rows on RentSafeTO).
               </p>
               <div class="atlas-details-kpis">
                 <div class="atlas-kpi">
-                  <span class="atlas-kpi-val">80,121</span>
-                  <span class="atlas-kpi-key">Bus delays &middot; peak Wed 17h</span>
+                  <span class="atlas-kpi-val">52 vs 0</span>
+                  <span class="atlas-kpi-key">Exact filters vs. text search</span>
                 </div>
                 <div class="atlas-kpi">
-                  <span class="atlas-kpi-val">13,177</span>
-                  <span class="atlas-kpi-key">Streetcar &middot; Sat 16h</span>
+                  <span class="atlas-kpi-val">62%&ndash;63%</span>
+                  <span class="atlas-kpi-key">Portal payload trimmed</span>
                 </div>
                 <div class="atlas-kpi">
-                  <span class="atlas-kpi-val">10,582</span>
-                  <span class="atlas-kpi-key">Subway &middot; Sun 08h</span>
+                  <span class="atlas-kpi-val">8 tools</span>
+                  <span class="atlas-kpi-key">Read-only default safety lock</span>
                 </div>
               </div>
             </div>
@@ -1146,7 +1081,249 @@ const homeJsonLd = [
         </article>
       </div>
 
-      {/* PLATE 7: Low-Risk Equity Monitor */}
+      {/* PLATE 05: Canadian Retail Turnover & Store Profit */}
+      <div class="atlas-slide" data-atlas-slide>
+        <article
+          class="atlas-card"
+          data-atlas-card
+          data-index="4"
+          data-active="false"
+          data-title="Canadian Retail Turnover & Store Profit"
+        >
+          <header class="atlas-card-head">
+            <span class="atlas-card-kicker">PLATE 05 &middot; RETAIL ANALYTICS</span>
+            <div class="atlas-card-head-top">
+              <h2 class="atlas-card-title">
+                <a href="/projects/hr-analytics-canada-retail/">
+                  Canadian Retail Turnover &amp; Store Profit
+                </a>
+              </h2>
+              <div class="atlas-card-links">
+                <a class="atlas-case-link" href="/projects/hr-analytics-canada-retail/">
+                  Retail Turnover case study &rarr;
+                </a>
+              </div>
+            </div>
+            <p class="atlas-card-takeaway">
+              Across 591 Canadian retail stores and 8,798 employee records, voluntary staff
+              departures spike every August (7.07% in 2018 and 7.47% in 2019) yet show almost no
+              link to store profit. Meanwhile, 241 top-rated staff left early compared to 155 who
+              stayed, showing leaders that targeted pre-August retention for top performers protects
+              budgets better than year-round blanket raises.
+            </p>
+          </header>
+
+          <div class="atlas-stage-well">
+            <div class="atlas-stage-bar">
+              <div class="atlas-stage-caption">
+                <span class="atlas-stage-source">
+                  591 Canadian Retail Stores &middot; 22 Monthly Snapshots &amp; 8,798 Employees
+                  (2018&ndash;2019)
+                </span>
+              </div>
+              <div class="atlas-controls" role="group" aria-label="Retail turnover view controls">
+                <button
+                  type="button"
+                  class="atlas-seg-btn"
+                  data-retail-view="scorecard"
+                  aria-pressed="true"
+                >
+                  Turnover vs. Profit &amp; Retention
+                </button>
+                <button
+                  type="button"
+                  class="atlas-seg-btn"
+                  data-retail-view="cohorts"
+                  aria-pressed="false"
+                >
+                  All Employee Groups (8,798)
+                </button>
+              </div>
+            </div>
+
+            <div class="atlas-canvas-box">
+              <canvas
+                id="atlas-canvas-retail"
+                class="atlas-canvas"
+                tabindex="0"
+                role="img"
+                aria-label="Interactive scorecard comparing 22 months of Canadian retail voluntary staff turnover against store profit and employee performance retention groups"
+              ></canvas>
+            </div>
+
+            <div class="atlas-stage-foot">
+              <span class="atlas-stage-status" data-retail-status>
+                Hover any month or employee group to compare seasonal August departure spikes with
+                store profit and top-performer retention.
+              </span>
+              <span>591 stores &middot; 7.47% August peak &middot; 241 top-rated early exits</span>
+            </div>
+          </div>
+
+          <details class="atlas-details">
+            <summary class="atlas-details-summary">
+              <svg class="atlas-chevron" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                <path
+                  d="M3 1.5L7 5L3 8.5"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path>
+              </svg>
+              Technical architecture &amp; methodology
+            </summary>
+            <div class="atlas-details-body">
+              <p class="atlas-details-text">
+                Store-level KPI scorecard built with pandas and scikit-learn across 591 Canadian
+                retail stores (13,002 store-months from 2018-01 to 2019-10) and 8,798 employee
+                records, benchmarked against public FY2019 Canadian Tire filings. Measures Pearson r
+                = 0.0158 between monthly voluntary turnover and store EBITDA, and segments staff via
+                k-means cohorts to isolate 241 top-rated early exits vs. 155 retained top
+                performers.
+              </p>
+              <div class="atlas-details-kpis">
+                <div class="atlas-kpi">
+                  <span class="atlas-kpi-val">7.47%</span>
+                  <span class="atlas-kpi-key">Aug 2019 turnover peak</span>
+                </div>
+                <div class="atlas-kpi">
+                  <span class="atlas-kpi-val">r = 0.0158</span>
+                  <span class="atlas-kpi-key">Turnover vs. store EBITDA</span>
+                </div>
+                <div class="atlas-kpi">
+                  <span class="atlas-kpi-val">241 vs 155</span>
+                  <span class="atlas-kpi-key">Top-rated exits vs. retained</span>
+                </div>
+              </div>
+            </div>
+          </details>
+        </article>
+      </div>
+
+      {/* PLATE 06: Toronto Bike Thefts & Bike Share Growth */}
+      <div class="atlas-slide" data-atlas-slide>
+        <article
+          class="atlas-card"
+          data-atlas-card
+          data-index="5"
+          data-active="false"
+          data-title="Toronto Bike Thefts & Bike Share Growth"
+        >
+          <header class="atlas-card-head">
+            <span class="atlas-card-kicker">PLATE 06 &middot; TORONTO CYCLING</span>
+            <div class="atlas-card-head-top">
+              <h2 class="atlas-card-title">
+                <a href="/projects/world-bicycle-day/">
+                  Toronto Bike Thefts &amp; Bike Share Growth
+                </a>
+              </h2>
+              <div class="atlas-card-links">
+                <a class="atlas-case-link" href="/projects/world-bicycle-day/">
+                  Bike Theft &amp; Rack Atlas case study &rarr;
+                </a>
+              </div>
+            </div>
+            <p class="atlas-card-takeaway">
+              Across 39,969 Toronto Police bike theft reports (only 1.0% recovered), thefts peak at
+              6 p.m. and hit outer neighborhoods with scarce public racks, including Ward 24
+              Scarborough-Guildwood with 312 thefts and zero city racks. With Bike Share Toronto
+              growing from 665K rides in 2015 to a projected 10.14 million by 2028, pairing theft
+              hotspots with rack counts shows planners where parking and docks are needed most.
+            </p>
+          </header>
+
+          <div class="atlas-stage-well">
+            <div class="atlas-stage-bar">
+              <div class="atlas-stage-caption">
+                <span class="atlas-stage-source">
+                  Toronto Police &amp; Bike Share Toronto &middot; 25 Wards &amp; 2015&ndash;2028
+                  Ridership
+                </span>
+              </div>
+              <div class="atlas-controls" role="group" aria-label="Cycling view controls">
+                <button
+                  type="button"
+                  class="atlas-seg-btn"
+                  data-bikes-view="wards"
+                  aria-pressed="true"
+                >
+                  25-Ward Thefts vs. Racks
+                </button>
+                <button
+                  type="button"
+                  class="atlas-seg-btn"
+                  data-bikes-view="ridership"
+                  aria-pressed="false"
+                >
+                  Bike Share &amp; Theft Locations
+                </button>
+              </div>
+            </div>
+
+            <div class="atlas-canvas-box">
+              <canvas
+                id="atlas-canvas-bikes"
+                class="atlas-canvas"
+                tabindex="0"
+                role="img"
+                aria-label="Interactive chart of 25 Toronto wards comparing bicycle thefts to public racks, with toggle to Bike Share growth through 2028 and theft locations"
+              ></canvas>
+            </div>
+
+            <div class="atlas-stage-foot">
+              <span class="atlas-stage-status" data-bikes-status>
+                Hover any neighborhood bubble to see where bike thefts outpace public racks, or
+                switch to Bike Share ridership and theft locations.
+              </span>
+              <span>
+                39,969 thefts (1.0% recovered) &middot; 17,137 racks &middot; 10.14M trips by 2028
+              </span>
+            </div>
+          </div>
+
+          <details class="atlas-details">
+            <summary class="atlas-details-summary">
+              <svg class="atlas-chevron" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+                <path
+                  d="M3 1.5L7 5L3 8.5"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path>
+              </svg>
+              Technical architecture &amp; methodology
+            </summary>
+            <div class="atlas-details-body">
+              <p class="atlas-details-text">
+                Offline Python pipeline using pure-Python ray-casting Point-in-Polygon (zero GIS
+                dependencies) across 39,593 mapped thefts and 17,128 parking assets, paired with
+                Holt exponential smoothing (80% CI: 9.30M to 10.97M annual rides in 2028) and
+                &plusmn;2 sigma anomaly detection. Ships as a Leaflet and Chart.js app combining
+                live Bike Share GBFS feeds with a Laplace-smoothed Naive Bayes risk scorer across 17
+                police divisions.
+              </p>
+              <div class="atlas-details-kpis">
+                <div class="atlas-kpi">
+                  <span class="atlas-kpi-val">312 : 0</span>
+                  <span class="atlas-kpi-key">Ward 24 thefts vs. racks</span>
+                </div>
+                <div class="atlas-kpi">
+                  <span class="atlas-kpi-val">6:00 p.m.</span>
+                  <span class="atlas-kpi-key">Peak theft hour (2,782)</span>
+                </div>
+                <div class="atlas-kpi">
+                  <span class="atlas-kpi-val">10.14M</span>
+                  <span class="atlas-kpi-key">2028 Bike Share forecast</span>
+                </div>
+              </div>
+            </div>
+          </details>
+        </article>
+      </div>
+
+      {/* PLATE 07: Low-Risk Equity Monitor */}
       <div class="atlas-slide" data-atlas-slide>
         <article
           class="atlas-card"
@@ -1154,20 +1331,39 @@ const homeJsonLd = [
           data-index="6"
           data-active="false"
           data-title="Low-Risk Equity Monitor"
-          data-meta="96-yr US study (+8.51%/yr low- vs high-risk gap) · 34-mo live US & Canada tracker"
         >
+          <header class="atlas-card-head">
+            <span class="atlas-card-kicker">PLATE 07 &middot; EQUITY RESEARCH</span>
+            <div class="atlas-card-head-top">
+              <h2 class="atlas-card-title">
+                <a href="/projects/betting-against-beta/">Low-Risk Equity Monitor</a>
+              </h2>
+              <div class="atlas-card-links">
+                <a class="atlas-case-link" href="/projects/betting-against-beta/">
+                  Low-Risk Equity case study &rarr;
+                </a>
+              </div>
+            </div>
+            <p class="atlas-card-takeaway">
+              Textbook investing teaches that bigger market swings should earn higher returns, yet
+              96 years of U.S. stock data show calmer stocks beat riskier stocks on a risk-adjusted
+              basis by 8.51% a year before trading fees. In the live 2024 to 2026 tracker, that
+              low-risk edge has been strongest in Canada (+19.98% a year before fees), helping
+              investors weigh defensive allocations against real trading costs.
+            </p>
+          </header>
+
           <div class="atlas-stage-well">
             <div class="atlas-stage-bar">
               <div class="atlas-stage-caption">
                 <span class="atlas-stage-source">
-                  96-Year Equity Study ({BAB_SAMPLE_META.startMonth}&ndash;
-                  {BAB_SAMPLE_META.endMonth}) + Live Tracker ({BAB_LIVE_SNAPSHOT.oosStart}&ndash;
-                  {BAB_LIVE_SNAPSHOT.latestMonth}, pre-cost)
+                  96-Year U.S. Equity Study (1930&ndash;2023) + Live U.S. &amp; Canada Tracker
+                  (2024&ndash;2026)
                 </span>
               </div>
-              <div class="atlas-controls" role="group" aria-label="Equity monitor mode">
+              <div class="atlas-controls" role="group" aria-label="Equity monitor view controls">
                 <button type="button" class="atlas-seg-btn" data-bab-view="sml" aria-pressed="true">
-                  Risk vs. Return Slope
+                  Risk vs. Return (Safest to Riskiest)
                 </button>
                 <button
                   type="button"
@@ -1175,7 +1371,7 @@ const homeJsonLd = [
                   data-bab-view="alphas"
                   aria-pressed="false"
                 >
-                  Monthly Excess Return P1&ndash;P5
+                  Extra Return by Risk Group
                 </button>
               </div>
             </div>
@@ -1184,36 +1380,20 @@ const homeJsonLd = [
               <canvas
                 id="atlas-canvas-bab"
                 class="atlas-canvas"
+                tabindex="0"
                 role="img"
-                aria-label="Interactive risk versus return slope and monthly excess return chart comparing lower-volatility and higher-volatility equities from 1930 to 2026"
+                aria-label="Interactive chart comparing calmer lower-risk stocks against riskier higher-swing stocks from 1930 to 2026 across the United States and Canada"
               ></canvas>
             </div>
 
             <div class="atlas-stage-foot">
               <span class="atlas-stage-status" data-bab-status>
-                Hover any portfolio (Low-Risk P1 to High-Risk P5) to inspect market risk, excess
-                return, and live paper spreads.
+                Hover any risk group from safest to riskiest to compare market swings, returns, and
+                live 2024 to 2026 results before fees.
               </span>
               <span>
-                2024&ndash;26 live (pre-cost): US +{BAB_LIVE_SNAPSHOT.aqrUsa.post2023.annReturnPct}%
-                &middot; Canada +{BAB_LIVE_SNAPSHOT.aqrCan.post2023.annReturnPct}%/yr
+                96-year U.S. edge: +8.51%/yr before fees &middot; 2024 to 2026 Canada: +19.98%/yr
               </span>
-            </div>
-          </div>
-
-          <div class="atlas-card-foot">
-            <div class="atlas-card-title-group">
-              <h2 class="atlas-card-title">
-                <a href="/projects/betting-against-beta/">Low-Risk Equity Monitor</a>
-              </h2>
-              <span class="atlas-card-metric">
-                96-yr US (+8.51%/yr pre-cost) &middot; 34-mo live US &amp; Canada tracker
-              </span>
-            </div>
-            <div class="atlas-card-links">
-              <a class="atlas-case-link" href="/projects/betting-against-beta/">
-                Low-Risk Equity case study &rarr;
-              </a>
             </div>
           </div>
 
@@ -1228,15 +1408,16 @@ const homeJsonLd = [
                   stroke-linejoin="round"
                 ></path>
               </svg>
-              Metrics &amp; architecture
+              Technical architecture &amp; methodology
             </summary>
             <div class="atlas-details-body">
               <p class="atlas-details-text">
-                Dual-track econometric study pairing the frozen UBC Sauder BAFI-508 CRSP replication
-                (2,981,527 stock-months, 60-month rolling betas, equal-weighted quintiles
-                P1&ndash;P5, CAPM &amp; FF3 OLS) with a live monthly GitHub Actions pipeline
-                tracking AQR Betting Against Beta and Kenneth French portfolios (gross paper spreads
-                before trading and shorting costs).
+                Dual-track econometric study pairing the UBC Sauder BAFI-508 CRSP replication
+                (2,981,527 stock-months from {BAB_SAMPLE_META.startMonth} to{' '}
+                {BAB_SAMPLE_META.endMonth}, 60-month rolling betas, equal-weighted quintiles
+                P1&ndash;P5, CAPM and FF3 OLS, t = 5.21, p &lt; 0.001) with a monthly GitHub Actions
+                pipeline tracking AQR Betting Against Beta and Kenneth French factors through{' '}
+                {BAB_LIVE_SNAPSHOT.latestMonth} (gross pre-cost paper spreads).
               </p>
               <div class="atlas-details-kpis">
                 <div class="atlas-kpi">
@@ -1245,7 +1426,7 @@ const homeJsonLd = [
                 </div>
                 <div class="atlas-kpi">
                   <span class="atlas-kpi-val">+8.51%/yr</span>
-                  <span class="atlas-kpi-key">96-yr US alpha (0.70 Sharpe)</span>
+                  <span class="atlas-kpi-key">96-yr U.S. alpha (0.70 Sharpe)</span>
                 </div>
                 <div class="atlas-kpi">
                   <span class="atlas-kpi-val">+19.98%/yr</span>
@@ -1256,51 +1437,77 @@ const homeJsonLd = [
           </details>
         </article>
       </div>
-    </div>
-  </section>
 
-  {/* 3. Shallow Verified Organizations & Credentials Strip */}
-  <section class="atlas-credentials" aria-labelledby="atlas-cred-heading">
-    <div class="atlas-credentials-inner">
-      <div class="atlas-credentials-head">
-        <h2 id="atlas-cred-heading" class="atlas-credentials-title">
-          Industry experience, recognition &amp; education
-        </h2>
-        <a class="atlas-case-link" href="/resume/">
-          Full resume &rarr;
-        </a>
-      </div>
-
-      <div class="atlas-credentials-grid">
-        {credentials.map((item) => (
-          <article class="atlas-cred-card">
-            <div class="atlas-cred-top">
-              <h3 class="atlas-cred-org">{item.org}</h3>
-              <span class="atlas-cred-year">{item.year}</span>
+      {/* PLATE 08: Experience, Recognition & Education */}
+      <div class="atlas-slide" data-atlas-slide>
+        <article
+          class="atlas-card atlas-card--career"
+          data-atlas-card
+          data-index="7"
+          data-active="false"
+          data-title="Experience, Recognition & Education"
+        >
+          <header class="atlas-card-head">
+            <span class="atlas-card-kicker">PLATE 08 &middot; VERIFIED BACKGROUND</span>
+            <div class="atlas-card-head-top">
+              <h2 class="atlas-card-title">Experience, Recognition &amp; Education</h2>
+              <div class="atlas-card-links">
+                <a class="atlas-case-link" href="/resume/">
+                  Full resume &rarr;
+                </a>
+                <a
+                  class="atlas-case-link atlas-case-link--muted"
+                  href="/assets/pdf/Resume_Ruchir_Attri.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Resume PDF &nearr;
+                </a>
+              </div>
             </div>
-            <p class="atlas-cred-role">{item.role}</p>
-            <p class="atlas-cred-fact">{item.fact}</p>
-          </article>
-        ))}
-      </div>
+            <p class="atlas-card-takeaway">
+              Enterprise analytics at CIBC and Accenture, recognized civic data work with the City
+              of Toronto, and graduate business analytics training at UBC Sauder.
+            </p>
+          </header>
 
-      <nav class="atlas-credentials-links" aria-label="Civic audits, writing, and background">
-        <span class="atlas-credentials-links-label">Also on TOtheData</span>
-        <div class="atlas-credentials-links-list">
-          <a class="atlas-case-link" href="/atlas/">
-            Toronto 25-Ward Civic Atlas &rarr;
-          </a>
-          <a class="atlas-case-link" href="/episodes/ep04-1987-zombie-permits/">
-            EP04: 1987 Building Permits Audit &rarr;
-          </a>
-          <a class="atlas-case-link" href="/writing/">
-            Engineering Field Notes &rarr;
-          </a>
-          <a class="atlas-case-link atlas-case-link--muted" href="/about/">
-            About Ruchir Attri &rarr;
-          </a>
-        </div>
-      </nav>
+          <div class="atlas-stage-well">
+            <div class="atlas-career-grid">
+              {careerCards.map((item) => (
+                <article class="atlas-cred-card">
+                  <div class="atlas-cred-top">
+                    <h3 class="atlas-cred-org">{item.org}</h3>
+                    <span class="atlas-cred-year">{item.year}</span>
+                  </div>
+                  <p class="atlas-cred-role">{item.role}</p>
+                  <p class="atlas-cred-fact">{item.fact}</p>
+                </article>
+              ))}
+            </div>
+
+            <nav class="atlas-career-links" aria-label="Civic audits, writing, and background">
+              <span class="atlas-career-links-label">More on TOtheData</span>
+              <div class="atlas-career-links-list">
+                <a class="atlas-case-link" href="/atlas/">
+                  Toronto 25-Ward Civic Atlas &rarr;
+                </a>
+                <a class="atlas-case-link" href="/episodes/ep04-1987-zombie-permits/">
+                  1987 Building Permits Audit &rarr;
+                </a>
+                <a class="atlas-case-link" href="/projects/agentic-job-search-platform/">
+                  Auditable AI Workflow Testbed &rarr;
+                </a>
+                <a class="atlas-case-link" href="/writing/">
+                  Engineering Field Notes &rarr;
+                </a>
+                <a class="atlas-case-link atlas-case-link--muted" href="/about/">
+                  About Ruchir Attri &rarr;
+                </a>
+              </div>
+            </nav>
+          </div>
+        </article>
+      </div>
     </div>
   </section>
 
