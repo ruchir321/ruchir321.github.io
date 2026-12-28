@@ -1366,6 +1366,22 @@ function initTtcCanvas(ttc: TtcPayload): void {
     return v0 + (v1 - v0) * f;
   };
 
+  // Chronograph step-hold: smooth 250ms ease-out roll at each hour crossing, then hold exact verified integer for ~1.57s
+  const easedStepHoldCount = (arr: number[], pos: number): number => {
+    const cur = ((Math.floor(pos) % 168) + 168) % 168;
+    const prev = (cur + 167) % 168;
+    const frac = pos - Math.floor(pos);
+    const rollWindow = 0.14;
+    if (frac >= rollWindow) {
+      return arr[cur] ?? 0;
+    }
+    const u = frac / rollWindow;
+    const eased = 1 - (1 - u) ** 3;
+    const vPrev = arr[prev] ?? 0;
+    const vCur = arr[cur] ?? 0;
+    return Math.round(vPrev + (vCur - vPrev) * eased);
+  };
+
   const syncDomReadout = (
     slot: number,
     continuousSlot: number,
@@ -1396,21 +1412,21 @@ function initTtcCanvas(ttc: TtcPayload): void {
       {
         el: readoutCards.bus,
         count: isLivePlay
-          ? Math.round(interpTrack(ttc.tracks.bus.counts, continuousSlot))
+          ? easedStepHoldCount(ttc.tracks.bus.counts, continuousSlot)
           : (ttc.tracks.bus.counts[s] ?? 0),
         sev: busSev,
       },
       {
         el: readoutCards.streetcar,
         count: isLivePlay
-          ? Math.round(interpTrack(ttc.tracks.streetcar.counts, continuousSlot))
+          ? easedStepHoldCount(ttc.tracks.streetcar.counts, continuousSlot)
           : (ttc.tracks.streetcar.counts[s] ?? 0),
         sev: tramSev,
       },
       {
         el: readoutCards.subway,
         count: isLivePlay
-          ? Math.round(interpTrack(ttc.tracks.subway.counts, continuousSlot))
+          ? easedStepHoldCount(ttc.tracks.subway.counts, continuousSlot)
           : (ttc.tracks.subway.counts[s] ?? 0),
         sev: subSev,
       },
@@ -1705,13 +1721,13 @@ function initTtcCanvas(ttc: TtcPayload): void {
 
     const isLivePlay = hoveredSlot === null && lockedSlot === null && !paused;
     const bCnt = isLivePlay
-      ? Math.round(interpTrack(ttc.tracks.bus.counts, continuousSlot))
+      ? easedStepHoldCount(ttc.tracks.bus.counts, continuousSlot)
       : (ttc.tracks.bus.counts[activeSlot] ?? 0);
     const scCnt = isLivePlay
-      ? Math.round(interpTrack(ttc.tracks.streetcar.counts, continuousSlot))
+      ? easedStepHoldCount(ttc.tracks.streetcar.counts, continuousSlot)
       : (ttc.tracks.streetcar.counts[activeSlot] ?? 0);
     const subCnt = isLivePlay
-      ? Math.round(interpTrack(ttc.tracks.subway.counts, continuousSlot))
+      ? easedStepHoldCount(ttc.tracks.subway.counts, continuousSlot)
       : (ttc.tracks.subway.counts[activeSlot] ?? 0);
     const totalCount =
       activeMode === 'bus'
@@ -2028,13 +2044,13 @@ function initTtcCanvas(ttc: TtcPayload): void {
 
     const isLivePlay = hoveredSlot === null && lockedSlot === null && !paused;
     const bCnt = isLivePlay
-      ? Math.round(interpTrack(ttc.tracks.bus.counts, continuousSlot))
+      ? easedStepHoldCount(ttc.tracks.bus.counts, continuousSlot)
       : (ttc.tracks.bus.counts[activeSlot] ?? 0);
     const scCnt = isLivePlay
-      ? Math.round(interpTrack(ttc.tracks.streetcar.counts, continuousSlot))
+      ? easedStepHoldCount(ttc.tracks.streetcar.counts, continuousSlot)
       : (ttc.tracks.streetcar.counts[activeSlot] ?? 0);
     const subCnt = isLivePlay
-      ? Math.round(interpTrack(ttc.tracks.subway.counts, continuousSlot))
+      ? easedStepHoldCount(ttc.tracks.subway.counts, continuousSlot)
       : (ttc.tracks.subway.counts[activeSlot] ?? 0);
     const slotLabel = formatHour12(ttc.days, activeSlot);
 
@@ -2101,7 +2117,7 @@ function initTtcCanvas(ttc: TtcPayload): void {
 
     const slotLabel = formatHour12(ttc.days, activeSlot);
     if (statusEl) {
-      statusEl.textContent = `${slotLabel} · Bus: ${bCnt} (Driver-shortage bus delays: ${noopCnt}) · Streetcar: ${scCnt} · Subway: ${subCnt}`;
+      statusEl.textContent = `${slotLabel} · Bus ${bCnt} (${noopCnt} driver-shortage) · Streetcar ${scCnt} · Subway ${subCnt}`;
     }
 
     if (pointer.active && hoveredSlot !== null) {
@@ -2143,7 +2159,7 @@ function initTtcCanvas(ttc: TtcPayload): void {
     },
     onFrame: (dt) => {
       if (hoveredSlot === null && lockedSlot === null) {
-        playSlot = (playSlot + dt * 1.75) % 168;
+        playSlot = (playSlot + dt * 0.55) % 168;
         draw();
       }
     },

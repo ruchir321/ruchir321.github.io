@@ -245,7 +245,7 @@ function initFreightCanvas(freight: AtlasPayload['freight'], rt: AtlasRuntimeCon
           ctx.strokeRect(cursorX + 0.5, by + 0.5, Math.max(1, segW - 1), barH - 1);
           const pName = plainModeLabel(seg.mode);
           if (statusEl) {
-            statusEl.textContent = `${row.title} (${pName}): ${seg.sharePct.toFixed(1)}% · Total $${(seg.totalM / 1000).toFixed(1)}B CAD (Exports $${(seg.exportM / 1000).toFixed(1)}B / Imports $${(seg.importM / 1000).toFixed(1)}B).`;
+            statusEl.textContent = `${row.title} (${pName}): ${seg.sharePct.toFixed(1)}% · $${(seg.totalM / 1000).toFixed(1)}B (Exp $${(seg.exportM / 1000).toFixed(1)}B / Imp $${(seg.importM / 1000).toFixed(1)}B)`;
           }
           activeTip = {
             x: pointer.x,
@@ -521,7 +521,7 @@ function initFreightCanvas(freight: AtlasPayload['freight'], rt: AtlasRuntimeCon
         const usVal = usCombined[mIdx] ?? 0;
         const mName = MONTH_NAMES[mIdx] ?? '';
         if (statusEl) {
-          statusEl.textContent = `${mName} average ocean trade (${focused.name}): Overseas imports $${(impVal / 1000).toFixed(2)}B · Overseas exports $${(expVal / 1000).toFixed(2)}B · U.S. ocean $${(usVal / 1000).toFixed(2)}B CAD.`;
+          statusEl.textContent = `${mName} (${focused.name}): Imports $${(impVal / 1000).toFixed(2)}B · Exports $${(expVal / 1000).toFixed(2)}B · U.S. $${(usVal / 1000).toFixed(2)}B`;
         }
         const focusedVal = focused.vals[mIdx] ?? 0;
         activeTip = {
@@ -763,7 +763,7 @@ function initFreightCanvas(freight: AtlasPayload['freight'], rt: AtlasRuntimeCon
         ctx.stroke();
 
         if (statusEl) {
-          statusEl.textContent = `${date}: ${tot.toFixed(1)}k containers (Import ${imp.toFixed(1)}k / Export ${exp.toFixed(1)}k${res !== null && res !== undefined ? ` · ${res >= 0 ? '+' : ''}${res.toFixed(1)}k vs. seasonal norm` : ''})`;
+          statusEl.textContent = `${date}: ${tot.toFixed(1)}k containers (Imp ${imp.toFixed(1)}k / Exp ${exp.toFixed(1)}k${res !== null && res !== undefined ? ` · ${res >= 0 ? '+' : ''}${res.toFixed(1)}k vs norm` : ''})`;
         }
         drawTooltip(
           ctx,
@@ -843,8 +843,8 @@ function initFreightCanvas(freight: AtlasPayload['freight'], rt: AtlasRuntimeCon
       if (statusEl) {
         statusEl.textContent =
           view === 'geometry'
-            ? 'Hover any mode bar or seasonality month to compare overseas vs. U.S. shipping corridors.'
-            : 'Hover any month to inspect container volume, imports vs. exports, seasonal shocks, and forecast ranges.';
+            ? 'Hover any bar or curve to inspect trade volumes, or switch to 4-port shocks.'
+            : 'Hover any month to inspect container volume, port shocks, and forecast ranges.';
       }
       draw();
     });
@@ -859,10 +859,10 @@ function initFreightCanvas(freight: AtlasPayload['freight'], rt: AtlasRuntimeCon
       if (statusEl) {
         statusEl.textContent =
           s === 'peak-2020'
-            ? 'Highlighted: Oct 2020 pandemic import surge (681.8k containers, +64.2k vs. seasonal norm).'
+            ? 'Oct 2020 pandemic import surge: 681.8k containers (+64.2k above norm).'
             : s === 'strike-2023'
-              ? 'Highlighted: Jul 2023 13-day B.C. port strike (419.4k containers, -74.0k vs. seasonal norm).'
-              : 'Hover any month to inspect container volume, imports vs. exports, seasonal shocks, and forecast ranges.';
+              ? 'Jul 2023 13-day B.C. port strike: 419.4k containers (-74.0k below norm).'
+              : 'Hover any month to inspect container volume, port shocks, and forecast ranges.';
       }
       draw();
     });
@@ -1654,7 +1654,7 @@ function initRetailCanvas(
       if (pt) {
         const delta = pt.meanVoluntaryTurnover - meanTurnover;
         if (statusEl) {
-          statusEl.textContent = `${pt.label}: ${pt.meanVoluntaryTurnover.toFixed(2)}% voluntary departures (${delta >= 0 ? '+' : ''}${delta.toFixed(2)} pts vs. 22-month avg) across ${counts.uniqueStores} stores.`;
+          statusEl.textContent = `${pt.label}: ${pt.meanVoluntaryTurnover.toFixed(2)}% departures (${delta >= 0 ? '+' : ''}${delta.toFixed(2)} pts vs. 22-mo avg)`;
         }
         activeTip = {
           x: pointer.x,
@@ -1783,7 +1783,7 @@ function initRetailCanvas(
 
     if (hovCard1) {
       if (statusEl) {
-        statusEl.textContent = `Store profit vs. turnover link: +${turnoverEbitdaPearsonR.toFixed(3)} across 13,002 store-months (near zero). Focus retention on August peaks.`;
+        statusEl.textContent = `Turnover vs. profit link: +${turnoverEbitdaPearsonR.toFixed(3)} across 13,002 store-months (near zero).`;
       }
       activeTip = {
         x: pointer.x,
@@ -1895,7 +1895,7 @@ function initRetailCanvas(
 
     if (hovCard2) {
       if (statusEl) {
-        statusEl.textContent = `Top-rated retention gap: ${topLeftCount} left early (${topLeftPct.toFixed(1)}%) vs. ${topStayedCount} stayed (${topStayedPct.toFixed(1)}%) — 1.55x more top performers exited early.`;
+        statusEl.textContent = `Top-rated gap: ${topLeftCount} left early (${topLeftPct.toFixed(1)}%) vs. ${topStayedCount} stayed (${topStayedPct.toFixed(1)}%) · 1.55x exit ratio.`;
       }
       activeTip = {
         x: pointer.x,
@@ -2060,8 +2060,8 @@ function initRetailCanvas(
       if (statusEl) {
         statusEl.textContent =
           view === 'scorecard'
-            ? 'Hover any month or scorecard panel to inspect August departure peaks, near-zero profit link (+0.016), and top-rated exits.'
-            : 'Hover any employee group to inspect rating and early-departure patterns (60.9% of top-rated staff left early).';
+            ? 'Hover any month or retention card to inspect August spikes and top-performer exits.'
+            : 'Hover any employee group to inspect ratings and early exits (60.9% of top staff left).';
       }
       draw();
     });
@@ -2278,7 +2278,7 @@ function initBikesCanvas(bikes: AtlasPayload['bikes'], rt: AtlasRuntimeContext):
         '24': { label: 'W24 Scarborough (0 racks)', dx: 6, dy: -74, align: 'left' },
         '02': { label: 'W02 Etobicoke Ctr', dx: 18, dy: -32, align: 'left' },
         '13': { label: 'W13 Toronto Centre', dx: -30, dy: -16, align: 'right' },
-        '10': { label: 'W10 Spadina', dx: 8, dy: 52, align: 'right' },
+        '10': { label: 'W10 Spadina', dx: 16, dy: 52, align: 'right' },
       };
 
       ctx.font = `500 9.5px ${FONT_MONO}`;
@@ -2288,26 +2288,30 @@ function initBikesCanvas(bikes: AtlasPayload['bikes'], rt: AtlasRuntimeContext):
         const cfg = calloutConfig[item.ward.wardNum];
         if (!cfg) continue;
 
-        const lx = clamp(item.px + cfg.dx, padL + 4, padL + plotW - 6);
+        const lx = clamp(item.px + cfg.dx, padL + 4, padL + plotW - 2);
         const ly = clamp(item.py + cfg.dy, padT + 10, padT + plotH - 12);
         const tw = ctx.measureText(cfg.label).width;
         const bx = cfg.align === 'right' ? lx - tw - 3 : lx - 3;
         const isW10 = item.ward.wardNum === '10';
-        const ex = isW10
-          ? clamp(item.px + 4, bx + 6, lx - 2)
-          : cfg.align === 'right'
-            ? lx + 3
-            : lx - 3;
-        const ey = isW10 ? ly - 7 : ly;
-        const angle = Math.atan2(ey - item.py, ex - item.px);
-        const sx = item.px + Math.cos(angle) * (item.rad + 2);
-        const sy = item.py + Math.sin(angle) * (item.rad + 2);
 
         ctx.strokeStyle = palette.ruleStrong;
         ctx.lineWidth = 0.9;
         ctx.beginPath();
-        ctx.moveTo(sx, sy);
-        ctx.lineTo(ex, ey);
+        if (isW10) {
+          // Pure 90-degree vertical drop from Ward 10's clear right-bottom arc, clear of Ward 11
+          const vOff = Math.min(item.rad * 0.52, 6);
+          const vx = item.px + vOff;
+          const sy = item.py + Math.sqrt(Math.max(4, (item.rad + 2) ** 2 - vOff * vOff));
+          ctx.moveTo(vx, sy);
+          ctx.lineTo(vx, ly - 7);
+        } else {
+          const ex = cfg.align === 'right' ? lx + 3 : lx - 3;
+          const angle = Math.atan2(ly - item.py, ex - item.px);
+          const sx = item.px + Math.cos(angle) * (item.rad + 2);
+          const sy = item.py + Math.sin(angle) * (item.rad + 2);
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(ex, ly);
+        }
         ctx.stroke();
 
         ctx.fillStyle = withAlpha(palette.well, 0.9);
@@ -2419,7 +2423,7 @@ function initBikesCanvas(bikes: AtlasPayload['bikes'], rt: AtlasRuntimeContext):
             ? 'Moderate rack gap'
             : 'Better covered';
       if (statusEl) {
-        statusEl.textContent = `Ward ${hWard.wardNum} (${hWard.name}): ${hWard.thefts.toLocaleString('en-US')} thefts vs. ${hWard.racks.toLocaleString('en-US')} public racks (${hWard.racks === 0 ? '0 racks' : `${hWard.theftsPerRack.toFixed(1)} thefts/rack`}) · ${statusTag}.`;
+        statusEl.textContent = `W${hWard.wardNum} ${hWard.name}: ${hWard.thefts.toLocaleString('en-US')} thefts · ${hWard.racks.toLocaleString('en-US')} racks (${hWard.racks === 0 ? '0 racks' : `${hWard.theftsPerRack.toFixed(1)}/rack`}) · ${statusTag}`;
       }
       drawTooltip(
         ctx,
@@ -3068,7 +3072,7 @@ function initBabCanvas(bab: AtlasPayload['bab'], rt: AtlasRuntimeContext): void 
 
     if (isBoxHov && insetTip === null) {
       if (statusEl) {
-        statusEl.textContent = `2024–2026 live out-of-sample (before fees): Canada +${oos.canAnn.toFixed(2)}%/yr, Global +${oos.globalAnn.toFixed(2)}%/yr, U.S. +${oos.usaAnn.toFixed(2)}%/yr · 96-Yr U.S. Edge +${fullEdge.toFixed(2)}%/yr.`;
+        statusEl.textContent = `2024–26 live (before fees): CA +${oos.canAnn.toFixed(1)}%/yr · Global +${oos.globalAnn.toFixed(1)}%/yr · U.S. +${oos.usaAnn.toFixed(1)}%/yr`;
       }
       insetTip = {
         x: pointer.x,
@@ -3373,7 +3377,7 @@ function initBabCanvas(bab: AtlasPayload['bab'], rt: AtlasRuntimeContext): void 
         const gName = groupName(p, hoveredIdx);
         const surplusPct = (p.excess.meanExact - p.capm.beta * mktRfMean) * 100;
         if (statusEl) {
-          statusEl.textContent = `${gName}: ${p.capm.beta.toFixed(2)}x market swing · ${(p.excess.meanExact * 100).toFixed(2)}%/mo return · Extra return after risk ${p.ff3.alpha >= 0 ? '+' : ''}${(p.ff3.alpha * 100).toFixed(2)}%/mo.`;
+          statusEl.textContent = `${gName}: ${p.capm.beta.toFixed(2)}x swing · ${(p.excess.meanExact * 100).toFixed(2)}%/mo return · Extra ${p.ff3.alpha >= 0 ? '+' : ''}${(p.ff3.alpha * 100).toFixed(2)}%/mo`;
         }
         drawTooltip(
           ctx,
@@ -3532,7 +3536,7 @@ function initBabCanvas(bab: AtlasPayload['bab'], rt: AtlasRuntimeContext): void 
         const pct = p.ff3.alpha * 100;
         const gName = groupName(p, hovIdx);
         if (statusEl) {
-          statusEl.textContent = `${gName}: ${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%/mo extra return after adjusting for risk (statistical strength t = ${p.ff3.alphaT.toFixed(2)}).`;
+          statusEl.textContent = `${gName}: ${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%/mo extra return after risk (t = ${p.ff3.alphaT.toFixed(2)}).`;
         }
         drawTooltip(
           ctx,

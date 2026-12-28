@@ -8,10 +8,10 @@
   --atlas-gutter: clamp(16px, 2.5vw, 36px);
   --atlas-card-w: min(92vw, 1080px);
   --atlas-card-gap: clamp(18px, 2.2vw, 32px);
-  --atlas-canvas-h: clamp(236px, 30vh, 296px);
-  --atlas-card-h: clamp(488px, calc(100dvh - 178px), 592px);
-  --atlas-radius-card: 10px;
-  --atlas-radius-well: 7px;
+  --atlas-canvas-h: clamp(236px, 30vh, 294px);
+  --atlas-card-h: clamp(488px, calc(100dvh - 180px), 592px);
+  --atlas-radius-card: 12px;
+  --atlas-radius-well: 8px;
   --atlas-radius-pill: 999px;
 }
 
@@ -354,10 +354,10 @@ main:has(> .atlas-carousel-stage) {
   border: 1px solid var(--border-hairline);
   border-radius: var(--atlas-radius-card);
   box-shadow: var(--card-shadow);
-  padding: 11px 15px 9px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   transition:
     border-color 220ms ease,
     box-shadow 220ms ease;
@@ -476,7 +476,7 @@ main:has(> .atlas-carousel-stage) {
   flex-direction: column;
   justify-content: space-between;
   gap: 14px;
-  padding: 6px 4px 2px 6px;
+  padding: 4px 6px;
   min-width: 0;
 }
 
@@ -646,10 +646,10 @@ main:has(> .atlas-carousel-stage) {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-hairline);
   border-radius: var(--atlas-radius-well);
-  padding: 11px 13px;
+  padding: 10px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -666,7 +666,7 @@ main:has(> .atlas-carousel-stage) {
 .atlas-pillars-list {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 10px;
   flex: 1 1 auto;
 }
 
@@ -738,10 +738,10 @@ main:has(> .atlas-carousel-stage) {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-hairline);
   border-radius: var(--atlas-radius-well);
-  padding: 8px 10px 7px;
+  padding: 10px;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   flex: 1 1 auto;
   min-width: 0;
 }
@@ -1366,7 +1366,7 @@ main:has(> .atlas-carousel-stage) {
 .atlas-career-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
+  gap: 10px;
   flex: 1 1 auto;
   align-content: stretch;
 }
@@ -1374,12 +1374,12 @@ main:has(> .atlas-carousel-stage) {
 .atlas-cred-card {
   background-color: var(--bg-card);
   border: 1px solid var(--border-hairline);
-  border-radius: 8px;
-  padding: 14px 18px;
+  border-radius: 6px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   min-width: 0;
 }
 
