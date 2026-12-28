@@ -645,12 +645,12 @@ main:has(> .atlas-carousel-stage) {
   border: 1px solid var(--border-hairline);
   border-left: 3.5px solid var(--viz-focal);
   border-radius: 6px;
-  padding: 16px 18px;
+  padding: 13px 16px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   flex: 1 1 0;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -662,6 +662,11 @@ main:has(> .atlas-carousel-stage) {
 .atlas-pillar-card:nth-child(3),
 .atlas-pillar-card--ochre {
   border-left-color: var(--viz-series-3);
+}
+
+.atlas-pillar-card:nth-child(4),
+.atlas-pillar-card--slate {
+  border-left-color: var(--viz-series-4);
 }
 
 .atlas-pillar-card--accent,

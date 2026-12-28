@@ -11,9 +11,9 @@ export interface SocialLink {
 export const SITE = {
   name: 'Ruchir Attri',
   brandCivic: 'TOtheData',
-  title: 'Ruchir Attri | Data Science, BI, Risk Analytics & Applied AI',
+  title: 'Ruchir Attri | Data Science, Analytics & Applied AI',
   description:
-    'Ruchir Attri (Toronto, ON): Data Science, BI, Risk Analytics, and Applied AI across CIBC, Accenture, and audited public data systems.',
+    'Ruchir Attri (Toronto, ON): Data Science, Analytics, and Applied AI across CIBC, Accenture, and audited public data systems.',
   url: 'https://tothedata.org',
   email: 'ruchir.attri99@gmail.com',
   civicEmail: 'contact@tothedata.org',
