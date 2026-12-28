@@ -22,15 +22,21 @@ const REQUIRED_FILES = [
   'sitemap-index.xml',
   'sitemap-0.xml',
   'site.webmanifest',
+  'favicon.ico',
+  'favicon-48x48.png',
+  'favicon-96x96.png',
+  'favicon-192x192.png',
   'apple-touch-icon.png',
   'scripts/theme-init.js',
   'og/default.png',
   'og/atlas.png',
   'og/ep04.png',
   'pagefind/pagefind.js',
+  'assets/brand/ruchir-attri-toronto-portrait.jpeg',
   'assets/pdf/Resume_Ruchir_Attri.pdf',
   'data/toronto-civic-data.json',
   'data/toronto-wards-map.json',
+  'data/ep04-building-permits.json',
   'downloads/2026-Toronto-25-Ward-Data-Receipt.pdf',
 ];
 
@@ -305,10 +311,8 @@ function main() {
       errors.push('sitemap-0.xml: contains zero <loc> entries');
     }
     for (const loc of locs) {
-      if (loc.includes('/design-system/')) {
-        errors.push(
-          `sitemap-0.xml: non-indexable route /design-system/ must be excluded -> ${loc}`,
-        );
+      if (loc.includes('/design-system/') || loc.endsWith('/privacy/') || loc.endsWith('/terms/')) {
+        errors.push(`sitemap-0.xml: excluded route must not appear in sitemap -> ${loc}`);
       }
       if (!loc.startsWith(`${SITE_ORIGIN}/`) && loc !== SITE_ORIGIN) {
         errors.push(`sitemap-0.xml: unexpected origin -> ${loc}`);

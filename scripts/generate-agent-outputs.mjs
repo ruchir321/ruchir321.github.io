@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
+import { EP04 } from '../src/data/ep04.ts';
 import { RESUME } from '../src/data/resume.ts';
 import { SITE } from '../src/data/site.ts';
 import { compareProjectPeriodsDesc, formatProjectPeriod } from '../src/utils/period.ts';
@@ -7,6 +8,7 @@ import { compareProjectPeriodsDesc, formatProjectPeriod } from '../src/utils/per
 const ROOT_DIR = process.cwd();
 const DIST_DIR = resolve(ROOT_DIR, 'dist');
 const PROJECTS_DIR = resolve(ROOT_DIR, 'src/content/projects');
+const WRITING_DIR = resolve(ROOT_DIR, 'src/content/writing');
 
 function unquote(raw) {
   const value = raw.trim();
@@ -370,19 +372,69 @@ function renderProjectMarkdown(project) {
   return `${lines.join('\n').trim()}\n`;
 }
 
-function renderLlmsTxt(projects) {
+function renderWritingMarkdown(post) {
+  const { data, body, id } = post;
+  const pageUrl = `${SITE.url}/writing/${id}/`;
+  const lines = [`# ${data.title}`, '', `> ${data.description ?? ''}`, '', `- URL: ${pageUrl}`];
+  if (data.publishedAt) {
+    lines.push(`- Published: ${String(data.publishedAt).slice(0, 10)}`);
+  }
+  if (Array.isArray(data.tags) && data.tags.length > 0) {
+    lines.push(`- Tags: ${data.tags.join(', ')}`);
+  }
+  if (body) {
+    lines.push('', body);
+  }
+  return `${lines.join('\n').trim()}\n`;
+}
+
+function renderCivicAtlasOverviewMarkdown() {
+  return [
+    '# TOtheData: Toronto Civic Atlas',
+    '',
+    '> Independent Toronto civic open-data project auditing City of Toronto CKAN exports under the Open Government Licence - Toronto.',
+    '',
+    `- Interactive 25-Ward Atlas: ${SITE.url}/atlas/`,
+    `- 25-Ward Civic Lookup: ${SITE.url}/wards/ (503,139 YTD 311 requests, 8,490 active short-term rentals, 3,612 deduplicated RentSafeTO buildings)`,
+    `- Top 15 Condo STR Towers: ${SITE.url}/towers/ (led by 251 JARVIS ST with 267 strict condo STRs)`,
+    `- Published Episodes Archive: ${SITE.url}/episodes/`,
+    `- EP04 (${EP04.title}): ${SITE.url}/episodes/${EP04.slug}/ — ${EP04.summary}`,
+    `- Methodology & Source Timestamps: ${SITE.url}/methodology/`,
+    `- Machine-Readable Receipts: ${SITE.url}/data/toronto-civic-data.json and ${SITE.url}/data/ep04-building-permits.json`,
+    '',
+  ].join('\n');
+}
+
+function renderLlmsTxt(projects, writing) {
   const lines = [
-    `# ${SITE.name}`,
+    `# ${SITE.name} (${SITE.brandCivic})`,
     '',
     `> ${SITE.description}`,
     '',
-    `Location: ${SITE.location} | Email: ${SITE.email} | Website: ${SITE.url}/`,
+    `Location: ${SITE.location} | Email: ${SITE.email} | Civic Desk: ${SITE.civicEmail} | Website: ${SITE.url}/`,
     '',
     '## Core',
     '',
+    `- [About](${SITE.url}/about/): Background across CIBC, Accenture, UBC Sauder MBAN, and Toronto civic open-data engineering.`,
     `- [Resume](${SITE.url}/resume.md): Work experience, education, technical skills, and project highlights.`,
-    `- [RSS feed](${SITE.url}/rss.xml): Syndication feed of flagship project case studies.`,
-    `- [Full site context](${SITE.url}/llms-full.txt): Single-file plain Markdown export of bio, resume, and published projects.`,
+    `- [RSS feed](${SITE.url}/rss.xml): Syndication feed of flagship case studies, engineering field notes, and EP04 civic audits.`,
+    `- [Full site context](${SITE.url}/llms-full.txt): Single-file plain Markdown export of bio, resume, Civic Atlas, writing, and published projects.`,
+    '',
+    '## Toronto Civic Atlas (TOtheData)',
+    '',
+    `- [Toronto 25-Ward Civic Atlas](${SITE.url}/atlas/): Interactive 25-ward choropleth uniting 311 requests, short-term rentals, RentSafeTO scores, TTC delays, and permits.`,
+    `- [25-Ward Civic Lookup](${SITE.url}/wards/): Full 25-ward table merging 503,139 YTD 311 requests, 8,490 active STRs, and ward-aggregated RentSafeTO medians.`,
+    `- [Top 15 Condo STR Towers](${SITE.url}/towers/): Toronto condominium addresses ranked by active City-registered short-term rentals (Dec 23, 2026 snapshot).`,
+    `- [Civic Data Episodes](${SITE.url}/episodes/): Published @to.the.data video audits linked to locked CKAN receipts.`,
+    `- [EP04: ${EP04.title}](${SITE.url}/episodes/${EP04.slug}/): ${EP04.summary}`,
+    `- [Methodology & Data Sources](${SITE.url}/methodology/): Locked CKAN dataset slugs, pull timestamps, deduplication rules, and OGLT attribution.`,
+    '',
+    '## Writing & Field Notes',
+    '',
+    `- [Field Notes Index](${SITE.url}/writing/): Audited engineering notes on data governance and AI reliability.`,
+    ...writing.map(
+      (post) => `- [${post.data.title}](${SITE.url}/writing/${post.id}/): ${post.data.description}`,
+    ),
     '',
     '## Projects',
     '',
@@ -396,20 +448,34 @@ function renderLlmsTxt(projects) {
   return `${lines.join('\n').trim()}\n`;
 }
 
-function renderLlmsFullTxt(resumeMd, projectsMd) {
+function renderLlmsFullTxt(resumeMd, civicMd, writingMdList, projectsMd) {
   const sections = [
-    `# ${SITE.name} - Full Site Export`,
+    `# ${SITE.name} (${SITE.brandCivic}) - Full Site Export`,
     '',
     `> ${SITE.description}`,
     '',
     `- Website: ${SITE.url}/`,
+    `- About: ${SITE.url}/about/`,
     `- Location: ${SITE.location}`,
     `- Email: ${SITE.email}`,
+    `- Civic Desk: ${SITE.civicEmail}`,
     ...SITE.socials.filter((s) => s.href.startsWith('http')).map((s) => `- ${s.label}: ${s.href}`),
     '',
     '---',
     '',
     resumeMd.trim(),
+    '',
+    '---',
+    '',
+    civicMd.trim(),
+    '',
+    '---',
+    '',
+    '# Writing & Field Notes',
+    '',
+    ...writingMdList.flatMap((md, idx) =>
+      idx < writingMdList.length - 1 ? [md.trim(), '', '---', ''] : [md.trim(), ''],
+    ),
     '',
     '---',
     '',
@@ -437,8 +503,14 @@ function main() {
   const projects = loadCollection(PROJECTS_DIR).sort((a, b) =>
     compareProjectPeriodsDesc(a.data, b.data),
   );
+  const writing = loadCollection(WRITING_DIR).sort((a, b) => {
+    const aTime = new Date(String(a.data.publishedAt ?? 0)).valueOf();
+    const bTime = new Date(String(b.data.publishedAt ?? 0)).valueOf();
+    return bTime - aTime;
+  });
 
   const resumeMd = renderResumeMarkdown();
+  const civicMd = renderCivicAtlasOverviewMarkdown();
 
   writeOutput(join(DIST_DIR, 'resume.md'), resumeMd);
 
@@ -449,14 +521,21 @@ function main() {
     writeOutput(join(DIST_DIR, 'projects', `${project.id}.md`), md);
   }
 
-  const llmsTxt = renderLlmsTxt(projects);
-  const llmsFullTxt = renderLlmsFullTxt(resumeMd, projectMarkdownList);
+  const writingMarkdownList = writing.map((post) => renderWritingMarkdown(post));
+
+  const llmsTxt = renderLlmsTxt(projects, writing);
+  const llmsFullTxt = renderLlmsFullTxt(
+    resumeMd,
+    civicMd,
+    writingMarkdownList,
+    projectMarkdownList,
+  );
 
   writeOutput(join(DIST_DIR, 'llms.txt'), llmsTxt);
   writeOutput(join(DIST_DIR, 'llms-full.txt'), llmsFullTxt);
 
   console.log(
-    `Generated agent outputs in dist/: llms.txt, llms-full.txt, resume.md, ${projects.length} project .md file(s).`,
+    `Generated agent outputs in dist/: llms.txt, llms-full.txt, resume.md, ${projects.length} project .md file(s), ${writing.length} writing note(s) indexed.`,
   );
 }
 

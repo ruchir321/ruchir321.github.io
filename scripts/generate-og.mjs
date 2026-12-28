@@ -226,6 +226,7 @@ function buildCardSpecs(projects, writing) {
     },
     {
       outPath: join(OG_OUT_DIR, 'atlas.png'),
+      brandName: SITE.brandCivic,
       eyebrow: 'TOtheData · Toronto Civic Atlas',
       topMeta: '25 Wards · Locked CKAN Exports',
       title: 'Toronto 25-Ward Civic Atlas & Open-Data Receipts',
@@ -236,6 +237,7 @@ function buildCardSpecs(projects, writing) {
     },
     {
       outPath: join(OG_OUT_DIR, 'wards.png'),
+      brandName: SITE.brandCivic,
       eyebrow: 'TOtheData · 25-Ward Ledger',
       topMeta: '503,139 311 Rows · 8,490 STRs',
       title: '25-Ward Civic Lookup',
@@ -246,6 +248,7 @@ function buildCardSpecs(projects, writing) {
     },
     {
       outPath: join(OG_OUT_DIR, 'towers.png'),
+      brandName: SITE.brandCivic,
       eyebrow: 'TOtheData · EP03 Registry Audit',
       topMeta: 'Dec 23, 2026 Snapshot · 57 Towers',
       title: 'Top 15 Condo STR Towers',
@@ -256,6 +259,7 @@ function buildCardSpecs(projects, writing) {
     },
     {
       outPath: join(OG_OUT_DIR, 'episodes.png'),
+      brandName: SITE.brandCivic,
       eyebrow: 'TOtheData · @to.the.data Archive',
       topMeta: 'EP01 to EP04 · Verified Receipts',
       title: 'Published Episodes & Open-Data Receipts',
@@ -266,6 +270,7 @@ function buildCardSpecs(projects, writing) {
     },
     {
       outPath: join(OG_OUT_DIR, 'ep04.png'),
+      brandName: SITE.brandCivic,
       eyebrow: 'TOtheData · EP04 Evidence Receipt',
       topMeta: '1,100,920 Permit Rows · 1987-2026',
       title: 'The 1987 Zombie Permit Tower',
@@ -276,6 +281,7 @@ function buildCardSpecs(projects, writing) {
     },
     {
       outPath: join(OG_OUT_DIR, 'methodology.png'),
+      brandName: SITE.brandCivic,
       eyebrow: 'TOtheData · Methodology & Sources',
       topMeta: 'CKAN Slugs · Pull Timestamps',
       title: 'Methodology, Deduplication & Source Receipts',
@@ -286,6 +292,7 @@ function buildCardSpecs(projects, writing) {
     },
     {
       outPath: join(OG_OUT_DIR, 'civic-legal.png'),
+      brandName: SITE.brandCivic,
       eyebrow: 'TOtheData · Governance & Policy',
       topMeta: 'PIPEDA · Quebec Law 25 · OGLT',
       title: 'Editorial Standards, Corrections, Privacy & Terms',
@@ -625,24 +632,29 @@ async function main() {
     }, SITE.name);
 
     for (const card of cards) {
-      await page.evaluate((payload) => {
-        const eyebrowEl = document.getElementById('og-eyebrow');
-        const topMetaEl = document.getElementById('og-top-meta');
-        const titleEl = document.getElementById('og-title');
-        const subtitleEl = document.getElementById('og-subtitle');
-        const metaLineEl = document.getElementById('og-meta-line');
-        const footerMetaEl = document.getElementById('og-footer-meta');
+      await page.evaluate(
+        ({ payload, defaultBrand }) => {
+          const brandNameEl = document.getElementById('og-brand-name');
+          const eyebrowEl = document.getElementById('og-eyebrow');
+          const topMetaEl = document.getElementById('og-top-meta');
+          const titleEl = document.getElementById('og-title');
+          const subtitleEl = document.getElementById('og-subtitle');
+          const metaLineEl = document.getElementById('og-meta-line');
+          const footerMetaEl = document.getElementById('og-footer-meta');
 
-        if (eyebrowEl) eyebrowEl.textContent = payload.eyebrow;
-        if (topMetaEl) topMetaEl.textContent = payload.topMeta;
-        if (titleEl) {
-          titleEl.textContent = payload.title;
-          titleEl.classList.toggle('compact', payload.title.length > 40);
-        }
-        if (subtitleEl) subtitleEl.textContent = payload.subtitle;
-        if (metaLineEl) metaLineEl.textContent = payload.metaLine;
-        if (footerMetaEl) footerMetaEl.textContent = payload.footerMeta;
-      }, card);
+          if (brandNameEl) brandNameEl.textContent = payload.brandName ?? defaultBrand;
+          if (eyebrowEl) eyebrowEl.textContent = payload.eyebrow;
+          if (topMetaEl) topMetaEl.textContent = payload.topMeta;
+          if (titleEl) {
+            titleEl.textContent = payload.title;
+            titleEl.classList.toggle('compact', payload.title.length > 40);
+          }
+          if (subtitleEl) subtitleEl.textContent = payload.subtitle;
+          if (metaLineEl) metaLineEl.textContent = payload.metaLine;
+          if (footerMetaEl) footerMetaEl.textContent = payload.footerMeta;
+        },
+        { payload: card, defaultBrand: SITE.name },
+      );
 
       mkdirSync(dirname(card.outPath), { recursive: true });
       await page.screenshot({ path: card.outPath, type: 'png' });
