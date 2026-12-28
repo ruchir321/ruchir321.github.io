@@ -44,7 +44,8 @@ function renderStubHtml(route, isNotFound = false) {
     ? 'Redirecting to tothedata.org'
     : `Moved permanently to ${canonicalUrl}`;
   const headRedirectTags = isNotFound
-    ? '    <script src="/redirect.js"></script>'
+    ? `    <meta name="robots" content="noindex, follow" />
+    <script src="/redirect.js"></script>`
     : `    <link rel="canonical" href="${escapedUrl}" />
     <script src="/redirect.js"></script>
     <noscript>

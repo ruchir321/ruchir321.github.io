@@ -69,6 +69,10 @@ void test('dist-gh-pages redirect stub preserves cname: null and canonical portf
   // 404.html must not unconditionally meta-refresh or declare root canonical (avoids racing redirect.js or breaking sibling 404s)
   const notFoundHtml = readFileSync(join(STUB_DIR, '404.html'), 'utf8');
   assert.ok(
+    notFoundHtml.includes('<meta name="robots" content="noindex, follow" />'),
+    '404.html missing noindex, follow robots directive',
+  );
+  assert.ok(
     notFoundHtml.includes('<script src="/redirect.js"></script>'),
     '404.html missing redirect.js',
   );
@@ -106,6 +110,11 @@ void test('dist-gh-pages redirect stub preserves cname: null and canonical portf
     const fullPath = join(STUB_DIR, relFile);
     assert.ok(existsSync(fullPath), `Missing redirect stub: dist-gh-pages/${relFile}`);
     const html = readFileSync(fullPath, 'utf8');
+    assert.equal(
+      html.includes('noindex'),
+      false,
+      `${relFile} must not combine noindex with rel="canonical"`,
+    );
     assert.ok(
       html.includes(`<link rel="canonical" href="${canonical}" />`),
       `${relFile} missing canonical link to ${canonical}`,

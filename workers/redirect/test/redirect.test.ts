@@ -8,93 +8,93 @@ import { SHORTLINK_MAP, handleRedirectRequest } from '../src/router.ts';
 
 const EXPECTED_SHORTLINKS: ReadonlyArray<readonly [string, string]> = [
   ['/', 'https://tothedata.org/?utm_source=shortlink&utm_medium=go&utm_campaign=home'],
-  ['/ig', 'https://tothedata.org/atlas?utm_source=instagram&utm_medium=bio&utm_campaign=profile'],
+  ['/ig', 'https://tothedata.org/atlas/?utm_source=instagram&utm_medium=bio&utm_campaign=profile'],
   [
     '/wards',
-    'https://tothedata.org/wards?utm_source=social&utm_medium=link&utm_campaign=ward-lookup',
+    'https://tothedata.org/wards/?utm_source=social&utm_medium=link&utm_campaign=ward-lookup',
   ],
   [
     '/towers',
-    'https://tothedata.org/towers?utm_source=social&utm_medium=link&utm_campaign=condo-towers',
+    'https://tothedata.org/towers/?utm_source=social&utm_medium=link&utm_campaign=condo-towers',
   ],
   [
     '/episodes',
-    'https://tothedata.org/episodes?utm_source=social&utm_medium=link&utm_campaign=episodes',
+    'https://tothedata.org/episodes/?utm_source=social&utm_medium=link&utm_campaign=episodes',
   ],
   ['/pdf', 'https://tothedata.org/downloads/2026-Toronto-25-Ward-Data-Receipt.pdf'],
   [
     '/ep01',
-    'https://tothedata.org/wards?utm_source=social&utm_medium=social&utm_campaign=ep01-311-wrapped',
+    'https://tothedata.org/wards/?utm_source=social&utm_medium=social&utm_campaign=ep01-311-wrapped',
   ],
   [
     '/ep01-ig',
-    'https://tothedata.org/wards?utm_source=instagram&utm_medium=social&utm_campaign=ep01-311-wrapped',
+    'https://tothedata.org/wards/?utm_source=instagram&utm_medium=social&utm_campaign=ep01-311-wrapped',
   ],
   [
     '/ep01-yt',
-    'https://tothedata.org/wards?utm_source=youtube&utm_medium=social&utm_campaign=ep01-311-wrapped',
+    'https://tothedata.org/wards/?utm_source=youtube&utm_medium=social&utm_campaign=ep01-311-wrapped',
   ],
   [
     '/ep02',
-    'https://tothedata.org/episodes?utm_source=social&utm_medium=social&utm_campaign=ep02-ttc-delays#ep02',
+    'https://tothedata.org/episodes/?utm_source=social&utm_medium=social&utm_campaign=ep02-ttc-delays#ep02',
   ],
   [
     '/ep02-ig',
-    'https://tothedata.org/episodes?utm_source=instagram&utm_medium=social&utm_campaign=ep02-ttc-delays#ep02',
+    'https://tothedata.org/episodes/?utm_source=instagram&utm_medium=social&utm_campaign=ep02-ttc-delays#ep02',
   ],
   [
     '/ep02-yt',
-    'https://tothedata.org/episodes?utm_source=youtube&utm_medium=social&utm_campaign=ep02-ttc-delays#ep02',
+    'https://tothedata.org/episodes/?utm_source=youtube&utm_medium=social&utm_campaign=ep02-ttc-delays#ep02',
   ],
   [
     '/ep03',
-    'https://tothedata.org/towers?utm_source=social&utm_medium=social&utm_campaign=ep03-vertical-condo-hotels',
+    'https://tothedata.org/towers/?utm_source=social&utm_medium=social&utm_campaign=ep03-vertical-condo-hotels',
   ],
   [
     '/ep03-ig',
-    'https://tothedata.org/towers?utm_source=instagram&utm_medium=social&utm_campaign=ep03-vertical-condo-hotels',
+    'https://tothedata.org/towers/?utm_source=instagram&utm_medium=social&utm_campaign=ep03-vertical-condo-hotels',
   ],
   [
     '/ep03-yt',
-    'https://tothedata.org/towers?utm_source=youtube&utm_medium=social&utm_campaign=ep03-vertical-condo-hotels',
+    'https://tothedata.org/towers/?utm_source=youtube&utm_medium=social&utm_campaign=ep03-vertical-condo-hotels',
   ],
   [
     '/ep03-bsky',
-    'https://tothedata.org/towers?utm_source=bluesky&utm_medium=social&utm_campaign=ep03-vertical-condo-hotels',
+    'https://tothedata.org/towers/?utm_source=bluesky&utm_medium=social&utm_campaign=ep03-vertical-condo-hotels',
   ],
   [
     '/ep04',
-    'https://tothedata.org/episodes/ep04-1987-zombie-permits?utm_source=social&utm_medium=social&utm_campaign=ep04-1987-zombie-permits',
+    'https://tothedata.org/episodes/ep04-1987-zombie-permits/?utm_source=social&utm_medium=social&utm_campaign=ep04-1987-zombie-permits',
   ],
   [
     '/ep04-ig',
-    'https://tothedata.org/episodes/ep04-1987-zombie-permits?utm_source=instagram&utm_medium=social&utm_campaign=ep04-1987-zombie-permits',
+    'https://tothedata.org/episodes/ep04-1987-zombie-permits/?utm_source=instagram&utm_medium=social&utm_campaign=ep04-1987-zombie-permits',
   ],
   [
     '/ep04-yt',
-    'https://tothedata.org/episodes/ep04-1987-zombie-permits?utm_source=youtube&utm_medium=social&utm_campaign=ep04-1987-zombie-permits',
+    'https://tothedata.org/episodes/ep04-1987-zombie-permits/?utm_source=youtube&utm_medium=social&utm_campaign=ep04-1987-zombie-permits',
   ],
   [
     '/ep04-bsky',
-    'https://tothedata.org/episodes/ep04-1987-zombie-permits?utm_source=bluesky&utm_medium=social&utm_campaign=ep04-1987-zombie-permits',
+    'https://tothedata.org/episodes/ep04-1987-zombie-permits/?utm_source=bluesky&utm_medium=social&utm_campaign=ep04-1987-zombie-permits',
   ],
   [
     '/ep04-th',
-    'https://tothedata.org/episodes/ep04-1987-zombie-permits?utm_source=threads&utm_medium=social&utm_campaign=ep04-1987-zombie-permits',
+    'https://tothedata.org/episodes/ep04-1987-zombie-permits/?utm_source=threads&utm_medium=social&utm_campaign=ep04-1987-zombie-permits',
   ],
   [
     '/ep04-pin',
-    'https://tothedata.org/episodes/ep04-1987-zombie-permits?utm_source=pinterest&utm_medium=social&utm_campaign=ep04-1987-zombie-permits',
+    'https://tothedata.org/episodes/ep04-1987-zombie-permits/?utm_source=pinterest&utm_medium=social&utm_campaign=ep04-1987-zombie-permits',
   ],
   [
     '/ep04-sub',
-    'https://tothedata.org/episodes/ep04-1987-zombie-permits?utm_source=substack&utm_medium=newsletter&utm_campaign=ep04-1987-zombie-permits',
+    'https://tothedata.org/episodes/ep04-1987-zombie-permits/?utm_source=substack&utm_medium=newsletter&utm_campaign=ep04-1987-zombie-permits',
   ],
-  ['/privacy', 'https://tothedata.org/privacy'],
-  ['/terms', 'https://tothedata.org/terms'],
-  ['/methodology', 'https://tothedata.org/methodology'],
-  ['/corrections', 'https://tothedata.org/corrections'],
-  ['/editorial-standards', 'https://tothedata.org/editorial-standards'],
+  ['/privacy', 'https://tothedata.org/privacy/'],
+  ['/terms', 'https://tothedata.org/terms/'],
+  ['/methodology', 'https://tothedata.org/methodology/'],
+  ['/corrections', 'https://tothedata.org/corrections/'],
+  ['/editorial-standards', 'https://tothedata.org/editorial-standards/'],
 ];
 
 void test('SHORTLINK_MAP covers all 28 verified slugs (original 21 + 7 EP04 slugs)', async () => {
@@ -131,22 +131,27 @@ void test('unknown go.tothedata.org slugs redirect to safe fallback without echo
   assert.equal(loc.includes('inject'), false);
 });
 
-void test('www.tothedata.org permanently redirects (301) to apex preserving path and query', async () => {
+void test('www.tothedata.org permanently redirects (301) to apex with canonical trailing slash', async () => {
   const cases: ReadonlyArray<readonly [string, string]> = [
     ['https://www.tothedata.org/', 'https://tothedata.org/'],
-    ['https://www.tothedata.org/privacy', 'https://tothedata.org/privacy'],
+    ['https://www.tothedata.org/privacy', 'https://tothedata.org/privacy/'],
     [
       'https://www.tothedata.org/wards?ward=14&view=str',
-      'https://tothedata.org/wards?ward=14&view=str',
+      'https://tothedata.org/wards/?ward=14&view=str',
     ],
     [
       'https://www.tothedata.org/episodes/ep04-1987-zombie-permits',
-      'https://tothedata.org/episodes/ep04-1987-zombie-permits',
+      'https://tothedata.org/episodes/ep04-1987-zombie-permits/',
     ],
     [
       'https://www.tothedata.org/projects/ckan-mcp-server/',
       'https://tothedata.org/projects/ckan-mcp-server/',
     ],
+    [
+      'https://www.tothedata.org/downloads/2026-Toronto-25-Ward-Data-Receipt.pdf',
+      'https://tothedata.org/downloads/2026-Toronto-25-Ward-Data-Receipt.pdf',
+    ],
+    ['https://www.tothedata.org/robots.txt', 'https://tothedata.org/robots.txt'],
   ];
 
   for (const [source, expected] of cases) {
@@ -202,12 +207,12 @@ void test('prebuilt Cloudflare Worker output bundle exists and serves verified r
   assert.equal(igRes.status, 302);
   assert.equal(
     igRes.headers.get('location'),
-    'https://tothedata.org/atlas?utm_source=instagram&utm_medium=bio&utm_campaign=profile',
+    'https://tothedata.org/atlas/?utm_source=instagram&utm_medium=bio&utm_campaign=profile',
   );
   const ep04Res = await bundledMod.default.fetch(new Request('https://go.tothedata.org/ep04-ig'));
   assert.equal(ep04Res.status, 302);
   assert.equal(
     ep04Res.headers.get('location'),
-    'https://tothedata.org/episodes/ep04-1987-zombie-permits?utm_source=instagram&utm_medium=social&utm_campaign=ep04-1987-zombie-permits',
+    'https://tothedata.org/episodes/ep04-1987-zombie-permits/?utm_source=instagram&utm_medium=social&utm_campaign=ep04-1987-zombie-permits',
   );
 });

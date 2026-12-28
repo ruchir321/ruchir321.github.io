@@ -1,7 +1,7 @@
 {
-  "name": "Ruchir Attri | AI, ML & Data Systems Engineer",
-  "short_name": "Ruchir Attri",
-  "description": "Portfolio of Ruchir Attri, a Toronto-based AI, machine learning, and data systems engineer.",
+  "name": "TOtheData | Ruchir Attri",
+  "short_name": "TOtheData",
+  "description": "Portfolio of Ruchir Attri and TOtheData Toronto Civic Atlas: Data Science, BI, Risk Analytics, Applied AI, and audited open-data receipts.",
   "start_url": "/",
   "display": "browser",
   "background_color": "#F4F3EE",
@@ -13,8 +13,23 @@
       "type": "image/svg+xml"
     },
     {
+      "src": "/favicon-48x48.png",
+      "sizes": "48x48",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon-96x96.png",
+      "sizes": "96x96",
+      "type": "image/png"
+    },
+    {
       "src": "/apple-touch-icon.png",
       "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon-192x192.png",
+      "sizes": "192x192",
       "type": "image/png"
     }
   ]
