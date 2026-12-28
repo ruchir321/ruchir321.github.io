@@ -845,6 +845,7 @@ function initCarousel(onNavigate: () => void): void {
 
   let activeIndex = 0;
   let isScrubbing = false;
+  let dragActive = false;
   let isAnimating = false;
   let targetScrollLeft = 0;
   let lerpRaf = 0;
@@ -856,9 +857,16 @@ function initCarousel(onNavigate: () => void): void {
   const getMaxScroll = (): number => Math.max(1, track.scrollWidth - track.clientWidth);
 
   const syncTrackHeight = (idx = activeIndex): void => {
+    if (window.innerWidth > 900) {
+      if (track.style.height) {
+        track.style.height = '';
+      }
+      return;
+    }
+    if (isScrubbing || dragActive) return;
     const card = cards[idx];
     if (!card) return;
-    const h = Math.ceil(card.offsetHeight + 28);
+    const h = Math.ceil(card.offsetHeight + 24);
     if (h > 100) {
       track.style.height = `${h}px`;
     }
@@ -1170,8 +1178,7 @@ function initCarousel(onNavigate: () => void): void {
     nextBtn.addEventListener('click', () => scrollToCard(activeIndex + 1));
   }
 
-  // Click-and-drag directly on empty card padding (never blocks canvas hover or controls)
-  let dragActive = false;
+  // Click-and-drag directly on card surface (never blocks canvas hover or controls; never selects text)
   let dragStartX = 0;
   let dragStartScroll = 0;
   let dragPointerId = -1;
@@ -1179,10 +1186,13 @@ function initCarousel(onNavigate: () => void): void {
   track.addEventListener('pointerdown', (ev) => {
     onNavigate();
     if (ev.button !== 0 || ev.pointerType === 'touch') return;
+    if (ev.offsetY > track.clientHeight) return;
     const el = ev.target as HTMLElement | null;
     if (el?.closest('canvas, button, a, input, summary, details')) {
       return;
     }
+    ev.preventDefault();
+    window.getSelection()?.removeAllRanges();
     enableExplicitMotion();
     cancelGlide();
     dragActive = true;
@@ -1288,6 +1298,7 @@ function initTtcCanvas(ttc: TtcPayload): void {
   const modeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-ttc-mode]'));
   const scaleBtn = document.querySelector<HTMLButtonElement>('[data-ttc-scale]');
   const playBtn = document.querySelector<HTMLButtonElement>('[data-ttc-play]');
+  const ttcBody = document.querySelector<HTMLElement>('[data-ttc-body]');
   const playLabel = playBtn?.querySelector<HTMLElement>('[data-ttc-play-label]') ?? null;
   const statusEl = document.querySelector<HTMLElement>('[data-ttc-status]');
 
@@ -1429,10 +1440,11 @@ function initTtcCanvas(ttc: TtcPayload): void {
     tramSev: SeverityClassification,
     subSev: SeverityClassification,
   ): void => {
-    const compact = w < 520;
-    const cx = w * 0.5;
+    const compact = w < 460;
+    const splitCompact = w >= 460 && w < 660;
+    const cx = splitCompact ? w * 0.56 : w * 0.5;
     const cy = h * 0.51;
-    const radius = Math.min(w * (compact ? 0.43 : 0.37), h * 0.435);
+    const radius = Math.min(w * (compact ? 0.43 : splitCompact ? 0.39 : 0.37), h * 0.435);
     radialCx = cx;
     radialCy = cy;
     radialR = radius;
@@ -1570,10 +1582,12 @@ function initTtcCanvas(ttc: TtcPayload): void {
 
       const hideStaticCallout = pointer.active && pointer.x < cx && pointer.y < cy;
       if (!compact && !hideStaticCallout) {
-        const boxW = 166;
+        const boxW = splitCompact ? 136 : 166;
         const boxH = 38;
-        const bx = clamp(cx - radius - boxW - 14, 14, Math.max(14, cx - radius * 0.9 - boxW));
-        const by = clamp(cy - radius * 0.88, 14, h - boxH - 14);
+        const bx = splitCompact
+          ? 10
+          : clamp(cx - radius - boxW - 14, 14, Math.max(14, cx - radius * 0.9 - boxW));
+        const by = splitCompact ? 10 : clamp(cy - radius * 0.88, 14, h - boxH - 14);
         const anchorX = bx + boxW;
         const anchorY = by + boxH * 0.5;
 
@@ -1596,12 +1610,12 @@ function initTtcCanvas(ttc: TtcPayload): void {
 
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
-        ctx.font = `700 9.5px ${FONT_MONO}`;
+        ctx.font = `700 ${splitCompact ? 8.8 : 9.5}px ${FONT_MONO}`;
         ctx.fillStyle = palette.sevPeakInk;
-        ctx.fillText('◆ SUN 8 A.M. · 220', bx + 9, by + 6);
-        ctx.font = `500 9px ${FONT_SANS}`;
+        ctx.fillText('◆ SUN 8 A.M. · 220', bx + 8, by + 6);
+        ctx.font = `500 ${splitCompact ? 8.4 : 9}px ${FONT_SANS}`;
         ctx.fillStyle = palette.ink2;
-        ctx.fillText('Subway opening peak', bx + 9, by + 20);
+        ctx.fillText('Subway opening peak', bx + 8, by + 20);
       }
     }
 
@@ -2096,9 +2110,12 @@ function initTtcCanvas(ttc: TtcPayload): void {
       const next = btn.dataset.ttcView as 'radial' | 'timeline' | undefined;
       if (!next) return;
       viewMode = next;
+      if (ttcBody) {
+        ttcBody.dataset.view = next;
+      }
       viewBtns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
       syncScaleBtn();
-      draw();
+      window.requestAnimationFrame(() => draw());
     });
   });
 

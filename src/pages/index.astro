@@ -629,7 +629,13 @@ const homeJsonLd = [
                 >
                   Subway
                 </button>
-                <button type="button" class="atlas-seg-btn" data-ttc-scale aria-pressed="false">
+                <button
+                  type="button"
+                  class="atlas-seg-btn"
+                  data-ttc-scale
+                  aria-pressed="false"
+                  hidden
+                >
                   Compare peak timing
                 </button>
                 <button
@@ -645,98 +651,105 @@ const homeJsonLd = [
               </div>
             </div>
 
-            <div class="atlas-sev-strip" aria-live="polite">
-              <div class="atlas-sev-clock">
-                <span id="ttc-slot-label">WED &middot; 5:00 p.m.</span>
-                <span id="ttc-slot-state">Live weekly sweep</span>
+            <div class="atlas-ttc-body" data-ttc-body data-view="radial">
+              <div class="atlas-ttc-sidebar">
+                <div class="atlas-sev-strip" aria-live="polite">
+                  <div class="atlas-sev-clock">
+                    <span id="ttc-slot-label">WED &middot; 5:00 p.m.</span>
+                    <span id="ttc-slot-state">Live weekly sweep</span>
+                  </div>
+
+                  <div
+                    class="atlas-sev-card atlas-sev-card--bus"
+                    id="ttc-readout-bus"
+                    data-severity={initBusBand.key}
+                  >
+                    <div class="atlas-sev-top">
+                      <span class="atlas-sev-label">Bus</span>
+                      <span class="atlas-sev-pill" data-ttc-badge>
+                        {initBusBand.label}
+                      </span>
+                    </div>
+                    <span class="atlas-sev-val" data-ttc-count>
+                      {initBusCount.toLocaleString('en-US')}
+                    </span>
+                    <div class="atlas-sev-meter" aria-hidden="true">
+                      {severitySteps.map((step) => (
+                        <span
+                          class={`atlas-sev-seg${step < initBusBand.filled ? ' is-on' : ''}`}
+                        ></span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div
+                    class="atlas-sev-card atlas-sev-card--streetcar"
+                    id="ttc-readout-streetcar"
+                    data-severity={initStreetcarBand.key}
+                  >
+                    <div class="atlas-sev-top">
+                      <span class="atlas-sev-label">Streetcar</span>
+                      <span class="atlas-sev-pill" data-ttc-badge>
+                        {initStreetcarBand.label}
+                      </span>
+                    </div>
+                    <span class="atlas-sev-val" data-ttc-count>
+                      {initStreetcarCount.toLocaleString('en-US')}
+                    </span>
+                    <div class="atlas-sev-meter" aria-hidden="true">
+                      {severitySteps.map((step) => (
+                        <span
+                          class={`atlas-sev-seg${step < initStreetcarBand.filled ? ' is-on' : ''}`}
+                        ></span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div
+                    class="atlas-sev-card atlas-sev-card--subway"
+                    id="ttc-readout-subway"
+                    data-severity={initSubwayBand.key}
+                  >
+                    <div class="atlas-sev-top">
+                      <span class="atlas-sev-label">Subway</span>
+                      <span class="atlas-sev-pill" data-ttc-badge>
+                        {initSubwayBand.label}
+                      </span>
+                    </div>
+                    <span class="atlas-sev-val" data-ttc-count>
+                      {initSubwayCount.toLocaleString('en-US')}
+                    </span>
+                    <div class="atlas-sev-meter" aria-hidden="true">
+                      {severitySteps.map((step) => (
+                        <span
+                          class={`atlas-sev-seg${step < initSubwayBand.filled ? ' is-on' : ''}`}
+                        ></span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <p class="atlas-viewer-cue">
+                  <strong>Why does the subway spike on Sunday at 8 a.m.?</strong> Every day peaks at
+                  subway opening (6 a.m. Mon to Sat, 8 a.m. Sun). Weekdays split morning pull-out
+                  delays across 5 a.m. and 6 a.m., while Sunday opens later and concentrates them
+                  into the 8 a.m. hour (220 delays across 22 months, averaging about 2.3 per
+                  Sunday).
+                </p>
               </div>
 
-              <div
-                class="atlas-sev-card atlas-sev-card--bus"
-                id="ttc-readout-bus"
-                data-severity={initBusBand.key}
-              >
-                <div class="atlas-sev-top">
-                  <span class="atlas-sev-label">Bus</span>
-                  <span class="atlas-sev-pill" data-ttc-badge>
-                    {initBusBand.label}
-                  </span>
-                </div>
-                <span class="atlas-sev-val" data-ttc-count>
-                  {initBusCount.toLocaleString('en-US')}
-                </span>
-                <div class="atlas-sev-meter" aria-hidden="true">
-                  {severitySteps.map((step) => (
-                    <span
-                      class={`atlas-sev-seg${step < initBusBand.filled ? ' is-on' : ''}`}
-                    ></span>
-                  ))}
-                </div>
-              </div>
-
-              <div
-                class="atlas-sev-card atlas-sev-card--streetcar"
-                id="ttc-readout-streetcar"
-                data-severity={initStreetcarBand.key}
-              >
-                <div class="atlas-sev-top">
-                  <span class="atlas-sev-label">Streetcar</span>
-                  <span class="atlas-sev-pill" data-ttc-badge>
-                    {initStreetcarBand.label}
-                  </span>
-                </div>
-                <span class="atlas-sev-val" data-ttc-count>
-                  {initStreetcarCount.toLocaleString('en-US')}
-                </span>
-                <div class="atlas-sev-meter" aria-hidden="true">
-                  {severitySteps.map((step) => (
-                    <span
-                      class={`atlas-sev-seg${step < initStreetcarBand.filled ? ' is-on' : ''}`}
-                    ></span>
-                  ))}
-                </div>
-              </div>
-
-              <div
-                class="atlas-sev-card atlas-sev-card--subway"
-                id="ttc-readout-subway"
-                data-severity={initSubwayBand.key}
-              >
-                <div class="atlas-sev-top">
-                  <span class="atlas-sev-label">Subway</span>
-                  <span class="atlas-sev-pill" data-ttc-badge>
-                    {initSubwayBand.label}
-                  </span>
-                </div>
-                <span class="atlas-sev-val" data-ttc-count>
-                  {initSubwayCount.toLocaleString('en-US')}
-                </span>
-                <div class="atlas-sev-meter" aria-hidden="true">
-                  {severitySteps.map((step) => (
-                    <span
-                      class={`atlas-sev-seg${step < initSubwayBand.filled ? ' is-on' : ''}`}
-                    ></span>
-                  ))}
+              <div class="atlas-ttc-stage">
+                <div class="atlas-canvas-box">
+                  <canvas
+                    id="atlas-canvas-ttc"
+                    class="atlas-canvas"
+                    tabindex="0"
+                    role="img"
+                    aria-label="Interactive Toronto transit delay radial clock and weekly timeline for Bus, Streetcar, and Subway operational delays"
+                  ></canvas>
                 </div>
               </div>
             </div>
-
-            <div class="atlas-canvas-box">
-              <canvas
-                id="atlas-canvas-ttc"
-                class="atlas-canvas"
-                tabindex="0"
-                role="img"
-                aria-label="Interactive Toronto transit delay radial clock and weekly timeline for Bus, Streetcar, and Subway operational delays"
-              ></canvas>
-            </div>
-
-            <p class="atlas-viewer-cue">
-              <strong>Why does the subway spike on Sunday at 8 a.m.?</strong> Every day peaks at
-              subway opening (6 a.m. Mon to Sat, 8 a.m. Sun). Weekdays split morning pull-out delays
-              across 5 a.m. and 6 a.m., while Sunday opens later and concentrates them into the 8
-              a.m. hour (220 delays across 22 months, averaging about 2.3 per Sunday).
-            </p>
 
             <div class="atlas-stage-foot">
               <span class="atlas-stage-status" data-ttc-status>
