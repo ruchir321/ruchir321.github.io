@@ -1,41 +1,277 @@
 ---
 import Button from '../components/primitives/Button.astro';
-import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const quickJumpLinks = [
+  {
+    href: '/',
+    tag: '01 · Home',
+    title: 'Interactive Exhibition',
+    description: '8-card overview of data, forecasting, and AI work',
+    sliver: 'focal',
+  },
+  {
+    href: '/projects/',
+    tag: '02 · Work',
+    title: 'All 14 Projects',
+    description: 'Dashboards, forecasts, civic audits, and AI case studies',
+    sliver: 'series-2',
+  },
+  {
+    href: '/about/',
+    tag: '03 · Story',
+    title: 'About Ruchir',
+    description: 'Four-city career path, how I work, and core skills',
+    sliver: 'series-3',
+  },
+  {
+    href: '/resume/',
+    tag: '04 · Career',
+    title: 'Resume & PDF',
+    description: 'CIBC, Accenture, UBC Sauder MBAN, and printable PDF',
+    sliver: 'series-4',
+  },
+] as const;
 ---
 
 <BaseLayout
-  title={`Not Found | ${SITE.name}`}
-  description="Page not found."
+  title="Page Not Found | Ruchir Attri"
+  description="That page could not be found on tothedata.org."
   noindex={true}
-  containerSize="narrow"
+  containerSize="default"
 >
-  <section class="my-6 space-y-5 border-t-2 border-b-2 border-rule-strong py-8">
-    <p class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.12em] text-accent-primary">
-      Error 404
-    </p>
-    <h1 class="font-display text-3xl leading-tight font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl">
-      Page not found
-    </h1>
-    <p class="max-w-lg text-sm leading-relaxed text-ink-secondary sm:text-base">
-      The requested route does not exist on this site. Use one of the links below to jump back into
-      the archive.
-    </p>
-    <div class="flex flex-wrap items-center gap-3 pt-1">
-      <Button href="/" variant="primary" size="md">
-        Return home
-      </Button>
-      <Button href="/projects/" variant="secondary" size="md">
-        Browse projects
-      </Button>
-      <Button
-        href="/resume/"
-        variant="ghost"
-        size="md"
-        class="decoration-rule-accent hover:decoration-accent-primary"
-      >
-        View resume
-      </Button>
+  <section class="atlas-page-card notfound-card" aria-labelledby="notfound-heading">
+    <div class="notfound-header">
+      <p class="atlas-coord-tag">404 &middot; Page Not Found &middot; Toronto, Canada</p>
+      <h1 id="notfound-heading" class="notfound-title">
+        This page is <em class="italic text-accent-primary">not on the map.</em>
+      </h1>
+      <p class="notfound-copy">
+        The link may have moved or been mistyped. Jump straight back into the portfolio below or
+        search across every project, note, and resume entry.
+      </p>
+
+      <div class="notfound-actions">
+        <Button href="/" variant="primary" size="md">
+          Return to exhibition &rarr;
+        </Button>
+
+        <button type="button" class="notfound-search-btn" data-command-palette-open="">
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <span>Search site</span>
+          <kbd data-palette-shortcut="" class="notfound-kbd" aria-hidden="true">
+            Ctrl K
+          </kbd>
+        </button>
+      </div>
+    </div>
+
+    <div class="notfound-directory-well" aria-label="Quick jump directory">
+      <p class="notfound-directory-label">Quick jump directory</p>
+      <div class="notfound-grid">
+        {quickJumpLinks.map((item) => (
+          <a href={item.href} class={`notfound-tile notfound-sliver--${item.sliver}`}>
+            <span class="notfound-tile-tag">{item.tag}</span>
+            <span class="notfound-tile-title">{item.title}</span>
+            <span class="notfound-tile-desc">{item.description}</span>
+          </a>
+        ))}
+      </div>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  /* Concentric Spatial Civic Atlas recovery card: 14px outer -> 10px well -> 10px grid -> 12/8/6px radii */
+  .notfound-card {
+    max-width: 52rem;
+    margin: 1.5rem auto;
+    padding: 14px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .notfound-header {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 8px 6px 4px;
+  }
+
+  .notfound-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.8vw, 2.75rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.022em;
+    color: var(--ink-primary);
+  }
+
+  .notfound-copy {
+    max-width: 40rem;
+    font-size: 0.96rem;
+    line-height: 1.65;
+    color: var(--ink-secondary);
+  }
+
+  .notfound-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding-top: 4px;
+  }
+
+  .notfound-search-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-surface);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-editorial),
+      border-color var(--duration-fast) var(--ease-editorial),
+      color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .notfound-search-btn:hover {
+    background-color: var(--bg-card);
+    border-color: var(--accent-fill);
+    color: var(--accent-primary);
+  }
+
+  .notfound-kbd {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border-hairline);
+    background-color: var(--bg-card);
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    line-height: 1.2;
+  }
+
+  .notfound-directory-well {
+    padding: 10px;
+    border-radius: 8px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .notfound-directory-label {
+    padding: 2px 2px 0;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .notfound-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .notfound-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 13px;
+    border-radius: 6px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    border-left-width: 3.5px;
+    text-decoration: none;
+    min-width: 0;
+    transition:
+      border-color var(--duration-fast) var(--ease-editorial),
+      background-color var(--duration-fast) var(--ease-editorial),
+      box-shadow var(--duration-fast) var(--ease-editorial);
+  }
+
+  .notfound-tile:hover {
+    border-color: var(--border-strong);
+    background-color: var(--bg-elevated);
+    box-shadow: var(--thumb-shadow);
+  }
+
+  .notfound-sliver--focal {
+    border-left-color: var(--viz-focal);
+  }
+
+  .notfound-sliver--series-2 {
+    border-left-color: var(--viz-series-2);
+  }
+
+  .notfound-sliver--series-3 {
+    border-left-color: var(--viz-series-3);
+  }
+
+  .notfound-sliver--series-4 {
+    border-left-color: var(--viz-series-4);
+  }
+
+  .notfound-tile-tag {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .notfound-tile-title {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--ink-primary);
+    transition: color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .notfound-tile:hover .notfound-tile-title {
+    color: var(--accent-primary);
+  }
+
+  .notfound-tile-desc {
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--ink-secondary);
+  }
+
+  @media (max-width: 640px) {
+    .notfound-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
