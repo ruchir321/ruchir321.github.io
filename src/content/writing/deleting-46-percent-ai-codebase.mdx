@@ -1,8 +1,8 @@
 ---
 title: 'Deleting 46% of an AI-Written Codebase (and 62% of Its Tests) in 3 Days'
 seoTitle: 'Deleting 46% of an AI Codebase in 3 Days'
-description: 'How retiring unused automation cleanly prevented silent reporting errors and metric drift while cutting 258,912 combined lines of Python and test code without breaking live workflows.'
-seoDescription: 'How an AST architecture gate and focused behavior tests safely cut 258,912 lines of Python and test code in 3 days without breaking live workflows.'
+description: 'How automated architecture checks and focused behavior tests cut 258,912 lines of Python and test code in 3 days while keeping a live platform running.'
+seoDescription: 'How an automated architecture check and focused behavior tests safely cut 258,912 lines of Python and test code in 3 days without breaking live workflows.'
 publishedAt: 2026-12-24
 draft: false
 tags:
@@ -12,13 +12,15 @@ tags:
   - 'Workflow Architecture'
 ---
 
-> **Why this matters for analytics and AI teams:** Retiring unused automation cleanly prevents stale logic from creating silent reporting errors or metric drift. The case study below applies that discipline to a live Python workflow repository, removing 46.3% of production code and 61.8% of tests while keeping all 18 packages and behavior checks intact.
+> **Why this matters**
+>
+> AI coding tools make adding code cheap, which quickly fills software with dead paths and noisy tests that slow teams down and hide real bugs. This case study shows how automated architecture checks cut 46.3% of production code and 61.8% of tests in 3 days with zero downtime so every remaining check catches real regressions.
 
 ## The hidden cost of cheap code generation
 
 AI coding tools change the economics of adding lines to a repository. Over nine months of building my [Agentic Job-Search & Resume Platform](/projects/agentic-job-search-platform/), agent-assisted development took the repository past 3,318 commits by December 5, 2026, and to 4,021 commits by December 15 (3,791 carrying agent sign-off trailers across Codex, Antigravity, and Claude Code).
 
-That velocity shipped features fast, and it also left behind something easy to miss when every test passes: structural bloat.
+That velocity shipped product changes fast, and it left behind structural bloat that is easy to miss when every test passes.
 
 By December 5, the repository had grown to:
 
@@ -32,16 +34,16 @@ When a single engineer maintains a live platform, extra code is never free. Dead
 
 Between December 12 and December 14, 2026, I ran a deliberate deletion pass across the live codebase and test suite. Nothing was rewritten from scratch and production stayed live throughout the cut.
 
-| Surface                             | Dec 5 Baseline              | Dec 15 Audited State        | Change                      |
+| Codebase Area                       | Dec 5 Baseline              | Dec 15 Audited State        | Change                      |
 | ----------------------------------- | --------------------------- | --------------------------- | --------------------------- |
 | Production Python (`src/`)          | 212,626 lines (423 modules) | 114,104 lines (383 modules) | **-46.3%** (-98,522 lines)  |
 | Automated Python tests (`tests/`)   | 259,694 lines (618 files)   | 99,304 lines (264 files)    | **-61.8%** (-160,390 lines) |
 | Python test functions (`def test_`) | 10,146                      | 1,806                       | **-82.2%**                  |
 | JavaScript test files               | 25                          | 16                          | **-36.0%**                  |
 | Total tracked repository files      | 1,384                       | 922                         | **-33.4%** (-462 files)     |
-| Test-to-production LOC ratio        | 1.22x                       | 0.87x                       | Inverted below 1.0x         |
+| Test-to-production line ratio       | 1.22x                       | 0.87x                       | Inverted below 1.0x         |
 
-The repository still runs the same 18 top-level packages and 9 CLI entrypoints. Removing 258,912 combined lines of production and test code left the live feature surface intact while cutting maintenance drag in half.
+The repository still runs the same 18 top-level packages and 9 CLI entrypoints. Removing 258,912 combined lines of production and test code left all live workflows intact while cutting maintenance drag in half.
 
 ## Why deleting 62% of the test suite made releases safer
 
@@ -53,7 +55,7 @@ Under rapid multi-agent iteration, test suites accumulate three forms of low-sig
 2. **Duplicate regression files:** Separate test modules generated across different sprints covering the same validation edge case with slightly different fixtures.
 3. **Tests for retired pathways:** Hundreds of assertions guarding older workflow branches and observability adapters that had already been replaced.
 
-Pruning the suite down to 1,806 focused test functions across 264 Python test files (plus 16 JavaScript test files) shifted the test-to-production ratio from 1.22x to 0.87x. Test runs became faster to execute and far easier to trust: when a remaining check fails, it points to a real behavioral regression.
+Pruning the suite down to 1,806 focused test functions across 264 Python test files (plus 16 JavaScript test files) shifted the test-to-production ratio from 1.22x to 0.87x. Test runs became faster to execute and far easier to trust. When a remaining check fails, it points to a real behavioral regression.
 
 ## Two mechanical guardrails that made a 3-day cut safe
 
@@ -64,7 +66,7 @@ Large deletions fail when teams rely on manual code review alone to spot broken 
 On November 29-30, I landed a static architecture test that parses every Python module's abstract syntax tree (AST) on every test run and enforces four invariants:
 
 - Exact 18 top-level packages arranged across 4 downward dependency layers.
-- Zero circular imports (checked via Tarjan strongly connected components).
+- Zero circular imports (enforced automatically with Tarjan cycle detection).
 - Zero imports from helper scripts back into core production packages.
 - Exact 4 permitted SQLite database connection owners.
 
@@ -72,9 +74,9 @@ That architecture gate required **zero edits** across all 703 commits between De
 
 ### 2. Core behavior tests paired with 5-minute alert-only production alarms
 
-With low-signal mock tests removed, the surviving 1,806 test functions anchored real contract boundaries across job discovery, tailored resume curation, hybrid applicant tracking system (ATS) form filling, and human-in-the-loop checkpoints (240-second inline Q&A and bounded 5-to-10-minute attended live browser handoffs for CAPTCHA and 2FA).
+With low-signal mock tests removed, the surviving 1,806 test functions anchored real contract boundaries across job discovery, tailored resume curation, hybrid applicant tracking system (ATS) form filling, and human-in-the-loop checkpoints, including 240-second inline Q&A and bounded 5-to-10-minute attended live browser handoffs for CAPTCHA and two-factor authentication (2FA).
 
-On the production server, read-only detached release tags (486 local release tags by December 15) paired with alert-only safety monitors running every 5 minutes (2-attempt post-release canary checks, 48-hour throughput guards, unclassified-outcome alerts, and 18 scheduled-job checks) ensured any live regression surfaced immediately.
+On the production server, read-only detached release tags (486 local release tags by December 15) paired with alert-only safety monitors running every 5 minutes (2-attempt post-release canary checks, 48-hour throughput guards, unclassified-outcome alerts, and 18 scheduled-job checks) caught any live regression within minutes.
 
 ## The takeaway for teams adopting AI coding tools
 

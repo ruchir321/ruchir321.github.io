@@ -10,6 +10,7 @@ import EditorialList from '../components/primitives/EditorialList.astro';
 import EditorialRow from '../components/primitives/EditorialRow.astro';
 import MetricStrip from '../components/primitives/MetricStrip.astro';
 import SectionHeader from '../components/primitives/SectionHeader.astro';
+import SocialIcon from '../components/primitives/SocialIcon.astro';
 import { SITE } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
@@ -19,17 +20,17 @@ function extractTokenMap(blockPattern: RegExp): Record<string, string> {
   const match = tokensCss.match(blockPattern);
   const out: Record<string, string> = {};
   if (!match) return out;
-  for (const line of match[1].split('\n')) {
-    const kv = line.match(/^\s*(--[a-z0-9-]+)\s*:\s*([^;]+);/i);
-    if (kv) {
-      out[kv[1]] = kv[2].trim().toUpperCase();
-    }
+  const body = match[1].replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const kv of body.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)) {
+    const collapsed = kv[2].replace(/\s+/g, ' ').trim();
+    out[kv[1]] = collapsed.replace(/#[0-9a-f]{3,8}\b/gi, (hex) => hex.toUpperCase());
   }
   return out;
 }
 
 const lightTokens = extractTokenMap(/:root,\s*\[data-theme='light'\]\s*\{([\s\S]*?)\n\}/);
 const darkTokens = extractTokenMap(/\[data-theme='dark'\]\s*\{([\s\S]*?)\n\}/);
+const rootTokens = extractTokenMap(/\n:root\s*\{([\s\S]*?)\n\}/);
 
 interface TokenSwatch {
   token: string;
@@ -53,6 +54,20 @@ const tokenSwatches: TokenSwatch[] = [
     lightContrast: 'Surface well',
     darkContrast: 'Surface well',
     role: 'Interactive canvas wells, code blocks, telemetry',
+  },
+  {
+    token: '--bg-surface-hover',
+    swatchClass: 'bg-bg-surface-hover',
+    lightContrast: 'Hover well',
+    darkContrast: 'Hover well',
+    role: 'Hovered table rows, pills, and recessed tiles',
+  },
+  {
+    token: '--bg-elevated',
+    swatchClass: 'bg-bg-elevated',
+    lightContrast: 'Elevated surface',
+    darkContrast: 'Elevated surface',
+    role: 'Dialogs, popovers, and elevated control surfaces',
   },
   {
     token: '--bg-card',
@@ -83,6 +98,13 @@ const tokenSwatches: TokenSwatch[] = [
     role: 'Running heads, dates, captions, chart axes',
   },
   {
+    token: '--border-hairline',
+    swatchClass: 'bg-border-hairline',
+    lightContrast: '1px border',
+    darkContrast: '1px border',
+    role: 'Card frames, recessed wells, and inner tile borders',
+  },
+  {
     token: '--rule-hairline',
     swatchClass: 'bg-rule-hairline',
     lightContrast: '1px rule',
@@ -97,11 +119,25 @@ const tokenSwatches: TokenSwatch[] = [
     role: 'Primary structural rules and dividers',
   },
   {
+    token: '--rule-accent',
+    swatchClass: 'bg-rule-accent',
+    lightContrast: 'Accent rule',
+    darkContrast: 'Accent rule',
+    role: 'Focal editorial borders and active state accents',
+  },
+  {
+    token: '--rule-accent-soft',
+    swatchClass: 'bg-rule-accent-soft',
+    lightContrast: 'Soft accent rule',
+    darkContrast: 'Soft accent rule',
+    role: 'Subtle warm dividers and callout accents',
+  },
+  {
     token: '--border-strong',
     swatchClass: 'bg-border-strong',
     lightContrast: 'Control border',
     darkContrast: 'Control border',
-    role: 'Secondary button, slider track, control outlines',
+    role: 'Secondary buttons, inputs, and control outlines',
   },
   {
     token: '--accent-primary',
@@ -132,11 +168,25 @@ const tokenSwatches: TokenSwatch[] = [
     role: 'Callout slivers, focal rows, selection',
   },
   {
+    token: '--ring-focus',
+    swatchClass: 'bg-ring-focus',
+    lightContrast: '2px focus ring',
+    darkContrast: '2px focus ring',
+    role: 'Keyboard focus-visible outline on all controls',
+  },
+  {
     token: '--status-positive-text',
     swatchClass: 'bg-status-positive-text',
     lightContrast: '4.93:1 (AA)',
     darkContrast: '10.37:1 (AAA)',
     role: 'Civic teal positive and core-served labels',
+  },
+  {
+    token: '--status-positive-soft',
+    swatchClass: 'bg-status-positive-soft',
+    lightContrast: 'Positive wash',
+    darkContrast: 'Positive wash',
+    role: 'Soft teal backdrop behind positive badges',
   },
   {
     token: '--ink-on-accent',
@@ -182,6 +232,221 @@ const vizTokenSwatches: TokenSwatch[] = [
     lightContrast: '1px chart grid',
     darkContrast: '1px chart grid',
     role: 'Hairline chart axes and reference grids',
+  },
+  {
+    token: '--viz-teal-soft',
+    swatchClass: 'ds-swatch--viz-teal-soft',
+    lightContrast: 'Soft teal fill',
+    darkContrast: 'Soft teal fill',
+    role: 'Confidence bands and secondary callout fills',
+  },
+  {
+    token: '--viz-slate-soft',
+    swatchClass: 'ds-swatch--viz-slate-soft',
+    lightContrast: 'Soft slate fill',
+    darkContrast: 'Soft slate fill',
+    role: 'Neutral baseline bands and inactive chart tiles',
+  },
+  {
+    token: '--viz-ochre-soft',
+    swatchClass: 'ds-swatch--viz-ochre-soft',
+    lightContrast: 'Soft ochre fill',
+    darkContrast: 'Soft ochre fill',
+    role: 'Moderate threshold washes and highlight spans',
+  },
+];
+
+interface SeverityBand {
+  key: 'low' | 'mod' | 'high' | 'peak';
+  glyph: string;
+  label: string;
+  meterCount: number;
+  lightContrast: string;
+  darkContrast: string;
+  inkToken: string;
+  fillToken: string;
+  softToken: string;
+  summary: string;
+}
+
+const severityBands: SeverityBand[] = [
+  {
+    key: 'low',
+    glyph: '○',
+    label: 'LOW',
+    meterCount: 1,
+    lightContrast: '4.58:1 (AA)',
+    darkContrast: '8.23:1 (AAA)',
+    inkToken: '--sev-low-ink',
+    fillToken: '--sev-low-fill',
+    softToken: '--sev-low-soft',
+    summary: 'Baseline cadence, minimal queue spillover',
+  },
+  {
+    key: 'mod',
+    glyph: '▪',
+    label: 'MOD',
+    meterCount: 2,
+    lightContrast: '5.60:1 (AA)',
+    darkContrast: '8.41:1 (AAA)',
+    inkToken: '--sev-mod-ink',
+    fillToken: '--sev-mod-fill',
+    softToken: '--sev-mod-soft',
+    summary: 'Midday or shoulder-hour delay buildup',
+  },
+  {
+    key: 'high',
+    glyph: '▲',
+    label: 'HIGH',
+    meterCount: 3,
+    lightContrast: '5.44:1 (AA)',
+    darkContrast: '6.91:1 (AA)',
+    inkToken: '--sev-high-ink',
+    fillToken: '--sev-high-fill',
+    softToken: '--sev-high-soft',
+    summary: 'Sustained rush-hour headway compression',
+  },
+  {
+    key: 'peak',
+    glyph: '◆',
+    label: 'PEAK',
+    meterCount: 4,
+    lightContrast: '7.20:1 (AAA)',
+    darkContrast: '6.73:1 (AA)',
+    inkToken: '--sev-peak-ink',
+    fillToken: '--sev-peak-fill',
+    softToken: '--sev-peak-soft',
+    summary: 'Maximum corridor congestion window',
+  },
+];
+
+const sliderTokenRows = [
+  {
+    token: '--slider-track-bg',
+    lightNote: '3.89:1 UI contrast (WCAG 1.4.11)',
+    darkNote: '3.36:1 UI contrast (WCAG 1.4.11)',
+    swatchClass: 'ds-swatch--slider-track',
+  },
+  {
+    token: '--slider-thumb-halo',
+    lightNote: 'Hover & active halo ring',
+    darkNote: 'Hover & active halo ring',
+    swatchClass: 'ds-swatch--slider-halo',
+  },
+  {
+    token: '--thumb-shadow',
+    lightNote: 'Pressed knob resting shadow',
+    darkNote: 'Pressed knob resting shadow',
+    swatchClass: 'ds-swatch--thumb-shadow',
+  },
+  {
+    token: '--thumb-shadow-elevated',
+    lightNote: 'Default lifted ring-knob shadow',
+    darkNote: 'Default lifted ring-knob shadow',
+    swatchClass: 'ds-swatch--thumb-shadow-elevated',
+  },
+];
+
+const socialIconSpecs: {
+  name: 'email' | 'github' | 'linkedin' | 'instagram';
+  label: string;
+  renderMode: string;
+  spec: string;
+}[] = [
+  {
+    name: 'email',
+    label: 'Email',
+    renderMode: 'Stroke',
+    spec: 'fill="none" stroke="currentColor" stroke-width="1.9" round caps',
+  },
+  {
+    name: 'github',
+    label: 'GitHub',
+    renderMode: 'Fill',
+    spec: 'fill="currentColor" solid 24x24 silhouette',
+  },
+  {
+    name: 'linkedin',
+    label: 'LinkedIn',
+    renderMode: 'Fill',
+    spec: 'fill="currentColor" solid 24x24 mark',
+  },
+  {
+    name: 'instagram',
+    label: 'Instagram',
+    renderMode: 'Stroke + dot',
+    spec: 'fill="none" stroke="currentColor" stroke-width="1.9" + currentColor dot',
+  },
+];
+
+const rootScaleTokens = [
+  { token: '--radius-sm', role: 'Inner data tiles, pills, and buttons' },
+  { token: '--radius-md', role: 'Standard interior cards and dialogs' },
+  { token: '--radius-lg', role: 'Large framed containers and panels' },
+  { token: '--radius-pill', role: 'Full capsule pills, sliders, and meters' },
+  { token: '--inset-focal', role: 'Editorial focal row outward bleed' },
+  { token: '--sliver-width', role: 'Left accent bar on callouts and summaries' },
+  { token: '--duration-fast', role: 'Hover, focus, and state micro-transitions' },
+  { token: '--duration-base', role: 'Card border, shadow, and view transitions' },
+];
+
+const kpdRampSteps = [
+  { token: '--kpd-0', swatchClass: 'ds-swatch--kpd-0', step: '0' },
+  { token: '--kpd-1', swatchClass: 'ds-swatch--kpd-1', step: '1' },
+  { token: '--kpd-2', swatchClass: 'ds-swatch--kpd-2', step: '2' },
+  { token: '--kpd-3', swatchClass: 'ds-swatch--kpd-3', step: '3' },
+  { token: '--kpd-4', swatchClass: 'ds-swatch--kpd-4', step: '4' },
+  { token: '--kpd-5', swatchClass: 'ds-swatch--kpd-5', step: '5' },
+];
+
+const choroplethRamps = [
+  {
+    label: '311 Service Requests (Terracotta)',
+    steps: [
+      { token: '--choropleth-sr311-1', swatchClass: 'ds-swatch--sr311-1', step: '1' },
+      { token: '--choropleth-sr311-2', swatchClass: 'ds-swatch--sr311-2', step: '2' },
+      { token: '--choropleth-sr311-3', swatchClass: 'ds-swatch--sr311-3', step: '3' },
+      { token: '--choropleth-sr311-4', swatchClass: 'ds-swatch--sr311-4', step: '4' },
+      { token: '--choropleth-sr311-5', swatchClass: 'ds-swatch--sr311-5', step: '5' },
+    ],
+  },
+  {
+    label: 'Short-Term Rentals (Slate)',
+    steps: [
+      { token: '--choropleth-str-1', swatchClass: 'ds-swatch--str-1', step: '1' },
+      { token: '--choropleth-str-2', swatchClass: 'ds-swatch--str-2', step: '2' },
+      { token: '--choropleth-str-3', swatchClass: 'ds-swatch--str-3', step: '3' },
+      { token: '--choropleth-str-4', swatchClass: 'ds-swatch--str-4', step: '4' },
+      { token: '--choropleth-str-5', swatchClass: 'ds-swatch--str-5', step: '5' },
+    ],
+  },
+  {
+    label: 'RentSafeTO Scores (Civic Teal)',
+    steps: [
+      { token: '--choropleth-rent-1', swatchClass: 'ds-swatch--rent-1', step: '1' },
+      { token: '--choropleth-rent-2', swatchClass: 'ds-swatch--rent-2', step: '2' },
+      { token: '--choropleth-rent-3', swatchClass: 'ds-swatch--rent-3', step: '3' },
+      { token: '--choropleth-rent-4', swatchClass: 'ds-swatch--rent-4', step: '4' },
+      { token: '--choropleth-rent-5', swatchClass: 'ds-swatch--rent-5', step: '5' },
+    ],
+  },
+];
+
+const glassTokens = [
+  {
+    token: '--glass-surface',
+    label: 'Floating chrome surface',
+    previewClass: 'ds-glass-chip--surface',
+  },
+  {
+    token: '--glass-surface-strong',
+    label: 'High-opacity glass dialog',
+    previewClass: 'ds-glass-chip--strong',
+  },
+  {
+    token: '--glass-border',
+    label: 'Specular hairline border',
+    previewClass: 'ds-glass-chip--border',
   },
 ];
 
@@ -233,15 +498,15 @@ const sampleMetricsTwo = [
       <em class="italic text-accent-primary">terracotta clarity.</em>
     </h1>
     <p class="max-w-2xl text-base leading-relaxed text-ink-secondary">
-      Live specimen route for semantic tokens, variable typography, open booktabs primitives, live
-      data color ramps, and zero-React native dialog controls. Excluded from sitemap and search
-      indexing.
+      Live specimen route for semantic tokens, severity scales, ring-knob controls, concentric
+      mat-board geometry, variable typography, open booktabs primitives, and zero-React native
+      dialog controls. Excluded from sitemap and search indexing.
     </p>
   </header>
 
   <Divider variant="strong" class="my-10" />
 
-  {/* Token Swatches: Warm Archival Paper (Default) & Civic Charcoal (Alternate) side-by-side */}
+  {/* A. Core Semantic Swatches: Warm Archival Paper (Default) & Civic Charcoal (Alternate) */}
   <section class="space-y-6" aria-labelledby="tokens-heading">
     <SectionHeader
       id="tokens-heading"
@@ -252,16 +517,16 @@ const sampleMetricsTwo = [
 
     <div class="grid gap-8 lg:grid-cols-2">
       {/* Warm Archival Paper Light Panel (Default) */}
-      <div class="border-x border-t-2 border-b-2 border-x-border-hairline border-t-rule-strong border-b-rule-strong">
+      <div class="ds-panel overflow-hidden rounded-[12px] border border-border-hairline">
         <div data-theme="light" class="h-full bg-bg-canvas px-4 py-5 text-ink-primary sm:px-6">
-          <div class="mb-4 flex items-baseline justify-between border-b-[1.5px] border-rule-strong pb-3">
+          <div class="mb-4 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 border-b-[1.5px] border-rule-strong pb-3">
             <div>
               <p class="font-mono text-[0.8125rem] uppercase tracking-[0.12em] text-accent-primary">
                 Default Theme
               </p>
               <h3 class="font-display text-xl font-medium text-ink-primary">Warm Archival Paper</h3>
             </div>
-            <span class="font-mono text-[0.8125rem] text-ink-muted">
+            <span class="font-mono text-[0.8125rem] whitespace-nowrap text-ink-muted">
               data-theme=&quot;light&quot;
             </span>
           </div>
@@ -269,19 +534,22 @@ const sampleMetricsTwo = [
           <ul class="m-0 list-none divide-y divide-rule-hairline p-0">
             {tokenSwatches.map((item) => (
               <li class="flex items-center justify-between gap-3 py-2.5">
-                <div class="flex items-center gap-3">
+                <div class="flex min-w-0 items-center gap-3">
                   <span
-                    class:list={['h-7 w-7 shrink-0 border border-border-strong', item.swatchClass]}
+                    class:list={[
+                      'h-7 w-7 shrink-0 rounded-[4px] border border-border-strong',
+                      item.swatchClass,
+                    ]}
                     aria-hidden="true"
                   />
-                  <div>
+                  <div class="min-w-0">
                     <p class="font-mono text-[0.8125rem] font-medium text-ink-primary">
                       {item.token}
                     </p>
                     <p class="text-[0.8125rem] text-ink-muted">{item.role}</p>
                   </div>
                 </div>
-                <div class="text-right font-mono text-[0.8125rem] tabular-nums">
+                <div class="shrink-0 text-right font-mono text-[0.8125rem] tabular-nums">
                   <p class="text-ink-primary">
                     <code>{lightTokens[item.token] ?? ''}</code>
                   </p>
@@ -294,16 +562,16 @@ const sampleMetricsTwo = [
       </div>
 
       {/* Civic Charcoal Dark Panel (Alternate) */}
-      <div class="border-x border-t-2 border-b-2 border-x-border-hairline border-t-rule-strong border-b-rule-strong">
+      <div class="ds-panel overflow-hidden rounded-[12px] border border-border-hairline">
         <div data-theme="dark" class="h-full bg-bg-canvas px-4 py-5 text-ink-primary sm:px-6">
-          <div class="mb-4 flex items-baseline justify-between border-b-[1.5px] border-rule-strong pb-3">
+          <div class="mb-4 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 border-b-[1.5px] border-rule-strong pb-3">
             <div>
               <p class="font-mono text-[0.8125rem] uppercase tracking-[0.12em] text-accent-primary">
                 Alternate Theme
               </p>
               <h3 class="font-display text-xl font-medium text-ink-primary">Civic Charcoal</h3>
             </div>
-            <span class="font-mono text-[0.8125rem] text-ink-muted">
+            <span class="font-mono text-[0.8125rem] whitespace-nowrap text-ink-muted">
               data-theme=&quot;dark&quot;
             </span>
           </div>
@@ -311,19 +579,22 @@ const sampleMetricsTwo = [
           <ul class="m-0 list-none divide-y divide-rule-hairline p-0">
             {tokenSwatches.map((item) => (
               <li class="flex items-center justify-between gap-3 py-2.5">
-                <div class="flex items-center gap-3">
+                <div class="flex min-w-0 items-center gap-3">
                   <span
-                    class:list={['h-7 w-7 shrink-0 border border-border-strong', item.swatchClass]}
+                    class:list={[
+                      'h-7 w-7 shrink-0 rounded-[4px] border border-border-strong',
+                      item.swatchClass,
+                    ]}
                     aria-hidden="true"
                   />
-                  <div>
+                  <div class="min-w-0">
                     <p class="font-mono text-[0.8125rem] font-medium text-ink-primary">
                       {item.token}
                     </p>
                     <p class="text-[0.8125rem] text-ink-muted">{item.role}</p>
                   </div>
                 </div>
-                <div class="text-right font-mono text-[0.8125rem] tabular-nums">
+                <div class="shrink-0 text-right font-mono text-[0.8125rem] tabular-nums">
                   <p class="text-ink-primary">
                     <code>{darkTokens[item.token] ?? ''}</code>
                   </p>
@@ -335,62 +606,568 @@ const sampleMetricsTwo = [
         </div>
       </div>
     </div>
+  </section>
 
-    {/* Archival data visualization (--viz-*) swatch row */}
-    <div class="space-y-3 pt-2">
+  <Divider class="my-12" />
+
+  {/* B. 4-Band TTC Severity Spectrum */}
+  <section class="space-y-6" aria-labelledby="severity-heading">
+    <SectionHeader
+      id="severity-heading"
+      eyebrow="Severity Spectrum"
+      title="4-Band TTC severity badges (--sev-low / mod / high / peak)"
+      description="Each severity level pairs a distinct glyph, 4-segment meter, 3px left rule, and verified WCAG AA/AAA ink-on-wash badge across both themes."
+    />
+
+    <div class="grid gap-8 lg:grid-cols-2">
+      {(
+        [
+          {
+            theme: 'light' as const,
+            heading: 'Warm Archival Paper',
+            eyebrow: 'Light Theme',
+            tokens: lightTokens,
+          },
+          {
+            theme: 'dark' as const,
+            heading: 'Civic Charcoal',
+            eyebrow: 'Dark Theme',
+            tokens: darkTokens,
+          },
+        ] as const
+      ).map((panel) => (
+        <div class="ds-panel overflow-hidden rounded-[12px] border border-border-hairline">
+          <div
+            data-theme={panel.theme}
+            class="h-full bg-bg-canvas px-4 py-5 text-ink-primary sm:px-6"
+          >
+            <div class="mb-4 flex items-baseline justify-between gap-2 border-b-[1.5px] border-rule-strong pb-3">
+              <div>
+                <p class="font-mono text-[0.8125rem] uppercase tracking-[0.12em] text-accent-primary">
+                  {panel.eyebrow}
+                </p>
+                <h3 class="font-display text-xl font-medium text-ink-primary">{panel.heading}</h3>
+              </div>
+              <span class="font-mono text-xs text-ink-muted">4-segment meter</span>
+            </div>
+
+            <div class="ds-sev-well">
+              <div class="grid gap-3 sm:grid-cols-2">
+                {severityBands.map((band) => (
+                  <div class="ds-sev-card" data-severity={band.key}>
+                    <div class="ds-sev-top">
+                      <span class="ds-sev-pill">
+                        <span aria-hidden="true">{band.glyph}</span>
+                        <span>{band.label}</span>
+                      </span>
+                      <span class="ds-sev-ratio">
+                        {panel.theme === 'light' ? band.lightContrast : band.darkContrast}
+                      </span>
+                    </div>
+
+                    <div class="ds-sev-meter" aria-hidden="true">
+                      {[1, 2, 3, 4].map((idx) => (
+                        <span class:list={['ds-sev-seg', idx <= band.meterCount && 'is-on']} />
+                      ))}
+                    </div>
+
+                    <p class="ds-sev-summary">{band.summary}</p>
+
+                    <dl class="ds-sev-tokens">
+                      <div class="ds-sev-token-row">
+                        <dt>
+                          <span class="ds-mini-dot ds-mini-dot--ink" aria-hidden="true" />
+                          <span>-ink</span>
+                        </dt>
+                        <dd>
+                          <code>{panel.tokens[band.inkToken] ?? ''}</code>
+                        </dd>
+                      </div>
+                      <div class="ds-sev-token-row">
+                        <dt>
+                          <span class="ds-mini-dot ds-mini-dot--fill" aria-hidden="true" />
+                          <span>-fill</span>
+                        </dt>
+                        <dd>
+                          <code>{panel.tokens[band.fillToken] ?? ''}</code>
+                        </dd>
+                      </div>
+                      <div class="ds-sev-token-row">
+                        <dt>
+                          <span class="ds-mini-dot ds-mini-dot--soft" aria-hidden="true" />
+                          <span>-soft</span>
+                        </dt>
+                        <dd>
+                          <code>{panel.tokens[band.softToken] ?? ''}</code>
+                        </dd>
+                      </div>
+                    </dl>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <Divider class="my-12" />
+
+  {/* C. Circular Precision Ring-Knob Slider */}
+  <section class="space-y-6" aria-labelledby="slider-heading">
+    <SectionHeader
+      id="slider-heading"
+      eyebrow="Interactive Range Control"
+      title="Circular precision ring-knob slider"
+      description="Native range input styled with separate WebKit and Firefox pseudo-elements, token-driven track progress, and WCAG 1.4.11 non-text contrast."
+    />
+
+    <div class="grid gap-8 lg:grid-cols-2">
+      {(
+        [
+          {
+            theme: 'light' as const,
+            id: 'ds-slider-light',
+            eyebrow: 'Light Theme',
+            heading: 'Warm Archival Paper',
+            tokens: lightTokens,
+          },
+          {
+            theme: 'dark' as const,
+            id: 'ds-slider-dark',
+            eyebrow: 'Dark Theme',
+            heading: 'Civic Charcoal',
+            tokens: darkTokens,
+          },
+        ] as const
+      ).map((panel) => (
+        <div class="ds-panel overflow-hidden rounded-[12px] border border-border-hairline">
+          <div
+            data-theme={panel.theme}
+            class="h-full bg-bg-canvas px-4 py-5 text-ink-primary sm:px-6"
+          >
+            <div class="mb-4 flex items-baseline justify-between gap-2 border-b-[1.5px] border-rule-strong pb-3">
+              <div>
+                <p class="font-mono text-[0.8125rem] uppercase tracking-[0.12em] text-accent-primary">
+                  {panel.eyebrow}
+                </p>
+                <h3 class="font-display text-xl font-medium text-ink-primary">{panel.heading}</h3>
+              </div>
+              <span class="font-mono text-xs text-ink-muted">Live interactive input</span>
+            </div>
+
+            <div class="ds-slider-shell" data-ds-slider-group="">
+              <div class="ds-slider-header">
+                <label for={panel.id} class="ds-slider-label">
+                  Exhibition deck scrubber ({panel.theme})
+                </label>
+                <span class="ds-slider-counter" data-ds-slider-counter="" aria-live="polite">
+                  03 / 08
+                </span>
+              </div>
+
+              <div class="ds-slider-capsule">
+                <input
+                  id={panel.id}
+                  type="range"
+                  min="1"
+                  max="8"
+                  step="1"
+                  value="3"
+                  aria-valuetext="Card 03 of 08"
+                  class="ds-slider"
+                  data-ds-slider-input=""
+                />
+              </div>
+            </div>
+
+            <ul class="mt-4 m-0 list-none divide-y divide-rule-hairline p-0">
+              {sliderTokenRows.map((row) => (
+                <li class="flex flex-col gap-1.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                  <div class="flex min-w-0 items-center gap-2.5">
+                    <span
+                      class:list={[
+                        'h-6 w-6 shrink-0 rounded-[4px] border border-border-strong',
+                        row.swatchClass,
+                      ]}
+                      aria-hidden="true"
+                    />
+                    <div class="min-w-0">
+                      <p class="font-mono text-xs font-medium text-ink-primary">{row.token}</p>
+                      <p class="text-xs text-ink-muted">
+                        {panel.theme === 'light' ? row.lightNote : row.darkNote}
+                      </p>
+                    </div>
+                  </div>
+                  <p class="min-w-0 font-mono text-xs break-words text-ink-secondary sm:max-w-[52%] sm:text-right">
+                    <code>{panel.tokens[row.token] ?? ''}</code>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <Divider class="my-12" />
+
+  {/* D. SocialIcon Inline SVGs */}
+  <section class="space-y-6" aria-labelledby="icons-heading">
+    <SectionHeader
+      id="icons-heading"
+      eyebrow="Icon Primitives"
+      title="SocialIcon inline SVG marks"
+      description="Zero-dependency inline SVG icons inheriting currentColor with crisp stroke and silhouette geometry at 16px and 20px."
+    />
+
+    <div class="grid gap-8 lg:grid-cols-2">
+      {(
+        [
+          { theme: 'light' as const, eyebrow: 'Light Theme', heading: 'Warm Archival Paper' },
+          { theme: 'dark' as const, eyebrow: 'Dark Theme', heading: 'Civic Charcoal' },
+        ] as const
+      ).map((panel) => (
+        <div class="ds-panel overflow-hidden rounded-[12px] border border-border-hairline">
+          <div
+            data-theme={panel.theme}
+            class="h-full bg-bg-canvas px-4 py-5 text-ink-primary sm:px-6"
+          >
+            <div class="mb-4 flex items-baseline justify-between gap-2 border-b-[1.5px] border-rule-strong pb-3">
+              <div>
+                <p class="font-mono text-[0.8125rem] uppercase tracking-[0.12em] text-accent-primary">
+                  {panel.eyebrow}
+                </p>
+                <h3 class="font-display text-xl font-medium text-ink-primary">{panel.heading}</h3>
+              </div>
+              <span class="font-mono text-xs text-ink-muted">16px &middot; 20px</span>
+            </div>
+
+            <div class="grid gap-3 sm:grid-cols-2">
+              {socialIconSpecs.map((icon) => (
+                <div class="ds-icon-card">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-mono text-xs font-semibold text-ink-primary">
+                      {icon.label}
+                    </span>
+                    <span class="ds-icon-badge">{icon.renderMode}</span>
+                  </div>
+                  <div class="ds-icon-preview-row">
+                    <span class="ds-icon-chip">
+                      <SocialIcon name={icon.name} size={16} />
+                      <span>16px</span>
+                    </span>
+                    <span class="ds-icon-chip ds-icon-chip--accent">
+                      <SocialIcon name={icon.name} size={20} />
+                      <span>20px</span>
+                    </span>
+                  </div>
+                  <p class="font-mono text-xs leading-snug text-ink-muted">{icon.spec}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <Divider class="my-12" />
+
+  {/* E. Concentric Radius & Mat-Board Padding Scale */}
+  <section class="space-y-6" aria-labelledby="geometry-heading">
+    <SectionHeader
+      id="geometry-heading"
+      eyebrow="Spatial Geometry"
+      title="Concentric radius & mat-board padding scale (12px / 8px / 6px)"
+      description="Outer cards wrap recessed wells and inner data tiles with matching optical corner radii and symmetric padding."
+    />
+
+    <div class="grid gap-8 lg:grid-cols-2">
+      {(
+        [
+          { theme: 'light' as const, eyebrow: 'Light Theme', heading: 'Warm Archival Paper' },
+          { theme: 'dark' as const, eyebrow: 'Dark Theme', heading: 'Civic Charcoal' },
+        ] as const
+      ).map((panel) => (
+        <div class="ds-panel overflow-hidden rounded-[12px] border border-border-hairline">
+          <div
+            data-theme={panel.theme}
+            class="h-full bg-bg-canvas px-4 py-5 text-ink-primary sm:px-6"
+          >
+            <div class="mb-4 flex items-baseline justify-between gap-2 border-b-[1.5px] border-rule-strong pb-3">
+              <div>
+                <p class="font-mono text-[0.8125rem] uppercase tracking-[0.12em] text-accent-primary">
+                  {panel.eyebrow}
+                </p>
+                <h3 class="font-display text-xl font-medium text-ink-primary">{panel.heading}</h3>
+              </div>
+              <span class="font-mono text-xs text-ink-muted">14px &rarr; 10px &rarr; tile</span>
+            </div>
+
+            <div class="ds-mat-outer">
+              <div class="ds-mat-label-row">
+                <span class="font-mono text-xs font-semibold text-ink-primary">Outer Card</span>
+                <span class="font-mono text-xs text-ink-muted">radius 12px &middot; pad 14px</span>
+              </div>
+
+              <div class="ds-mat-well">
+                <div class="ds-mat-label-row">
+                  <span class="font-mono text-xs font-semibold text-ink-primary">
+                    Recessed Well
+                  </span>
+                  <span class="font-mono text-xs text-ink-muted">radius 8px &middot; pad 10px</span>
+                </div>
+
+                <div class="ds-mat-tile">
+                  <div class="ds-mat-label-row">
+                    <span class="font-mono text-xs font-semibold text-accent-primary">
+                      Inner Data Tile
+                    </span>
+                    <span class="font-mono text-xs text-ink-muted">
+                      radius 6px &middot; 3px accent bar
+                    </span>
+                  </div>
+                  <p class="mt-1.5 text-xs leading-relaxed text-ink-secondary">
+                    Concentric corner step-down keeps left, right, and bottom optical margins
+                    balanced across cards and recessed summary wells.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="ds-panel overflow-hidden rounded-[12px] border border-border-hairline">
+      <div class="bg-bg-card px-4 py-5 text-ink-primary sm:px-6">
+        <h3 class="mb-3 font-mono text-[0.8125rem] font-medium uppercase tracking-[0.12em] text-ink-muted">
+          Root Scale &amp; Motion Tokens (:root)
+        </h3>
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {rootScaleTokens.map((item) => (
+            <div class="ds-root-token-tile">
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="font-mono text-xs font-semibold text-ink-primary">{item.token}</span>
+                <code class="font-mono text-xs font-semibold text-accent-primary tabular-nums">
+                  {rootTokens[item.token] ?? ''}
+                </code>
+              </div>
+              <p class="text-xs leading-snug text-ink-muted">{item.role}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Divider class="my-12" />
+
+  {/* F. Data Ramps & Floating Glass Tokens */}
+  <section class="space-y-8" aria-labelledby="ramps-heading">
+    <SectionHeader
+      id="ramps-heading"
+      eyebrow="Data & Glass Tokens"
+      title="Data series, sequential ramps, choropleths & liquid glass"
+      description="All chart encodings, sequential KPD and municipal choropleth scales, and floating glass chrome tokens extracted directly from tokens.css."
+    />
+
+    {/* --viz-* 8-token grid (5 primary + 3 soft fills) */}
+    <div class="space-y-3">
       <h3 class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.12em] text-ink-muted">
-        Data-Earned Series Encodings (--viz-*)
+        Data-Earned Series Encodings &amp; Soft Washes (--viz-*)
       </h3>
       <div class="grid gap-6">
-        <div class="border-x border-t-2 border-b-2 border-x-border-hairline border-t-rule-strong border-b-rule-strong">
-          <div data-theme="light" class="bg-bg-canvas px-4 py-4 text-ink-primary sm:px-5">
-            <p class="mb-3 font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
-              Warm Archival Paper &middot; Light Data Palette
-            </p>
-            <ul class="m-0 grid list-none grid-cols-2 gap-4 p-0 sm:grid-cols-3 md:grid-cols-5">
-              {vizTokenSwatches.map((item) => (
-                <li class="min-w-0 space-y-1.5">
-                  <span
-                    class:list={['block h-7 w-full border border-border-strong', item.swatchClass]}
-                    aria-hidden="true"
-                  />
-                  <p class="font-mono text-xs font-medium whitespace-nowrap text-ink-primary">
-                    {item.token}
-                  </p>
-                  <p class="font-mono text-xs text-ink-muted tabular-nums">
-                    <code>{lightTokens[item.token] ?? ''}</code>
-                  </p>
-                  <p class="font-mono text-xs text-ink-muted tabular-nums">{item.lightContrast}</p>
-                </li>
-              ))}
-            </ul>
+        {(
+          [
+            {
+              theme: 'light' as const,
+              title: 'Warm Archival Paper · Light Data Palette',
+              tokens: lightTokens,
+            },
+            {
+              theme: 'dark' as const,
+              title: 'Civic Charcoal · Dark Data Palette',
+              tokens: darkTokens,
+            },
+          ] as const
+        ).map((panel) => (
+          <div class="ds-panel overflow-hidden rounded-[12px] border border-border-hairline">
+            <div data-theme={panel.theme} class="bg-bg-canvas px-4 py-4 text-ink-primary sm:px-5">
+              <p class="mb-3 font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
+                {panel.title}
+              </p>
+              <ul class="m-0 grid list-none grid-cols-2 gap-4 p-0 sm:grid-cols-4">
+                {vizTokenSwatches.map((item) => (
+                  <li class="min-w-0 space-y-1.5">
+                    <span
+                      class:list={[
+                        'block h-7 w-full rounded-[4px] border border-border-strong',
+                        item.swatchClass,
+                      ]}
+                      aria-hidden="true"
+                    />
+                    <p class="font-mono text-xs font-medium text-ink-primary">{item.token}</p>
+                    <p class="font-mono text-xs text-ink-muted tabular-nums">
+                      <code>{panel.tokens[item.token] ?? ''}</code>
+                    </p>
+                    <p class="font-mono text-xs text-ink-muted tabular-nums">
+                      {panel.theme === 'light' ? item.lightContrast : item.darkContrast}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-        </div>
+        ))}
+      </div>
+    </div>
 
-        <div class="border-x border-t-2 border-b-2 border-x-border-hairline border-t-rule-strong border-b-rule-strong">
-          <div data-theme="dark" class="bg-bg-canvas px-4 py-4 text-ink-primary sm:px-5">
-            <p class="mb-3 font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
-              Civic Charcoal &middot; Dark Data Palette
-            </p>
-            <ul class="m-0 grid list-none grid-cols-2 gap-4 p-0 sm:grid-cols-3 md:grid-cols-5">
-              {vizTokenSwatches.map((item) => (
-                <li class="min-w-0 space-y-1.5">
-                  <span
-                    class:list={['block h-7 w-full border border-border-strong', item.swatchClass]}
-                    aria-hidden="true"
-                  />
-                  <p class="font-mono text-xs font-medium whitespace-nowrap text-ink-primary">
-                    {item.token}
-                  </p>
-                  <p class="font-mono text-xs text-ink-muted tabular-nums">
-                    <code>{darkTokens[item.token] ?? ''}</code>
-                  </p>
-                  <p class="font-mono text-xs text-ink-muted tabular-nums">{item.darkContrast}</p>
-                </li>
-              ))}
-            </ul>
+    {/* KPD 6-step sequential ramp */}
+    <div class="space-y-3">
+      <h3 class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.12em] text-ink-muted">
+        KPD 6-Step Sequential Ramp (--kpd-0 .. --kpd-5)
+      </h3>
+      <div class="grid gap-6 lg:grid-cols-2">
+        {(
+          [
+            {
+              theme: 'light' as const,
+              title: 'Light Sequential Teal Ramp',
+              tokens: lightTokens,
+            },
+            {
+              theme: 'dark' as const,
+              title: 'Dark Sequential Teal Ramp',
+              tokens: darkTokens,
+            },
+          ] as const
+        ).map((panel) => (
+          <div class="ds-panel overflow-hidden rounded-[12px] border border-border-hairline">
+            <div data-theme={panel.theme} class="bg-bg-canvas px-4 py-4 text-ink-primary sm:px-5">
+              <p class="mb-3 font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
+                {panel.title}
+              </p>
+              <ul class="m-0 grid list-none grid-cols-3 gap-2.5 p-0 sm:grid-cols-6">
+                {kpdRampSteps.map((step) => (
+                  <li class="min-w-0 space-y-1">
+                    <span
+                      class:list={[
+                        'block h-8 w-full rounded-[4px] border border-border-hairline',
+                        step.swatchClass,
+                      ]}
+                      aria-hidden="true"
+                    />
+                    <p class="font-mono text-xs font-medium text-ink-primary">kpd-{step.step}</p>
+                    <p class="font-mono text-xs text-ink-muted tabular-nums">
+                      <code>{panel.tokens[step.token] ?? ''}</code>
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-        </div>
+        ))}
+      </div>
+    </div>
+
+    {/* Civic Atlas 5-step choropleth ramps */}
+    <div class="space-y-3">
+      <h3 class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.12em] text-ink-muted">
+        Civic Atlas 5-Step Choropleth Ramps (--choropleth-sr311 / str / rent)
+      </h3>
+      <div class="grid gap-6 lg:grid-cols-2">
+        {(
+          [
+            {
+              theme: 'light' as const,
+              title: 'Warm Archival Paper · Choropleth Scales',
+              tokens: lightTokens,
+            },
+            {
+              theme: 'dark' as const,
+              title: 'Civic Charcoal · Choropleth Scales',
+              tokens: darkTokens,
+            },
+          ] as const
+        ).map((panel) => (
+          <div class="ds-panel overflow-hidden rounded-[12px] border border-border-hairline">
+            <div
+              data-theme={panel.theme}
+              class="space-y-4 bg-bg-canvas px-4 py-4 text-ink-primary sm:px-5"
+            >
+              <p class="font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
+                {panel.title}
+              </p>
+              {choroplethRamps.map((ramp) => (
+                <div class="space-y-1.5">
+                  <p class="font-mono text-xs font-medium text-ink-primary">{ramp.label}</p>
+                  <ul class="m-0 grid list-none grid-cols-5 gap-1.5 p-0">
+                    {ramp.steps.map((step) => (
+                      <li class="min-w-0 space-y-1">
+                        <span
+                          class:list={[
+                            'block h-7 w-full rounded-[4px] border border-border-hairline',
+                            step.swatchClass,
+                          ]}
+                          aria-hidden="true"
+                        />
+                        <p class="truncate font-mono text-[0.6875rem] text-ink-muted tabular-nums">
+                          <code>{panel.tokens[step.token] ?? ''}</code>
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    {/* Floating Liquid Glass Tokens */}
+    <div class="space-y-3">
+      <h3 class="font-mono text-[0.8125rem] font-medium uppercase tracking-[0.12em] text-ink-muted">
+        Floating Liquid Glass Chrome (--glass-*)
+      </h3>
+      <div class="grid gap-6 lg:grid-cols-2">
+        {(
+          [
+            {
+              theme: 'light' as const,
+              title: 'Light Floating Glass Surfaces',
+              tokens: lightTokens,
+            },
+            {
+              theme: 'dark' as const,
+              title: 'Dark Floating Glass Surfaces',
+              tokens: darkTokens,
+            },
+          ] as const
+        ).map((panel) => (
+          <div class="ds-panel overflow-hidden rounded-[12px] border border-border-hairline">
+            <div data-theme={panel.theme} class="bg-bg-canvas px-4 py-4 text-ink-primary sm:px-5">
+              <p class="mb-3 font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
+                {panel.title}
+              </p>
+              <div class="ds-glass-stage">
+                {glassTokens.map((item) => (
+                  <div class:list={['ds-glass-chip', item.previewClass]}>
+                    <p class="font-mono text-xs font-semibold text-ink-primary">{item.token}</p>
+                    <p class="text-xs text-ink-secondary">{item.label}</p>
+                    <p class="mt-1 font-mono text-xs break-words text-ink-muted">
+                      <code>{panel.tokens[item.token] ?? ''}</code>
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   </section>
@@ -678,8 +1455,8 @@ const sampleMetricsTwo = [
 
       <EditorialRow meta="Page Utility · Native ES" title="CopyMarkdownControl" dense={true}>
         <p class="mb-3">
-          Fetches the build-time Markdown representation of the page and copies it to the clipboard
-          with polite screen-reader confirmation.
+          Fetches the build-time Markdown copy of the page and copies it to the clipboard with
+          polite screen-reader confirmation.
         </p>
         <CopyMarkdownControl mdHref="/resume.md" />
       </EditorialRow>
@@ -846,3 +1623,584 @@ const sampleMetricsTwo = [
     </DiagramZoom>
   </section>
 </BaseLayout>
+
+<script>
+  const sliderGroups = document.querySelectorAll<HTMLElement>('[data-ds-slider-group]');
+  for (const group of sliderGroups) {
+    const input = group.querySelector<HTMLInputElement>('[data-ds-slider-input]');
+    const counter = group.querySelector<HTMLElement>('[data-ds-slider-counter]');
+    if (!input) continue;
+
+    const syncSlider = () => {
+      const value = Number.parseInt(input.value, 10) || 1;
+      const padded = String(value).padStart(2, '0');
+      input.style.setProperty('--attr-min', input.min || '1');
+      input.style.setProperty('--attr-max', input.max || '8');
+      input.style.setProperty('--control-value', String(value));
+      input.setAttribute('aria-valuetext', `Card ${padded} of 08`);
+      if (counter) {
+        counter.textContent = `${padded} / 08`;
+      }
+    };
+
+    syncSlider();
+    input.addEventListener('input', syncSlider);
+  }
+</script>
+
+<style>
+  .ds-panel {
+    box-shadow: var(--card-shadow);
+  }
+
+  /* 4-Band TTC Severity Spectrum */
+  .ds-sev-well {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 8px;
+    padding: 10px;
+  }
+
+  .ds-sev-card {
+    --sev-ink: var(--sev-low-ink);
+    --sev-fill: var(--sev-low-fill);
+    --sev-soft: var(--sev-low-soft);
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    border-left: 3px solid var(--sev-fill);
+    border-radius: 6px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .ds-sev-card[data-severity='low'] {
+    --sev-ink: var(--sev-low-ink);
+    --sev-fill: var(--sev-low-fill);
+    --sev-soft: var(--sev-low-soft);
+  }
+
+  .ds-sev-card[data-severity='mod'] {
+    --sev-ink: var(--sev-mod-ink);
+    --sev-fill: var(--sev-mod-fill);
+    --sev-soft: var(--sev-mod-soft);
+  }
+
+  .ds-sev-card[data-severity='high'] {
+    --sev-ink: var(--sev-high-ink);
+    --sev-fill: var(--sev-high-fill);
+    --sev-soft: var(--sev-high-soft);
+  }
+
+  .ds-sev-card[data-severity='peak'] {
+    --sev-ink: var(--sev-peak-ink);
+    --sev-fill: var(--sev-peak-fill);
+    --sev-soft: var(--sev-peak-soft);
+  }
+
+  .ds-sev-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .ds-sev-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background-color: var(--sev-soft);
+    color: var(--sev-ink);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .ds-sev-ratio {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-primary);
+  }
+
+  .ds-sev-meter {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    width: 100%;
+  }
+
+  .ds-sev-seg {
+    height: 4px;
+    border-radius: var(--radius-pill);
+    background-color: var(--border-hairline);
+  }
+
+  .ds-sev-seg.is-on {
+    background-color: var(--sev-fill);
+  }
+
+  .ds-sev-summary {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: var(--ink-secondary);
+  }
+
+  .ds-sev-tokens {
+    margin: 0;
+    padding-top: 6px;
+    border-top: 1px solid var(--border-hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ds-sev-token-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .ds-sev-token-row dt {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink-muted);
+  }
+
+  .ds-sev-token-row dd {
+    margin: 0;
+    color: var(--ink-primary);
+  }
+
+  .ds-mini-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    border: 1px solid var(--border-strong);
+    flex-shrink: 0;
+  }
+
+  .ds-mini-dot--ink {
+    background-color: var(--sev-ink);
+  }
+
+  .ds-mini-dot--fill {
+    background-color: var(--sev-fill);
+  }
+
+  .ds-mini-dot--soft {
+    background-color: var(--sev-soft);
+  }
+
+  /* Circular Precision Ring-Knob Slider */
+  .ds-slider-shell {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ds-slider-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .ds-slider-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+  }
+
+  .ds-slider-counter {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-primary);
+  }
+
+  .ds-slider-capsule {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-pill);
+    padding: 10px 14px;
+    box-shadow: var(--card-shadow);
+    display: flex;
+    align-items: center;
+  }
+
+  .ds-slider {
+    --slider-track-size: 4px;
+    --slider-thumb-size: 20px;
+    --attr-min: 1;
+    --attr-max: 8;
+    --control-value: 3;
+    --slider-progress: calc(
+      (var(--control-value) - var(--attr-min)) / (var(--attr-max) - var(--attr-min)) * 100%
+    );
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 24px;
+    margin: 0;
+    background: transparent;
+    cursor: grab;
+  }
+
+  .ds-slider:active {
+    cursor: grabbing;
+  }
+
+  .ds-slider:focus-visible {
+    outline: 2px solid var(--ring-focus);
+    outline-offset: 4px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* WebKit / Chromium track & thumb */
+  .ds-slider::-webkit-slider-runnable-track {
+    height: var(--slider-track-size);
+    border-radius: var(--radius-pill);
+    background: linear-gradient(
+      to right,
+      var(--accent-fill) 0%,
+      var(--accent-fill) var(--slider-progress),
+      var(--slider-track-bg) var(--slider-progress),
+      var(--slider-track-bg) 100%
+    );
+  }
+
+  .ds-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: var(--slider-thumb-size);
+    height: var(--slider-thumb-size);
+    margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+    border-radius: 50%;
+    border: 3px solid var(--accent-fill);
+    background: radial-gradient(circle, var(--accent-fill) 0 3px, var(--bg-card) 3.5px 100%);
+    box-shadow: var(--thumb-shadow-elevated);
+    transition:
+      transform 140ms var(--ease-editorial),
+      box-shadow 140ms var(--ease-editorial),
+      border-color 140ms var(--ease-editorial),
+      background 140ms var(--ease-editorial);
+  }
+
+  .ds-slider:hover::-webkit-slider-thumb {
+    transform: scale(1.1);
+    box-shadow:
+      0 0 0 5px var(--slider-thumb-halo),
+      var(--thumb-shadow-elevated);
+  }
+
+  .ds-slider:active::-webkit-slider-thumb {
+    transform: scale(1.03);
+    border-color: var(--bg-card);
+    background: radial-gradient(circle, var(--ink-on-accent) 0 3px, var(--accent-fill) 3.5px 100%);
+    box-shadow:
+      0 0 0 7px var(--slider-thumb-halo),
+      var(--thumb-shadow);
+  }
+
+  /* Firefox track, progress & thumb */
+  .ds-slider::-moz-range-track {
+    height: var(--slider-track-size);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--slider-track-bg);
+  }
+
+  .ds-slider::-moz-range-progress {
+    height: var(--slider-track-size);
+    border-radius: var(--radius-pill);
+    background-color: var(--accent-fill);
+  }
+
+  .ds-slider::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--slider-thumb-size);
+    height: var(--slider-thumb-size);
+    border-radius: 50%;
+    border: 3px solid var(--accent-fill);
+    background: radial-gradient(circle, var(--accent-fill) 0 3px, var(--bg-card) 3.5px 100%);
+    box-shadow: var(--thumb-shadow-elevated);
+    transition:
+      transform 140ms var(--ease-editorial),
+      box-shadow 140ms var(--ease-editorial),
+      border-color 140ms var(--ease-editorial),
+      background 140ms var(--ease-editorial);
+  }
+
+  .ds-slider:hover::-moz-range-thumb {
+    transform: scale(1.1);
+    box-shadow:
+      0 0 0 5px var(--slider-thumb-halo),
+      var(--thumb-shadow-elevated);
+  }
+
+  .ds-slider:active::-moz-range-thumb {
+    transform: scale(1.03);
+    border-color: var(--bg-card);
+    background: radial-gradient(circle, var(--ink-on-accent) 0 3px, var(--accent-fill) 3.5px 100%);
+    box-shadow:
+      0 0 0 7px var(--slider-thumb-halo),
+      var(--thumb-shadow);
+  }
+
+  .ds-swatch--slider-track {
+    background-color: var(--slider-track-bg);
+  }
+
+  .ds-swatch--slider-halo {
+    background-color: var(--slider-thumb-halo);
+  }
+
+  .ds-swatch--thumb-shadow {
+    background-color: var(--bg-card);
+    box-shadow: var(--thumb-shadow);
+  }
+
+  .ds-swatch--thumb-shadow-elevated {
+    background-color: var(--bg-card);
+    box-shadow: var(--thumb-shadow-elevated);
+  }
+
+  /* SocialIcon Specimen */
+  .ds-icon-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .ds-icon-badge {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 4px;
+    padding: 1px 6px;
+  }
+
+  .ds-icon-preview-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .ds-icon-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-hairline);
+    background-color: var(--bg-surface);
+    color: var(--ink-primary);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .ds-icon-chip--accent {
+    color: var(--accent-primary);
+    background-color: var(--accent-soft);
+    border-color: var(--rule-accent-soft);
+  }
+
+  /* Concentric Radius & Mat-Board Specimen */
+  .ds-mat-outer {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: var(--card-shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ds-mat-well {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ds-mat-tile {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    border-left: 3px solid var(--accent-fill);
+    border-radius: 6px;
+    padding: 10px 12px;
+  }
+
+  .ds-mat-label-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .ds-root-token-tile {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 6px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  /* Soft Viz Swatches */
+  .ds-swatch--viz-teal-soft {
+    background-color: var(--viz-teal-soft);
+  }
+
+  .ds-swatch--viz-slate-soft {
+    background-color: var(--viz-slate-soft);
+  }
+
+  .ds-swatch--viz-ochre-soft {
+    background-color: var(--viz-ochre-soft);
+  }
+
+  /* KPD 6-step sequential ramp */
+  .ds-swatch--kpd-0 {
+    background-color: var(--kpd-0);
+  }
+  .ds-swatch--kpd-1 {
+    background-color: var(--kpd-1);
+  }
+  .ds-swatch--kpd-2 {
+    background-color: var(--kpd-2);
+  }
+  .ds-swatch--kpd-3 {
+    background-color: var(--kpd-3);
+  }
+  .ds-swatch--kpd-4 {
+    background-color: var(--kpd-4);
+  }
+  .ds-swatch--kpd-5 {
+    background-color: var(--kpd-5);
+  }
+
+  /* Civic Atlas 5-step choropleth ramps */
+  .ds-swatch--sr311-1 {
+    background-color: var(--choropleth-sr311-1);
+  }
+  .ds-swatch--sr311-2 {
+    background-color: var(--choropleth-sr311-2);
+  }
+  .ds-swatch--sr311-3 {
+    background-color: var(--choropleth-sr311-3);
+  }
+  .ds-swatch--sr311-4 {
+    background-color: var(--choropleth-sr311-4);
+  }
+  .ds-swatch--sr311-5 {
+    background-color: var(--choropleth-sr311-5);
+  }
+
+  .ds-swatch--str-1 {
+    background-color: var(--choropleth-str-1);
+  }
+  .ds-swatch--str-2 {
+    background-color: var(--choropleth-str-2);
+  }
+  .ds-swatch--str-3 {
+    background-color: var(--choropleth-str-3);
+  }
+  .ds-swatch--str-4 {
+    background-color: var(--choropleth-str-4);
+  }
+  .ds-swatch--str-5 {
+    background-color: var(--choropleth-str-5);
+  }
+
+  .ds-swatch--rent-1 {
+    background-color: var(--choropleth-rent-1);
+  }
+  .ds-swatch--rent-2 {
+    background-color: var(--choropleth-rent-2);
+  }
+  .ds-swatch--rent-3 {
+    background-color: var(--choropleth-rent-3);
+  }
+  .ds-swatch--rent-4 {
+    background-color: var(--choropleth-rent-4);
+  }
+  .ds-swatch--rent-5 {
+    background-color: var(--choropleth-rent-5);
+  }
+
+  /* Liquid Glass Token Showcase */
+  .ds-glass-stage {
+    background-color: var(--bg-surface);
+    background-image: radial-gradient(var(--border-hairline) 1px, transparent 1px);
+    background-size: 12px 12px;
+    border: 1px solid var(--border-hairline);
+    border-radius: 8px;
+    padding: 12px;
+    display: grid;
+    gap: 10px;
+  }
+
+  .ds-glass-chip {
+    border-radius: 6px;
+    padding: 10px 12px;
+    min-width: 0;
+  }
+
+  .ds-glass-chip--surface {
+    background-color: var(--glass-surface);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-specular);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    backdrop-filter: blur(14px) saturate(150%);
+  }
+
+  .ds-glass-chip--strong {
+    background-color: var(--glass-surface-strong);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-specular);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    backdrop-filter: blur(18px) saturate(165%);
+  }
+
+  .ds-glass-chip--border {
+    background-color: var(--bg-card);
+    border: 2px solid var(--glass-border);
+  }
+</style>
