@@ -15,7 +15,7 @@ const termsJsonLd = {
 
 <BaseLayout
   title="Terms of Use | TOtheData"
-  description="Terms of Use, informational disclaimer, municipal data snapshot caveats, and Open Government Licence - Toronto preservation for tothedata.org."
+  description="Terms of Use, informational disclaimer, municipal data snapshot caveats, and Open Government Licence - Toronto attribution terms for tothedata.org."
   containerSize="narrow"
   section="civic"
   ogImage="/og/civic-legal.png"
@@ -31,6 +31,44 @@ const termsJsonLd = {
       Terms of Use
     </h1>
 
+    <section class="plain-summary not-prose" aria-labelledby="terms-plain-heading">
+      <div class="plain-summary-head">
+        <h2 id="terms-plain-heading" class="plain-summary-eyebrow">
+          In plain English
+        </h2>
+        <span class="plain-summary-meta">Civic open-data terms</span>
+      </div>
+      <ul class="plain-summary-grid">
+        <li class="plain-summary-card">
+          <p class="plain-summary-body">
+            <strong>Public-interest reference only.</strong> Charts, tables, JSON files, and PDF
+            receipts on <code>tothedata.org</code> are for civic education and general information.
+            Nothing here is legal, real estate, financial, housing, or compliance advice.
+          </p>
+        </li>
+        <li class="plain-summary-card">
+          <p class="plain-summary-body">
+            <strong>Point-in-time City data snapshots.</strong> Figures come from City of Toronto
+            Open Data exports pulled on the dates listed on{' '}
+            <a class="plain-summary-link" href="/methodology/">
+              <code>/methodology/</code>
+            </a>{' '}
+            and are provided as-is because municipal records can change retroactively. Short-Term
+            Rental counts cover registered operators only, RentSafeTO scores are ward averages from
+            2023-2026 inspections, and building permit records show open City files.
+          </p>
+        </li>
+        <li class="plain-summary-card">
+          <p class="plain-summary-body">
+            <strong>Independent project and open-licence credit.</strong> TOtheData is an
+            independent project with zero affiliation or endorsement from the City of Toronto, the
+            Toronto Transit Commission (TTC), or any municipal agency. Any reuse of exported City
+            data must include the required Open Government Licence - Toronto notice verbatim.
+          </p>
+        </li>
+      </ul>
+    </section>
+
     <h2>1. Informational Purposes Only</h2>
     <p>
       All tables, charts, episode summaries, JSON files, and downloadable PDF receipts published on{' '}
@@ -41,8 +79,8 @@ const termsJsonLd = {
 
     <h2>2. As-Is Municipal Snapshot Caveat</h2>
     <p>
-      Underlying datasets originate from public City of Toronto Open Data CKAN exports pulled on
-      specific dates listed on our <a href="/methodology/">Methodology</a> page. Municipal
+      Underlying datasets originate from public City of Toronto Open Data catalog (CKAN) exports
+      pulled on specific dates listed on our <a href="/methodology/">Methodology</a> page. Municipal
       registries update continuously, and source agencies may retroactively amend or revise
       historical rows. All figures are provided on an "as-is" and "as-available" basis without
       warranty of completeness, real-time currency, or fitness for a particular commercial purpose.
@@ -51,11 +89,12 @@ const termsJsonLd = {
       Specifically, Short-Term Rental registration counts reflect active City-registered operators
       at the snapshot timestamp (a legal registered floor) and exclude unregistered listings.
       RentSafeTO metrics reflect ward-level aggregates from deduplicated 2023-2026 inspections and
-      do not represent a live safety inspection of any individual unit. Active building permit
-      records reflect administrative open files rather than verified ongoing construction.
+      are not a live safety inspection of any individual unit. Active building permit records show
+      open administrative files on record with the City and do not confirm active construction on
+      site.
     </p>
 
-    <h2>3. Copyright &amp; Open Government Licence Preservation</h2>
+    <h2>3. Copyright &amp; Open Government Licence Attribution</h2>
     <p>
       &copy; 2026 TOtheData / Ruchir Attri. Original editorial commentary, visual design, table
       layouts, scripts, and compiled PDF presentation are copyright TOtheData.
@@ -69,7 +108,7 @@ const termsJsonLd = {
       >
         Open Government Licence - Toronto
       </a>
-      . Any downstream reuse of municipal data exported from this site must retain the verbatim
+      . Any downstream reuse of municipal data exported from this site must include the verbatim
       attribution notice:{' '}
       <strong>Contains information licensed under the Open Government Licence - Toronto.</strong>
     </p>
@@ -77,8 +116,9 @@ const termsJsonLd = {
     <h2>4. Non-Affiliation Notice</h2>
     <p>
       Independent civic open-data project. Not affiliated with or endorsed by the City of Toronto,
-      TTC, or any municipal agency. Municipal names, ward names, transit route designations, and
-      official program titles are used purely for factual civic identification.
+      Toronto Transit Commission (TTC), or any municipal agency. Municipal names, ward names,
+      transit route designations, and official program titles are used purely for factual civic
+      identification.
     </p>
 
     <h2>5. Reporting Errors</h2>
@@ -87,5 +127,175 @@ const termsJsonLd = {
       <a href={`mailto:${SITE.civicEmail}`}>{SITE.civicEmail}</a>. Verified fixes are logged
       publicly on the <a href="/corrections/">Corrections Ledger</a>.
     </p>
+
+    <nav class="legal-crosslinks not-prose" aria-label="Related civic trust pages">
+      <p class="legal-crosslinks-label">Related trust &amp; civic pages</p>
+      <ul class="legal-crosslinks-list">
+        <li>
+          <a class="legal-crosslinks-link" href="/privacy/">
+            Privacy Policy
+          </a>
+        </li>
+        <li>
+          <a class="legal-crosslinks-link" href="/methodology/">
+            Methodology
+          </a>
+        </li>
+        <li>
+          <a class="legal-crosslinks-link" href="/corrections/">
+            Corrections Ledger
+          </a>
+        </li>
+      </ul>
+    </nav>
   </article>
 </BaseLayout>
+
+<style>
+  .atlas-page-card {
+    border-radius: 12px;
+  }
+
+  .plain-summary {
+    margin-block: 1.5rem 2rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-left: 3px solid var(--accent-fill);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+
+  .plain-summary-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 12px;
+    margin-bottom: 10px;
+  }
+
+  .plain-summary-eyebrow {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-primary);
+  }
+
+  .plain-summary-meta {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .plain-summary-grid {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+  }
+
+  .plain-summary-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    border-radius: 6px;
+    padding: 10px 12px;
+  }
+
+  .plain-summary-body {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--ink-secondary);
+  }
+
+  .plain-summary-body strong {
+    color: var(--ink-primary);
+    font-weight: 600;
+  }
+
+  .plain-summary-body code {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--ink-primary);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 4px;
+    padding: 0.05rem 0.3rem;
+  }
+
+  .plain-summary-link {
+    color: var(--accent-primary);
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 0.18em;
+  }
+
+  .plain-summary-link:hover {
+    color: var(--accent-hover);
+    text-decoration-color: var(--accent-hover);
+  }
+
+  .legal-crosslinks {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-hairline);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+  }
+
+  .legal-crosslinks-label {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .legal-crosslinks-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .legal-crosslinks-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border-hairline);
+    background-color: var(--bg-surface);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ink-primary);
+    text-decoration: none;
+    transition:
+      border-color var(--duration-fast) var(--ease-editorial),
+      color var(--duration-fast) var(--ease-editorial),
+      background-color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .legal-crosslinks-link:hover {
+    border-color: var(--accent-fill);
+    background-color: var(--bg-card);
+    color: var(--accent-primary);
+  }
+
+  .legal-crosslinks-link:focus-visible {
+    outline: 2px solid var(--ring-focus);
+    outline-offset: 2px;
+  }
+</style>

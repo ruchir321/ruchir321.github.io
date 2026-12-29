@@ -15,7 +15,7 @@ const privacyJsonLd = {
 
 <BaseLayout
   title="Privacy Policy | TOtheData"
-  description="PIPEDA and Quebec Law 25 Privacy Policy for tothedata.org: zero tracking cookies, zero ad pixels, opt-in first-party analytics, and GPC support."
+  description="PIPEDA and Quebec Law 25 Privacy Policy for tothedata.org: zero tracking cookies, zero ad pixels, opt-in first-party analytics, and Global Privacy Control (GPC) support."
   containerSize="narrow"
   section="civic"
   ogImage="/og/civic-legal.png"
@@ -36,6 +36,45 @@ const privacyJsonLd = {
       Protection and Electronic Documents Act (PIPEDA) and Quebec's Act respecting the protection of
       personal information in the private sector (Law 25).
     </p>
+
+    <section class="plain-summary not-prose" aria-labelledby="privacy-plain-heading">
+      <div class="plain-summary-head">
+        <h2 id="privacy-plain-heading" class="plain-summary-eyebrow">
+          In plain English
+        </h2>
+        <span class="plain-summary-meta">Zero tracking by default</span>
+      </div>
+      <ul class="plain-summary-grid">
+        <li class="plain-summary-card">
+          <p class="plain-summary-body">
+            <strong>No tracking by default.</strong> This site sets zero tracking cookies, zero ad
+            pixels, and zero third-party trackers. Optional anonymous counts stay off unless you
+            click <strong>Accept analytics</strong>, and Global Privacy Control (GPC) is honored
+            automatically.
+          </p>
+        </li>
+        <li class="plain-summary-card">
+          <p class="plain-summary-body">
+            <strong>Minimal, anonymous counts only when you opt in.</strong> If you accept
+            analytics, a first-party Cloudflare Worker logs aggregate page paths, campaign tags, an
+            ephemeral per-tab ID, referrer hostname, coarse country code, and screen size bucket in
+            Cloudflare Workers Analytics Engine for 3 months. Raw IP addresses, User-Agent strings,
+            and personal profiles are never stored.
+          </p>
+        </li>
+        <li class="plain-summary-card">
+          <p class="plain-summary-body">
+            <strong>Full Canadian privacy rights.</strong> This policy follows Canada's PIPEDA and
+            Quebec's Law 25. You can withdraw consent anytime via{' '}
+            <strong>Manage analytics preferences</strong> below, or email{' '}
+            <a class="plain-summary-link" href={`mailto:${SITE.civicEmail}`}>
+              <code>{SITE.civicEmail}</code>
+            </a>{' '}
+            for access, correction, or deletion within 30 calendar days.
+          </p>
+        </li>
+      </ul>
+    </section>
 
     <h2>1. Privacy Officer Contact</h2>
     <dl class="civic-spec-list">
@@ -75,7 +114,7 @@ const privacyJsonLd = {
         UTM campaign tags, an ephemeral per-tab session ID (<code>sid</code>) held in tab-scoped{' '}
         <code>sessionStorage</code> under <code>tothedata_utm</code> (cleared when the tab closes),
         external referrer hostname only (<code>ref_host</code>), UI interaction counts, coarse
-        two-letter country code, and viewport size bucket. Records are retained for{' '}
+        two-letter country code, and viewport size bucket. Records are stored for{' '}
         <strong>3 months</strong> in Cloudflare Workers Analytics Engine. Raw IP addresses,
         User-Agent strings, search inputs, and personal profiles are never stored, and Cloudflare
         Workers invocation logs are disabled on the beacon collector.
@@ -94,7 +133,7 @@ const privacyJsonLd = {
       <li>
         <strong>Direct correspondence:</strong> When you email <code>{SITE.civicEmail}</code> for a
         data correction, right-of-reply inquiry, or privacy request, your email address and message
-        contents are retained solely to process and document that correspondence.
+        contents are kept solely to handle and document that correspondence.
       </li>
     </ul>
 
@@ -105,8 +144,8 @@ const privacyJsonLd = {
     </p>
     <ul>
       <li>
-        <strong>Cloudflare, Inc.</strong> hosts static assets, edge TLS termination, DDoS
-        protection, shortlink routing, and Cloudflare Workers Analytics Engine for{' '}
+        <strong>Cloudflare, Inc.</strong> hosts static assets, edge encrypted connections (TLS),
+        DDoS protection, shortlink routing, and Cloudflare Workers Analytics Engine for{' '}
         <code>tothedata.org</code> and <code>go.tothedata.org</code>.
       </li>
       <li>
@@ -124,9 +163,9 @@ const privacyJsonLd = {
       <strong>Notice of transfers outside Quebec:</strong> Infrastructure operated by Cloudflare,
       Substack, and Gumroad may store or process limited technical connection metadata or voluntary
       subscription data on servers located outside Quebec, including in the United States and other
-      jurisdictions. Those providers apply contractual and technical safeguards aligned with
-      applicable privacy standards, though data processed outside Canada may be subject to the
-      lawful access laws of the host jurisdiction.
+      jurisdictions. Those providers apply contractual and technical safeguards that meet applicable
+      privacy standards, though data processed outside Canada may be subject to the lawful access
+      laws of the host jurisdiction.
     </p>
 
     <h2>4. Your Rights Under PIPEDA and Quebec Law 25</h2>
@@ -170,5 +209,175 @@ const privacyJsonLd = {
       Quebec privacy regulator as required by law. Material updates to this policy will carry a
       revised effective date at the top of this page.
     </p>
+
+    <nav class="legal-crosslinks not-prose" aria-label="Related civic trust pages">
+      <p class="legal-crosslinks-label">Related trust &amp; civic pages</p>
+      <ul class="legal-crosslinks-list">
+        <li>
+          <a class="legal-crosslinks-link" href="/terms/">
+            Terms of Use
+          </a>
+        </li>
+        <li>
+          <a class="legal-crosslinks-link" href="/methodology/">
+            Methodology
+          </a>
+        </li>
+        <li>
+          <a class="legal-crosslinks-link" href="/corrections/">
+            Corrections Ledger
+          </a>
+        </li>
+      </ul>
+    </nav>
   </article>
 </BaseLayout>
+
+<style>
+  .atlas-page-card {
+    border-radius: 12px;
+  }
+
+  .plain-summary {
+    margin-block: 1.5rem 2rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-left: 3px solid var(--accent-fill);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+
+  .plain-summary-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 12px;
+    margin-bottom: 10px;
+  }
+
+  .plain-summary-eyebrow {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-primary);
+  }
+
+  .plain-summary-meta {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .plain-summary-grid {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+  }
+
+  .plain-summary-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    border-radius: 6px;
+    padding: 10px 12px;
+  }
+
+  .plain-summary-body {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--ink-secondary);
+  }
+
+  .plain-summary-body strong {
+    color: var(--ink-primary);
+    font-weight: 600;
+  }
+
+  .plain-summary-body code {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--ink-primary);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 4px;
+    padding: 0.05rem 0.3rem;
+  }
+
+  .plain-summary-link {
+    color: var(--accent-primary);
+    text-decoration: underline;
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 0.18em;
+  }
+
+  .plain-summary-link:hover {
+    color: var(--accent-hover);
+    text-decoration-color: var(--accent-hover);
+  }
+
+  .legal-crosslinks {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-hairline);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+  }
+
+  .legal-crosslinks-label {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .legal-crosslinks-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .legal-crosslinks-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border-hairline);
+    background-color: var(--bg-surface);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ink-primary);
+    text-decoration: none;
+    transition:
+      border-color var(--duration-fast) var(--ease-editorial),
+      color var(--duration-fast) var(--ease-editorial),
+      background-color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .legal-crosslinks-link:hover {
+    border-color: var(--accent-fill);
+    background-color: var(--bg-card);
+    color: var(--accent-primary);
+  }
+
+  .legal-crosslinks-link:focus-visible {
+    outline: 2px solid var(--ring-focus);
+    outline-offset: 2px;
+  }
+</style>

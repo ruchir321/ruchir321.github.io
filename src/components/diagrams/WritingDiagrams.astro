@@ -1,9 +1,4 @@
 ---
-import {
-  buildWritingAuthorityBoundary,
-  buildWritingLaneCollapse,
-  buildWritingReleaseSafeguards,
-} from '../../utils/specimen-svgs';
 import DiagramZoom from '../interactive/DiagramZoom.astro';
 
 type WritingDiagramVariant = 'lane-collapse' | 'authority-boundary' | 'release-safeguards';
@@ -14,80 +9,874 @@ interface Props {
   caption?: string;
 }
 
-const DIAGRAM_CONFIG: Record<
-  WritingDiagramVariant,
-  { title: string; caption: string; build: () => string }
-> = {
+const DIAGRAM_CONFIG: Record<WritingDiagramVariant, { title: string; caption: string }> = {
   'lane-collapse': {
     title: 'From nine tangled lanes to four disjoint build lanes',
     caption:
-      'An 80-minute git inventory and Python AST test-import audit collapsed 9 overlapping lanes (571 path rules) into 4 disjoint vertical slices (L1-L4) plus Shared/Ops (557 rules covering 1,163 tracked files), yielding 129 merges and 21/21 single-lane day-two merges.',
-    build: buildWritingLaneCollapse,
+      'An 80-minute git inventory and Python abstract syntax tree (AST) test-import audit collapsed 9 overlapping lanes (571 path rules) into 4 disjoint vertical slices (L1 to L4) plus Shared/Ops (557 rules covering 1,163 tracked files), yielding 129 merges and 21/21 single-lane day-two merges.',
   },
   'authority-boundary': {
     title: 'Host approval authority vs. containerized build lanes',
     caption:
-      'Contract Draft 5 separates who builds from who approves: 5 Antigravity host cells own briefs, hashed tests, independent review, merge gating to main, and grading, while 4 egress-isolated Docker containers build on lane branches.',
-    build: buildWritingAuthorityBoundary,
+      'Contract Draft 5 separates who builds from who approves. Five Antigravity host cells own briefs, hashed tests, independent review, merge gating to main, and grading, while 4 egress-isolated Docker containers build on lane branches.',
   },
   'release-safeguards': {
     title: 'Four Day-0 production release safeguards',
     caption:
       'Every merge ships behind a read-only live server checking out immutable release tags, staged feature flags starting at 0% exposure, 5-minute automated health detectors, and a one-shot auto-rollback guard.',
-    build: buildWritingReleaseSafeguards,
   },
 };
 
 const { variant, title, caption } = Astro.props;
 const config = DIAGRAM_CONFIG[variant];
 const resolvedTitle = title ?? config.title;
-const escapedTitle = resolvedTitle
-  .replaceAll('&', '&amp;')
-  .replaceAll('<', '&lt;')
-  .replaceAll('>', '&gt;');
-const svg = config.build().replace(/(<svg\b[^>]*>)/, `$1<title>${escapedTitle}</title>`);
 ---
 
 <DiagramZoom title={resolvedTitle} caption={caption ?? config.caption}>
-  <div class="workflow" data-workflow={variant} set:html={svg} />
+  {variant === 'lane-collapse' && (
+    <svg viewBox="0 0 800 340" role="img" aria-label={resolvedTitle} class="wd-svg">
+      <title>{resolvedTitle}</title>
+      <defs>
+        <marker
+          id="wd-arr-accent-lane"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
+          <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" class="wd-marker-accent" />
+        </marker>
+        <marker
+          id="wd-arr-pos-lane"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
+          <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" class="wd-marker-pos" />
+        </marker>
+      </defs>
+
+      {/* Column 1: 9 Tangled Lanes */}
+      <rect x="12" y="12" width="196" height="264" rx="8" class="wd-panel" />
+      <text x="110" y="34" text-anchor="middle" class="wd-eyebrow wd-eyebrow-muted">
+        1. BEFORE: 9 TANGLED LANES
+      </text>
+
+      {/* Tangled cross-chords behind numbered nodes */}
+      <g class="wd-chord-group" aria-hidden="true">
+        <line x1="56" y1="84" x2="164" y2="140" class="wd-chord" />
+        <line x1="56" y1="84" x2="110" y2="196" class="wd-chord" />
+        <line x1="56" y1="84" x2="164" y2="196" class="wd-chord" />
+        <line x1="110" y1="84" x2="56" y2="196" class="wd-chord" />
+        <line x1="110" y1="84" x2="164" y2="196" class="wd-chord" />
+        <line x1="164" y1="84" x2="56" y2="140" class="wd-chord" />
+        <line x1="164" y1="84" x2="110" y2="196" class="wd-chord" />
+        <line x1="164" y1="84" x2="56" y2="196" class="wd-chord" />
+        <line x1="56" y1="140" x2="164" y2="196" class="wd-chord" />
+        <line x1="164" y1="140" x2="56" y2="196" class="wd-chord" />
+        <line x1="56" y1="84" x2="164" y2="84" class="wd-chord" />
+        <line x1="56" y1="140" x2="164" y2="140" class="wd-chord" />
+        <line x1="56" y1="196" x2="164" y2="196" class="wd-chord" />
+      </g>
+
+      {/* 3x3 numbered nodes 01..09 */}
+      <g>
+        <circle cx="56" cy="84" r="17" class="wd-node-circle" />
+        <text x="56" y="88" text-anchor="middle" class="wd-mono wd-ink-primary">
+          01
+        </text>
+
+        <circle cx="110" cy="84" r="17" class="wd-node-circle" />
+        <text x="110" y="88" text-anchor="middle" class="wd-mono wd-ink-primary">
+          02
+        </text>
+
+        <circle cx="164" cy="84" r="17" class="wd-node-circle" />
+        <text x="164" y="88" text-anchor="middle" class="wd-mono wd-ink-primary">
+          03
+        </text>
+
+        <circle cx="56" cy="140" r="17" class="wd-node-circle" />
+        <text x="56" y="144" text-anchor="middle" class="wd-mono wd-ink-primary">
+          04
+        </text>
+
+        <circle cx="110" cy="140" r="17" class="wd-node-circle" />
+        <text x="110" y="144" text-anchor="middle" class="wd-mono wd-ink-primary">
+          05
+        </text>
+
+        <circle cx="164" cy="140" r="17" class="wd-node-circle" />
+        <text x="164" y="144" text-anchor="middle" class="wd-mono wd-ink-primary">
+          06
+        </text>
+
+        <circle cx="56" cy="196" r="17" class="wd-node-circle" />
+        <text x="56" y="200" text-anchor="middle" class="wd-mono wd-ink-primary">
+          07
+        </text>
+
+        <circle cx="110" cy="196" r="17" class="wd-node-circle" />
+        <text x="110" y="200" text-anchor="middle" class="wd-mono wd-ink-primary">
+          08
+        </text>
+
+        <circle cx="164" cy="196" r="17" class="wd-node-circle" />
+        <text x="164" y="200" text-anchor="middle" class="wd-mono wd-ink-primary">
+          09
+        </text>
+      </g>
+
+      <text x="110" y="252" text-anchor="middle" class="wd-mono wd-ink-muted">
+        571 overlapping rules
+      </text>
+
+      {/* Connector Col 1 -> Col 2 */}
+      <line
+        x1="208"
+        y1="146"
+        x2="224"
+        y2="146"
+        class="wd-edge-accent"
+        marker-end="url(#wd-arr-accent-lane)"
+      />
+
+      {/* Column 2: 80-Min Import Audit */}
+      <rect x="226" y="12" width="184" height="264" rx="8" class="wd-panel" />
+      <text x="318" y="34" text-anchor="middle" class="wd-eyebrow wd-eyebrow-accent">
+        2. 80-MIN IMPORT AUDIT
+      </text>
+
+      <rect x="234" y="54" width="168" height="202" rx="6" class="wd-accent-box" />
+      <text x="318" y="104" text-anchor="middle" class="wd-title wd-ink-primary">
+        Git Inventory +
+      </text>
+      <text x="318" y="124" text-anchor="middle" class="wd-title wd-ink-primary">
+        Python AST Audit
+      </text>
+      <line x1="258" y1="146" x2="378" y2="146" class="wd-divider-accent" />
+      <text x="318" y="176" text-anchor="middle" class="wd-mono wd-ink-primary">
+        1,163 tracked files
+      </text>
+      <text x="318" y="200" text-anchor="middle" class="wd-sans-sm wd-ink-accent">
+        557 rules · 0 unmapped
+      </text>
+
+      {/* Connector Col 2 -> Col 3 */}
+      <line
+        x1="410"
+        y1="146"
+        x2="426"
+        y2="146"
+        class="wd-edge-accent"
+        marker-end="url(#wd-arr-accent-lane)"
+      />
+
+      {/* Column 3: 4 Isolated Lanes + Ops */}
+      <rect x="428" y="12" width="360" height="264" rx="8" class="wd-panel" />
+      <text x="442" y="34" text-anchor="start" class="wd-eyebrow wd-eyebrow-pos">
+        3. AFTER: 4 ISOLATED LANES + OPS
+      </text>
+
+      {/* 5 Audited Lane Rows */}
+      <g>
+        <rect x="440" y="52" width="214" height="34" rx="6" class="wd-card" />
+        <text x="450" y="73" class="wd-sans-md wd-ink-primary">
+          L1 · Infra &amp; Alerts
+        </text>
+        <text x="644" y="73" text-anchor="end" class="wd-mono-bold wd-ink-accent">
+          52
+        </text>
+
+        <rect x="440" y="94" width="214" height="34" rx="6" class="wd-card" />
+        <text x="450" y="115" class="wd-sans-md wd-ink-primary">
+          L2 · Answers &amp; Bot
+        </text>
+        <text x="644" y="115" text-anchor="end" class="wd-mono-bold wd-ink-accent">
+          26
+        </text>
+
+        <rect x="440" y="136" width="214" height="34" rx="6" class="wd-card" />
+        <text x="450" y="157" class="wd-sans-md wd-ink-primary">
+          L3 · Portal Tools &amp; Apply
+        </text>
+        <text x="644" y="157" text-anchor="end" class="wd-mono-bold wd-ink-accent">
+          36
+        </text>
+
+        <rect x="440" y="178" width="214" height="34" rx="6" class="wd-card" />
+        <text x="450" y="199" class="wd-sans-md wd-ink-primary">
+          L4 · Onboarding
+        </text>
+        <text x="644" y="199" text-anchor="end" class="wd-mono-bold wd-ink-accent">
+          10
+        </text>
+
+        <rect x="440" y="220" width="214" height="34" rx="6" class="wd-card-muted" />
+        <text x="450" y="241" class="wd-sans-md wd-ink-secondary">
+          Shared / Ops + Setup
+        </text>
+        <text x="644" y="241" text-anchor="end" class="wd-mono-bold wd-ink-secondary">
+          5
+        </text>
+      </g>
+
+      {/* Teal collector bus into outcome box */}
+      <g>
+        <line x1="654" y1="69" x2="670" y2="69" class="wd-edge-pos" />
+        <line x1="654" y1="111" x2="670" y2="111" class="wd-edge-pos" />
+        <line x1="654" y1="153" x2="670" y2="153" class="wd-edge-pos" />
+        <line x1="654" y1="195" x2="670" y2="195" class="wd-edge-pos" />
+        <line x1="654" y1="237" x2="670" y2="237" class="wd-edge-pos" />
+        <line x1="670" y1="69" x2="670" y2="237" class="wd-edge-pos" />
+        <line
+          x1="670"
+          y1="153"
+          x2="688"
+          y2="153"
+          class="wd-edge-pos"
+          marker-end="url(#wd-arr-pos-lane)"
+        />
+      </g>
+
+      {/* Outcome Box */}
+      <rect x="690" y="96" width="86" height="114" rx="6" class="wd-pos-box" />
+      <text x="733" y="130" text-anchor="middle" class="wd-kpi wd-ink-primary">
+        129
+      </text>
+      <text x="733" y="148" text-anchor="middle" class="wd-mono wd-ink-pos">
+        merges
+      </text>
+      <line x1="704" y1="162" x2="762" y2="162" class="wd-divider-pos" />
+      <text x="733" y="182" text-anchor="middle" class="wd-mono-bold wd-ink-primary">
+        21/21
+      </text>
+      <text x="733" y="198" text-anchor="middle" class="wd-mono wd-ink-pos">
+        clean
+      </text>
+
+      {/* Bottom Teal Summary Pill */}
+      <rect x="12" y="288" width="776" height="40" rx="8" class="wd-pos-box" />
+      <text x="400" y="312" text-anchor="middle" class="wd-sans-md wd-ink-primary">
+        Result: 129 verified merges in 46h · 21 of 21 final merges single-lane with zero cross-lane
+        overlap
+      </text>
+    </svg>
+  )}
+
+  {variant === 'authority-boundary' && (
+    <svg viewBox="0 0 800 390" role="img" aria-label={resolvedTitle} class="wd-svg">
+      <title>{resolvedTitle}</title>
+      <defs>
+        <marker
+          id="wd-arr-accent-auth"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
+          <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" class="wd-marker-accent" />
+        </marker>
+        <marker
+          id="wd-arr-pos-auth"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
+          <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" class="wd-marker-pos" />
+        </marker>
+      </defs>
+
+      {/* Left Zone: HOST · CONTROL & VERIFY */}
+      <rect x="12" y="12" width="502" height="324" rx="8" class="wd-panel" />
+      <text x="24" y="34" class="wd-eyebrow wd-eyebrow-accent">
+        HOST · CONTROL &amp; VERIFY
+      </text>
+
+      {/* Dashed Vertical Security Boundary */}
+      <line x1="526" y1="12" x2="526" y2="336" class="wd-boundary-dashed" />
+
+      {/* Right Zone: DOCKER · EGRESS-ISOLATED */}
+      <rect x="538" y="12" width="250" height="324" rx="8" class="wd-panel" />
+      <text x="550" y="34" class="wd-eyebrow wd-eyebrow-muted">
+        DOCKER · EGRESS-ISOLATED
+      </text>
+
+      {/* Left Sub-column: Antigravity */}
+      <text x="24" y="56" class="wd-mono wd-ink-muted">
+        ANTIGRAVITY
+      </text>
+
+      <rect x="22" y="66" width="112" height="42" rx="6" class="wd-card" />
+      <text x="78" y="91" text-anchor="middle" class="wd-sans-md wd-ink-primary">
+        Lead Conductor
+      </text>
+
+      <rect x="144" y="66" width="112" height="42" rx="6" class="wd-card" />
+      <text x="200" y="91" text-anchor="middle" class="wd-sans-md wd-ink-primary">
+        Test Cell
+      </text>
+
+      <rect x="22" y="118" width="112" height="42" rx="6" class="wd-card" />
+      <text x="78" y="143" text-anchor="middle" class="wd-sans-md wd-ink-primary">
+        Review Cell
+      </text>
+
+      <rect x="144" y="118" width="112" height="42" rx="6" class="wd-card" />
+      <text x="200" y="143" text-anchor="middle" class="wd-sans-md wd-ink-primary">
+        Graders
+      </text>
+
+      {/* Collector from 4 Antigravity cells into Integrator */}
+      <line x1="78" y1="160" x2="78" y2="178" class="wd-edge-muted" />
+      <line x1="200" y1="160" x2="200" y2="178" class="wd-edge-muted" />
+      <line x1="78" y1="178" x2="200" y2="178" class="wd-edge-muted" />
+      <line
+        x1="139"
+        y1="178"
+        x2="139"
+        y2="198"
+        class="wd-edge-accent"
+        marker-end="url(#wd-arr-accent-auth)"
+      />
+
+      {/* Integrator (Sole Writer) */}
+      <rect x="22" y="200" width="234" height="52" rx="6" class="wd-accent-box" />
+      <text x="139" y="223" text-anchor="middle" class="wd-title wd-ink-primary">
+        Integrator (Sole Writer)
+      </text>
+      <text x="139" y="241" text-anchor="middle" class="wd-mono wd-ink-accent">
+        Ownership + 10,146 tests
+      </text>
+
+      {/* Integrator -> main */}
+      <line
+        x1="139"
+        y1="252"
+        x2="139"
+        y2="276"
+        class="wd-edge-pos"
+        marker-end="url(#wd-arr-pos-auth)"
+      />
+
+      {/* main (Teal Positive Box) */}
+      <rect x="22" y="278" width="234" height="44" rx="6" class="wd-pos-box" />
+      <text x="139" y="304" text-anchor="middle" class="wd-mono-bold wd-ink-primary">
+        main · release tags
+      </text>
+
+      {/* Middle Sub-column: Host Claude Code */}
+      <text x="308" y="56" class="wd-mono wd-ink-muted">
+        CLAUDE CODE (HOST)
+      </text>
+
+      <rect x="308" y="66" width="194" height="64" rx="6" class="wd-card" />
+      <text x="405" y="93" text-anchor="middle" class="wd-title wd-ink-primary">
+        Live Ops
+      </text>
+      <text x="405" y="113" text-anchor="middle" class="wd-mono wd-ink-secondary">
+        Monitor · &gt;90m hotfix
+      </text>
+
+      <rect x="308" y="194" width="194" height="64" rx="6" class="wd-card-accent" />
+      <text x="405" y="221" text-anchor="middle" class="wd-title wd-ink-primary">
+        Host Verify
+      </text>
+      <text x="405" y="241" text-anchor="middle" class="wd-mono wd-ink-secondary">
+        Held-back tests
+      </text>
+
+      {/* PASS green arrow: Host Verify -> Integrator */}
+      <line
+        x1="308"
+        y1="226"
+        x2="258"
+        y2="226"
+        class="wd-edge-pos"
+        marker-end="url(#wd-arr-pos-auth)"
+      />
+      <text x="283" y="216" text-anchor="middle" class="wd-mono-bold wd-ink-pos">
+        PASS
+      </text>
+
+      {/* Right Zone: 4 Isolated Docker Containers */}
+      <text x="564" y="56" class="wd-mono wd-ink-muted">
+        CLAUDE CODE LANES
+      </text>
+
+      <rect x="564" y="66" width="212" height="44" rx="6" class="wd-card" />
+      <text x="576" y="92" class="wd-sans-md wd-ink-primary">
+        Lane 1 · Infra &amp; Alerts
+      </text>
+
+      <rect x="564" y="122" width="212" height="44" rx="6" class="wd-card" />
+      <text x="576" y="148" class="wd-sans-md wd-ink-primary">
+        Lane 2 · Answers &amp; Bot
+      </text>
+
+      <rect x="564" y="178" width="212" height="44" rx="6" class="wd-card" />
+      <text x="576" y="204" class="wd-sans-md wd-ink-primary">
+        Lane 3 · Portal Tools &amp; Apply
+      </text>
+
+      <rect x="564" y="234" width="212" height="44" rx="6" class="wd-card" />
+      <text x="576" y="260" class="wd-sans-md wd-ink-primary">
+        Lane 4 · Onboarding
+      </text>
+
+      {/* Branch push bus from 4 containers left into Host Verify */}
+      <line x1="564" y1="88" x2="550" y2="88" class="wd-edge-accent" />
+      <line x1="564" y1="144" x2="550" y2="144" class="wd-edge-accent" />
+      <line x1="564" y1="200" x2="550" y2="200" class="wd-edge-accent" />
+      <line x1="564" y1="256" x2="550" y2="256" class="wd-edge-accent" />
+      <line x1="550" y1="88" x2="550" y2="256" class="wd-edge-accent" />
+      <line
+        x1="550"
+        y1="226"
+        x2="504"
+        y2="226"
+        class="wd-edge-accent"
+        marker-end="url(#wd-arr-accent-auth)"
+      />
+
+      {/* Bottom FAIL return rail from Host Verify back to owning lane */}
+      <polyline
+        points="405,258 405,362 670,362 670,280"
+        class="wd-edge-accent"
+        marker-end="url(#wd-arr-accent-auth)"
+      />
+      <rect x="418" y="348" width="238" height="28" rx="6" class="wd-accent-box" />
+      <text x="537" y="366" text-anchor="middle" class="wd-mono-bold wd-ink-accent">
+        FAIL · return to owning lane
+      </text>
+    </svg>
+  )}
+
+  {variant === 'release-safeguards' && (
+    <svg viewBox="0 0 800 350" role="img" aria-label={resolvedTitle} class="wd-svg">
+      <title>{resolvedTitle}</title>
+      <defs>
+        <marker
+          id="wd-arr-accent-rel"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
+          <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" class="wd-marker-accent" />
+        </marker>
+        <marker
+          id="wd-arr-pos-rel"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
+          <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" class="wd-marker-pos" />
+        </marker>
+      </defs>
+
+      {/* Top Recessed Band: 6 Connected Pipeline Stage Boxes */}
+      <rect x="12" y="12" width="776" height="126" rx="8" class="wd-panel" />
+      <text x="26" y="34" class="wd-eyebrow wd-eyebrow-muted">
+        RELEASE PIPELINE · MERGE TO LIVE MONITOR
+      </text>
+
+      {/* Stage 1 */}
+      <rect x="24" y="50" width="112" height="70" rx="6" class="wd-card" />
+      <text x="80" y="72" text-anchor="middle" class="wd-mono-bold wd-ink-accent">
+        1.
+      </text>
+      <text x="80" y="96" text-anchor="middle" class="wd-sans-md wd-ink-primary">
+        Merge Gate
+      </text>
+
+      <line
+        x1="136"
+        y1="85"
+        x2="150"
+        y2="85"
+        class="wd-edge-pos"
+        marker-end="url(#wd-arr-pos-rel)"
+      />
+
+      {/* Stage 2 */}
+      <rect x="152" y="50" width="112" height="70" rx="6" class="wd-card" />
+      <text x="208" y="72" text-anchor="middle" class="wd-mono-bold wd-ink-accent">
+        2.
+      </text>
+      <text x="208" y="96" text-anchor="middle" class="wd-sans-md wd-ink-primary">
+        Release Tag
+      </text>
+
+      <line
+        x1="264"
+        y1="85"
+        x2="278"
+        y2="85"
+        class="wd-edge-pos"
+        marker-end="url(#wd-arr-pos-rel)"
+      />
+
+      {/* Stage 3 */}
+      <rect x="280" y="50" width="112" height="70" rx="6" class="wd-card-pos" />
+      <text x="336" y="70" text-anchor="middle" class="wd-mono-bold wd-ink-pos">
+        3.
+      </text>
+      <text x="336" y="90" text-anchor="middle" class="wd-sans-md wd-ink-primary">
+        Read-Only
+      </text>
+      <text x="336" y="106" text-anchor="middle" class="wd-sans-md wd-ink-primary">
+        Live
+      </text>
+
+      <line
+        x1="392"
+        y1="85"
+        x2="406"
+        y2="85"
+        class="wd-edge-pos"
+        marker-end="url(#wd-arr-pos-rel)"
+      />
+
+      {/* Stage 4 */}
+      <rect x="408" y="50" width="112" height="70" rx="6" class="wd-card-pos" />
+      <text x="464" y="70" text-anchor="middle" class="wd-mono-bold wd-ink-pos">
+        4.
+      </text>
+      <text x="464" y="90" text-anchor="middle" class="wd-sans-md wd-ink-primary">
+        0% Staged
+      </text>
+      <text x="464" y="106" text-anchor="middle" class="wd-sans-md wd-ink-primary">
+        Flag
+      </text>
+
+      <line
+        x1="520"
+        y1="85"
+        x2="534"
+        y2="85"
+        class="wd-edge-pos"
+        marker-end="url(#wd-arr-pos-rel)"
+      />
+
+      {/* Stage 5 */}
+      <rect x="536" y="50" width="112" height="70" rx="6" class="wd-card-pos" />
+      <text x="592" y="72" text-anchor="middle" class="wd-mono-bold wd-ink-pos">
+        5.
+      </text>
+      <text x="592" y="96" text-anchor="middle" class="wd-sans-md wd-ink-primary">
+        5-Min Loop
+      </text>
+
+      <line
+        x1="648"
+        y1="85"
+        x2="662"
+        y2="85"
+        class="wd-edge-accent"
+        marker-end="url(#wd-arr-accent-rel)"
+      />
+
+      {/* Stage 6 */}
+      <rect x="664" y="50" width="112" height="70" rx="6" class="wd-accent-box" />
+      <text x="720" y="70" text-anchor="middle" class="wd-mono-bold wd-ink-accent">
+        6.
+      </text>
+      <text x="720" y="90" text-anchor="middle" class="wd-sans-md wd-ink-primary">
+        Rollback /
+      </text>
+      <text x="720" y="106" text-anchor="middle" class="wd-sans-md wd-ink-primary">
+        Halt
+      </text>
+
+      {/* Clean Centered Connector Between Bands */}
+      <line
+        x1="400"
+        y1="138"
+        x2="400"
+        y2="158"
+        class="wd-edge-accent"
+        marker-end="url(#wd-arr-accent-rel)"
+      />
+
+      {/* Bottom Band: DAY-0 SAFEGUARDS */}
+      <rect x="12" y="160" width="776" height="178" rx="8" class="wd-panel" />
+      <text x="26" y="184" class="wd-eyebrow wd-eyebrow-accent">
+        DAY-0 SAFEGUARDS
+      </text>
+
+      {/* Card 01 */}
+      <rect x="24" y="200" width="176" height="122" rx="6" class="wd-card" />
+      <text x="38" y="224" class="wd-mono-bold wd-ink-accent">
+        01
+      </text>
+      <text x="38" y="246" class="wd-title wd-ink-primary">
+        Read-Only Live
+      </text>
+      <line x1="38" y1="260" x2="186" y2="260" class="wd-divider" />
+      <text x="38" y="282" class="wd-mono wd-ink-secondary">
+        Detached tag
+      </text>
+      <text x="38" y="302" class="wd-mono wd-ink-secondary">
+        Edits blocked
+      </text>
+
+      {/* Card 02 */}
+      <rect x="216" y="200" width="176" height="122" rx="6" class="wd-card" />
+      <text x="230" y="224" class="wd-mono-bold wd-ink-accent">
+        02
+      </text>
+      <text x="230" y="246" class="wd-title wd-ink-primary">
+        Staged Flags
+      </text>
+      <line x1="230" y1="260" x2="378" y2="260" class="wd-divider" />
+      <text x="230" y="282" class="wd-mono wd-ink-secondary">
+        Start at 0%
+      </text>
+      <text x="230" y="302" class="wd-mono wd-ink-secondary">
+        5+ runs per step
+      </text>
+
+      {/* Card 03 */}
+      <rect x="408" y="200" width="176" height="122" rx="6" class="wd-card" />
+      <text x="422" y="224" class="wd-mono-bold wd-ink-accent">
+        03
+      </text>
+      <text x="422" y="246" class="wd-title wd-ink-primary">
+        5-Min Detectors
+      </text>
+      <line x1="422" y1="260" x2="570" y2="260" class="wd-divider" />
+      <text x="422" y="282" class="wd-mono wd-ink-secondary">
+        Canary · volume
+      </text>
+      <text x="422" y="302" class="wd-mono wd-ink-secondary">
+        Outcomes · 18 jobs
+      </text>
+
+      {/* Card 04 */}
+      <rect x="600" y="200" width="176" height="122" rx="6" class="wd-card" />
+      <text x="614" y="224" class="wd-mono-bold wd-ink-accent">
+        04
+      </text>
+      <text x="614" y="246" class="wd-title wd-ink-primary">
+        One-Shot Guard
+      </text>
+      <line x1="614" y1="260" x2="762" y2="260" class="wd-divider" />
+      <text x="614" y="282" class="wd-mono wd-ink-secondary">
+        Revert once · halt
+      </text>
+      <text x="614" y="302" class="wd-mono wd-ink-secondary">
+        Alert-only Dec 9+
+      </text>
+    </svg>
+  )}
 </DiagramZoom>
 
 <style>
-  .workflow {
-    display: contents;
+  .wd-svg {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    font-family: var(--font-sans);
   }
-  /* AstraPlate draws each arrowhead immediately after its shaft. */
-  .workflow :global(polyline:has(+ polygon:is(.hp-fill, .hp-mint))) {
-    stroke-dasharray: 10 3;
-    animation: workflow-trace 2.6s linear infinite;
+
+  .wd-panel {
+    fill: var(--bg-surface);
+    stroke: var(--border-hairline);
+    stroke-width: 1;
   }
-  [data-workflow='lane-collapse'] :global(circle.hp-mint:where([r='3'])),
-  [data-workflow='release-safeguards'] :global(circle.hp-mint:where([r='3.5'])) {
-    stroke: var(--status-positive);
-    animation: workflow-arrival 5.2s ease-in-out infinite;
+
+  .wd-card {
+    fill: var(--bg-card);
+    stroke: var(--border-strong);
+    stroke-width: 1;
   }
-  @keyframes workflow-trace {
-    to {
-      stroke-dashoffset: -26;
-    }
+
+  .wd-card-muted {
+    fill: var(--bg-card);
+    stroke: var(--border-hairline);
+    stroke-width: 1;
   }
-  @keyframes workflow-arrival {
-    0%,
-    55%,
-    100% {
-      stroke-width: 0;
-      stroke-opacity: 0;
-    }
-    70% {
-      stroke-width: 5;
-      stroke-opacity: 0.32;
-    }
+
+  .wd-card-accent {
+    fill: var(--bg-card);
+    stroke: var(--accent-fill);
+    stroke-width: 1.5;
   }
-  @media (prefers-reduced-motion: reduce), print {
-    .workflow :global(polyline:has(+ polygon:is(.hp-fill, .hp-mint))),
-    .workflow :global(circle.hp-mint) {
-      animation: none;
-      stroke-dasharray: none;
-    }
+
+  .wd-card-pos {
+    fill: var(--bg-card);
+    stroke: var(--status-positive-text);
+    stroke-width: 1.25;
+  }
+
+  .wd-accent-box {
+    fill: var(--accent-soft);
+    stroke: var(--accent-fill);
+    stroke-width: 1.5;
+  }
+
+  .wd-pos-box {
+    fill: var(--status-positive-soft);
+    stroke: var(--status-positive-text);
+    stroke-width: 1.25;
+  }
+
+  .wd-node-circle {
+    fill: var(--bg-card);
+    stroke: var(--accent-fill);
+    stroke-width: 1.4;
+  }
+
+  .wd-chord {
+    stroke: var(--border-strong);
+    stroke-width: 1;
+    stroke-opacity: 0.7;
+  }
+
+  .wd-boundary-dashed {
+    stroke: var(--border-strong);
+    stroke-width: 1.5;
+    stroke-dasharray: 6 4;
+  }
+
+  .wd-edge-accent {
+    fill: none;
+    stroke: var(--accent-fill);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .wd-edge-pos {
+    fill: none;
+    stroke: var(--status-positive-text);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .wd-edge-muted {
+    fill: none;
+    stroke: var(--border-strong);
+    stroke-width: 1.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .wd-marker-accent {
+    fill: var(--accent-fill);
+  }
+
+  .wd-marker-pos {
+    fill: var(--status-positive-text);
+  }
+
+  .wd-divider {
+    stroke: var(--border-hairline);
+    stroke-width: 1;
+  }
+
+  .wd-divider-accent {
+    stroke: var(--accent-fill);
+    stroke-width: 1;
+    stroke-opacity: 0.45;
+  }
+
+  .wd-divider-pos {
+    stroke: var(--status-positive-text);
+    stroke-width: 1;
+    stroke-opacity: 0.45;
+  }
+
+  .wd-eyebrow {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+
+  .wd-eyebrow-muted {
+    fill: var(--ink-secondary);
+  }
+
+  .wd-eyebrow-accent {
+    fill: var(--accent-primary);
+  }
+
+  .wd-eyebrow-pos {
+    fill: var(--status-positive-text);
+  }
+
+  .wd-title {
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+
+  .wd-sans-md {
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .wd-sans-sm {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .wd-mono {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .wd-mono-bold {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .wd-kpi {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  .wd-ink-primary {
+    fill: var(--ink-primary);
+  }
+
+  .wd-ink-secondary {
+    fill: var(--ink-secondary);
+  }
+
+  .wd-ink-muted {
+    fill: var(--ink-muted);
+  }
+
+  .wd-ink-accent {
+    fill: var(--accent-primary);
+  }
+
+  .wd-ink-pos {
+    fill: var(--status-positive-text);
   }
 </style>

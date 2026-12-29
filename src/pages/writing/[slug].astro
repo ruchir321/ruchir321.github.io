@@ -70,7 +70,7 @@ const articleJsonLd = [
 <BaseLayout
   title={`${entry.data.seoTitle ?? entry.data.title} | ${SITE.name}`}
   description={entry.data.seoDescription ?? entry.data.description}
-  containerSize="wide"
+  containerSize="default"
   jsonLd={articleJsonLd}
   ogType="article"
   publishedTime={publishedIso}
@@ -78,14 +78,14 @@ const articleJsonLd = [
 >
   <article class="space-y-8">
     {/* Spatial Civic Atlas Monograph Masthead */}
-    <header class="atlas-page-card p-5 sm:p-7">
+    <header class="atlas-page-card writing-card p-5 sm:p-6">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <a
           href="/writing/"
-          class="inline-flex min-h-9 items-center gap-1.5 font-mono text-xs text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary"
+          class="inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 font-mono text-xs text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
         >
           <span aria-hidden="true">&larr;</span>
-          <span>Field Notes</span>
+          <span>All Writing</span>
         </a>
 
         <p class="atlas-meta-mono">
@@ -103,11 +103,11 @@ const articleJsonLd = [
         </p>
       </div>
 
-      <h1 class="mt-3 max-w-[54rem] font-display text-3xl leading-[1.12] font-medium tracking-[-0.022em] text-ink-primary sm:text-[2.6rem]">
+      <h1 class="writing-heading mt-3 max-w-[54rem] font-display text-3xl leading-[1.12] font-medium tracking-[-0.022em] text-ink-primary sm:text-[2.6rem]">
         {entry.data.title}
       </h1>
 
-      <p class="mt-3 max-w-[48rem] text-[0.98rem] leading-[1.68] text-ink-secondary sm:text-lg">
+      <p class="writing-copy mt-3 max-w-[48rem] text-[0.98rem] leading-[1.68] text-ink-secondary sm:text-lg">
         {entry.data.description}
       </p>
 
@@ -123,6 +123,24 @@ const articleJsonLd = [
     {/* 2-Column Editorial Monograph Body + Sticky Outline Rail */}
     <div class="case-study-shell">
       <div class="min-w-0">
+        {tocHeadings.length >= 2 && (
+          <details class="writing-mobile-toc lg:hidden">
+            <summary class="writing-mobile-toc-summary">
+              <span>On this page ({tocHeadings.length} sections)</span>
+              <span class="writing-mobile-toc-chevron" aria-hidden="true"></span>
+            </summary>
+            <ul class="writing-mobile-toc-list">
+              {tocHeadings.map((heading) => (
+                <li>
+                  <a href={`#${heading.slug}`} class="writing-mobile-toc-link">
+                    {heading.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+
         <div class="prose-editorial">
           <Content />
         </div>
@@ -130,7 +148,7 @@ const articleJsonLd = [
 
       <aside class="case-study-rail" data-print-hide="" aria-label="Article outline and links">
         {tocHeadings.length >= 2 && (
-          <nav aria-label="On this page" data-toc-nav="" class="atlas-page-card p-4">
+          <nav aria-label="On this page" data-toc-nav="" class="atlas-page-card writing-card p-4">
             <p class="atlas-meta-mono uppercase tracking-[0.09em]">On This Page</p>
             <ul class="mt-2.5 space-y-1 text-xs">
               {tocHeadings.map((heading, idx) => (
@@ -139,7 +157,7 @@ const articleJsonLd = [
                     href={`#${heading.slug}`}
                     data-toc-link={heading.slug}
                     class:list={[
-                      'block border-l-2 py-1 pl-2.5 leading-snug transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary',
+                      'block border-l-2 py-1 pl-2.5 leading-snug transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
                       idx === 0
                         ? 'border-accent-primary font-medium text-ink-primary'
                         : 'border-transparent text-ink-secondary',
@@ -153,7 +171,7 @@ const articleJsonLd = [
           </nav>
         )}
 
-        <div class="atlas-well space-y-2.5 p-4">
+        <div class="atlas-well writing-well space-y-2.5 p-4">
           <p class="atlas-meta-mono uppercase tracking-[0.09em]">Continue Exploring</p>
           <nav
             aria-label="Article conversion links"
@@ -161,29 +179,29 @@ const articleJsonLd = [
           >
             <a
               href="/projects/"
-              class="inline-flex min-h-8 items-center text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
+              class="inline-flex min-h-8 items-center text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
             >
-              Interactive Labs &rarr;
+              Projects &amp; Labs &rarr;
             </a>
             <a
               href="/resume/"
-              class="inline-flex min-h-8 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary"
+              class="inline-flex min-h-8 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
             >
-              Resume Dossier &rarr;
+              Resume &rarr;
             </a>
             <a
               href="https://www.linkedin.com/in/ruchirattri/"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex min-h-8 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary"
+              class="inline-flex min-h-8 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
             >
               Discuss on LinkedIn &rarr;
             </a>
             <a
               href="/rss.xml"
-              class="inline-flex min-h-8 items-center text-ink-muted underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary"
+              class="inline-flex min-h-8 items-center text-ink-muted underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
             >
-              RSS Feed (/rss.xml)
+              RSS Feed
             </a>
           </nav>
         </div>
@@ -200,12 +218,12 @@ const articleJsonLd = [
           {prevPost && (
             <a
               href={`/writing/${prevPost.id}/`}
-              class="atlas-page-card atlas-page-card--interactive group flex h-full flex-col gap-1.5 p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+              class="atlas-page-card atlas-page-card--interactive writing-card group flex h-full flex-col gap-1.5 p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
             >
               <span class="atlas-meta-mono uppercase tracking-[0.08em]">
                 &larr; Newer field note
               </span>
-              <span class="font-display text-lg font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial group-hover:text-accent-primary">
+              <span class="writing-heading font-display text-lg font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial group-hover:text-accent-primary">
                 {prevPost.data.title}
               </span>
             </a>
@@ -215,12 +233,12 @@ const articleJsonLd = [
           {nextPost && (
             <a
               href={`/writing/${nextPost.id}/`}
-              class="atlas-page-card atlas-page-card--interactive group flex h-full flex-col gap-1.5 p-4 sm:items-end sm:text-right focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+              class="atlas-page-card atlas-page-card--interactive writing-card group flex h-full flex-col gap-1.5 p-4 sm:items-end sm:text-right focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
             >
               <span class="atlas-meta-mono uppercase tracking-[0.08em]">
                 Earlier field note &rarr;
               </span>
-              <span class="font-display text-lg font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial group-hover:text-accent-primary">
+              <span class="writing-heading font-display text-lg font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial group-hover:text-accent-primary">
                 {nextPost.data.title}
               </span>
             </a>
@@ -230,6 +248,134 @@ const articleJsonLd = [
     )}
   </article>
 </BaseLayout>
+
+<style>
+  .writing-card {
+    border-radius: 12px;
+  }
+
+  .writing-well {
+    border-radius: 8px;
+  }
+
+  .writing-heading {
+    text-wrap: balance;
+  }
+
+  .writing-copy {
+    text-wrap: pretty;
+  }
+
+  .writing-mobile-toc {
+    margin-bottom: 1.5rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 8px;
+    padding: 0 0.875rem;
+  }
+
+  .writing-mobile-toc-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-primary);
+  }
+
+  .writing-mobile-toc-summary:focus-visible {
+    outline: 2px solid var(--ring-focus);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  .writing-mobile-toc-chevron {
+    display: inline-block;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-right: 1.5px solid var(--ink-secondary);
+    border-bottom: 1.5px solid var(--ink-secondary);
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform var(--duration-fast) var(--ease-editorial);
+  }
+
+  .writing-mobile-toc[open] .writing-mobile-toc-chevron {
+    transform: translateY(2px) rotate(-135deg);
+  }
+
+  .writing-mobile-toc-list {
+    margin: 0;
+    padding: 0.25rem 0 0.75rem;
+    list-style: none;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .writing-mobile-toc-link {
+    display: flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0.35rem 0.25rem;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    color: var(--ink-secondary);
+    text-decoration: none;
+    border-radius: 6px;
+    transition: color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .writing-mobile-toc-link:hover {
+    color: var(--accent-primary);
+  }
+
+  .writing-mobile-toc-link:focus-visible {
+    outline: 2px solid var(--ring-focus);
+    outline-offset: 2px;
+  }
+
+  .prose-editorial > :global(h2) {
+    max-width: 40rem;
+  }
+
+  .prose-editorial > :global(blockquote:first-child) {
+    font-family: var(--font-sans);
+    font-size: 0.96rem;
+    font-style: normal;
+    line-height: 1.65;
+    max-width: 40rem;
+    border-left: 3px solid var(--accent-fill);
+    border-radius: 0 8px 8px 0;
+    background-color: var(--accent-soft);
+    padding: 1rem 1.25rem;
+    color: var(--ink-primary);
+  }
+
+  .prose-editorial > :global(blockquote:first-child) :global(p:first-child) {
+    margin-top: 0;
+    margin-bottom: 0.35rem;
+  }
+
+  .prose-editorial > :global(blockquote:first-child) :global(p:first-child strong) {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-deep);
+  }
+
+  .prose-editorial > :global(blockquote:first-child) :global(p:last-child) {
+    margin-bottom: 0;
+    color: var(--ink-primary);
+    text-wrap: pretty;
+  }
+</style>
 
 <script>
   const tocNav = document.querySelector<HTMLElement>('[data-toc-nav]');
