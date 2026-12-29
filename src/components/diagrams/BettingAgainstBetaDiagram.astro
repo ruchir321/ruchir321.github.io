@@ -1,17 +1,17 @@
 ---
-// Architecture diagram for Betting Against Beta & Factor Replication
+// Dual-track architecture diagram for Low-Risk Equity Monitor (1930-2023 CRSP + Monthly AQR/Ken French)
 ---
 
 <svg
-  viewBox="0 0 780 250"
+  viewBox="0 0 780 300"
   role="img"
-  aria-label="Architecture diagram of Betting Against Beta replication showing CRSP monthly U.S. equities and Fama-French research factors feeding 60-month rolling beta, equal-weighted 5-quintile and 2-bucket BAB portfolios, and CAPM and Fama-French 3-factor OLS regressions"
+  aria-label="Dual-track architecture diagram showing Track A (frozen 1930 to 2023 CRSP U.S. stock study with 60-month rolling beta, equal-weighted P1-P5 and BAB portfolios, and CAPM/FF3 OLS) alongside Track B (monthly GitHub Actions pulling AQR 6-region BAB and Ken French beta factors into docs/data/bab-live.json for the live monitor and embedded verified snapshot)"
   class="h-auto w-full"
 >
-  <title>Betting Against Beta factor replication architecture</title>
+  <title>Low-Risk Equity Monitor dual-track historical and live monthly architecture</title>
   <defs>
     <marker
-      id="bab-arrow-accent"
+      id="eq-arrow-accent"
       viewBox="0 0 10 10"
       refX="8.5"
       refY="5"
@@ -22,7 +22,7 @@
       <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--accent-primary)"></path>
     </marker>
     <marker
-      id="bab-arrow-muted"
+      id="eq-arrow-teal"
       viewBox="0 0 10 10"
       refX="8.5"
       refY="5"
@@ -30,339 +30,344 @@
       markerHeight="6.5"
       orient="auto-start-reverse"
     >
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--border-strong)"></path>
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--viz-series-2)"></path>
     </marker>
   </defs>
 
+  {/* Track A Label */}
+  <text
+    x="14"
+    y="22"
+    fill="var(--ink-muted)"
+    font-size="11"
+    font-family="var(--font-mono)"
+    font-weight="600"
+  >
+    TRACK A · FROZEN 1930–2023 U.S. CRSP STUDY (BAFI-508)
+  </text>
+
+  {/* Track A Box 1: CRSP Data */}
   <rect
-    x="10"
-    y="24"
-    width="206"
-    height="202"
-    rx="10"
+    x="12"
+    y="32"
+    width="218"
+    height="102"
+    rx="8"
     fill="var(--bg-elevated)"
     stroke="var(--border-strong)"
     stroke-width="1.5"
   ></rect>
   <text
-    x="113"
-    y="56"
+    x="121"
+    y="58"
     text-anchor="middle"
     fill="var(--ink-primary)"
     font-size="13"
     font-family="var(--font-sans)"
     font-weight="600"
   >
-    Market &amp; Factor Data
+    CRSP U.S. Equities
   </text>
-
-  <rect
-    x="20"
-    y="74"
-    width="186"
-    height="60"
-    rx="6"
-    fill="var(--bg-surface)"
-    stroke="var(--border-hairline)"
-    stroke-width="1.25"
-  ></rect>
   <text
-    x="113"
-    y="99"
+    x="121"
+    y="84"
     text-anchor="middle"
-    fill="var(--ink-primary)"
-    font-size="10.75"
+    fill="var(--ink-secondary)"
+    font-size="11"
     font-family="var(--font-mono)"
   >
-    CRSP Monthly Equities
+    2.98M stock-months
   </text>
   <text
-    x="113"
-    y="119"
+    x="121"
+    y="108"
     text-anchor="middle"
     fill="var(--ink-muted)"
-    font-size="10"
+    font-size="11"
     font-family="var(--font-mono)"
   >
-    2,981,527 rows (ret, vwretd)
-  </text>
-
-  <rect
-    x="20"
-    y="148"
-    width="186"
-    height="60"
-    rx="6"
-    fill="var(--bg-surface)"
-    stroke="var(--border-hairline)"
-    stroke-width="1.25"
-  ></rect>
-  <text
-    x="113"
-    y="173"
-    text-anchor="middle"
-    fill="var(--ink-primary)"
-    font-size="10.75"
-    font-family="var(--font-mono)"
-  >
-    Fama-French Factors
-  </text>
-  <text
-    x="113"
-    y="193"
-    text-anchor="middle"
-    fill="var(--ink-muted)"
-    font-size="10.25"
-    font-family="var(--font-mono)"
-  >
-    Mkt-RF, SMB, HML, RF
+    1930-06 to 2023-12
   </text>
 
   <line
-    x1="216"
-    y1="125"
-    x2="244"
-    y2="125"
-    stroke="var(--accent-primary)"
+    x1="230"
+    y1="83"
+    x2="262"
+    y2="83"
+    stroke="var(--viz-series-2)"
     stroke-width="1.75"
-    marker-end="url(#bab-arrow-accent)"
+    marker-end="url(#eq-arrow-teal)"
   ></line>
 
+  {/* Track A Box 2: Rolling Beta & Portfolio Sort */}
   <rect
-    x="248"
-    y="24"
-    width="238"
-    height="202"
-    rx="10"
+    x="266"
+    y="32"
+    width="234"
+    height="102"
+    rx="8"
+    fill="var(--bg-surface)"
+    stroke="var(--viz-series-2)"
+    stroke-width="1.5"
+  ></rect>
+  <text
+    x="383"
+    y="58"
+    text-anchor="middle"
+    fill="var(--ink-primary)"
+    font-size="13"
+    font-family="var(--font-sans)"
+    font-weight="600"
+  >
+    60-Mo Rolling Beta Sort
+  </text>
+  <text
+    x="383"
+    y="84"
+    text-anchor="middle"
+    fill="var(--viz-series-2)"
+    font-size="11"
+    font-family="var(--font-mono)"
+    font-weight="600"
+  >
+    EW P1–P5 &amp; 2-Bucket BAB
+  </text>
+  <text
+    x="383"
+    y="108"
+    text-anchor="middle"
+    fill="var(--ink-secondary)"
+    font-size="11"
+    font-family="var(--font-mono)"
+  >
+    1,123 monthly periods
+  </text>
+
+  <line
+    x1="500"
+    y1="83"
+    x2="532"
+    y2="83"
+    stroke="var(--viz-series-2)"
+    stroke-width="1.75"
+    marker-end="url(#eq-arrow-teal)"
+  ></line>
+
+  {/* Track A Box 3: CAPM & FF3 OLS */}
+  <rect
+    x="536"
+    y="32"
+    width="232"
+    height="102"
+    rx="8"
+    fill="var(--bg-elevated)"
+    stroke="var(--border-strong)"
+    stroke-width="1.5"
+  ></rect>
+  <text
+    x="652"
+    y="58"
+    text-anchor="middle"
+    fill="var(--ink-primary)"
+    font-size="13"
+    font-family="var(--font-sans)"
+    font-weight="600"
+  >
+    CAPM &amp; FF3 OLS Tests
+  </text>
+  <text
+    x="652"
+    y="84"
+    text-anchor="middle"
+    fill="var(--ink-primary)"
+    font-size="11"
+    font-family="var(--font-mono)"
+    font-weight="600"
+  >
+    FF3 alpha +0.59%/mo
+  </text>
+  <text
+    x="652"
+    y="108"
+    text-anchor="middle"
+    fill="var(--ink-muted)"
+    font-size="11"
+    font-family="var(--font-mono)"
+  >
+    t = 5.21 · p &lt; 0.001
+  </text>
+
+  {/* Track Separator */}
+  <line
+    x1="12"
+    y1="154"
+    x2="768"
+    y2="154"
+    stroke="var(--border-hairline)"
+    stroke-width="1"
+    stroke-dasharray="4 4"
+  ></line>
+
+  {/* Track B Label */}
+  <text
+    x="14"
+    y="176"
+    fill="var(--accent-primary)"
+    font-size="11"
+    font-family="var(--font-mono)"
+    font-weight="600"
+  >
+    TRACK B · AUTOMATED MONTHLY LIVE MONITOR (2024–2026 OUT-OF-SAMPLE)
+  </text>
+
+  {/* Track B Box 1: Monthly GitHub Actions */}
+  <rect
+    x="12"
+    y="186"
+    width="218"
+    height="102"
+    rx="8"
+    fill="var(--bg-elevated)"
+    stroke="var(--border-strong)"
+    stroke-width="1.5"
+  ></rect>
+  <text
+    x="121"
+    y="212"
+    text-anchor="middle"
+    fill="var(--ink-primary)"
+    font-size="13"
+    font-family="var(--font-sans)"
+    font-weight="600"
+  >
+    Monthly GitHub Actions
+  </text>
+  <text
+    x="121"
+    y="238"
+    text-anchor="middle"
+    fill="var(--ink-secondary)"
+    font-size="11"
+    font-family="var(--font-mono)"
+  >
+    AQR 6-Region BAB
+  </text>
+  <text
+    x="121"
+    y="262"
+    text-anchor="middle"
+    fill="var(--ink-muted)"
+    font-size="11"
+    font-family="var(--font-mono)"
+  >
+    Ken French Beta Factors
+  </text>
+
+  <line
+    x1="230"
+    y1="237"
+    x2="262"
+    y2="237"
+    stroke="var(--accent-primary)"
+    stroke-width="1.75"
+    marker-end="url(#eq-arrow-accent)"
+  ></line>
+
+  {/* Track B Box 2: bab-live.json */}
+  <rect
+    x="266"
+    y="186"
+    width="234"
+    height="102"
+    rx="8"
     fill="var(--accent-soft)"
     stroke="var(--accent-primary)"
     stroke-width="1.5"
   ></rect>
   <text
-    x="367"
-    y="56"
+    x="383"
+    y="212"
     text-anchor="middle"
     fill="var(--ink-primary)"
     font-size="13"
     font-family="var(--font-sans)"
     font-weight="600"
   >
-    Portfolio Construction
+    Published Data Feed
   </text>
   <text
-    x="367"
-    y="88"
+    x="383"
+    y="238"
     text-anchor="middle"
     fill="var(--accent-primary)"
-    font-size="10.25"
+    font-size="11"
     font-family="var(--font-mono)"
+    font-weight="600"
   >
-    60-month rolling beta / permno
+    docs/data/bab-live.json
   </text>
   <text
-    x="367"
-    y="114"
+    x="383"
+    y="262"
     text-anchor="middle"
     fill="var(--ink-secondary)"
-    font-size="10.25"
+    font-size="11"
     font-family="var(--font-mono)"
   >
-    EW 5-quintile (P1_5..P5_5)
-  </text>
-  <text
-    x="367"
-    y="138"
-    text-anchor="middle"
-    fill="var(--ink-secondary)"
-    font-size="10.25"
-    font-family="var(--font-mono)"
-  >
-    EW BAB: 2*P1_2 - P2_2
-  </text>
-  <text
-    x="367"
-    y="164"
-    text-anchor="middle"
-    fill="var(--ink-secondary)"
-    font-size="10"
-    font-family="var(--font-mono)"
-  >
-    1,123 months (1930-06 to 2023-12)
-  </text>
-  <text
-    x="367"
-    y="196"
-    text-anchor="middle"
-    fill="var(--ink-muted)"
-    font-size="10.25"
-    font-family="var(--font-mono)"
-  >
-    pandas + numpy + scipy
+    1930-12 to 2026-10 (34 OOS)
   </text>
 
   <line
-    x1="486"
-    y1="125"
-    x2="516"
-    y2="125"
-    stroke="var(--border-strong)"
-    stroke-width="1.5"
-    marker-end="url(#bab-arrow-muted)"
+    x1="500"
+    y1="237"
+    x2="532"
+    y2="237"
+    stroke="var(--accent-primary)"
+    stroke-width="1.75"
+    marker-end="url(#eq-arrow-accent)"
   ></line>
 
+  {/* Track B Box 3: Live Monitor & Verified Snapshot */}
   <rect
-    x="520"
-    y="24"
-    width="250"
-    height="202"
-    rx="10"
+    x="536"
+    y="186"
+    width="232"
+    height="102"
+    rx="8"
     fill="var(--bg-elevated)"
-    stroke="var(--border-strong)"
+    stroke="var(--accent-primary)"
     stroke-width="1.5"
   ></rect>
   <text
-    x="645"
-    y="56"
+    x="652"
+    y="212"
     text-anchor="middle"
     fill="var(--ink-primary)"
     font-size="13"
     font-family="var(--font-sans)"
     font-weight="600"
   >
-    OLS Factor Tests
+    Live Monitor &amp; Snapshot
   </text>
   <text
-    x="645"
-    y="80"
-    text-anchor="middle"
-    fill="var(--ink-muted)"
-    font-size="10.5"
-    font-family="var(--font-mono)"
-  >
-    CAPM &amp; FF3 via statsmodels
-  </text>
-  <line x1="540" y1="96" x2="750" y2="96" stroke="var(--border-hairline)" stroke-width="1"></line>
-  <text
-    x="645"
-    y="124"
-    text-anchor="middle"
-    fill="var(--ink-primary)"
-    font-size="10.25"
-    font-family="var(--font-mono)"
-  >
-    Mean: 0.50% (t=4.128, SR 0.123)
-  </text>
-  <text
-    x="645"
-    y="152"
+    x="652"
+    y="238"
     text-anchor="middle"
     fill="var(--accent-primary)"
-    font-size="10.25"
+    font-size="11"
     font-family="var(--font-mono)"
+    font-weight="600"
   >
-    CAPM alpha 0.006 (beta -0.167)
+    US +8.51%/yr (96-yr)
   </text>
   <text
-    x="645"
-    y="180"
+    x="652"
+    y="262"
     text-anchor="middle"
     fill="var(--ink-secondary)"
-    font-size="10.25"
+    font-size="11"
     font-family="var(--font-mono)"
   >
-    FF3 alpha 0.0059 (t=5.208)
+    CA +19.98% · US +2.32% OOS
   </text>
-  <text
-    x="645"
-    y="202"
-    text-anchor="middle"
-    fill="var(--ink-muted)"
-    font-size="10"
-    font-family="var(--font-mono)"
-  >
-    Mkt -0.151 | SMB -0.085 | HML 0.009
-  </text>
-
-  <g class="bab-flow" aria-hidden="true" pointer-events="none" fill="none">
-    <path
-      class="packet"
-      pathLength="100"
-      d="M206 104 Q211 104 211 110 V120 Q211 125 216 125 H238"
-    />
-    <path
-      class="packet factors"
-      pathLength="100"
-      d="M206 178 Q211 178 211 172 V130 Q211 125 216 125 H238"
-    />
-    <path class="packet sort" pathLength="100" d="M248 125 H258 V85 Q258 80 263 80 H270" />
-    <path
-      class="packet portfolio"
-      pathLength="100"
-      d="M270 90 H263 Q258 90 258 95 V130 Q258 135 263 135 H276"
-    />
-    <rect class="factor" x="280" y="122" width="174" height="23" rx="5" />
-    <path
-      class="packet tests"
-      pathLength="100"
-      d="M454 134 H470 Q476 134 476 128 Q476 125 482 125 H510"
-    />
-  </g>
 </svg>
-
-<style>
-  .bab-flow {
-    stroke: var(--accent-primary);
-    stroke-linecap: round;
-  }
-  .packet {
-    stroke-width: 3.5;
-    stroke-dasharray: 14 110;
-    animation: bab-packet 6s linear infinite;
-    opacity: 0;
-  }
-  .factors {
-    animation-delay: 0.45s;
-  }
-  .sort {
-    animation-delay: 1.35s;
-  }
-  .portfolio {
-    animation-delay: 2.35s;
-  }
-  .tests {
-    animation-delay: 4.25s;
-  }
-  .factor {
-    opacity: 0;
-    animation: bab-focus 6s ease-in-out infinite;
-  }
-  @keyframes bab-packet {
-    0% {
-      stroke-dashoffset: 14;
-      opacity: 0;
-    }
-    4%,
-    14% {
-      opacity: 1;
-    }
-    18%,
-    100% {
-      stroke-dashoffset: -100;
-      opacity: 0;
-    }
-  }
-  @keyframes bab-focus {
-    52%,
-    86% {
-      opacity: 0;
-    }
-    66% {
-      opacity: 0.8;
-    }
-  }
-  @media (prefers-reduced-motion: reduce), print {
-    .bab-flow {
-      display: none;
-    }
-  }
-</style>

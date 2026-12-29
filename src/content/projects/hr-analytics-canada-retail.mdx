@@ -1,9 +1,10 @@
 ---
-title: 'Canadian Retail Turnover & Store Performance'
-summary: 'Built store-level KPI scorecards across 591 Canadian retail stores and 8,798 employee records over 22 months of turnover and store-profit data. Found voluntary turnover peaks every August (7.47%) yet shows near-zero link to store profit, helping retail leaders curb August hiring replacement costs with targeted retention.'
-seoDescription: 'Store KPI scorecards across 591 Canadian retail stores and 8,798 employee records, showing 7.47% August turnover peaks with near-zero link to EBITDA.'
-impact: 'Retail executives often assume high store turnover directly depresses store earnings and respond with broad wage hikes. Analyzing 591 Canadian retail stores (13,002 store-months) and 8,798 employee records revealed that voluntary turnover spikes predictably every August (7.07% in 2018, 7.47% in 2019) while correlating at r = 0.0158 with store EBITDA. Focusing retention budgets on August seasonal attrition and top-rated early exits (241 departed vs. 155 retained) protects replacement budgets without over-spending across unaffected months.'
-byline: 'Team Co-author (UBC Sauder Immersion) · Store KPI scorecard & people analytics'
+title: 'Canadian Retail Turnover & Store Profit'
+category: 'Retail Analytics'
+summary: 'Across 591 Canadian retail stores and 8,798 employee records, voluntary staff departures spike every August (7.47%) yet show almost no link to store profit. Helps retail leaders focus retention budgets on top performers before August instead of funding blanket raises.'
+seoDescription: 'Retail turnover scorecard across 591 Canadian stores and 8,798 employees, showing 7.47% August peaks, 241 top-performer exits, and near-zero link to profit.'
+impact: 'Across 591 Canadian retail stores (13,002 store-months) and 8,798 employee records, voluntary turnover spikes every August (7.07% in 2018, 7.47% in 2019) with near-zero link to store profit (0.016), guiding targeted pre-August retention for 241 early-exiting top performers.'
+byline: 'Team Co-author (UBC Sauder Immersion) · Store KPI scorecard & retail workforce analytics'
 tier: 'flagship'
 featured: true
 order: 3
@@ -23,35 +24,56 @@ domains:
 lenses:
   - 'bi'
 metrics:
-  - label: 'Retail Stores'
+  - label: 'Stores Analyzed'
     value: '591'
-    context: '13,002 store-month observations across 22 months (2018-01 to 2019-10)'
-  - label: 'Aug Peak Turnover'
+    context: '13,002 store-month observations across 22 months (Jan 2018 to Oct 2019) plus 8,798 employee records'
+  - label: 'August Turnover Peak'
     value: '7.47%'
-    context: 'Recurring August voluntary spike (7.07% in Aug 2018, 7.47% in Aug 2019)'
-  - label: 'Turnover-EBITDA r'
-    value: 'r = 0.016'
-    context: 'Near-zero Pearson correlation (0.0158) between store voluntary turnover and EBITDA'
+    context: 'Recurring August voluntary spike (7.07% in Aug 2018 and 7.47% in Aug 2019 vs 4.33%-5.99% other months)'
+  - label: 'Link to Store Profit'
+    value: 'Near zero (0.016)'
+    context: 'Near-zero linear link between monthly store voluntary turnover and store profit across 13,002 store-months'
 repoUrl: 'https://github.com/ruchir321/HR-Analytics-Canada-Retail'
-architectureSummary: 'Python store-level KPI scorecard and personnel analytics pipeline across 591 Canadian retail stores (13,002 store-month observations) and 8,798 employee records using pandas, scikit-learn regression, and k-means clustering benchmarked against public FY2019 Canadian Tire filings.'
+architectureSummary: 'Python store-level KPI scorecard and personnel analytics pipeline across 591 Canadian retail stores (13,002 store-month observations) and 8,798 employee records using pandas, scikit-learn regression, rule-based cohorts, and exploratory k-means clustering benchmarked against public FY2019 Canadian Tire filings.'
 draft: false
 ---
 
 import AnalyticsLabChart from '../../components/interactive/AnalyticsLabChart.astro';
 
-## Scope and verified findings
+## Why blanket raises miss the real turnover problem
 
-Built during UBC Sauder Business Analytics Immersion Week, this team study investigates high sales-associate turnover and employer retention tradeoffs across 591 Canadian retail stores (13,002 store-month observations) and 8,798 employee records, benchmarked against publicly available FY2019 Canadian Tire filings.
+Retail leaders often assume high store turnover drags down store profit and respond with year-round, chain-wide pay raises. Built during UBC Sauder Business Analytics Immersion Week, this team study tested that assumption across **591 Canadian retail stores** (`13,002` store-month records from January 2018 to October 2019) and **8,798 employee records**.
 
-Three verified operational findings anchor the recommendation:
+Three verified findings changed the retention plan:
 
-- **Predictable August attrition spikes:** Monthly mean voluntary turnover climbed to `7.07%` in August 2018 and `7.47%` in August 2019 (compared to a `4.33%`–`5.99%` range across non-August months), pointing to seasonal student and summer-staff transitions.
-- **Near-zero correlation with store profit:** Store-level voluntary turnover correlated with store EBITDA at `r = 0.0158`, showing that blanket year-round wage increases are unlikely to lift store profit margins.
-- **Early exits among top-rated associates:** Cohort segmentation identified `241` top-rated associates who departed early (`Best` cohort) versus `155` top-rated associates retained (`Retained Best`), focusing retention efforts on high-performing staff ahead of the August turnover peak.
+- **Predictable August attrition spikes:** Monthly average voluntary turnover jumped to **7.07%** in August 2018 and **7.47%** in August 2019, compared with a **4.33% to 5.99%** band across all other months. That sharp August ridge reflects recurring student and summer-staff transitions.
+- **Near-zero link to store profit:** Across all 13,002 store-months, monthly voluntary turnover showed almost no linear link to store profit (`0.016`). Broad year-round wage increases spread payroll across ten quieter months without addressing what drives store earnings.
+- **Early exits among top-rated staff:** Grouping employee records by tenure tier and performance score surfaced **241** top-rated associates who left early compared with **155** top-rated associates who stayed longer, pinpointing where focused retention protects floor expertise.
 
 <AnalyticsLabChart variant="hr" />
 
-## Notebooks and methods
+## What retail leaders can act on
 
-- `code/personnel_analysis.ipynb`: Cleans 8,798 employee records and applies exploratory visualization, linear regression, and k-means clustering to examine recruitment, retention, and associate performance.
-- `code/store_analysis.ipynb`: Analyzes 591 retail stores (13,002 store-month observations over 22 months) with monthly turnover averages, turnover-vs-EBITDA scatter and correlation analysis, store boxplots, and linear regression on store revenue.
+1. **Stage June and July coverage ahead of August:** Cross-train returning associates and schedule overlapping shifts before August so end-of-summer student departures do not disrupt store operations.
+2. **Focus retention dollars on top performers before August:** Direct stay check-ins, scheduling flexibility, and recognition toward top-rated associates ahead of peak turnover months to reduce early exits in the 241-person departure group.
+3. **Separate store-profit diagnostics from raw headcount churn:** Track store profitability against inventory mix, traffic, and local operating drivers independently of aggregate monthly turnover percentages.
+
+## Technical methodology & notebooks
+
+<details class="cs-tech-drawer">
+  <summary>Statistical methods, EBITDA correlation &amp; repository notebooks</summary>
+  <div class="cs-tech-drawer-body">
+
+- **Store-profit correlation:** Across 591 retail stores (`13,002` store-month observations from `2018-01` to `2019-10`), monthly voluntary turnover correlates with store EBITDA at Pearson `r = 0.0158`. Financial framing was benchmarked against publicly available FY2019 Canadian Tire filings.
+- **Rule-based employee cohorts vs. exploratory clustering:** The four workforce groups in the chart above come from deterministic threshold rules on `turnover` tier and `overall_rating` (separate from the exploratory k-means clustering run alongside them in the personnel notebook):
+  - **Average (`1,838` staff):** `2 < turnover < 4 and 1 < overall_rating < 3`
+  - **Worst (`517` staff):** `turnover >= 4 and overall_rating <= 1` (`350` in tier 4 and `167` in tier 5)
+  - **Best (`241` staff):** `turnover == 1 and overall_rating == 3` (top-rated early departures)
+  - **Retained Best (`155` staff):** `turnover > 3 and overall_rating == 3` (`115` in tier 4 and `40` in tier 5)
+- **Repository notebooks:**
+  - `code/personnel_analysis.ipynb`: Cleans 8,798 employee records, defines the rule-based performance/turnover cohorts, and runs exploratory visualization, linear regression, and k-means clustering.
+  - `code/store_analysis.ipynb`: Aggregates 591 stores (`13,002` store-months over 22 months) for monthly turnover trends, turnover-vs-EBITDA scatter and correlation analysis, store boxplots, and store revenue linear regression.
+
+        </div>
+
+    </details>

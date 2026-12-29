@@ -1,9 +1,10 @@
 ---
-title: 'Canadian Marine Freight Flow Analytics'
-summary: 'Live interactive BI dashboard and monthly Python pipeline tracking 9+ years of Canadian marine trade value (+13.95% YoY in 2026 YTD, CAD) and rail container volume across four major ports (4.73% 6-month forecast error / MAPE). Separates recurring seasonal swings from port strike shocks to guide capacity planning and disruption buffers.'
-seoDescription: 'Monthly Python pipeline and BI dashboard tracking 9+ years of Canadian marine trade (+13.95% YTD YoY) and rail containers at 4.73% 6-month forecast MAPE.'
-impact: 'Supply chain analysts and trade planners tracking Canadian maritime capacity need recurring shipping cycles separated from sudden port disruptions and current trade shifts. A zero-auth Statistics Canada Web Data Service (WDS) pipeline refreshes monthly via GitHub Actions, combining 118 months of customs-based marine trade (Table 12-10-0177-01, 2017-01 to 2026-10, +13.95% YTD YoY at $331.6B vs $291.0B) with 117 months of railway carloadings intermodal TEUs (Table 23-10-0216-01 through 2026-09, 353.4k TEUs, 4.73% MAPE Holt-Winters forecast) and the archival 93-month 4-port container series (Table 23-10-0269-01, 51,237.9k cumulative TEUs across Halifax, Montreal, Prince Rupert, and Vancouver).'
-byline: 'Dashboard & Live Pipeline Author · Automated StatCan WDS GitHub Actions refresh and interactive web dashboard'
+title: 'Canadian Marine Trade Flow'
+category: 'Canadian Trade'
+summary: "Ocean shipping carries 58.2% of Canada's non-U.S. trade and grew 13.95% in 2026 to $331.6 billion. This monthly dashboard separates predictable fall retail rushes from port strike shocks to guide shipping capacity and buffer planning."
+seoDescription: 'Monthly Canadian ocean trade and container dashboard tracking 13.95% growth in 2026 ($331.6B) and 6-month rail container forecasts at 4.7% average error.'
+impact: "Ocean shipping carries 58.2% of Canada's non-U.S. trade ($2,484.7B vs $423.5B U.S. sea trade) and grew 13.95% in Jan-Oct 2026 to $331.6B CAD, while 6-month rail container forecasts run at 4.73% average error."
+byline: 'Dashboard & Live Pipeline Author · Automated Statistics Canada refresh and interactive web dashboard'
 tier: 'flagship'
 featured: true
 order: 2
@@ -26,18 +27,18 @@ lenses:
   - 'bi'
   - 'forecasting'
 metrics:
-  - label: 'Live YTD Marine Trade'
+  - label: '2026 Ocean Trade Growth'
     value: '+13.95%'
-    context: 'Jan-Oct 2026 vs Jan-Oct 2025 across 118 months of StatCan Table 12-10-0177-01 ($331.6B vs $291.0B CAD)'
-  - label: '6-Mo Forecast Error'
-    value: '4.73% MAPE'
-    context: 'Holt-Winters 6-month forecast on 117 months of StatCan Table 23-10-0216-01 rail containers (353.4k in 2026-09)'
-  - label: 'Live StatCan Pipeline'
-    value: '2017–2026'
-    context: 'Monthly GitHub Actions refresh across live trade (118 mo), rail intermodal (117 mo), and archival 4-port containers (93 mo)'
+    context: 'Jan-Oct 2026 vs Jan-Oct 2025 across 118 months of Statistics Canada Table 12-10-0177-01 ($331.6B vs $291.0B CAD)'
+  - label: 'Non-U.S. Sea Share'
+    value: '58.2%'
+    context: 'Ocean shipping carries $2,484.7B of $4,271.5B in non-U.S. trade (5.87x U.S. sea trade of $423.5B)'
+  - label: '6-Month Forecast Error'
+    value: '4.7%'
+    context: '4.73% average error (MAPE) on 6-month rail container volume forecasts across 117 months of Statistics Canada Table 23-10-0216-01'
 repoUrl: 'https://github.com/ruchir321/freight-flow'
 demoUrl: 'https://ruchir321.github.io/freight-flow/'
-architectureSummary: 'Zero-auth Statistics Canada WDS JSON pipeline refreshed monthly by GitHub Actions, unifying live Tables 12-10-0177-01 (merchandise trade by mode) and 23-10-0216-01 (rail intermodal TEUs) with archival Table 23-10-0269-01 (4-port container TEUs) into a static JSON payload for GitHub Pages and a local Streamlit explorer.'
+architectureSummary: 'Zero-auth Statistics Canada WDS JSON pipeline refreshed monthly by GitHub Actions, unifying live Tables 12-10-0177-01 (merchandise trade by mode) and 23-10-0216-01 (rail intermodal containers) with archival Table 23-10-0269-01 (4-port containers) into docs/data/freight-data.json for GitHub Pages and a local Streamlit explorer.'
 draft: false
 ---
 
@@ -45,27 +46,46 @@ import FreightFlowDiagram from '../../components/diagrams/FreightFlowDiagram.ast
 import DiagramZoom from '../../components/interactive/DiagramZoom.astro';
 import FreightFlowLab from '../../components/interactive/FreightFlowLab.astro';
 
-## Scope and live Statistics Canada dataset
+## Why ocean shipping drives Canada's global trade
 
-Maritime container throughput, rail intermodal carloadings, and customs-based merchandise trade track Canadian port capacity and cross-border shipping activity. A monthly GitHub Actions workflow queries the zero-auth Statistics Canada Web Data Service (WDS) REST API and publishes a verified JSON snapshot (`docs/data/freight-data.json`) across three tables:
+Canadian trade follows two distinct transport patterns across 2017 to 2026. For goods traded with countries outside the United States, ocean shipping carries **58.2%** of total value (`$2,484.7B` of `$4,271.5B` CAD), compared with `$423.5B` moving by sea between Canada and the United States (a **5.87x** ratio). For U.S. trade, trucks carry **60.3%** of total value (`$5,497.1B` of `$9,117.7B` CAD), while sea routes carry **4.6%**.
 
-- **Live merchandise trade by mode (`12-10-0177-01`):** 118 monthly observations from `2017-01` through `2026-10`, totalling `$2,908.2B` CAD in cumulative marine trade (`$2,484.7B` Rest of World vs `$423.5B` United States, a `5.87x` ratio). Marine trade reached `$36.2B` in `2026-10`, putting Jan-Oct 2026 YTD volume `+13.95%` ahead of Jan-Oct 2025 (`$331.6B` vs `$291.0B`).
-- **Live railway intermodal TEUs (`23-10-0216-01`):** 117 monthly observations from `2017-01` through `2026-09`, totalling `40,384.8k` rail COFC TEUs (`345.2k` monthly mean; `353.4k` in `2026-09`, `+1.90%` Jan-Sep YTD YoY). Western rail accounts for `57.9%` of volume versus `42.1%` Eastern, and a damped-trend Holt-Winters 6-month forecast runs at `4.73%` MAPE.
-- **Archival 4-port container TEUs (`23-10-0269-01`):** 93 monthly observations from `2017-01` through `2024-09` (`51,237.9k` cumulative TEUs across Halifax, Montreal, Prince Rupert, and Vancouver; checked via WDS on every refresh and auto-ingested if StatCan resumes publication).
+From January through October 2026, Canadian ocean trade reached **`$331.6B` CAD**, growing **+13.95%** over the `$291.0B` recorded across the same months in 2025. October 2026 alone reached `$36.2B`.
+
+## Recurring seasonal swings vs. supply shocks
+
+Container traffic across Halifax, Montreal, Prince Rupert, and Vancouver follows a regular yearly cycle: volume dips each February during winter slowdowns and climbs every autumn as retailers stock up ahead of holiday demand. Separating that annual rhythm from sudden disruptions shows how far real shocks pull volume away from normal expectations:
+
+- **October 2020 restocking peak:** Container traffic climbed to a 93-month high of **681.8k containers** (`+64.2k` above the seasonal norm) during pandemic inventory rebuilding.
+- **November 2021 B.C. flood washouts:** Rail and highway washouts cut throughput to **520.5k containers** (`-55.7k` below the seasonal norm).
+- **July 2023 B.C. port strike:** A 13-day labor stoppage dropped volume to a 93-month low of **419.4k containers** (`-74.0k` below the seasonal norm), followed by additional rail and port stoppages in 2024.
+
+The [standalone GitHub Pages dashboard](https://ruchir321.github.io/freight-flow/) refreshes automatically every month from `docs/data/freight-data.json` as Statistics Canada publishes new releases. The embedded lab below renders the verified static snapshot through October 2026 with zero external network calls on page load.
 
 <FreightFlowLab />
 
 <DiagramZoom
-  title="Canadian Marine Freight Flow analytics and live publishing architecture"
-  caption="Monthly GitHub Actions queries StatCan WDS tables 12-10-0177-01 (live marine trade), 23-10-0216-01 (live rail intermodal TEUs), and 23-10-0269-01 (archival 4-port TEUs), runs statsmodels decomposition and Holt-Winters forecasts, and publishes docs/data/freight-data.json to GitHub Pages alongside a local Streamlit explorer."
+  title="How monthly ocean trade and container forecasts update"
+  caption="A monthly GitHub Actions job pulls official Statistics Canada ocean trade and rail container releases, runs seasonal decomposition and 6-month forecasts, and updates the live dashboard automatically."
 >
   <FreightFlowDiagram />
 </DiagramZoom>
 
-## Seasonal decomposition and publishing targets
+## Technical methodology & Statistics Canada sources
 
-Container volumes follow recurring annual shipping cycles alongside major shocks including the October 2020 restocking peak (`681.8k` port TEUs), the November 2021 BC rail and highway washouts, the July 2023 BC port strike trough (`419.4k` port TEUs, `-74.03k` residual), and the 2024 rail and port labor stoppages. Applying `statsmodels` `seasonal_decompose` (`period=12`) and Holt-Winters damped additive-trend, multiplicative-seasonality forecasting isolates recurring cycles (`+35.1k` port TEUs in October vs `-68.1k` in February; `+28.9k` vs `-45.5k` on rail intermodal) from residual shocks.
+<details class="cs-tech-drawer">
+  <summary>Statistics Canada WDS tables, TEU units &amp; Holt-Winters forecast specs</summary>
+  <div class="cs-tech-drawer-body">
 
-Multimodal customs trade across all 118 months (`2017-01` to `2026-10`) confirms two distinct trade geometries: Marine carries `58.17%` of Canada's Rest of World merchandise value (`$2,484.7B` of `$4,271.5B`), while Road carries `60.29%` of United States trade (`$5,497.1B` of `$9,117.7B`, with Marine at `4.64%`).
+A monthly GitHub Actions workflow queries the zero-auth Statistics Canada Web Data Service (WDS) REST API and writes `docs/data/freight-data.json` across three official series:
 
-The repository publishes through two paths. On GitHub Pages, the monthly workflow updates `docs/data/freight-data.json` so both the [standalone Freight Flow dashboard](https://ruchir321.github.io/freight-flow/) and the embedded lab above hydrate current StatCan releases without manual notebook exports. For local exploration, `app.py` serves a Streamlit explorer over the same dataset.
+- **Merchandise trade by mode (`12-10-0177-01`):** 118 monthly observations from `2017-01` through `2026-10`, totalling `$2,908.2B` CAD in cumulative marine trade (`$2,484.7B` Rest of World vs `$423.5B` United States, `5.87x` ratio; `$36.2B` in `2026-10`; `+13.95%` Jan-Oct 2026 YTD YoY at `$331.6B` vs `$291.0B`).
+- **Railway intermodal container TEUs (`23-10-0216-01`):** 117 monthly observations from `2017-01` through `2026-09` of rail containers-on-flatcar (COFC) volume in twenty-foot equivalent units (TEUs), totalling `40,384.8k` TEUs (`345.2k` monthly mean; `353.4k` in `2026-09`, `+1.90%` Jan-Sep YTD YoY). Western rail accounts for `57.9%` of volume versus `42.1%` Eastern, and a damped-trend Holt-Winters 6-month forecast runs at `4.73%` MAPE.
+- **Archival 4-port container TEUs (`23-10-0269-01`):** 93 monthly observations from `2017-01` through `2024-09` (`51,237.9k` cumulative TEUs across Halifax, Montreal, Prince Rupert, and Vancouver; checked via WDS on each monthly run and auto-ingested if publication resumes). Its damped Holt-Winters 6-month forecast runs at `4.82%` MAPE (`+35.1k` TEUs in October vs `-68.1k` in February seasonal swing).
+
+**Decomposition and forecasting:** `statsmodels` `seasonal_decompose (period=12)` isolates trend, annual seasonal swing, and residual shocks. Damped additive-trend, multiplicative-seasonality Holt-Winters exponential smoothing generates 6-month forecasts with 80% and 95% prediction bands.
+
+**Publishing targets:** GitHub Pages consumes `docs/data/freight-data.json` for automated monthly updates, while `app.py` provides a local Streamlit explorer over the same dataset.
+
+  </div>
+</details>
