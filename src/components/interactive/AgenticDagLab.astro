@@ -6,26 +6,28 @@
 <section
   id="lab"
   aria-labelledby="agentic-dag-lab-title"
-  class="not-prose my-6 scroll-mt-24 border-t-2 border-b border-rule-strong py-5 text-ink-primary"
+  class="not-prose atlas-page-card my-6 scroll-mt-24 space-y-3 rounded-[12px] p-[14px] text-ink-primary"
 >
-  <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2 border-b border-rule-hairline pb-3.5">
-    <h2
-      id="agentic-dag-lab-title"
-      class="font-display text-2xl leading-tight font-medium tracking-[-0.02em] text-ink-primary"
-    >
-      Interactive DAG Lab
-    </h2>
-    <span class="font-mono text-xs text-ink-muted">
-      Local browser simulation &middot; 17 runtime + 1 eval package
-    </span>
-  </div>
+  <header class="flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between">
+    <div class="space-y-1">
+      <p class="atlas-coord-tag">
+        4-Layer One-Way Architecture &middot; 17 Runtime + 1 Offline Eval Package
+      </p>
+      <h2
+        id="agentic-dag-lab-title"
+        class="font-display text-2xl leading-tight font-medium tracking-[-0.02em] text-ink-primary"
+      >
+        Safety Boundaries &amp; Human-Approval Lab
+      </h2>
+      <p class="text-sm leading-relaxed text-ink-secondary">
+        Inspect which code layers can import one another, or walk through a simulated Telegram
+        approval checkpoint.
+      </p>
+    </div>
+  </header>
 
-  <div id="agentic-dag-lab" data-agentic-dag-lab="" data-pagefind-ignore="">
-    <div
-      role="tablist"
-      aria-label="Agentic platform lab views"
-      class="flex flex-wrap gap-1.5 border-b border-rule-hairline pb-3.5"
-    >
+  <div id="agentic-dag-lab" data-agentic-dag-lab="" data-pagefind-ignore="" class="space-y-3">
+    <div role="tablist" aria-label="Agentic platform lab views" class="atlas-pill-group">
       <button
         type="button"
         role="tab"
@@ -33,7 +35,7 @@
         aria-selected="true"
         aria-controls="dag-panel-explorer"
         data-dag-tab="0"
-        class="inline-flex min-h-10 cursor-pointer items-center justify-center border border-ink-primary bg-ink-primary px-3.5 py-2 font-mono text-xs font-medium text-bg-canvas transition-colors duration-[var(--duration-fast)] ease-editorial aria-[selected=false]:hover:border-ink-primary aria-[selected=false]:hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+        class="atlas-pill-btn dag-tab-btn min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
       >
         4-Layer Package DAG Explorer
       </button>
@@ -46,235 +48,241 @@
         aria-controls="dag-panel-trace"
         tabindex="-1"
         data-dag-tab="1"
-        class="inline-flex min-h-10 cursor-pointer items-center justify-center border border-rule-hairline bg-transparent px-3.5 py-2 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial aria-[selected=false]:hover:border-ink-primary aria-[selected=false]:hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+        class="atlas-pill-btn dag-tab-btn min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
       >
         Provenance &amp; Telegram Human-Gate Trace
       </button>
     </div>
 
-    {/* Tab 1: 4-Layer Package DAG Explorer */}
-    <div
-      role="tabpanel"
-      id="dag-panel-explorer"
-      aria-labelledby="dag-tab-explorer"
-      data-dag-panel="0"
-      class="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr]"
-    >
-      <div class="border-b border-rule-hairline py-5 lg:border-r lg:border-b-0 lg:pr-6">
-        <div class="flex items-center justify-between gap-3">
-          <span class="font-mono text-xs text-ink-muted">Select a layer</span>
-          <button
-            type="button"
-            data-dag-reset=""
-            class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 border border-rule-hairline px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-ink-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-          >
-            Reset
-          </button>
-        </div>
-
-        <div class="my-5 grid grid-cols-[minmax(0,1fr)_56px] items-center sm:grid-cols-[minmax(0,1fr)_72px]">
-          <div class="grid gap-6">
+    <div class="atlas-well rounded-[8px] border border-border-hairline bg-bg-surface p-[10px]">
+      {/* Tab 1: 4-Layer Package DAG Explorer */}
+      <div
+        role="tabpanel"
+        id="dag-panel-explorer"
+        aria-labelledby="dag-tab-explorer"
+        data-dag-panel="0"
+        class="grid grid-cols-1 gap-2.5 lg:grid-cols-[1.12fr_1fr]"
+      >
+        <div class="flex flex-col justify-between gap-3 rounded-[6px] border border-border-hairline bg-bg-card p-3.5">
+          <div class="flex items-center justify-between gap-3">
+            <span class="font-mono text-xs text-ink-muted">Select or hover a layer</span>
             <button
               type="button"
-              class="dag-node cursor-pointer"
-              data-dag-layer="0"
-              aria-pressed="false"
+              data-dag-reset=""
+              class="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[6px] border border-border-strong bg-bg-card px-3 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
             >
-              <span class="font-mono text-xs font-semibold">L4</span>
-              <span>Orchestration &amp; Human Review</span>
-            </button>
-            <button
-              type="button"
-              class="dag-node cursor-pointer"
-              data-dag-layer="1"
-              aria-pressed="true"
-            >
-              <span class="font-mono text-xs font-semibold">L3</span>
-              <span>Fixed-Role Agents &amp; Quality Gates</span>
-            </button>
-            <button
-              type="button"
-              class="dag-node cursor-pointer"
-              data-dag-layer="2"
-              aria-pressed="false"
-            >
-              <span class="font-mono text-xs font-semibold">L2</span>
-              <span>Intake, Failover &amp; Sandboxed Builders</span>
-            </button>
-            <button
-              type="button"
-              class="dag-node cursor-pointer"
-              data-dag-layer="3"
-              aria-pressed="false"
-            >
-              <span class="font-mono text-xs font-semibold">L1</span>
-              <span>Core Contracts &amp; Provenance Store</span>
+              Reset
             </button>
           </div>
 
-          <svg
-            data-dag-wires=""
-            viewBox="0 0 72 328"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-            class="h-[328px] w-[56px] overflow-visible sm:w-[72px]"
-          ></svg>
-        </div>
+          <div class="grid grid-cols-[minmax(0,1fr)_56px] items-stretch sm:grid-cols-[minmax(0,1fr)_72px]">
+            <div data-dag-stack="" class="relative grid gap-6">
+              <button
+                type="button"
+                class="dag-layer cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+                data-dag-layer="0"
+                aria-pressed="false"
+              >
+                <span class="font-mono text-xs font-semibold">L4</span>
+                <span>Orchestration &amp; Human Review</span>
+              </button>
+              <button
+                type="button"
+                class="dag-layer cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+                data-dag-layer="1"
+                aria-pressed="true"
+              >
+                <span class="font-mono text-xs font-semibold">L3</span>
+                <span>Fixed-Role Agents &amp; Quality Gates</span>
+              </button>
+              <button
+                type="button"
+                class="dag-layer cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+                data-dag-layer="2"
+                aria-pressed="false"
+              >
+                <span class="font-mono text-xs font-semibold">L2</span>
+                <span>Intake, Failover &amp; Sandboxed Builders</span>
+              </button>
+              <button
+                type="button"
+                class="dag-layer cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+                data-dag-layer="3"
+                aria-pressed="false"
+              >
+                <span class="font-mono text-xs font-semibold">L1</span>
+                <span>Core Contracts &amp; Provenance Store</span>
+              </button>
+            </div>
 
-        <p class="border-t border-rule-hairline pt-2.5 font-mono text-xs text-ink-muted">
-          17 runtime packages + 1 offline eval package
-        </p>
-      </div>
+            <svg
+              data-dag-wires=""
+              viewBox="0 0 72 328"
+              aria-hidden="true"
+              class="h-full w-[56px] overflow-visible sm:w-[72px]"
+            ></svg>
+          </div>
 
-      <div class="py-5 lg:pl-6" aria-live="polite" data-dag-readout="">
-        <p class="font-mono text-xs text-ink-muted">Layer 03 / 04</p>
-        <h3 class="mt-1 font-display text-2xl leading-tight font-medium tracking-[-0.02em] text-ink-primary">
-          Fixed-Role Agents &amp; Quality Gates
-        </h3>
-        <p class="mt-2 text-sm leading-relaxed text-ink-secondary">
-          Each agent has one decision to make. Shared schemas constrain what it can return.
-        </p>
-        <ul class="mt-3 mb-4 divide-y divide-rule-hairline border-t border-rule-hairline text-sm leading-snug text-ink-primary">
-          <li class="py-2">
-            The Relevance Judge applies role-family and seniority rules to return proceed or reject.
-          </li>
-          <li class="py-2">
-            The Resume Curator cites career evidence IDs and exact text from passages J1..J120.
-          </li>
-          <li class="py-2">
-            The Q&amp;A Drafter reuses approved answers and abstains on personal, legal, or
-            compensation fields.
-          </li>
-          <li class="py-2">
-            Prose and ATS checks allow one retry. Layout repair targets two US Letter pages.
-          </li>
-        </ul>
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-xs">
-          <span class="font-medium text-viz-series-3">↓ Allowed · L2, L1</span>
-          <span class="text-ink-muted">× Blocked · L4</span>
-        </div>
-      </div>
-    </div>
-
-    {/* Tab 2: Provenance & Telegram Human-Gate Trace */}
-    <div
-      role="tabpanel"
-      id="dag-panel-trace"
-      aria-labelledby="dag-tab-trace"
-      data-dag-panel="1"
-      hidden
-      class="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr]"
-    >
-      <div class="border-b border-rule-hairline py-5 lg:border-r lg:border-b-0 lg:pr-6">
-        <div class="flex items-center justify-between gap-3">
-          <span class="font-mono text-xs text-ink-muted">Simulated workflow</span>
-          <button
-            type="button"
-            data-trace-restart=""
-            class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 border border-rule-hairline px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-ink-primary hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-          >
-            Restart
-          </button>
-        </div>
-
-        <div class="mt-4 grid gap-2">
-          {[
-            ['01', 'Ingest job postings'],
-            ['02', 'Relevance Judge'],
-            ['03', 'Telegram human sign-off'],
-            ['04', 'Provenance-locked resume curation'],
-            ['05', 'Sandboxed PDF & offline evaluation'],
-          ].map(([num, label], idx) => (
-            <button
-              type="button"
-              data-trace-step={idx}
-              aria-current={idx === 0 ? 'step' : undefined}
-              disabled={idx > 2}
-              class:list={[
-                'flex min-h-11 w-full cursor-pointer items-center gap-3 border px-3.5 py-2 text-left text-sm font-medium transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:border-dashed disabled:border-rule-hairline disabled:text-ink-muted',
-                idx === 0
-                  ? 'border-ink-primary bg-ink-primary text-bg-canvas'
-                  : 'border-rule-hairline bg-bg-canvas text-ink-primary hover:border-ink-primary',
-              ]}
-            >
-              <span class="font-mono text-xs">{num}</span>
-              <span>{label}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div class="flex flex-col py-5 lg:pl-6">
-        <div aria-live="polite">
-          <p data-trace-counter="" class="font-mono text-xs text-ink-muted">
-            Step 01 / 05
+          <p class="border-t border-border-hairline pt-2.5 font-mono text-xs text-ink-muted">
+            17 runtime packages + 1 offline eval package &middot; 0 cycles
           </p>
-          <h3
-            data-trace-stage=""
-            class="mt-1 font-display text-2xl leading-tight font-medium tracking-[-0.02em] text-ink-primary"
-          >
-            Collect the postings
+        </div>
+
+        <div
+          class="rounded-[6px] border border-border-hairline bg-bg-card p-4"
+          aria-live="polite"
+          data-dag-readout=""
+        >
+          <p class="font-mono text-xs text-ink-muted">Layer 03 / 04</p>
+          <h3 class="mt-1 font-display text-2xl leading-tight font-medium tracking-[-0.02em] text-ink-primary">
+            Fixed-Role Agents &amp; Quality Gates
           </h3>
-          <p data-trace-detail="" class="mt-2 text-sm leading-relaxed text-ink-secondary">
-            The intake pipeline monitors 230+ employer boards across 10 ATS providers and reads
-            alerts from 40+ senders. SQLite stores discoveries for screening.
+          <p class="mt-2 text-sm leading-relaxed text-ink-secondary">
+            Each agent has one decision to make. Shared schemas constrain what it can return.
           </p>
-          <div
-            data-trace-guard=""
-            class="my-4 whitespace-pre-line border-l-2 border-viz-focal bg-bg-surface px-3.5 py-3 font-mono text-xs leading-relaxed text-ink-primary"
-          >
-            Boundary · Mail access is read-only. The worker gets no mail OAuth token.
+          <ul class="mt-3 mb-4 divide-y divide-border-hairline border-t border-border-hairline text-sm leading-snug text-ink-primary">
+            <li class="py-2">
+              The Relevance Judge applies role-family and seniority rules to return proceed or
+              reject.
+            </li>
+            <li class="py-2">
+              The Resume Curator cites career evidence IDs and exact text from passages J1..J120.
+            </li>
+            <li class="py-2">
+              The Q&amp;A Drafter reuses approved answers and abstains on personal, legal, or
+              compensation fields.
+            </li>
+            <li class="py-2">
+              Prose and ATS checks allow one retry. Layout repair targets two US Letter pages.
+            </li>
+          </ul>
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-xs">
+            <span class="font-medium text-viz-series-2">&darr; Allowed &middot; L2, L1</span>
+            <span class="text-ink-muted">&times; Blocked &middot; L4</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Tab 2: Provenance & Telegram Human-Gate Trace */}
+      <div
+        role="tabpanel"
+        id="dag-panel-trace"
+        aria-labelledby="dag-tab-trace"
+        data-dag-panel="1"
+        hidden
+        class="grid grid-cols-1 gap-2.5 lg:grid-cols-[1.08fr_1fr]"
+      >
+        <div class="flex flex-col justify-between gap-3 rounded-[6px] border border-border-hairline bg-bg-card p-3.5">
+          <div class="flex items-center justify-between gap-3">
+            <span class="font-mono text-xs text-ink-muted">Simulated workflow</span>
+            <button
+              type="button"
+              data-trace-restart=""
+              class="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[6px] border border-border-strong bg-bg-card px-3 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              Restart
+            </button>
+          </div>
+
+          <div class="grid gap-2">
+            {[
+              ['01', 'Ingest job postings'],
+              ['02', 'Relevance Judge'],
+              ['03', 'Telegram human sign-off'],
+              ['04', 'Provenance-locked resume curation'],
+              ['05', 'Sandboxed PDF & offline evaluation'],
+            ].map(([num, label], idx) => (
+              <button
+                type="button"
+                data-trace-step={idx}
+                aria-current={idx === 0 ? 'step' : undefined}
+                disabled={idx > 2}
+                class:list={[
+                  'flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-[6px] border px-3.5 py-2 text-left text-sm font-medium transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:border-dashed disabled:border-border-strong disabled:bg-bg-surface disabled:text-ink-muted',
+                  idx === 0
+                    ? 'border-accent-fill bg-accent-fill text-ink-on-accent'
+                    : 'border-border-hairline bg-bg-card text-ink-primary hover:border-accent-fill',
+                ]}
+              >
+                <span class="font-mono text-xs">{num}</span>
+                <span>{label}</span>
+              </button>
+            ))}
           </div>
         </div>
 
-        <div data-trace-choices="" hidden class="mt-1 flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            data-trace-approve=""
-            class="inline-flex min-h-10 cursor-pointer items-center justify-center border border-ink-primary bg-ink-primary px-4 text-sm font-medium text-bg-canvas transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:bg-accent-primary hover:text-ink-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-          >
-            Approve
-          </button>
-          <button
-            type="button"
-            data-trace-hold=""
-            class="inline-flex min-h-10 cursor-pointer items-center justify-center border border-rule-hairline bg-transparent px-4 text-sm font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-          >
-            Hold
-          </button>
-        </div>
+        <div class="flex flex-col rounded-[6px] border border-border-hairline bg-bg-card p-4">
+          <div aria-live="polite">
+            <p data-trace-counter="" class="font-mono text-xs text-ink-muted">
+              Step 01 / 05
+            </p>
+            <h3
+              data-trace-stage=""
+              class="mt-1 font-display text-2xl leading-tight font-medium tracking-[-0.02em] text-ink-primary"
+            >
+              Collect the postings
+            </h3>
+            <p data-trace-detail="" class="mt-2 text-sm leading-relaxed text-ink-secondary">
+              The intake pipeline monitors 230+ employer boards across 10 ATS providers and reads
+              alerts from 40+ senders. SQLite stores discoveries for screening.
+            </p>
+            <div
+              data-trace-guard=""
+              class="my-4 whitespace-pre-line rounded-[6px] border-l-[3px] border-accent-fill bg-bg-surface px-3.5 py-3 font-mono text-xs leading-relaxed text-ink-primary"
+            >
+              Boundary &middot; Mail access is read-only. The worker receives no mail OAuth token.
+            </div>
+          </div>
 
-        <p
-          data-trace-decision=""
-          role="status"
-          class="mt-3 text-sm font-medium text-viz-series-3"
-        ></p>
+          <div data-trace-choices="" hidden class="mt-1 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-trace-approve=""
+              class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[6px] bg-accent-fill px-4 text-sm font-medium text-ink-on-accent transition-colors duration-[var(--duration-fast)] ease-editorial hover:bg-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              Approve
+            </button>
+            <button
+              type="button"
+              data-trace-hold=""
+              class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[6px] border border-border-strong bg-bg-card px-4 text-sm font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              Hold
+            </button>
+          </div>
 
-        <div class="mt-auto flex items-center justify-between gap-3 pt-5">
-          <button
-            type="button"
-            data-trace-prev=""
-            disabled
-            class="inline-flex min-h-10 cursor-pointer items-center justify-center border border-rule-hairline bg-transparent px-4 text-sm font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-45"
-          >
-            &larr; Previous
-          </button>
-          <button
-            type="button"
-            data-trace-next=""
-            class="inline-flex min-h-10 cursor-pointer items-center justify-center border border-ink-primary bg-ink-primary px-4 text-sm font-medium text-bg-canvas transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:bg-accent-primary hover:text-ink-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-45"
-          >
-            Next &rarr;
-          </button>
+          <p
+            data-trace-decision=""
+            role="status"
+            class="mt-3 text-sm leading-snug font-medium text-viz-series-2"
+          ></p>
+
+          <div class="mt-auto flex items-center justify-between gap-3 pt-4">
+            <button
+              type="button"
+              data-trace-prev=""
+              disabled
+              class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[6px] border border-border-strong bg-bg-card px-4 text-sm font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              &larr; Previous
+            </button>
+            <button
+              type="button"
+              data-trace-next=""
+              class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[6px] bg-accent-fill px-4 text-sm font-medium text-ink-on-accent transition-colors duration-[var(--duration-fast)] ease-editorial hover:bg-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              Next &rarr;
+            </button>
+          </div>
         </div>
       </div>
     </div>
 
-    {/* Lab footer legend */}
-    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-rule-hairline pt-3 font-mono text-xs">
+    {/* Lab footer status bar */}
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border-hairline pt-2.5 font-mono text-xs">
       <div data-dag-legend-explorer="" class="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <span class="font-medium text-viz-series-3">↓ Allowed dependency</span>
-        <span class="text-ink-muted">× Blocked import</span>
+        <span class="font-medium text-viz-series-2">&darr; Allowed dependency</span>
+        <span class="text-ink-muted">&times; Blocked import</span>
       </div>
       <div data-dag-legend-trace="" hidden class="text-ink-muted">
         Local simulation &middot; No messages sent
@@ -282,7 +290,7 @@
       <button
         type="button"
         data-dag-switch=""
-        class="inline-flex min-h-9 cursor-pointer items-center gap-1.5 font-mono text-xs font-medium text-ink-primary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+        class="inline-flex min-h-11 cursor-pointer items-center gap-1.5 font-mono text-xs font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-deep hover:decoration-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
       >
         Follow the trace &rarr;
       </button>
@@ -291,21 +299,44 @@
 </section>
 
 <style>
-  .dag-node {
+  .dag-tab-btn {
+    min-height: 44px;
+    margin-block: 0;
+    padding: 8px 13px;
+  }
+
+  .dag-tab-btn:hover {
+    background-color: var(--bg-card);
+  }
+
+  .dag-tab-btn:hover::before {
+    display: none;
+  }
+
+  .dag-tab-btn[aria-selected='true'] {
+    background-color: var(--bg-card);
+    border-color: var(--accent-fill);
+    color: var(--accent-primary);
+    font-weight: 600;
+    box-shadow: var(--thumb-shadow);
+  }
+
+  .dag-layer {
     position: relative;
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    min-height: 4rem;
+    min-height: 52px;
     width: 100%;
     text-align: left;
-    background-color: var(--bg-canvas);
+    background-color: var(--bg-card);
     border: 1px solid var(--border-strong);
+    box-shadow: none;
     padding: 0.65rem 0.875rem;
-    border-radius: 0;
+    border-radius: 6px;
     font-size: 0.8125rem;
     line-height: 1.35;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--ink-primary);
     transition:
       background-color var(--duration-fast) var(--ease-editorial),
@@ -313,30 +344,40 @@
       color var(--duration-fast) var(--ease-editorial);
   }
 
-  .dag-node:hover {
-    border-color: var(--ink-primary);
+  .dag-layer:hover {
+    border-color: var(--accent-fill);
   }
 
-  .dag-node[data-state='allowed'] {
-    background-color: var(--bg-surface);
-    border-color: var(--viz-series-3);
+  .dag-layer[data-state='allowed'] {
+    background-color: var(--status-positive-soft);
+    border-color: var(--viz-series-2);
     color: var(--ink-primary);
+    border-style: solid;
   }
 
-  .dag-node[data-state='blocked'] {
+  .dag-layer[data-state='blocked'] {
+    background-color: var(--bg-surface);
     color: var(--ink-muted);
     border-style: dashed;
-    border-color: var(--border-hairline);
+    border-color: var(--border-strong);
   }
 
-  .dag-node[aria-pressed='true'],
-  .dag-node[aria-pressed='true']:hover {
-    background-color: var(--ink-primary);
-    color: var(--bg-canvas);
-    border-color: var(--ink-primary);
+  .dag-layer[data-preview='true']:not([aria-pressed='true']) {
+    border-color: var(--accent-fill);
+    border-style: solid;
+    box-shadow: 0 0 0 1px var(--accent-fill);
   }
 
-  .dag-node + .dag-node::before {
+  .dag-layer[aria-pressed='true'],
+  .dag-layer[aria-pressed='true']:hover {
+    background-color: var(--accent-fill);
+    color: var(--ink-on-accent);
+    border-color: var(--accent-fill);
+    border-style: solid;
+    box-shadow: none;
+  }
+
+  .dag-layer + .dag-layer::before {
     content: '↓';
     position: absolute;
     bottom: 100%;
@@ -356,6 +397,7 @@
   if (lab) {
     const tabs = Array.from(lab.querySelectorAll<HTMLButtonElement>('[data-dag-tab]'));
     const panels = Array.from(lab.querySelectorAll<HTMLElement>('[data-dag-panel]'));
+    const stackEl = lab.querySelector<HTMLElement>('[data-dag-stack]');
     const layers = Array.from(lab.querySelectorAll<HTMLButtonElement>('[data-dag-layer]'));
     const wiresSvg = lab.querySelector<SVGSVGElement>('[data-dag-wires]');
     const readout = lab.querySelector<HTMLElement>('[data-dag-readout]');
@@ -371,7 +413,7 @@
         [
           'Telegram and a local FastAPI review interface collect approvals. Inline Q&A replies have a 240-second window.',
           'Attended browser handoffs for CAPTCHA or two-factor authentication last 5 to 10 minutes.',
-          'Langfuse records prompt traces. Prometheus and Grafana track worker throughput and errors.',
+          'Local TranscriptLogger and RuntimeGauges record prompts, worker throughput, and errors alongside 5-minute systemd alert-only monitors.',
           'FastMCP exposes read-only queries over stdio. The 18th offline package checks regressions across 2,000+ scrubbed runs.',
         ],
       ],
@@ -401,23 +443,129 @@
           'Strict Pydantic v2 schemas validate owner configuration.',
           'SQLite stores discoveries and manages a leased worker queue.',
           'The master career profile locks evidence to provenance_version = 2.',
-          'Unix domain sockets isolate model keys, read-only mail OAuth tokens, and bot credentials from web and worker containers.',
+          'Unix domain sockets isolate model tokens, read-only mail OAuth tokens, and bot credentials from local daemon processes.',
         ],
       ],
     ];
+
+    let selectedLayer = 1;
+    let hoveredLayer: number | null = null;
+
+    const renderLayerView = (activeIdx: number, isPreview: boolean) => {
+      const spec = specs[activeIdx];
+      if (!spec) return;
+      const [title, description, items] = spec;
+      const down: string[] = [];
+      const up: string[] = [];
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const wireNodes: SVGGElement[] = [];
+
+      const measuredHeight = stackEl && stackEl.offsetHeight > 0 ? stackEl.offsetHeight : 328;
+      const measuredWidth =
+        wiresSvg && wiresSvg.clientWidth > 0 ? Math.round(wiresSvg.clientWidth) : 72;
+      const centers = layers.map((btn, idx) =>
+        btn.offsetHeight > 0 ? btn.offsetTop + btn.offsetHeight / 2 : 32 + idx * 88,
+      );
+
+      if (wiresSvg) {
+        wiresSvg.setAttribute('viewBox', `0 0 ${measuredWidth} ${Math.round(measuredHeight)}`);
+      }
+
+      const maxX = Math.max(44, measuredWidth - 6);
+      const baseY = centers[activeIdx] ?? 32 + activeIdx * 88;
+
+      layers.forEach((btn, j) => {
+        btn.setAttribute('aria-pressed', String(j === selectedLayer));
+        btn.dataset.preview = isPreview && j === activeIdx ? 'true' : 'false';
+        btn.dataset.state = j === activeIdx ? 'selected' : j > activeIdx ? 'allowed' : 'blocked';
+        if (activeIdx === j) return;
+
+        const endY = centers[j] ?? 32 + j * 88;
+        const dist = Math.abs(j - activeIdx);
+        const allowed = j > activeIdx;
+        const startY = allowed ? baseY + 6 : baseY - 6;
+        const xStep = Math.floor((maxX - 16) / 3);
+        const x = Math.min(maxX, (allowed ? 14 : 18) + dist * xStep);
+        (allowed ? down : up).push(`L${4 - j}`);
+        const stroke = allowed ? 'var(--viz-series-2)' : 'var(--ink-muted)';
+        const marker = allowed ? `M14 ${endY - 5}l-6 5 6 5` : `M14 ${endY - 4.5}l-9 9m0-9 9 9`;
+
+        const group = document.createElementNS(SVG_NS, 'g');
+        group.setAttribute('stroke', stroke);
+        group.setAttribute('fill', 'none');
+        group.setAttribute('stroke-width', '1.65');
+        group.setAttribute('stroke-linecap', 'round');
+        group.setAttribute('stroke-linejoin', 'round');
+
+        const linePath = document.createElementNS(SVG_NS, 'path');
+        if (!allowed) {
+          linePath.setAttribute('stroke-dasharray', '4 4');
+        }
+        linePath.setAttribute('d', `M0 ${startY.toFixed(1)}H${x.toFixed(1)}V${endY.toFixed(1)}H9`);
+
+        const markerPath = document.createElementNS(SVG_NS, 'path');
+        markerPath.setAttribute('d', marker);
+
+        group.append(linePath, markerPath);
+        wireNodes.push(group);
+      });
+
+      if (wiresSvg) {
+        wiresSvg.replaceChildren(...wireNodes);
+      }
+
+      if (readout) {
+        readout.replaceChildren();
+        const eyebrow = document.createElement('p');
+        eyebrow.className = 'font-mono text-xs text-ink-muted';
+        eyebrow.textContent = isPreview
+          ? `Layer 0${4 - activeIdx} / 04 · Hover preview`
+          : `Layer 0${4 - activeIdx} / 04`;
+
+        const heading = document.createElement('h3');
+        heading.className =
+          'mt-1 font-display text-2xl leading-tight font-medium tracking-[-0.02em] text-ink-primary';
+        heading.textContent = title;
+
+        const desc = document.createElement('p');
+        desc.className = 'mt-2 text-sm leading-relaxed text-ink-secondary';
+        desc.textContent = description;
+
+        const list = document.createElement('ul');
+        list.className =
+          'mt-3 mb-4 divide-y divide-border-hairline border-t border-border-hairline text-sm leading-snug text-ink-primary';
+        for (const itemText of items) {
+          const li = document.createElement('li');
+          li.className = 'py-2';
+          li.textContent = itemText;
+          list.append(li);
+        }
+
+        const edges = document.createElement('div');
+        edges.className = 'flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-xs';
+        const allowedRow = document.createElement('span');
+        allowedRow.className = 'font-medium text-viz-series-2';
+        allowedRow.textContent = `↓ Allowed · ${down.join(', ') || 'No lower layer'}`;
+        const blockedRow = document.createElement('span');
+        blockedRow.className = 'text-ink-muted';
+        blockedRow.textContent = `× Blocked · ${up.join(', ') || 'No higher layer'}`;
+        edges.append(allowedRow, blockedRow);
+
+        readout.append(eyebrow, heading, desc, list, edges);
+      }
+    };
+
+    const selectLayer = (i: number) => {
+      selectedLayer = i;
+      hoveredLayer = null;
+      renderLayerView(selectedLayer, false);
+    };
 
     const switchView = (index: number, focusTab = false) => {
       tabs.forEach((btn, i) => {
         const active = i === index;
         btn.setAttribute('aria-selected', String(active));
         btn.tabIndex = active ? 0 : -1;
-        btn.classList.toggle('border-ink-primary', active);
-        btn.classList.toggle('bg-ink-primary', active);
-        btn.classList.toggle('text-bg-canvas', active);
-        btn.classList.toggle('font-medium', active);
-        btn.classList.toggle('border-rule-hairline', !active);
-        btn.classList.toggle('bg-transparent', !active);
-        btn.classList.toggle('text-ink-secondary', !active);
       });
       panels.forEach((panel, i) => {
         panel.hidden = i !== index;
@@ -426,6 +574,9 @@
       if (legendTrace) legendTrace.hidden = index !== 1;
       if (switchBtn) {
         switchBtn.textContent = index === 0 ? 'Follow the trace →' : 'Return to DAG →';
+      }
+      if (index === 0) {
+        renderLayerView(hoveredLayer ?? selectedLayer, hoveredLayer !== null);
       }
       if (focusTab) {
         tabs[index]?.focus({ preventScroll: true });
@@ -461,94 +612,37 @@
       switchView(nextIdx, false);
     });
 
-    const selectLayer = (i: number) => {
-      const spec = specs[i];
-      if (!spec) return;
-      const [title, description, items] = spec;
-      const down: string[] = [];
-      const up: string[] = [];
-      const SVG_NS = 'http://www.w3.org/2000/svg';
-      const wireNodes: SVGGElement[] = [];
-
-      layers.forEach((btn, j) => {
-        const baseY = 32 + i * 88;
-        const endY = 32 + j * 88;
-        const dist = Math.abs(j - i);
-        btn.setAttribute('aria-pressed', String(i === j));
-        btn.dataset.state = j === i ? 'selected' : j > i ? 'allowed' : 'blocked';
-        if (i === j) return;
-
-        const allowed = j > i;
-        const startY = allowed ? baseY + 7 : baseY - 7;
-        const x = allowed ? 18 + dist * 16 : 24 + dist * 14;
-        (allowed ? down : up).push(`L${4 - j}`);
-        const stroke = allowed ? 'var(--viz-series-3)' : 'var(--ink-muted)';
-        const marker = allowed ? `M15 ${endY - 5}l-6 5 6 5` : `M15 ${endY - 5}l-10 10m0-10 10 10`;
-
-        const group = document.createElementNS(SVG_NS, 'g');
-        group.setAttribute('stroke', stroke);
-        group.setAttribute('fill', 'none');
-        group.setAttribute('stroke-width', '1.6');
-        group.setAttribute('stroke-linecap', 'round');
-        group.setAttribute('stroke-linejoin', 'round');
-
-        const linePath = document.createElementNS(SVG_NS, 'path');
-        if (!allowed) {
-          linePath.setAttribute('stroke-dasharray', '4 4');
-        }
-        linePath.setAttribute('d', `M0 ${startY}H${x}V${endY}H10`);
-
-        const markerPath = document.createElementNS(SVG_NS, 'path');
-        markerPath.setAttribute('d', marker);
-
-        group.append(linePath, markerPath);
-        wireNodes.push(group);
-      });
-
-      if (wiresSvg) {
-        wiresSvg.replaceChildren(...wireNodes);
-      }
-
-      if (readout) {
-        readout.replaceChildren();
-        const eyebrow = document.createElement('p');
-        eyebrow.className = 'font-mono text-xs text-ink-muted';
-        eyebrow.textContent = `Layer 0${4 - i} / 04`;
-
-        const heading = document.createElement('h3');
-        heading.className =
-          'mt-1 font-display text-2xl leading-tight font-medium tracking-[-0.02em] text-ink-primary';
-        heading.textContent = title;
-
-        const desc = document.createElement('p');
-        desc.className = 'mt-2 text-sm leading-relaxed text-ink-secondary';
-        desc.textContent = description;
-
-        const list = document.createElement('ul');
-        list.className =
-          'mt-3 mb-4 divide-y divide-rule-hairline border-t border-rule-hairline text-sm leading-snug text-ink-primary';
-        for (const itemText of items) {
-          const li = document.createElement('li');
-          li.className = 'py-2';
-          li.textContent = itemText;
-          list.append(li);
-        }
-
-        const edges = document.createElement('div');
-        edges.className = 'flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-xs';
-        const allowedRow = document.createElement('span');
-        allowedRow.className = 'font-medium text-viz-series-3';
-        allowedRow.textContent = `↓ Allowed · ${down.join(', ') || 'No lower layer'}`;
-        const blockedRow = document.createElement('span');
-        blockedRow.className = 'text-ink-muted';
-        blockedRow.textContent = `× Blocked · ${up.join(', ') || 'No higher layer'}`;
-        edges.append(allowedRow, blockedRow);
-
-        readout.append(eyebrow, heading, desc, list, edges);
-      }
-    };
-
     bindArrowNav(layers, selectLayer);
+
+    layers.forEach((btn, idx) => {
+      btn.addEventListener('pointerenter', () => {
+        if (idx === selectedLayer) {
+          hoveredLayer = null;
+          renderLayerView(selectedLayer, false);
+        } else {
+          hoveredLayer = idx;
+          renderLayerView(idx, true);
+        }
+      });
+    });
+
+    stackEl?.addEventListener('pointerleave', () => {
+      if (hoveredLayer !== null) {
+        hoveredLayer = null;
+        renderLayerView(selectedLayer, false);
+      }
+    });
+
+    if (stackEl && typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => {
+        if (!panels[0]?.hidden) {
+          renderLayerView(hoveredLayer ?? selectedLayer, hoveredLayer !== null);
+        }
+      });
+      ro.observe(stackEl);
+      window.addEventListener('pagehide', () => ro.disconnect(), { once: true });
+    }
+
     resetBtn?.addEventListener('click', () => selectLayer(1));
     selectLayer(1);
 
@@ -557,7 +651,7 @@
       [
         'Collect the postings',
         'The intake pipeline monitors 230+ employer boards across 10 ATS providers and reads alerts from 40+ senders. SQLite stores discoveries for screening.',
-        'Boundary · Mail access is read-only. The worker gets no mail OAuth token.',
+        'Boundary · Mail access is read-only. The worker receives no mail OAuth token.',
       ],
       [
         'Screen for fit',
@@ -605,11 +699,11 @@
         const locked = i > 2 && decision !== 'approved';
         const active = i === n;
         btn.disabled = locked;
-        btn.classList.toggle('border-ink-primary', active);
-        btn.classList.toggle('bg-ink-primary', active);
-        btn.classList.toggle('text-bg-canvas', active);
-        btn.classList.toggle('border-rule-hairline', !active);
-        btn.classList.toggle('bg-bg-canvas', !active);
+        btn.classList.toggle('border-accent-fill', active);
+        btn.classList.toggle('bg-accent-fill', active);
+        btn.classList.toggle('text-ink-on-accent', active);
+        btn.classList.toggle('border-border-hairline', !active);
+        btn.classList.toggle('bg-bg-card', !active);
         btn.classList.toggle('text-ink-primary', !active && !locked);
         if (active) {
           btn.setAttribute('aria-current', 'step');

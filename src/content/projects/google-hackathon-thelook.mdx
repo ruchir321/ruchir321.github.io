@@ -1,8 +1,8 @@
 ---
 title: 'Google Cloud Hackathon: eCommerce Operations & Forecasting'
 seoTitle: 'Google Cloud Hackathon: eCommerce ML'
-summary: 'BigQuery SQL order audit and Looker Studio flow dashboard across 179,976 retail order items and 10 U.S. hubs to flag overstocked brands and hub capacity gaps. Paired with 12-month demand forecasts to guide fulfillment.'
-seoDescription: 'BigQuery SQL audit, Looker Studio dashboard, and 12-month ARIMA_PLUS demand forecasts across 179,976 retail order items and 10 U.S. distribution hubs.'
+summary: 'Audits 179,976 eCommerce orders across 10 U.S. warehouses to uncover severe hub imbalances, 25% order attrition, and overstocked top brands. Pairs 12-month demand forecasts with a live flow map.'
+seoDescription: 'Audits 179,976 eCommerce orders across 10 U.S. hubs to flag warehouse imbalance and overstocking, paired with 12-month BigQuery ML demand forecasts.'
 tier: 'lab'
 featured: false
 order: 7
@@ -39,30 +39,36 @@ architectureSummary: 'End-to-end Google Cloud analytics workflow on BigQuery pub
 draft: false
 ---
 
-## Dataset and funnel diagnostics
+## Where orders stall and warehouse stock piles up
 
-Built for the UBC Sauder MBAN Google Cloud Hackathon (Feb 22, 2024, Team 3) on the `thelook_ecommerce` public BigQuery dataset, this analysis covers `100,000` users, `29,120` products across `2,757` brands and `26` categories, `179,976` order items, and `10` US distribution centers.
+One in four orders in this eCommerce operation fails to stick, with `25%` order attrition split between `14.9%` cancellations and `10.1%` returns alongside an average `~72h` processing time. Across `179,976` order items and `10` U.S. distribution centers, inventory also piles up in the wrong regions, from `+34.9%` above-average stock in Chicago down to `-35.4%` in Savannah.
 
-SQL funnel queries measured conversion drop-off and fulfillment friction end to end:
+End-to-end funnel diagnostics trace where demand leaks before fulfillment completes:
 
-- **Conversion funnel**: `100%` product impressions -> `63%` cart additions -> `26%` completed purchases.
-- **Order attrition**: `14.9%` of orders were cancelled and `10.1%` were returned.
-- **Fulfillment speed**: Average order processing time stood at `~72h`.
+- Conversion drops from `100%` product impressions to `63%` cart additions and `26%` completed purchases.
+- Order attrition reaches `25%` across the catalog (`14.9%` cancellations and `10.1%` returns).
+- Average order processing time stands at `~72h`.
 
-## Inventory forecasting with BigQuery ML
+## Forecasting overstock on top-selling brands
 
-Using BigQuery ML `ARIMA_PLUS` (`auto_arima=true`), the team generated 12-month demand forecasts across the top five trending brands and compared projected unit sales against on-hand inventory. The comparison flagged substantial overstocking on high-volume labels:
+To test whether warehouse inventory matched upcoming demand, we trained BigQuery ML `ARIMA_PLUS` models (`auto_arima=true`) to project 12-month unit sales across the top five trending brands and compared those forecasts against on-hand stock. High-volume labels carried far more inventory than projected annual demand:
 
 | Brand        | 12-Month Forecast Demand | On-Hand Inventory |
 | ------------ | ------------------------ | ----------------- |
 | Allegra K    | `6,706`                  | `10,438`          |
 | Calvin Klein | `3,070`                  | `5,455`           |
 
-## Distribution center load balancing and outreach
+## Rebalancing U.S. warehouses and customer outreach
 
-Auditing SKU allocation across the `10` US distribution centers exposed severe regional imbalance between overutilized hubs and underutilized coastal facilities:
+Auditing SKU allocation across the `10` U.S. distribution centers exposed wide capacity gaps between crowded inland hubs and underused coastal facilities:
 
-- **Overutilized hubs**: Chicago (`+34.9%` SKUs above average), Memphis (`+33.6%`), and Houston (`+25.9%`).
-- **Underutilized hubs**: Savannah (`-35.4%` SKUs below average) and New Orleans (`-27.5%`).
+- Overstocked hubs hold well above the network average, led by Chicago (`+34.9%` SKUs), Memphis (`+33.6%`), and Houston (`+25.9%`).
+- Understocked hubs sit well below the network average, led by Savannah (`-35.4%` SKUs) and New Orleans (`-27.5%`).
 
-To turn those diagnostics into operational tools, the team delivered a Looker Studio origin-destination map tracking hub-to-customer flows alongside BigQuery ML `ML.GENERATE_TEXT` pipelines generating locale-aware retention emails for at-risk customer segments.
+To make these imbalances actionable for operations and marketing teams, we built a Looker Studio origin-destination flow map tracing hub-to-customer shipments alongside BigQuery ML `ML.GENERATE_TEXT` pipelines that draft locale-aware retention emails for at-risk customer segments.
+
+## Technical methodology
+
+Built for the UBC Sauder MBAN Google Cloud Hackathon (Feb 22, 2024, Team 3), the workflow runs directly inside Google Cloud on the public BigQuery `thelook_ecommerce` dataset. The audited scope covers `100,000` users, `29,120` products across `2,757` brands and `26` categories, `179,976` order items, and `10` U.S. distribution hubs.
+
+BigQuery SQL handles funnel diagnostics, order-status attrition, processing-time aggregation, and per-hub SKU deviation queries. BigQuery ML runs `ARIMA_PLUS` (`auto_arima=true`) for 12-month brand demand forecasting and `ML.GENERATE_TEXT` for locale-aware retention outreach, while Looker Studio renders the live origin-destination shipment flow map.

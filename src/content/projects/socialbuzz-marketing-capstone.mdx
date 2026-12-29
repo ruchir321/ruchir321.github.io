@@ -1,7 +1,7 @@
 ---
 title: 'SocialBuzz Content & Audience Analytics'
-summary: 'Ranks top audience content categories across 24,573 cleaned social reactions in an academic marketing dataset. Identifies 21 top-tier creator accounts to guide targeted ad spend.'
-seoDescription: 'Ranks 16 audience content categories across 24,573 cleaned social reactions and scores 400 creator accounts via RFM to identify 21 top-tier creators.'
+summary: 'Ranks 16 social content categories across 24,573 cleaned audience reactions to show where engagement concentrates. Isolates 21 top-tier creators from 400 accounts to focus campaign spend.'
+seoDescription: 'Ranks 16 social content categories across 24,573 cleaned reactions and scores 400 creators to isolate 21 top-tier accounts for focused ad spend.'
 tier: 'lab'
 featured: false
 order: 11
@@ -35,17 +35,20 @@ draft: false
 
 import AnalyticsLabChart from '../../components/interactive/AnalyticsLabChart.astro';
 
-## Scope and verified findings
+## Finding top content categories and high-value creators
 
-Built for the UBC BAMA-517 marketing analytics capstone on the synthetic SocialBuzz benchmark dataset, this project cleans `25,553` raw events down to `24,573` valid reactions across six relational tables to guide content and creator budget allocation.
+Cleaning `25,553` raw social events down to `24,573` valid audience reactions shows exactly which content themes drive engagement and which creators earn sustained responses. Scoring `400` creator accounts on Recency, Frequency, and Monetary (RFM) tiers isolates `21` top-tier `RFM-333` accounts so marketing teams can focus campaign budgets on proven performers.
 
-- **Top five content categories:** `animals` (`74,965` score), `science`, `healthy eating`, `technology`, and `food` lead engagement across `16` tracked categories.
-- **Sentiment balance:** Reactions split `56.19%` positive and `31.31%` negative (with `12.50%` neutral).
-- **Top-tier creator cohort:** Scoring `400` synthetic creator accounts on Recency, Frequency, and Monetary (RFM) tiers isolated `21` top-tier (`RFM-333`) accounts for targeted campaign spend.
+- Engagement across `16` categories is led by `animals` (`74,965` popularity score across `1,897` reactions), followed by `science` (`71,168`), `healthy eating` (`69,339`), `technology` (`68,738`), and `food` (`66,676`).
+- Audience sentiment splits `56.19%` positive (`13,807` reactions), `31.31%` negative (`7,695`), and `12.50%` neutral (`3,071`), for a negative-to-positive ratio of `0.5573`.
+- RFM tiering separates `21` top-tier `RFM-333` creators from `400` scored accounts.
 
 <AnalyticsLabChart variant="socialbuzz" />
 
-## Data modeling and analysis
+## Technical methodology and data model
 
-- Merges six relational CSVs (`Content`, `Reactions`, `ReactionTypes`, `User`, `Profile`, and `Session`, excluding `Location.csv`) in `code/kmeans_reactions_script.ipynb`, alongside a pre-consolidated `Datasets/Consolidated_data.csv` table.
-- Computes category popularity scores, produces a static Jupyter HTML export of RFM influencer rankings (`code/influencer_metrics.html`), and segments user engagement patterns with k-means clustering (`code/kmeans_reactions_script.ipynb`).
+Built for the UBC BAMA-517 marketing analytics capstone on the synthetic Accenture Forage Social Buzz benchmark dataset, the data model joins six relational tables (`Content`, `Reactions`, `ReactionTypes`, `User`, `Profile`, and `Session`, excluding `Location.csv`) covering `1,000` content items, `16` reaction types, and `500` synthetic users.
+
+- `code/kmeans_reactions_script.ipynb` merges the six CSV tables, cleans invalid rows from `25,553` raw events to `24,573` valid reactions, computes category popularity scores, and runs k-means clustering across user engagement patterns.
+- `code/influencer_metrics.html` exports the static Jupyter ranking of RFM-scored creator accounts (`400` scored users, `21` in tier `RFM-333`).
+- `Datasets/Consolidated_data.csv` stores the pre-consolidated analysis table used across downstream notebook checks.

@@ -1,7 +1,8 @@
 ---
 title: 'Retail Annual Filing & Crisis Risk Analytics'
-summary: 'Pairs 27 years of retail financial history across 387 public firms with text analysis of 2020 annual filings. Benchmarks worst-hit 2008 retail stock drops (-94% to -98%) alongside core merchandise and customer disclosures for sector watchlist screening.'
-seoDescription: 'Pairs a 27-year financial panel of 387 public retail firms with 2020 SEC 10-K text analytics, benchmarking -94% to -98% 2008 retail equity drawdowns.'
+seoTitle: 'SEC 10-K Retail Filings & Crisis Benchmark'
+summary: 'Links 27 years of retail stock history across 387 public firms with 2020 annual SEC filing text. Pairs -94% to -98% 2008 crash benchmarks with core business disclosures for risk screening.'
+seoDescription: 'Links 27 years of retail financials across 387 public firms with 2020 SEC 10-K filing text, pairing -94% to -98% 2008 drops with disclosure screening.'
 tier: 'lab'
 featured: false
 order: 10
@@ -37,16 +38,26 @@ draft: false
 
 import AnalyticsLabChart from '../../components/interactive/AnalyticsLabChart.astro';
 
-## Scope and 2008 crisis benchmark
+## Pairing retail crash history with annual filing language
 
-This BAIT-508 team notebook (`code/BAIT_508_Group_10.ipynb`) filters 68 two-digit Standard Industrial Classification (SIC) groups down to Miscellaneous Retail (SIC 59), pairing a 27-year financial panel (`1994–2020`, `387` unique public firms) with text analysis of `7` overlapping 2020 SEC 10-K Item 1 business disclosures.
-
-Across the historical financial panel, the sharpest 2008 retail equity drawdowns reached `-94.07%` to `-98.04%` (`Finlay Enterprises -98.04%`, `Borders Group -96.24%`, `Xponential -95.12%`, `iMedia Brands -94.75%`, `Sport Chalet -94.07%`), establishing a tail-risk stress benchmark alongside the 2020 operating theme vectors (`merchandise`, `marijuana`, and `customer`).
+Reading annual business filings in isolation makes it easy to miss how severely specialty retail stocks can fall during a credit shock. Linking `27` years of financial history across `387` public retail firms (where the worst 2008 crashes fell `-94.07%` to `-98.04%`) with 2020 SEC 10-K Item 1 business disclosures lets analysts screen current operating themes alongside historical downside risk.
 
 <AnalyticsLabChart variant="sec10k" />
 
-## Pipeline
+Across the Miscellaneous Retail (`SIC 59`) financial panel, five public retailers recorded the sharpest single-year equity drops from 2007 to 2008:
 
-- Normalizes 2020 Item 1 filing text by lowercasing, stripping punctuation, and filtering NLTK English stopwords.
-- Extracts Miscellaneous Retail (SIC 59) terms with term-frequency counts (`collections.Counter`), `scikit-learn` `TfidfVectorizer`, and word-cloud visualizations.
-- Trains `gensim` Word2Vec embeddings across 2020 Item 1 filings to inspect semantic similarity around retail keywords and examines firm-level financial ratios.
+| Firm               | 2007 Price | 2008 Price | 1-Year Change |
+| ------------------ | ---------- | ---------- | ------------- |
+| Finlay Enterprises | `$2.04`    | `$0.04`    | `-98.04%`     |
+| Borders Group      | `$10.65`   | `$0.40`    | `-96.24%`     |
+| Xponential         | `$0.82`    | `$0.04`    | `-95.12%`     |
+| iMedia Brands      | `$6.29`    | `$0.33`    | `-94.75%`     |
+| Sport Chalet       | `$7.25`    | `$0.43`    | `-94.07%`     |
+
+## Technical methodology and text pipeline
+
+Built in the UBC BAIT-508 team notebook (`code/BAIT_508_Group_10.ipynb`), the workflow filters `68` two-digit Standard Industrial Classification (SIC) groups down to Miscellaneous Retail (`SIC 59`), covering `387` unique public firms across the `1994` to `2020` financial panel (with `7` firms spanning all `27` years) and joining `7` overlapping 2020 SEC 10-K Item 1 business filings.
+
+- Filing text normalization lowercases each Item 1 disclosure, strips punctuation, and removes NLTK English stopwords.
+- Term extraction ranks Miscellaneous Retail vocabulary with `collections.Counter`, `scikit-learn` `TfidfVectorizer`, and word-cloud frequency checks alongside firm-level financial ratios.
+- A Gensim Word2Vec model trained on the 2020 Item 1 corpus maps semantic neighbors around three retail seed terms: `merchandise` (`inseason` at `0.892` cosine similarity), `marijuana` (`cannabis` at `0.956`), and `customer` (`client` at `0.944`).

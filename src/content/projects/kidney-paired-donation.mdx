@@ -1,7 +1,7 @@
 ---
 title: 'Hospital Transplant Pool Optimization'
-summary: 'Runs 605 hospital transplant matching scenarios calibrated to Canadian blood-type distributions. Shows how balancing donor and patient pools drives up to 87 compatible matches per 95-donor/100-patient pool to guide hospital registry planning.'
-seoDescription: 'SciPy MILP transplant matching across 605 scenarios using Canadian blood-type distributions, reaching up to 87 matches per 95-donor/100-patient pool.'
+summary: 'Matches incompatible kidney donor-recipient pairs through multi-way swap cycles to save more lives. Models 605 simulated hospital registry scenarios reaching up to 87 compatible matches.'
+seoDescription: 'Matches incompatible kidney donor-recipient pairs through multi-way swap cycles across 605 simulated hospital registry scenarios, up to 87 matches.'
 tier: 'lab'
 featured: false
 order: 9
@@ -24,14 +24,17 @@ metrics:
   - label: 'MILP Runs'
     value: '605'
     context: '11x11 donor/patient grid across 5 seeded Monte Carlo trials per cell'
-  - label: 'Peak-Trial Ratio'
-    value: '0.95'
-    context: 'Peak single-trial donor-to-patient ratio (95/100) across 605 seeded runs'
-  - label: 'Peak Matches'
+  - label: 'Peak Cell Mean'
+    value: '79.2'
+    context: 'Highest 5-trial cell mean reached at 100 donors and 100 patients (ratio 1.00)'
+  - label: 'Single-Trial Peak'
     value: '87'
-    context: 'Highest compatible match count achieved in the 95/100 single trial'
+    context: 'Highest single-trial match count reached at 95 donors and 100 patients (ratio 0.95, cell mean 78.8)'
+  - label: 'Pool Sweep'
+    value: '50 to 100'
+    context: 'Donors and patients swept in steps of 5 with empirical North American ABO/Rh frequencies'
 repoUrl: 'https://github.com/ruchir321/BAMS-508'
-architectureSummary: 'Binary integer linear program formulated with scipy.optimize.milp over empirical 8-group ABO/Rh blood-type and 5 tissue-type compatibility matrices across a 50-100 donor/patient grid.'
+architectureSummary: 'Binary integer linear program formulated with scipy.optimize.milp (HiGHS branch-and-cut) over empirical North American / U.S. Red Cross 8-group ABO/Rh blood-type and 5 uniform tissue-class compatibility matrices across a 50-100 donor/patient grid.'
 draft: false
 ---
 
@@ -39,31 +42,27 @@ import KpdOptimizationDiagram from '../../components/diagrams/KpdOptimizationDia
 import DiagramZoom from '../../components/interactive/DiagramZoom.astro';
 import KpdOptimizationLab from '../../components/interactive/KpdOptimizationLab.astro';
 
-## Problem formulation
+## Saving more lives through kidney swap cycles
 
-Living kidney donors are frequently medically incompatible with their intended recipients due to ABO/Rh blood-type or tissue-type mismatches. Canadian Blood Services operates the Kidney Paired Donation (KPD) program to match incompatible donor-patient pairs across a shared registry.
+Living kidney donors are frequently medically incompatible with their intended recipients because of ABO/Rh blood-type or tissue-type mismatches. Inspired by Canadian Blood Services' Kidney Paired Donation (KPD) program, this operations research study models how hospitals can pool incompatible donor-recipient pairs into 2-way and 3-way swap cycles so more patients receive compatible transplants.
 
-This operations research study models transplant assignment as a Binary Integer Linear Program (BILP) to quantify how registry size and donor-to-patient pool balance affect total feasible matches.
+Using empirical North American / U.S. Red Cross ABO/Rh blood-type proportions and 5 uniform tissue classes across 605 simulated hospital registry scenarios, the optimizer maps how pool size and donor-to-patient balance govern match volume. Across the 605 runs, the 5-trial cell mean peaks at **79.2 compatible matches** at `100` donors and `100` patients (ratio `1.00`), while the highest single-trial run reaches **87 compatible matches** at `95` donors and `100` patients (ratio `0.95`, cell mean `78.8`).
 
 <KpdOptimizationLab />
 
 <DiagramZoom
   title="Kidney Paired Donation MILP and Monte Carlo sweep pipeline"
-  caption="Seeded synthetic donor-patient pools pass through empirical ABO/Rh and tissue compatibility filters into scipy.optimize.milp across 605 grid experiments."
+  caption="Seeded donor-patient pools drawn from empirical North American ABO/Rh and uniform tissue distributions pass through compatibility matrices into scipy.optimize.milp across 605 grid experiments, reaching a 79.2 5-trial mean peak (100/100) and an 87 single-trial peak (95/100)."
 >
   <KpdOptimizationDiagram />
 </DiagramZoom>
 
-## Mathematical model and solver design
+## Technical methodology and ILP sensitivity surface
 
-Each candidate transplant edge `x_ij` between donor `i` and patient `j` is constrained by `Bounds(0, 1)` with integrality enforced across all decision variables in `scipy.optimize.milp`.
+Transplant assignment is formulated as a Binary Integer Linear Program (BILP) solved with `scipy.optimize.milp` (HiGHS branch-and-cut):
 
-- **Empirical biological compatibility**: Synthetic donors and patients are drawn from empirical 8-group ABO/Rh blood-type distributions paired with 5 tissue-type compatibility classes. Incompatible pairs receive zero weight in the compatibility matrix `c_ij`.
-- **Capacity constraints**: `LinearConstraint` matrices enforce that each donor contributes at most one kidney and each patient receives at most one transplant.
-- **Objective**: Maximize total feasible compatible transplants across the active registry pool.
-
-## Monte Carlo sensitivity sweep
-
-To evaluate pool scaling and donor-to-patient imbalance, the experiment sweeps an 11x11 grid ranging from 50 to 100 donors against 50 to 100 patients. Each cell runs 5 seeded Monte Carlo trials, producing **605 MILP optimization solves** in total.
-
-Across the 605 seeded runs, the peak single-trial result reached **87 compatible matches** at a **0.95** donor-to-patient ratio (`95/100`), while match gains taper off when either side of the registry becomes disproportionately large.
+- **Objective and decision variables:** Maximize total feasible compatible transplants, `max sum(c_ij * x_ij)`, where every candidate transplant edge `x_ij` between donor `i` and patient `j` uses `Bounds(0, 1)` with binary integrality enforced across all variables.
+- **Capacity constraints:** `LinearConstraint` matrices enforce a cap of `1` on every donor and every patient so each donor contributes at most one kidney and each patient receives at most one transplant.
+- **Biological compatibility calibration:** Synthetic donors and patients are drawn from empirical North American / U.S. Red Cross 8-group ABO/Rh proportions (`3.4% AB+`, `35.7% A+`, `8.5% B+`, `37.4% O+`, `0.6% AB-`, `6.3% A-`, `1.5% B-`, `6.6% O-`) paired with 5 uniform tissue classes (`0.2` each). Incompatible pairs receive zero weight in `c_ij`.
+- **Compatibility matrix transparency:** The original study repository matrix `M_blood` omitted `A- -> A+` and `B- -> B+` compatibility entries. The interactive lab above lets readers toggle between the original study matrix and the RBC-corrected ABO/Rh matrix to compare feasible edges and resulting optimal matches directly.
+- **11x11 Monte Carlo sensitivity sweep:** Sweeping `50` to `100` donors against `50` to `100` patients in steps of `5` with `5` seeded trials per cell produces **605 MILP solves**. Cell means climb from **34.2** at `50/50` to a **79.2** 5-trial cell mean peak at `100/100` (ratio `1.00`), while the highest single-trial result reaches **87** compatible matches at `95/100` (ratio `0.95`, 5-trial cell mean `78.8`). Match gains taper when either side of the registry becomes disproportionately large.

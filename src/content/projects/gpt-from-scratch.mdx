@@ -1,7 +1,7 @@
 ---
 title: 'Custom Language Model From Scratch'
-summary: 'Core engineering build creating and publishing a working 33.8M-parameter language model from scratch in PyTorch. Documents every text-splitting and training constraint openly on Hugging Face.'
-seoDescription: 'PyTorch causal Transformer (33.8M parameters, 6 layers) trained from scratch with a custom 30,000-token BPE tokenizer and released on Hugging Face.'
+summary: 'Builds and trains a working 33.81M-parameter language model from raw PyTorch with a custom 30,000-token vocabulary. Published openly on Hugging Face so teams can inspect every layer.'
+seoDescription: 'Builds a 33.81M-parameter language model from scratch in PyTorch with a custom 30,000-token tokenizer, trained on WikiHow and released on Hugging Face.'
 impact: 'Implementing a decoder-only language model from raw PyTorch modules exposes every architectural constraint hidden behind high-level training libraries. This project builds a 6-layer, 6-head, 384-dimensional causal Transformer (33,808,944 exact parameters) with a custom 30,000-token BPE tokenizer, trains it on streaming WikiHow articles, and packages the weights as a standard Hugging Face PreTrainedModel at ruchir99/transformer-101.'
 byline: 'Author & Maintainer · Core ML build & Hugging Face Hub release'
 tier: 'lab'
@@ -40,29 +40,29 @@ architectureSummary: 'Pre-norm decoder-only causal Transformer in PyTorch (src/m
 draft: false
 ---
 
-## Architecture and implementation
+## Why build a language model from scratch
 
-`src/model.py` implements a decoder-only causal Transformer from scratch in PyTorch without calling prebuilt attention or decoder blocks, then wraps the module as a Hugging Face `PreTrainedModel` (`transformer_101`) so checkpoints load through standard `AutoModel` tooling.
+Calling a hosted language-model API hides how text is split into tokens, how attention weights scale with sequence length, and where memory and training bottlenecks appear. Building a working `33.81M`-parameter language model from raw PyTorch modules, training it on streaming WikiHow articles, and publishing the weights and tokenizer openly on Hugging Face (`ruchir99/transformer-101`) demonstrates direct engineering control over every layer of the stack.
 
-Each decoder block applies pre-norm `LayerNorm` ahead of causal multi-head self-attention and ahead of the position-wise feed-forward network. Token embeddings and the final language-model head are kept untied, bringing the exact parameter count to `33,808,944`.
+## Technical architecture and model dimensions
 
-| Hyperparameter                 | Value                                  |
+`src/model.py` implements a decoder-only causal Transformer from raw PyTorch modules without calling prebuilt attention or decoder blocks. Each decoder block applies pre-norm `LayerNorm` before causal multi-head self-attention and before the position-wise feed-forward network. Token embeddings and the final language-model output head stay untied, bringing the exact model size to `33,808,944` parameters (`33.81M`).
+
+| Component or hyperparameter    | Verified value                         |
 | ------------------------------ | -------------------------------------- |
 | Decoder layers                 | `6`                                    |
-| Attention heads                | `6`                                    |
+| Causal attention heads         | `6`                                    |
 | Embedding dimension (`n_embd`) | `384`                                  |
-| Feed-forward inner dimension   | `1,536` (`ReLU`)                       |
+| Feed-forward inner width       | `1,536` (`ReLU`)                       |
 | Context window (`block_size`)  | `256`                                  |
 | Normalization                  | Pre-norm `LayerNorm`                   |
 | Dropout                        | `0.2`                                  |
-| Embeddings and LM head         | Untied (`33,808,944` total parameters) |
+| Embeddings and output head     | Untied (`33,808,944` total parameters) |
 
-## Tokenizer and training loop
+## Custom vocabulary, training loop, and Hugging Face release
 
 A custom Byte-Pair Encoding (BPE) tokenizer was trained with Hugging Face `tokenizers` using a `Whitespace` pre-tokenizer, a `30,000`-token vocabulary, and four special tokens: `["[UNK]", "[PAD]", "[SOS]", "[EOS]"]`.
 
-Training streams articles from `ajibawa-2023/WikiHow` without materializing the full corpus on disk, reserving `2,000` held-out articles for validation. Optimization uses `AdamW` at `lr=3e-4` with `batch_size=64` for `max_iters=50,000`.
+The training loop streams articles from `ajibawa-2023/WikiHow` without storing the full corpus on disk and reserves `2,000` held-out articles for validation. Optimization runs with `AdamW` at `lr = 3e-4`, `batch_size = 64`, and `max_iters = 50,000`.
 
-## Packaging and release
-
-Wrapping the PyTorch implementation in a custom Hugging Face `PreTrainedModel` (`transformer_101`) separates model configuration, weight serialization, and tokenizer artifacts from the training script. The trained checkpoint and tokenizer are published on the Hugging Face Hub at `ruchir99/transformer-101`.
+Wrapping the PyTorch module as a custom Hugging Face `PreTrainedModel` (`transformer_101`) separates model configuration, weight serialization, and tokenizer artifacts from the training script so standard `AutoModel` tooling can load the published checkpoint at `ruchir99/transformer-101`.

@@ -1,7 +1,7 @@
 ---
 title: 'Canada Renewable Energy Forecasts'
-summary: "Forecasts Canada's 5-year power grid shift using 10 years of national capacity data. Tracks +169.7% solar growth and a -62.1% drop in coal capacity through 2029 to inform grid transition planning."
-seoDescription: "Forecasts Canada's 5-year power grid shift from 10 years of IRENA capacity data, tracking +169.7% solar PV growth and a -62.1% coal drop through 2029."
+summary: "Tracks Canada's decade-long power grid shift (+169.7% solar growth, -62.1% coal retirements, and 109.5 GW of renewable capacity in 2024) with 5-year projections through 2029."
+seoDescription: "Tracks Canada's power grid shift (+169.7% solar, -62.1% coal, 109.5 GW renewable capacity in 2024) with 5-year national capacity forecasts through 2029."
 tier: 'lab'
 featured: false
 order: 8
@@ -23,7 +23,7 @@ domains:
 lenses:
   - 'forecasting'
 metrics:
-  - label: 'Solar PV (2015–2024)'
+  - label: 'Solar PV (2015 to 2024)'
     value: '+169.7%'
     context: 'Expanded from 2,141 MW in 2015 to 5,773.4 MW in 2024; projected to 11,602.2 MW by 2029'
   - label: 'Renewable Capacity (2024)'
@@ -39,22 +39,25 @@ draft: false
 
 import RenewableEnergyLab from '../../components/interactive/RenewableEnergyLab.astro';
 
-## Dataset and capacity trends
+## Canada's power grid shift and 2029 outlook
 
-This pipeline ingests IRENA Canada Electricity Statistics (`ELEC-C_20251021-194145.csv`), covering 10-year installed capacity (`2015–2024`, 16 technology series) and 9-year electricity generation (`2015–2023`, 15 series). Over the 10-year window, wind and solar expanded rapidly while coal retired sharply and hydro remained the primary base of Canadian capacity.
+Over the decade from 2015 to 2024, Canada's installed power grid shifted sharply toward low-carbon electricity. Solar PV expanded **+169.7%** to **5,773.4 MW**, onshore wind rose **+56.3%** to **17,523.9 MW**, and coal retirements cut coal and peat capacity by **-62.1%** down to **3,714.0 MW**. Total renewable capacity reached **109.5 GW** (`109,504.5 MW`) in 2024, anchored by **83.5 GW** (`83,498.0 MW`) of hydropower.
+
+Five-year time-series projections through 2029 point to **115.8 GW** (`115,832.9 MW`) of total renewable capacity, with solar PV doubling again to **11,602.2 MW** and coal declining further to **1,351.0 MW**. Use the interactive capacity explorer below to switch technologies, compare ten-year changes, and inspect individual yearly readings from 2015 to 2029.
 
 <RenewableEnergyLab />
 
-| Technology           | 2015 Actual (MW) | 2024 Actual (MW) | 10-Year Change | 2029 Forecast (MW) |
-| -------------------- | ---------------- | ---------------- | -------------- | ------------------ |
-| Total renewable      | `95,160.0`       | `109,504.5`      | `+15.1%`       | `115,832.9`        |
-| Renewable hydropower | `79,231.0`       | `83,498.0`       | `+5.4%`        | `83,523.6`         |
-| Onshore wind         | `11,214.0`       | `17,523.9`       | `+56.3%`       | `27,375.0`         |
-| Solar PV             | `2,141.0`        | `5,773.4`        | `+169.7%`      | `11,602.2`         |
-| Coal & peat          | `9,791.0`        | `3,714.0`        | `-62.1%`       | `1,351.0`          |
+| Technology           | 2015 (MW) | 2024 (MW) | 10-Yr % | 2029 Forecast (MW) |
+| -------------------- | --------- | --------- | ------- | ------------------ |
+| Total renewable      | 95,160.0  | 109,504.5 | +15.1%  | 115,832.9          |
+| Renewable hydropower | 79,231.0  | 83,498.0  | +5.4%   | 83,523.6           |
+| Onshore wind         | 11,214.0  | 17,523.9  | +56.3%  | 27,375.0           |
+| Solar PV             | 2,141.0   | 5,773.4   | +169.7% | 11,602.2           |
+| Natural gas          | 16,873.0  | 21,284.0  | +26.1%  | 19,552.6           |
+| Coal & peat          | 9,791.0   | 3,714.0   | -62.1%  | 1,351.0            |
 
-## Modeling notes and limitations
+## Technical methodology and forecasting limits
 
-During environment setup, `pmdarima` failed with a NumPy binary ABI mismatch. To avoid pinning an outdated NumPy stack, the forecasting notebook switched directly to `statsmodels` `SARIMAX(1,1,1)` with `enforce_stationarity=False` across all capacity and generation series.
+This pipeline ingests IRENA Canada Electricity Statistics (`ELEC-C_20251021-194145.csv`), covering 16 installed capacity series from 2015 to 2024 and 15 annual electricity generation series from 2015 to 2023. During environment setup, `pmdarima` failed with a NumPy binary ABI mismatch. To avoid pinning an outdated NumPy stack, the forecasting notebook switched directly to `statsmodels` `SARIMAX(1,1,1)` with `enforce_stationarity=False` across all capacity and generation series.
 
-Installed capacity series are smooth and monotonic enough that `SARIMAX(1,1,1)` produces stable 5-year projections through 2029. On the generation side, however, the 9-point annual hydro generation series exhibits non-stationary oscillation under `enforce_stationarity=False`. That instability is documented as a direct limitation of fitting an unconstrained ARMA(1,1) filter to a 9-observation annual series.
+Installed capacity trajectories are smooth and monotonic enough that `SARIMAX(1,1,1)` produces stable 5-year projections through 2029. On the generation side, however, the 9-point annual hydro generation series exhibits non-stationary oscillation under `enforce_stationarity=False`. That instability is documented as a direct limitation of fitting an unconstrained ARMA(1,1) filter to a 9-observation annual series.

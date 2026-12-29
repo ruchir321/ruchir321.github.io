@@ -1,11 +1,11 @@
 ---
-// Architecture diagram for Kidney Paired Donation Optimization
+// Static Spatial Civic Atlas architecture diagram for Kidney Paired Donation Optimization
 ---
 
 <svg
-  viewBox="0 0 780 240"
+  viewBox="0 0 820 212"
   role="img"
-  aria-label="Architecture diagram of Kidney Paired Donation Optimization showing Monte Carlo pool generation, ABO/Rh and tissue compatibility matrix construction, SciPy MILP optimization, and 605-run grid sweep evaluation"
+  aria-label="Architecture diagram of Kidney Paired Donation Optimization showing 50 to 100 donor and patient pool simulation, North American ABO/Rh and 5-class tissue compatibility matrix construction, SciPy MILP binary optimization, and 605-run sweep outcomes reaching 79.2 five-trial mean at 100/100 and 87 single-trial peak at 95/100"
   class="h-auto w-full"
 >
   <title>Kidney Paired Donation Optimization architecture</title>
@@ -19,10 +19,10 @@
       markerHeight="6.5"
       orient="auto-start-reverse"
     >
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--accent-primary)"></path>
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--accent-fill)"></path>
     </marker>
     <marker
-      id="kpd-arrow-muted"
+      id="kpd-arrow-teal"
       viewBox="0 0 10 10"
       refX="8.5"
       refY="5"
@@ -30,210 +30,283 @@
       markerHeight="6.5"
       orient="auto-start-reverse"
     >
-      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--border-strong)"></path>
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--viz-series-2)"></path>
     </marker>
+    <clipPath id="kpd-clip-1">
+      <rect x="12" y="14" width="176" height="184" rx="8"></rect>
+    </clipPath>
+    <clipPath id="kpd-clip-2">
+      <rect x="216" y="14" width="184" height="184" rx="8"></rect>
+    </clipPath>
+    <clipPath id="kpd-clip-3">
+      <rect x="428" y="14" width="182" height="184" rx="8"></rect>
+    </clipPath>
+    <clipPath id="kpd-clip-4">
+      <rect x="638" y="14" width="170" height="184" rx="8"></rect>
+    </clipPath>
   </defs>
 
+  {/* Card 1: Pool Simulation */}
   <rect
-    x="10"
-    y="26"
-    width="164"
-    height="188"
-    rx="10"
-    fill="var(--bg-elevated)"
+    x="12"
+    y="14"
+    width="176"
+    height="184"
+    rx="8"
+    fill="var(--bg-card)"
     stroke="var(--border-strong)"
-    stroke-width="1.5"
+    stroke-width="1.25"
+  ></rect>
+  <rect
+    x="12"
+    y="14"
+    width="176"
+    height="4"
+    fill="var(--viz-series-4)"
+    clip-path="url(#kpd-clip-1)"
   ></rect>
   <text
-    x="92"
-    y="58"
+    x="100"
+    y="44"
     text-anchor="middle"
     fill="var(--ink-primary)"
-    font-size="13"
+    font-size="13.5"
     font-family="var(--font-sans)"
     font-weight="600"
   >
-    Pool Simulation
+    1. Pool Simulation
   </text>
+
+  <rect
+    x="22"
+    y="60"
+    width="156"
+    height="54"
+    rx="6"
+    fill="var(--bg-surface)"
+    stroke="var(--border-hairline)"
+    stroke-width="1.15"
+  ></rect>
   <text
-    x="92"
-    y="92"
+    x="100"
+    y="82"
     text-anchor="middle"
-    fill="var(--ink-secondary)"
-    font-size="10.5"
+    fill="var(--ink-primary)"
+    font-size="11"
     font-family="var(--font-mono)"
   >
     Donors: 50 to 100
   </text>
   <text
-    x="92"
-    y="114"
+    x="100"
+    y="100"
     text-anchor="middle"
     fill="var(--ink-secondary)"
-    font-size="10.5"
+    font-size="11"
     font-family="var(--font-mono)"
   >
     Patients: 50 to 100
   </text>
+
+  <rect
+    x="22"
+    y="124"
+    width="156"
+    height="58"
+    rx="6"
+    fill="var(--bg-surface)"
+    stroke="var(--border-hairline)"
+    stroke-width="1.15"
+  ></rect>
   <text
-    x="92"
+    x="100"
     y="148"
     text-anchor="middle"
-    fill="var(--ink-muted)"
-    font-size="10.25"
+    fill="var(--ink-primary)"
+    font-size="11"
     font-family="var(--font-mono)"
   >
     11x11 sweep grid
   </text>
   <text
-    x="92"
-    y="170"
+    x="100"
+    y="167"
     text-anchor="middle"
     fill="var(--accent-primary)"
-    font-size="10.25"
+    font-size="10.5"
     font-family="var(--font-mono)"
   >
     5 seeded trials / cell
   </text>
 
   <line
-    x1="174"
-    y1="120"
-    x2="198"
-    y2="120"
-    stroke="var(--accent-primary)"
+    x1="188"
+    y1="106"
+    x2="210"
+    y2="106"
+    stroke="var(--accent-fill)"
     stroke-width="1.75"
     marker-end="url(#kpd-arrow-accent)"
   ></line>
 
+  {/* Card 2: Compatibility */}
   <rect
-    x="204"
-    y="26"
-    width="186"
-    height="188"
-    rx="10"
-    fill="var(--bg-elevated)"
+    x="216"
+    y="14"
+    width="184"
+    height="184"
+    rx="8"
+    fill="var(--bg-card)"
     stroke="var(--border-strong)"
-    stroke-width="1.5"
+    stroke-width="1.25"
+  ></rect>
+  <rect
+    x="216"
+    y="14"
+    width="184"
+    height="4"
+    fill="var(--viz-series-2)"
+    clip-path="url(#kpd-clip-2)"
   ></rect>
   <text
-    x="297"
-    y="58"
+    x="308"
+    y="44"
     text-anchor="middle"
     fill="var(--ink-primary)"
-    font-size="13"
+    font-size="13.5"
     font-family="var(--font-sans)"
     font-weight="600"
   >
-    Compatibility
+    2. Compatibility
   </text>
 
   <rect
-    x="214"
-    y="76"
-    width="166"
+    x="226"
+    y="60"
+    width="164"
     height="54"
     rx="6"
     fill="var(--bg-surface)"
     stroke="var(--border-hairline)"
-    stroke-width="1.25"
+    stroke-width="1.15"
   ></rect>
   <text
-    x="297"
-    y="99"
+    x="308"
+    y="82"
     text-anchor="middle"
     fill="var(--ink-primary)"
-    font-size="10.5"
+    font-size="11"
     font-family="var(--font-mono)"
   >
     8 ABO / Rh groups
   </text>
   <text
-    x="297"
-    y="117"
+    x="308"
+    y="100"
     text-anchor="middle"
     fill="var(--ink-muted)"
-    font-size="10"
-    font-family="var(--font-mono)"
-  >
-    empirical frequencies
-  </text>
-
-  <rect
-    x="214"
-    y="142"
-    width="166"
-    height="54"
-    rx="6"
-    fill="var(--bg-surface)"
-    stroke="var(--border-hairline)"
-    stroke-width="1.25"
-  ></rect>
-  <text
-    x="297"
-    y="165"
-    text-anchor="middle"
-    fill="var(--ink-primary)"
     font-size="10.5"
     font-family="var(--font-mono)"
   >
-    5 Tissue types
+    North American shares
   </text>
+
+  <rect
+    x="226"
+    y="124"
+    width="164"
+    height="58"
+    rx="6"
+    fill="var(--bg-surface)"
+    stroke="var(--border-hairline)"
+    stroke-width="1.15"
+  ></rect>
   <text
-    x="297"
-    y="183"
+    x="308"
+    y="148"
     text-anchor="middle"
-    fill="var(--ink-muted)"
-    font-size="10"
+    fill="var(--ink-primary)"
+    font-size="11"
     font-family="var(--font-mono)"
   >
-    compatibility matrix c_ij
+    5 Tissue classes
+  </text>
+  <text
+    x="308"
+    y="167"
+    text-anchor="middle"
+    fill="var(--ink-muted)"
+    font-size="10.5"
+    font-family="var(--font-mono)"
+  >
+    uniform 0.2 matrix c_ij
   </text>
 
   <line
-    x1="390"
-    y1="120"
-    x2="414"
-    y2="120"
-    stroke="var(--accent-primary)"
+    x1="400"
+    y1="106"
+    x2="422"
+    y2="106"
+    stroke="var(--accent-fill)"
     stroke-width="1.75"
     marker-end="url(#kpd-arrow-accent)"
   ></line>
 
+  {/* Card 3: scipy.optimize.milp */}
   <rect
-    x="420"
-    y="26"
-    width="176"
-    height="188"
-    rx="10"
-    fill="var(--accent-soft)"
-    stroke="var(--accent-primary)"
+    x="428"
+    y="14"
+    width="182"
+    height="184"
+    rx="8"
+    fill="var(--bg-card)"
+    stroke="var(--accent-fill)"
     stroke-width="1.5"
   ></rect>
+  <rect
+    x="428"
+    y="14"
+    width="182"
+    height="4"
+    fill="var(--accent-fill)"
+    clip-path="url(#kpd-clip-3)"
+  ></rect>
   <text
-    x="508"
-    y="58"
+    x="519"
+    y="44"
     text-anchor="middle"
     fill="var(--ink-primary)"
-    font-size="13"
+    font-size="13.5"
     font-family="var(--font-sans)"
     font-weight="600"
   >
-    scipy.optimize.milp
+    3. scipy.optimize.milp
   </text>
+
+  <rect
+    x="438"
+    y="60"
+    width="162"
+    height="54"
+    rx="6"
+    fill="var(--accent-soft)"
+    stroke="var(--rule-accent)"
+    stroke-width="1.15"
+  ></rect>
   <text
-    x="508"
-    y="94"
+    x="519"
+    y="82"
     text-anchor="middle"
     fill="var(--accent-primary)"
-    font-size="10.75"
+    font-size="11"
     font-family="var(--font-mono)"
+    font-weight="600"
   >
     max sum(c_ij * x_ij)
   </text>
   <text
-    x="508"
-    y="124"
+    x="519"
+    y="100"
     text-anchor="middle"
     fill="var(--ink-secondary)"
     font-size="10.5"
@@ -241,181 +314,152 @@
   >
     Bounds(0, 1) binary
   </text>
+
+  <rect
+    x="438"
+    y="124"
+    width="162"
+    height="58"
+    rx="6"
+    fill="var(--bg-surface)"
+    stroke="var(--border-hairline)"
+    stroke-width="1.15"
+  ></rect>
   <text
-    x="508"
+    x="519"
     y="148"
     text-anchor="middle"
-    fill="var(--ink-secondary)"
-    font-size="10.5"
+    fill="var(--ink-primary)"
+    font-size="11"
     font-family="var(--font-mono)"
   >
     LinearConstraint
   </text>
   <text
-    x="508"
-    y="174"
+    x="519"
+    y="167"
     text-anchor="middle"
     fill="var(--ink-muted)"
-    font-size="10"
+    font-size="10.5"
     font-family="var(--font-mono)"
   >
     donor &amp; patient cap = 1
   </text>
 
   <line
-    x1="596"
-    y1="120"
-    x2="620"
-    y2="120"
-    stroke="var(--border-strong)"
-    stroke-width="1.5"
-    marker-end="url(#kpd-arrow-muted)"
+    x1="610"
+    y1="106"
+    x2="632"
+    y2="106"
+    stroke="var(--viz-series-2)"
+    stroke-width="1.75"
+    marker-end="url(#kpd-arrow-teal)"
   ></line>
 
+  {/* Card 4: Outcomes */}
   <rect
-    x="626"
-    y="26"
-    width="144"
-    height="188"
-    rx="10"
-    fill="var(--bg-elevated)"
+    x="638"
+    y="14"
+    width="170"
+    height="184"
+    rx="8"
+    fill="var(--bg-card)"
     stroke="var(--border-strong)"
-    stroke-width="1.5"
+    stroke-width="1.25"
+  ></rect>
+  <rect
+    x="638"
+    y="14"
+    width="170"
+    height="4"
+    fill="var(--viz-series-3)"
+    clip-path="url(#kpd-clip-4)"
   ></rect>
   <text
-    x="698"
-    y="58"
+    x="723"
+    y="44"
     text-anchor="middle"
     fill="var(--ink-primary)"
-    font-size="13"
+    font-size="13.5"
     font-family="var(--font-sans)"
     font-weight="600"
   >
-    Outcomes
+    4. Outcomes
   </text>
+
   <text
-    x="698"
-    y="98"
+    x="723"
+    y="69"
     text-anchor="middle"
     fill="var(--accent-primary)"
-    font-size="14.5"
+    font-size="12.5"
     font-family="var(--font-mono)"
     font-weight="600"
   >
-    605 runs
+    605 MILP Runs
   </text>
+
+  <rect
+    x="648"
+    y="80"
+    width="150"
+    height="46"
+    rx="6"
+    fill="var(--status-positive-soft)"
+    stroke="var(--viz-series-2)"
+    stroke-width="1.15"
+  ></rect>
   <text
-    x="698"
-    y="134"
+    x="723"
+    y="100"
     text-anchor="middle"
     fill="var(--ink-primary)"
     font-size="10.75"
     font-family="var(--font-mono)"
+    font-weight="600"
   >
-    0.95 (95/100)
+    79.2 mean (100/100)
   </text>
   <text
-    x="698"
-    y="168"
+    x="723"
+    y="116"
     text-anchor="middle"
-    fill="var(--ink-secondary)"
-    font-size="11"
+    fill="var(--viz-series-2)"
+    font-size="10"
     font-family="var(--font-mono)"
   >
-    87 peak
-  </text>
-  <text
-    x="698"
-    y="186"
-    text-anchor="middle"
-    fill="var(--ink-muted)"
-    font-size="10.25"
-    font-family="var(--font-mono)"
-  >
-    matches
+    5-trial cell peak
   </text>
 
-  <g class="matching" aria-hidden="true" pointer-events="none" fill="none">
-    <g stroke="var(--border-strong)" stroke-width="1">
-      <path d="M60 184 L92 200 M92 184 L60 200 M92 184 L124 200 M124 184 L124 200 M60 184 V200" />
-      {[60, 92, 124].map((x) => (
-        <g fill="var(--bg-elevated)">
-          <circle cx={x} cy="184" r="3" />
-          <circle cx={x} cy="200" r="3" />
-        </g>
-      ))}
-      <rect x="482" y="186" width="52" height="16" rx="8" />
-    </g>
-    <path class="signal" pathLength="100" d="M63 185.5 L89 198.5" />
-    <path class="signal pair" pathLength="100" d="M89 185.5 L63 198.5" />
-    <path class="signal pair" pathLength="100" d="M124 187 V197" />
-    <path class="signal matrix" pathLength="100" d="M175 120 H192" />
-    <path class="signal solve" pathLength="100" d="M391 120 H408" />
-    <rect class="cycle" x="482" y="186" width="52" height="16" rx="8" pathLength="100" />
-    <path class="signal result" pathLength="100" d="M597 120 H614" />
-  </g>
+  <rect
+    x="648"
+    y="136"
+    width="150"
+    height="46"
+    rx="6"
+    fill="var(--accent-soft)"
+    stroke="var(--rule-accent)"
+    stroke-width="1.15"
+  ></rect>
+  <text
+    x="723"
+    y="156"
+    text-anchor="middle"
+    fill="var(--ink-primary)"
+    font-size="10.75"
+    font-family="var(--font-mono)"
+    font-weight="600"
+  >
+    87 trial peak (95/100)
+  </text>
+  <text
+    x="723"
+    y="172"
+    text-anchor="middle"
+    fill="var(--accent-primary)"
+    font-size="10"
+    font-family="var(--font-mono)"
+  >
+    single-run maximum
+  </text>
 </svg>
-
-<style>
-  .signal,
-  .cycle {
-    stroke: var(--accent-primary);
-    stroke-width: 3;
-    stroke-linecap: round;
-    stroke-dasharray: 18 110;
-    opacity: 0;
-    animation: kpd-match 6s linear infinite;
-  }
-  .pair {
-    animation-delay: 0.32s;
-  }
-  .matrix {
-    animation-delay: 1.12s;
-  }
-  .solve {
-    animation-delay: 2s;
-  }
-  .cycle {
-    stroke-dasharray: 16 84;
-    animation: kpd-cycle 6s linear infinite;
-  }
-  .result {
-    stroke: var(--status-positive);
-    animation-delay: 4.85s;
-  }
-  @keyframes kpd-match {
-    0% {
-      stroke-dashoffset: 18;
-      opacity: 0;
-    }
-    3%,
-    11% {
-      opacity: 1;
-    }
-    14%,
-    100% {
-      stroke-dashoffset: -100;
-      opacity: 0;
-    }
-  }
-  @keyframes kpd-cycle {
-    46% {
-      stroke-dashoffset: 0;
-      opacity: 0;
-    }
-    51%,
-    76% {
-      opacity: 1;
-    }
-    82%,
-    100% {
-      stroke-dashoffset: -100;
-      opacity: 0;
-    }
-  }
-  @media (prefers-reduced-motion: reduce), print {
-    .matching {
-      display: none;
-    }
-  }
-</style>
