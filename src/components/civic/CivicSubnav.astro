@@ -19,29 +19,60 @@ const isCurrent = (href: string) => {
 ---
 
 <nav aria-label="Toronto Civic Atlas navigation" class="civic-subnav">
-  <div class="flex flex-wrap items-center gap-2">
+  <div class="civic-subnav-brand-group">
     <span class="civic-subnav-brand">TOtheData</span>
-    <span class="font-mono text-xs text-ink-muted" aria-hidden="true">
+    <span class="civic-subnav-sep" aria-hidden="true">
       /
     </span>
-    <div class="civic-subnav-links">
-      {SITE.civicNav.map((item) => (
-        <a
-          href={item.href}
-          aria-current={isCurrent(item.href) ? 'page' : undefined}
-          class="civic-subnav-link"
-        >
-          {item.label}
-        </a>
-      ))}
-    </div>
   </div>
-
-  <a
-    href="/downloads/2026-Toronto-25-Ward-Data-Receipt.pdf"
-    download
-    class="inline-flex min-h-9 items-center rounded-sm border border-border-strong bg-bg-canvas px-3 py-1 font-mono text-xs font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:text-accent-primary"
-  >
+  <div class="civic-subnav-links" data-civic-subnav-links>
+    {SITE.civicNav.map((item) => (
+      <a
+        href={item.href}
+        aria-current={isCurrent(item.href) ? 'page' : undefined}
+        class="civic-subnav-link"
+      >
+        {item.label}
+      </a>
+    ))}
+  </div>
+  <a href="/downloads/2026-Toronto-25-Ward-Data-Receipt.pdf" download class="civic-subnav-pdf">
     25-Ward PDF &darr;
   </a>
 </nav>
+
+<script>
+  const syncCivicSubnavFades = (strip: HTMLElement) => {
+    const maxScroll = Math.max(0, strip.scrollWidth - strip.clientWidth);
+    strip.dataset.fadeLeft = strip.scrollLeft > 2 ? 'true' : 'false';
+    strip.dataset.fadeRight = maxScroll > 2 && strip.scrollLeft < maxScroll - 2 ? 'true' : 'false';
+  };
+
+  const centerActiveCivicSubnav = () => {
+    const strips = document.querySelectorAll<HTMLElement>('[data-civic-subnav-links]');
+    for (const strip of strips) {
+      if (strip.scrollWidth > strip.clientWidth + 2) {
+        const active = strip.querySelector<HTMLElement>('[aria-current="page"]');
+        if (active) {
+          const stripRect = strip.getBoundingClientRect();
+          const activeRect = active.getBoundingClientRect();
+          const currentOffset = activeRect.left - stripRect.left + strip.scrollLeft;
+          const targetLeft = currentOffset - strip.clientWidth / 2 + activeRect.width / 2;
+          const maxScroll = Math.max(0, strip.scrollWidth - strip.clientWidth);
+          strip.scrollLeft = Math.max(0, Math.min(maxScroll, targetLeft));
+        }
+      }
+      syncCivicSubnavFades(strip);
+      if (strip.dataset.fadeBound !== 'true') {
+        strip.dataset.fadeBound = 'true';
+        strip.addEventListener('scroll', () => syncCivicSubnavFades(strip), { passive: true });
+      }
+    }
+  };
+
+  centerActiveCivicSubnav();
+  if (document.fonts && document.fonts.ready) {
+    void document.fonts.ready.then(centerActiveCivicSubnav);
+  }
+  window.addEventListener('resize', centerActiveCivicSubnav, { passive: true });
+</script>

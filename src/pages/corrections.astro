@@ -29,11 +29,17 @@ const correctionsJsonLd = {
 >
   <CivicSubnav activePath="/corrections/" />
 
-  <article class="atlas-page-card prose-editorial p-6 sm:p-8">
+  <article class="atlas-page-card prose-editorial p-5 sm:p-7">
     <p class="atlas-coord-tag">Last Verified: December 27, 2026 &middot; Public Record</p>
     <h1 class="mt-2 font-display text-3xl font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl">
       Corrections Ledger
     </h1>
+
+    <p>
+      Spot a number that looks off? Tell us, and we will check it against official City of Toronto
+      files within 24 hours, fix any confirmed error across the site and social posts, and keep a
+      permanent public record of the change right here.
+    </p>
 
     <div class="atlas-well mt-4 border-l-[3px] border-l-accent-fill p-4">
       <p class="m-0 text-sm text-ink-primary">
@@ -43,9 +49,9 @@ const correctionsJsonLd = {
 
     <h2>Three-Tier 24-Hour Correction Policy</h2>
     <p>
-      Accuracy is audited against locked municipal CKAN exports prior to publication. When an error
-      is verified after publication, TOtheData classifies and resolves it within 24 hours under
-      three transparent tiers:
+      Accuracy is audited against official City of Toronto Open Data files prior to publication.
+      When an error is verified after publication, TOtheData classifies and resolves it within 24
+      hours under three transparent tiers:
     </p>
     <ol>
       <li>
@@ -77,14 +83,19 @@ const correctionsJsonLd = {
       <div class="civic-spec-row">
         <dt>Corrections &amp; Right-of-Reply Desk</dt>
         <dd>
-          <a href={`mailto:${SITE.civicEmail}`}>{SITE.civicEmail}</a>
+          <a
+            href={`mailto:${SITE.civicEmail}`}
+            class="civic-action-link inline-flex min-h-11 items-center"
+          >
+            {SITE.civicEmail}
+          </a>
         </dd>
       </div>
       <div class="civic-spec-row">
         <dt>What to include</dt>
         <dd>
-          The affected page or episode ID, the specific figure in question, and the official CKAN
-          dataset resource or public record supporting the correction.
+          The affected page or episode ID, the specific figure in question, and the official City of
+          Toronto Open Data files or public record supporting the correction.
         </dd>
       </div>
       <div class="civic-spec-row">
