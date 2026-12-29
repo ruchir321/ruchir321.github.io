@@ -773,7 +773,7 @@ function plainModeLabel(mode: string): string {
                         tabindex="0"
                         role="button"
                         aria-label={`${formatCompactDollars(valM)} (${corridor.name}, ${FREIGHT_HEATMAP_MONTHS[colIdx]}, ${corridor.seasonalIndexPct[colIdx] >= 0 ? '+' : ''}${corridor.seasonalIndexPct[colIdx]}% vs mean)`}
-                        class="cursor-pointer focus:outline-none"
+                        class="cursor-pointer"
                       >
                         <rect
                           data-freight-cell-rect={`${rowIdx}-${colIdx}`}
@@ -929,7 +929,7 @@ function plainModeLabel(mode: string): string {
                         tabindex="0"
                         role="button"
                         aria-label={`${plainModeLabel(item.mode)} ${item.sharePct.toFixed(1)}% (${region.label}, $${(item.totalM / 1000).toFixed(1)}B)`}
-                        class="cursor-pointer focus:outline-none"
+                        class="cursor-pointer"
                       />
                     </g>
                   );

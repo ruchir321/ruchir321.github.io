@@ -183,6 +183,15 @@ function cleanMdxChunk(text) {
     return '> **Interactive browser chart:** Verified data exploration chart built from repository outputs.';
   });
 
+  // Convert collapsible case-study technical drawers into clean Markdown subsections
+  out = out.replace(
+    /<details\b[^>]*class=["'][^"']*cs-tech-drawer[^"']*["'][^>]*>\s*<summary>([\s\S]*?)<\/summary>\s*<div\b[^>]*class=["'][^"']*cs-tech-drawer-body[^"']*["'][^>]*>([\s\S]*?)<\/div>\s*<\/details>/g,
+    (_full, summaryRaw, bodyRaw) => {
+      const summary = summaryRaw.replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+      return `### ${summary}\n\n${bodyRaw.trim()}`;
+    },
+  );
+
   // Convert Divider JSX tags into Markdown rules
   out = out.replace(/<Divider\b[^>]*\/>/g, '---');
 
@@ -247,6 +256,7 @@ function renderResumeMarkdown() {
     `# ${RESUME.basics.name} - Resume`,
     '',
     `> ${RESUME.basics.label} | ${RESUME.basics.location}`,
+    ...(RESUME.basics.subtitle ? ['', `_${RESUME.basics.subtitle}_`] : []),
     '',
     RESUME.basics.summary,
     '',
@@ -254,9 +264,17 @@ function renderResumeMarkdown() {
     `- Email: ${RESUME.basics.email}`,
     ...RESUME.basics.profiles.map((p) => `- ${p.network}: ${p.url}`),
     '',
-    '## Selected Technical Projects',
-    '',
   ];
+
+  if (Array.isArray(RESUME.careerHighlights) && RESUME.careerHighlights.length > 0) {
+    lines.push('## Career Highlights', '');
+    for (const item of RESUME.careerHighlights) {
+      lines.push(`- **${item.lead}**: ${item.text}`);
+    }
+    lines.push('');
+  }
+
+  lines.push('## Selected Technical Projects', '');
 
   for (const project of RESUME.projects) {
     const period =

@@ -1225,7 +1225,7 @@ const PLAIN_PORTFOLIO_LABELS: Record<string, string> = {
           role: 'button',
           tabindex: 0,
           'aria-label': `${visibleLabel} ${PLAIN_LABELS[p.id]}: beta ${bx.toFixed(2)}, ${isCapm ? 'monthly excess return' : 'FF3 extra return'} ${formatPct(by, 2, true)}`,
-          class: 'cursor-pointer focus:outline-none',
+          class: 'cursor-pointer',
         });
 
         // Generous r=22 invisible pointer/touch hit target
@@ -1525,7 +1525,7 @@ const PLAIN_PORTFOLIO_LABELS: Record<string, string> = {
           role: 'button',
           tabindex: 0,
           'aria-label': `${p.shortLabel} ${formatPct(p.excess.meanExact, 2)} (${PLAIN_LABELS[p.id]}): Alpha ${formatPct(cAlpha, 2, true)}, Market ${formatPct(cMkt, 2, true)}, SMB ${formatPct(cSmb, 2, true)}, HML ${formatPct(cHml, 2, true)}`,
-          class: 'cursor-pointer focus:outline-none',
+          class: 'cursor-pointer',
         });
 
         const showRowTip = (clientX: number, clientY: number): void => {
@@ -1975,7 +1975,7 @@ const PLAIN_PORTFOLIO_LABELS: Record<string, string> = {
             role: 'button',
             tabindex: 0,
             'aria-label': `${q.shortLabel} (${PLAIN_LABELS[q.id]}): actual ${formatPct(q.excess.meanExact, 2)}/mo vs model ${formatPct(modelRet, 2)}/mo`,
-            class: 'cursor-pointer focus:outline-none',
+            class: 'cursor-pointer',
           });
           dotG.appendChild(svgEl('circle', { cx, cy, r: 18, fill: 'transparent' }));
           dotG.appendChild(

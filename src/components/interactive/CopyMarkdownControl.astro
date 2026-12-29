@@ -59,27 +59,29 @@ const { mdHref, class: className = '' } = Astro.props;
     </span>
   </button>
 
-  <a
-    href={mdHref}
-    rel="nofollow"
-    aria-label={`View raw Markdown source at ${mdHref}`}
-    class="inline-flex min-h-11 min-w-11 items-center justify-center px-2 py-2 font-mono text-[0.8125rem] text-ink-muted underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary hover:decoration-accent-primary lg:min-h-9 lg:min-w-8 lg:px-1.5 lg:py-1"
-  >
-    .md
-  </a>
+  <span class="inline-flex flex-nowrap items-center gap-1.5">
+    <a
+      href={mdHref}
+      rel="nofollow"
+      aria-label={`View raw Markdown source at ${mdHref}`}
+      class="inline-flex min-h-11 min-w-11 items-center justify-center px-2 py-2 font-mono text-[0.8125rem] text-ink-muted underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary hover:decoration-accent-primary lg:min-h-9 lg:min-w-8 lg:px-1.5 lg:py-1"
+    >
+      .md
+    </a>
 
-  <span class="text-ink-muted" aria-hidden="true">
-    /
+    <span class="text-ink-muted" aria-hidden="true">
+      /
+    </span>
+
+    <a
+      href="/llms.txt"
+      rel="nofollow"
+      aria-label="View plain-text LLM site index at /llms.txt"
+      class="inline-flex min-h-11 items-center px-1.5 py-2 font-mono text-[0.8125rem] text-ink-muted underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary hover:decoration-accent-primary lg:min-h-9 lg:px-1 lg:py-1"
+    >
+      /llms.txt
+    </a>
   </span>
-
-  <a
-    href="/llms.txt"
-    rel="nofollow"
-    aria-label="View plain-text LLM site index at /llms.txt"
-    class="inline-flex min-h-11 items-center px-1.5 py-2 font-mono text-[0.8125rem] text-ink-muted underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary hover:decoration-accent-primary lg:min-h-9 lg:px-1 lg:py-1"
-  >
-    /llms.txt
-  </a>
 
   <span data-copy-md-status="" role="status" aria-live="polite" class="sr-only"></span>
 </div>

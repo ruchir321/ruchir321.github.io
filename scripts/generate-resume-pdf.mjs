@@ -669,14 +669,9 @@ function which(command) {
 function resolveTypstBinary() {
   const fromPath = which('typst');
   if (fromPath) return fromPath;
-  const candidates = [
-    join(process.env.HOME || '', '.local', 'bin', 'typst'),
-    '/home/local-wsl/.local/bin/typst',
-  ];
-  for (const candidate of candidates) {
-    if (candidate && existsSync(candidate)) {
-      return candidate;
-    }
+  const localBin = process.env.HOME ? join(process.env.HOME, '.local', 'bin', 'typst') : '';
+  if (localBin && existsSync(localBin)) {
+    return localBin;
   }
   return null;
 }
