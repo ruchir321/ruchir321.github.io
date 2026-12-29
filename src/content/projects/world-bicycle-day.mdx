@@ -1,12 +1,13 @@
 ---
-title: 'Toronto Bike Theft & Rack Gap Atlas'
-summary: 'Interactive municipal map dashboard uniting 39,969 recorded Toronto Police bicycle thefts with 17,137 city racks across 25 wards to pinpoint underserved areas for new racks. Forecasts Bike Share demand to reach 10.14 million annual trips by 2028 to guide fleet expansion.'
-seoDescription: 'Interactive Toronto map uniting 39,969 police bike thefts with 17,137 city racks across 25 wards, forecasting 10.14M annual Bike Share trips by 2028.'
-impact: 'Toronto cyclists and neighborhood planners usually have to piece together live bike-share status, police theft logs, municipal rack counts, and annual ridership reports from four separate civic sources. This public web application brings 39,969 recorded Toronto Police bicycle thefts (39,593 mapped across 25 wards; 1.00% recovery rate; TPS archives include legacy backdated entries alongside active 2014–2026 reporting) and 17,137 municipal bike parking assets (16,830 active; 17,128 mapped across 25 wards) into one interactive map alongside live Bike Share Toronto station feeds. It projects annual city-wide ridership from 7.8 million trips in 2025 to 10.14 million by 2028 and scores relative theft risk in the browser across 17 police divisions.'
+title: 'Toronto Bike Thefts & Bike Share Growth'
+summary: 'Unites 39,969 Toronto Police bike theft logs (1.0% recovered) with 17,137 city bike racks across 25 wards to pinpoint underserved neighborhoods like Ward 24 (312 thefts, 0 racks). Forecasts Bike Share demand reaching 10.14 million annual rides by 2028.'
+seoDescription: 'Interactive Toronto map uniting 39,969 police bike thefts with 17,137 city bike racks across 25 wards and forecasting 10.14M Bike Share trips by 2028.'
+impact: 'Brings 39,969 Toronto Police bicycle theft reports (39,593 mapped across 25 wards; 1.0% recovered), 17,137 municipal bike racks (16,830 active; 17,128 mapped across 25 wards), live Bike Share Toronto station feeds, and a 2028 ridership forecast of 10.14 million annual rides into one interactive public web application.'
 byline: 'Creator & Maintainer · Live public web application and open-source pipeline'
 tier: 'flagship'
 featured: false
 order: 4
+category: 'Toronto Cycling'
 periodStart: '2026-06'
 periodEnd: '2026-06'
 publishedAt: 2026-06-03
@@ -27,18 +28,18 @@ lenses:
   - 'risk'
   - 'forecasting'
 metrics:
-  - label: 'Theft Records'
+  - label: 'Police Theft Reports'
     value: '39,969'
-    context: 'Toronto Police records (1975-2026); 39,593 mapped to 25 wards; 401 recovered (1.00%)'
-  - label: 'Parking Assets'
+    context: 'Toronto Police records (1975-2026); 39,593 mapped to 25 wards; 401 recovered (1.0%)'
+  - label: 'City Bike Racks'
     value: '17,137'
     context: '16,830 active racks; 17,128 grouped across wards 01-25 via WARD attribute'
-  - label: '2028 Forecast'
-    value: '10.14M trips'
-    context: 'Holt linear smoothing on city-wide TPA Year in Review totals (665K in 2015 to 7.8M in 2025)'
+  - label: '2028 Ridership Forecast'
+    value: '10.14M rides'
+    context: 'Projected from 665K in 2015 and 7.8M in 2025 (Likely range: 9.30M to 10.97M)'
 repoUrl: 'https://github.com/ruchir321/world-bicycle-day'
 demoUrl: 'https://ruchir321.github.io/world-bicycle-day/'
-architectureSummary: 'Python offline pipeline (pure-Python ray-casting Point-in-Polygon for theft coordinates, direct WARD grouping for bike parking, Holt exponential smoothing on city-wide TPA ridership, +/-2 sigma anomaly detection) feeding a zero-build ES6 SPA with Leaflet maps, Chart.js views, and a client-side Naive Bayes theft risk scorer.'
+architectureSummary: 'Offline Python pipeline (pure-Python ray-casting Point-in-Polygon for theft coordinates, direct WARD grouping for bike racks, Holt exponential smoothing on citywide TPA ridership, +/-2 sigma anomaly detection) feeding a zero-build ES6 browser app with Leaflet maps, Chart.js views, and a client-side Naive Bayes risk scorer.'
 draft: false
 ---
 
@@ -46,33 +47,45 @@ import BicycleDayDiagram from '../../components/diagrams/BicycleDayDiagram.astro
 import DiagramZoom from '../../components/interactive/DiagramZoom.astro';
 import TorontoCyclingLab from '../../components/interactive/TorontoCyclingLab.astro';
 
-## Making Toronto's cycling data legible to riders and planners
+## Where Toronto's bike thefts outpace public racks
 
-Toronto cyclists and neighborhood planners face a fragmented picture of bike safety and infrastructure. Live Bike Share station availability sits in one real-time feed, police theft logs sit in another dataset, municipal rack locations live in a separate inventory, and annual ridership growth is buried in yearly parking authority reports. Without joining those records, nobody can see which wards face high theft with sparse parking or how fast demand is outpacing street racks.
+Toronto cyclists and neighborhood planners normally check four separate civic sources to understand bike safety and demand. Live Bike Share station availability sits in one real-time feed, police theft logs sit in a separate archive, municipal bike racks live in an asset inventory, and annual ridership growth appears in yearly parking authority reports.
 
-Toronto on Two Wheels puts all four civic sources into a single public web application that opens fast in any browser. The tool covers 39,969 Toronto Police bicycle theft records from 1975 to 2026 (only 401 bikes were recovered, a 1.00% recovery rate; 39,593 records map cleanly to Toronto's 25 wards) beside 17,137 municipal bike parking assets (16,830 active; 17,128 mapped across wards 01 to 25). Using Toronto Parking Authority annual totals from 665,000 trips in 2015 to 7.8 million in 2025, it forecasts 10.14 million annual rides by 2028 (up from 8.46 million projected in 2026 and 9.30 million in 2027) and flags 14 deseasonalized monthly anomalies across 2014 to 2025.
+Combining all four datasets into one public web application makes Toronto's bike security and parking imbalance visible ward by ward. Across 39,969 Toronto Police bicycle theft reports (401 recovered, a 1.0% recovery rate; 39,593 mapped cleanly to Toronto's 25 wards), thefts peak at 6:00 p.m. (2,782 reports) and expose acute rack shortages outside the downtown core. Ward 24 Scarborough-Guildwood records 312 bicycle thefts with zero municipal bike racks, followed by Ward 02 Etobicoke Centre (358 thefts, 2 racks) and Ward 22 Scarborough-Agincourt (239 thefts, 2 racks).
 
-Precomputing the spatial joins and statistical models offline keeps the published site instant and free of server bottlenecks. A Python pipeline maps theft coordinates to all 25 wards with custom ray-casting geometry (avoiding heavy GIS dependencies) and aggregates ward parking counts alongside Holt linear exponential smoothing and +/-2 sigma anomaly bands. In the browser, interactive maps and charts pair live Bike Share feeds with a Laplace-smoothed Naive Bayes classifier that estimates relative theft risk across 17 police divisions, 4 time-of-day windows, and 7 premises categories.
+Demand for shared cycling is climbing rapidly at the same time. Using Toronto Parking Authority annual totals from 665K rides in 2015 to 7.8 million in 2025, ridership is projected to reach 8.46 million rides in 2026, 9.30 million in 2027, and 10.14 million annual rides by 2028 (**Likely range: 9.30M to 10.97M annual rides**).
 
 <TorontoCyclingLab />
 
 <DiagramZoom
-  title="Toronto on Two Wheels data pipeline and SPA runtime"
-  caption="An offline Python pipeline maps CKAN theft coordinates onto 25 wards via Point-in-Polygon, groups CKAN bike parking records directly by their WARD attribute, and models city-wide TPA Year in Review annual ridership before exporting static JSON consumed alongside live Bike Share Toronto GBFS feeds."
+  title="How city theft logs, bike racks, and live Bike Share feeds combine"
+  caption="An offline Python pipeline maps 39,593 thefts and 17,128 bike racks across all 25 wards and forecasts ridership through 2028 so the browser app loads fast alongside live Bike Share Toronto station feeds."
 >
   <BicycleDayDiagram />
 </DiagramZoom>
 
-## Offline modeling and zero-GIS spatial joins
+## How planners and riders use the atlas
 
-The Python pipeline (`statsmodels`, `numpy`, `requests`) precomputes ward aggregates and statistical models before deployment:
+- **Neighborhood rack placement**: Comparing 39,593 mapped thefts against 17,128 mapped city racks lets municipal planners spot outer wards where theft exposure far outstrips lock-up infrastructure, while also tracking high-volume downtown corridors like Ward 13 Toronto Centre (7,723 thefts, 2,861 racks).
+- **Trip-level lock-up decisions**: Riders can compare relative theft concentration across 17 Toronto Police divisions, time of day, and lock-up premises before choosing where to park, or check live Bike Share Toronto dock counts when leaving a personal bike at home.
+- **Fleet and dock expansion**: Pairing the 10.14 million 2028 ridership projection with historical monthly surge patterns gives transit planners an early view of where Bike Share capacity and street racks need expansion next.
 
-- **Pure-Python Point-in-Polygon and ward grouping**: A custom ray-casting spatial join assigns theft coordinates to Toronto's 25 municipal wards without installing GDAL, Shapely, or GeoPandas (`39,593` of `39,969` theft records matched; `376` without valid in-ward coordinates). Bike parking records (`17,137` total; `16,830` active) already carry a `WARD` attribute (`17,128` mapped to wards 01-25; `9` unassigned) and are aggregated directly by ward.
-- **Ridership forecasting**: Holt's Linear Exponential Smoothing models city-wide Bike Share Toronto annual trip volume sourced from Toronto Parking Authority Year in Review reports, projecting growth from `665K` rides in 2015 and `7.8M` in 2025 to **8.46M in 2026**, **9.30M in 2027**, and **10.14M in 2028**.
-- **Anomaly detection**: A rolling +/-2 sigma band on deseasonalized 2014 to 2025 monthly totals flags 14 anomalies (including the May 2020 lockdown dip at -3.06 sigma, summer 2020 surge months, and sustained 2024 to 2025 summer declines).
+To compare ward-level cycling rack gaps alongside 311 service requests, short-term rental concentration, and RentSafeTO building scores on the same 25-ward City of Toronto model, open the [Toronto 25-Ward Civic Atlas](/atlas/) or the full [25-Ward Civic Lookup](/wards/).
 
-## Client-side Naive Bayes risk scorer
+## Technical methodology & spatial pipeline
 
-The browser application ships as a zero-build ES6 single-page app using Chart.js and Leaflet.js on GitHub Pages. Alongside live Bike Share Toronto GBFS station availability, an interactive Laplace-smoothed Naive Bayes classifier runs directly in JavaScript to score relative bicycle theft risk across 17 police divisions, 4 hour-of-day buckets, and 7 premises categories. Running inference client-side keeps hosting static and removes backend latency.
+<details class="cs-tech-drawer">
+  <summary>
+    Zero-GIS ray-casting joins, Holt forecast (80% CI) &amp; Naive Bayes risk scorer
+  </summary>
+  <div class="cs-tech-drawer-body">
 
-To compare ward-level cycling rack gaps alongside municipal 311 requests, short-term rental concentration, and RentSafeTO medians on the same 25-ward City of Toronto model, inspect the [Toronto 25-Ward Civic Atlas](/atlas/) and the full [25-Ward Civic Lookup](/wards/).
+- **Pure-Python Point-in-Polygon and ward grouping**: An offline Python pipeline (`statsmodels`, `numpy`, `requests`) runs a custom ray-casting spatial join to assign theft coordinates onto Toronto's 25 ward polygons without GDAL, Shapely, or GeoPandas (39,593 of 39,969 theft records matched; 376 lacked valid in-ward coordinates). Municipal bike parking records (17,137 total; 16,830 active) carry a `WARD` attribute (17,128 mapped to wards 01 to 25; 9 unassigned) and aggregate directly by ward.
+- **Holt Linear Exponential Smoothing (80% CI)**: Annual citywide Bike Share Toronto totals from Toronto Parking Authority Year in Review reports (665K in 2015 through 7.8M in 2025) are projected to 8.46M in 2026, 9.30M in 2027, and 10.14M in 2028, with an **80% CI: 9.30M to 10.97M in 2028**.
+- **Deseasonalized anomaly detection**: A rolling +/-2 sigma band on 2014 to 2025 monthly totals flags 14 anomalies, including the May 2020 lockdown dip at -3.06 sigma, summer 2020 surge months, and 2024 to 2025 summer declines.
+- **Client-side Naive Bayes scorer and zero-build SPA**: The published GitHub Pages site runs as a zero-build ES6 application using Leaflet.js and Chart.js. Alongside live Bike Share Toronto GBFS feeds (`station_information` and `station_status`), a Laplace-smoothed Naive Bayes model scores relative theft concentration in the browser across 17 named police divisions (128 unspecified division records excluded), 4 hour-of-day windows, and 7 Toronto Police premises categories.
+
+All spatial joins, ridership forecasts, and risk lift tables are committed as static JSON artifacts for reproducible browser inspection.
+
+  </div>
+</details>

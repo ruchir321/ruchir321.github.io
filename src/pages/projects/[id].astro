@@ -28,9 +28,7 @@ const { Content, headings } = await render(entry);
 const tocHeadings = headings.filter((h) => h.depth === 2);
 
 const periodLabel = formatProjectPeriod(entry.data.periodStart, entry.data.periodEnd);
-const metadataLine = [periodLabel, entry.data.category, entry.data.role]
-  .filter(Boolean)
-  .join(' · ');
+const kickerLine = [entry.data.category, periodLabel].filter(Boolean).join(' · ');
 
 const isPdfDemo = Boolean(entry.data.demoUrl?.toLowerCase().endsWith('.pdf'));
 const hasInteractiveLab = INTERACTIVE_LAB_IDS.has(entry.id);
@@ -79,6 +77,13 @@ if (hasInteractiveLab && labAnchor && primaryActions.length < 2) {
 const visibleActions = primaryActions.slice(0, 2);
 const mastheadMetrics = entry.data.metrics.slice(0, 4);
 const hasTechnicalNotes = Boolean(entry.data.architectureSummary || entry.data.agentEvalNotes);
+
+const tileAccentClasses = [
+  'cs-lab-tile--focal',
+  'cs-lab-tile--teal',
+  'cs-lab-tile--ochre',
+  'cs-lab-tile--slate',
+] as const;
 
 const projectUrl = `${SITE.url}/projects/${entry.id}/`;
 const publishedIso = entry.data.publishedAt.toISOString();
@@ -135,32 +140,29 @@ const projectJsonLd = [
   publishedTime={publishedIso}
   ogImage={`/og/projects/${entry.id}.png`}
 >
-  <article class="space-y-6">
-    {/* Compact Wide Case Study Masthead (keeps prose starting above desktop fold <= 420px) */}
-    <header class="atlas-page-card case-masthead">
-      <div class="space-y-2.5 min-w-0">
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <a
-            href="/projects/"
-            class="inline-flex min-h-8 items-center gap-1.5 font-mono text-xs text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary"
-          >
+  <article data-case-study-page="" class="space-y-5">
+    {/* Compact Concentric Case Study Masthead (keeps .prose-editorial start <= 395px on 1440x900 desktop) */}
+    <header class="cs-masthead">
+      <div class="cs-masthead-copy">
+        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <a href="/projects/" class="cs-breadcrumb-link">
             <span aria-hidden="true">&larr;</span>
             <span>Projects</span>
           </a>
           <span class="atlas-meta-mono" aria-hidden="true">
             /
           </span>
-          <p class="atlas-meta-mono">{metadataLine}</p>
+          <p class="cs-masthead-kicker">{kickerLine}</p>
         </div>
 
         <h1
           data-vt-title={entry.id}
-          class="font-display text-3xl leading-[1.1] font-medium tracking-[-0.02em] text-ink-primary sm:text-[2.35rem]"
+          class="font-display text-[1.75rem] leading-[1.1] font-medium tracking-[-0.02em] text-ink-primary sm:text-[2.15rem]"
         >
           {entry.data.title}
         </h1>
 
-        <p class="max-w-[46rem] text-sm leading-[1.58] text-ink-secondary sm:text-[0.95rem]">
+        <p class="max-w-[46rem] text-[0.9rem] leading-[1.52] text-ink-secondary">
           {entry.data.summary}
         </p>
 
@@ -181,15 +183,16 @@ const projectJsonLd = [
       </div>
 
       {mastheadMetrics.length > 0 && (
-        <div class="case-metrics-well" aria-label="Measured outcomes">
+        <div class="cs-masthead-metrics cs-lab-well" aria-label="Measured outcomes">
           {mastheadMetrics.map((metric, idx) => (
             <div
               class:list={[
-                'atlas-well-tile p-2.5',
+                'cs-lab-tile cs-masthead-tile',
+                tileAccentClasses[idx % 4],
                 idx === 2 && mastheadMetrics.length === 3 && 'sm:col-span-2',
               ]}
             >
-              <p class="font-mono text-base font-semibold text-ink-primary tabular-nums">
+              <p class="font-mono text-[0.92rem] leading-tight font-semibold text-ink-primary tabular-nums">
                 {metric.value}
               </p>
               <p class="atlas-meta-mono mt-0.5 leading-snug">{metric.label}</p>
@@ -199,7 +202,7 @@ const projectJsonLd = [
       )}
     </header>
 
-    {/* 2-Column Case Study Reading Body + Sticky Spatial Rail */}
+    {/* 2-Column Case Study Reading Body + Sticky Outline Rail */}
     <div class="case-study-shell">
       <div class="min-w-0 space-y-6">
         <div class="prose-editorial">
@@ -213,41 +216,26 @@ const projectJsonLd = [
         )}
 
         {hasTechnicalNotes && (
-          <section
-            aria-label="Architecture and evaluation notes"
-            class="atlas-page-card divide-y divide-rule-hairline px-5"
-          >
+          <section aria-label="Architecture and evaluation notes" class="space-y-3">
             {entry.data.architectureSummary && (
-              <details class="group">
-                <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-3 text-sm font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary">
-                  <span>Architecture summary</span>
-                  <span
-                    aria-hidden="true"
-                    class="font-mono text-xs text-ink-muted transition-transform duration-[var(--duration-fast)] ease-editorial group-open:rotate-45"
-                  >
-                    +
-                  </span>
-                </summary>
-                <p class="max-w-[42rem] pb-4 text-sm leading-relaxed text-ink-secondary">
-                  {entry.data.architectureSummary}
-                </p>
+              <details class="cs-tech-drawer">
+                <summary>Architecture summary</summary>
+                <div class="cs-tech-drawer-body">
+                  <p class="max-w-[42rem] text-sm leading-relaxed text-ink-secondary">
+                    {entry.data.architectureSummary}
+                  </p>
+                </div>
               </details>
             )}
 
             {entry.data.agentEvalNotes && (
-              <details class="group">
-                <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-3 text-sm font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary">
-                  <span>Evaluation notes</span>
-                  <span
-                    aria-hidden="true"
-                    class="font-mono text-xs text-ink-muted transition-transform duration-[var(--duration-fast)] ease-editorial group-open:rotate-45"
-                  >
-                    +
-                  </span>
-                </summary>
-                <p class="max-w-[42rem] pb-4 text-sm leading-relaxed text-ink-secondary">
-                  {entry.data.agentEvalNotes}
-                </p>
+              <details class="cs-tech-drawer">
+                <summary>Evaluation notes</summary>
+                <div class="cs-tech-drawer-body">
+                  <p class="max-w-[42rem] text-sm leading-relaxed text-ink-secondary">
+                    {entry.data.agentEvalNotes}
+                  </p>
+                </div>
               </details>
             )}
           </section>
@@ -261,7 +249,7 @@ const projectJsonLd = [
         aria-label="Case study outline and metadata"
       >
         {tocHeadings.length >= 2 && (
-          <nav aria-label="On this page" data-toc-nav="" class="atlas-page-card p-4">
+          <nav aria-label="On this page" data-toc-nav="" class="cs-rail-card">
             <p class="atlas-meta-mono uppercase tracking-[0.09em]">Sections</p>
             <ul class="mt-2.5 space-y-1 text-xs">
               {tocHeadings.map((heading, idx) => (
@@ -285,7 +273,7 @@ const projectJsonLd = [
         )}
 
         {entry.data.stack.length > 0 && (
-          <div class="atlas-page-card space-y-2.5 p-4">
+          <div class="cs-rail-card space-y-2.5">
             <p class="atlas-meta-mono uppercase tracking-[0.09em]">Stack &amp; Tools</p>
             <div class="project-stack-list">
               {entry.data.stack.map((tech) => (
@@ -295,7 +283,7 @@ const projectJsonLd = [
           </div>
         )}
 
-        <div class="atlas-well space-y-2.5 p-4">
+        <div class="cs-lab-well space-y-2.5 p-3.5">
           <p class="atlas-meta-mono uppercase tracking-[0.09em]">Plain-Text &amp; LLM</p>
           <CopyMarkdownControl mdHref={`/projects/${entry.id}.md`} />
         </div>
@@ -307,10 +295,7 @@ const projectJsonLd = [
         <nav aria-label="Adjacent projects" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             {prevProject && (
-              <a
-                href={`/projects/${prevProject.id}/`}
-                class="atlas-page-card atlas-page-card--interactive group flex h-full flex-col gap-1.5 p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-              >
+              <a href={`/projects/${prevProject.id}/`} class="cs-adjacent-card group">
                 <span class="atlas-meta-mono uppercase tracking-[0.08em]">
                   &larr; Newer project
                 </span>
@@ -324,7 +309,7 @@ const projectJsonLd = [
             {nextProject && (
               <a
                 href={`/projects/${nextProject.id}/`}
-                class="atlas-page-card atlas-page-card--interactive group flex h-full flex-col gap-1.5 p-4 sm:items-end sm:text-right focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+                class="cs-adjacent-card cs-adjacent-card--end group"
               >
                 <span class="atlas-meta-mono uppercase tracking-[0.08em]">
                   Earlier project &rarr;
@@ -340,6 +325,638 @@ const projectJsonLd = [
     </footer>
   </article>
 </BaseLayout>
+
+<style is:global>
+  /* ==========================================================================
+     Spatial Civic Atlas: Two-Layer Case Study & Lab Surface Contract
+     Scoped strictly under [data-case-study-page]. Zero raw color literals.
+     ========================================================================== */
+
+  /* 1. Compact Concentric Case Study Masthead & Rail Cards ----------------- */
+
+  [data-case-study-page] .cs-masthead {
+    display: grid;
+    grid-template-columns: minmax(0, 1.38fr) minmax(250px, 0.82fr);
+    gap: 16px;
+    padding: 14px;
+    border-radius: 12px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--card-shadow);
+    align-items: center;
+    min-width: 0;
+  }
+
+  @media (min-width: 640px) {
+    [data-case-study-page] .cs-masthead {
+      padding: 16px 18px;
+    }
+  }
+
+  [data-case-study-page] .cs-masthead-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  [data-case-study-page] .cs-breadcrumb-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 28px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    transition: color var(--duration-fast) var(--ease-editorial);
+  }
+
+  [data-case-study-page] .cs-breadcrumb-link:hover {
+    color: var(--accent-primary);
+  }
+
+  [data-case-study-page] .cs-masthead-kicker {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--accent-primary);
+  }
+
+  [data-case-study-page] .cs-masthead-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  [data-case-study-page] .cs-masthead-tile {
+    padding: 8px 10px;
+  }
+
+  [data-case-study-page] .cs-rail-card {
+    padding: 14px;
+    border-radius: 12px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--card-shadow);
+    min-width: 0;
+  }
+
+  [data-case-study-page] .cs-adjacent-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--card-shadow);
+    transition:
+      border-color var(--duration-base) var(--ease-editorial),
+      box-shadow var(--duration-base) var(--ease-editorial);
+  }
+
+  [data-case-study-page] .cs-adjacent-card:hover {
+    border-color: var(--accent-fill);
+    box-shadow: var(--card-shadow-active);
+  }
+
+  [data-case-study-page] .cs-adjacent-card:focus-visible {
+    outline: 2px solid var(--ring-focus);
+    outline-offset: 2px;
+  }
+
+  @media (min-width: 640px) {
+    [data-case-study-page] .cs-adjacent-card--end {
+      align-items: flex-end;
+      text-align: right;
+    }
+  }
+
+  /* 2. Concentric Lab Surfaces (14px -> 10px well -> 6px tile) ------------- */
+
+  [data-case-study-page] .cs-lab-card {
+    padding: 14px;
+    border-radius: 12px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--card-shadow);
+    min-width: 0;
+  }
+
+  [data-case-study-page] .cs-lab-well {
+    padding: 10px;
+    border-radius: 8px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    min-width: 0;
+  }
+
+  [data-case-study-page] .cs-lab-tile {
+    padding: 9px 11px;
+    border-radius: 6px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    min-width: 0;
+  }
+
+  [data-case-study-page] .cs-lab-tile--focal {
+    border-left: 3px solid var(--viz-focal);
+  }
+
+  [data-case-study-page] .cs-lab-tile--teal {
+    border-left: 3px solid var(--viz-series-2);
+  }
+
+  [data-case-study-page] .cs-lab-tile--ochre {
+    border-left: 3px solid var(--viz-series-3);
+  }
+
+  [data-case-study-page] .cs-lab-tile--slate {
+    border-left: 3px solid var(--viz-series-4);
+  }
+
+  [data-case-study-page] :is(.cs-lab-card, .cs-lab-well, .cs-lab-tile)[hidden] {
+    display: none;
+  }
+
+  /* 3. Interactive Controls: Tabs, Pills & Precision Ring-Knob Slider ------ */
+
+  [data-case-study-page] .cs-tablist {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 8px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    max-width: 100%;
+  }
+
+  [data-case-study-page] .cs-tablist::-webkit-scrollbar {
+    display: none;
+  }
+
+  [data-case-study-page] .cs-tab,
+  [data-case-study-page] .cs-tablist [role='tab'] {
+    position: relative;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background-color: transparent;
+    color: var(--ink-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-editorial),
+      border-color var(--duration-fast) var(--ease-editorial),
+      color var(--duration-fast) var(--ease-editorial);
+  }
+
+  [data-case-study-page] .cs-tab:hover,
+  [data-case-study-page] .cs-tablist [role='tab']:hover {
+    color: var(--ink-primary);
+    background-color: var(--bg-surface);
+  }
+
+  [data-case-study-page] .cs-tab:focus-visible,
+  [data-case-study-page] .cs-tablist [role='tab']:focus-visible {
+    outline: 2px solid var(--ring-focus);
+    outline-offset: -2px;
+  }
+
+  [data-case-study-page] .cs-tab[aria-selected='true'],
+  [data-case-study-page] .cs-tablist [role='tab'][aria-selected='true'] {
+    background-color: var(--accent-soft);
+    border-color: var(--accent-fill);
+    color: var(--accent-primary);
+    font-weight: 600;
+  }
+
+  [data-case-study-page] .cs-tab[aria-selected='true']::after,
+  [data-case-study-page] .cs-tablist [role='tab'][aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 2px;
+    height: 2px;
+    border-radius: var(--radius-pill);
+    background-color: var(--accent-fill);
+  }
+
+  [data-case-study-page] .cs-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 6px 11px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-card);
+    color: var(--ink-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-editorial),
+      border-color var(--duration-fast) var(--ease-editorial),
+      color var(--duration-fast) var(--ease-editorial);
+  }
+
+  [data-case-study-page] .cs-pill-btn:hover {
+    border-color: var(--accent-fill);
+    color: var(--ink-primary);
+  }
+
+  [data-case-study-page] .cs-pill-btn:focus-visible {
+    outline: 2px solid var(--ring-focus);
+    outline-offset: 2px;
+  }
+
+  [data-case-study-page] .cs-pill-btn[aria-pressed='true'] {
+    border-color: var(--accent-fill);
+    background-color: var(--accent-soft);
+    color: var(--accent-primary);
+    font-weight: 600;
+  }
+
+  /* 44px hit-target circular ring-knob slider modeled on .atlas-slider */
+  [data-case-study-page] .cs-range-slider {
+    --slider-track-size: 4px;
+    --slider-thumb-size: 20px;
+    --attr-min: 0;
+    --attr-max: 100;
+    --control-value: 0;
+    --slider-progress: calc(
+      (var(--control-value) - var(--attr-min)) / (var(--attr-max) - var(--attr-min)) * 100%
+    );
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  [data-case-study-page] .cs-range-slider:active {
+    cursor: grabbing;
+  }
+
+  [data-case-study-page] .cs-range-slider:focus-visible {
+    outline: 2px solid var(--ring-focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* WebKit / Chromium track and thumb (kept separate from Firefox rules) */
+  [data-case-study-page] .cs-range-slider::-webkit-slider-runnable-track {
+    height: var(--slider-track-size);
+    border-radius: var(--radius-pill);
+    background: linear-gradient(
+      to right,
+      var(--accent-fill) 0%,
+      var(--accent-fill) var(--slider-progress),
+      var(--slider-track-bg) var(--slider-progress),
+      var(--slider-track-bg) 100%
+    );
+  }
+
+  [data-case-study-page] .cs-range-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: var(--slider-thumb-size);
+    height: var(--slider-thumb-size);
+    margin-block-start: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+    border-radius: 50%;
+    border: 3px solid var(--accent-fill);
+    background: radial-gradient(circle, var(--accent-fill) 0 3px, var(--bg-card) 3.5px 100%);
+    box-shadow: var(--thumb-shadow-elevated);
+    transition:
+      transform 140ms var(--ease-editorial),
+      box-shadow 140ms var(--ease-editorial),
+      border-color 140ms var(--ease-editorial),
+      background 140ms var(--ease-editorial);
+  }
+
+  [data-case-study-page] .cs-range-slider:hover::-webkit-slider-thumb {
+    transform: scale(1.1);
+    box-shadow:
+      0 0 0 5px var(--slider-thumb-halo),
+      var(--thumb-shadow-elevated);
+  }
+
+  [data-case-study-page] .cs-range-slider:active::-webkit-slider-thumb {
+    transform: scale(1.03);
+    border-color: var(--bg-card);
+    background: radial-gradient(circle, var(--ink-on-accent) 0 3px, var(--accent-fill) 3.5px 100%);
+    box-shadow:
+      0 0 0 7px var(--slider-thumb-halo),
+      var(--thumb-shadow);
+  }
+
+  /* Firefox track, progress and thumb (kept separate from WebKit rules) */
+  [data-case-study-page] .cs-range-slider::-moz-range-track {
+    height: var(--slider-track-size);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--slider-track-bg);
+  }
+
+  [data-case-study-page] .cs-range-slider::-moz-range-progress {
+    height: var(--slider-track-size);
+    border-radius: var(--radius-pill);
+    background-color: var(--accent-fill);
+  }
+
+  [data-case-study-page] .cs-range-slider::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--slider-thumb-size);
+    height: var(--slider-thumb-size);
+    border-radius: 50%;
+    border: 3px solid var(--accent-fill);
+    background: radial-gradient(circle, var(--accent-fill) 0 3px, var(--bg-card) 3.5px 100%);
+    box-shadow: var(--thumb-shadow-elevated);
+    transition:
+      transform 140ms var(--ease-editorial),
+      box-shadow 140ms var(--ease-editorial),
+      border-color 140ms var(--ease-editorial),
+      background 140ms var(--ease-editorial);
+  }
+
+  [data-case-study-page] .cs-range-slider:hover::-moz-range-thumb {
+    transform: scale(1.1);
+    box-shadow:
+      0 0 0 5px var(--slider-thumb-halo),
+      var(--thumb-shadow-elevated);
+  }
+
+  [data-case-study-page] .cs-range-slider:active::-moz-range-thumb {
+    transform: scale(1.03);
+    border-color: var(--bg-card);
+    background: radial-gradient(circle, var(--ink-on-accent) 0 3px, var(--accent-fill) 3.5px 100%);
+    box-shadow:
+      0 0 0 7px var(--slider-thumb-halo),
+      var(--thumb-shadow);
+  }
+
+  /* 4. Interactive Chart Tooltip Contract ---------------------------------- */
+
+  [data-case-study-page] .cs-chart-wrap {
+    position: relative;
+    min-width: 0;
+  }
+
+  [data-case-study-page] .cs-tooltip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 20;
+    min-width: 170px;
+    max-width: 268px;
+    padding: 8px 10px 8px 12px;
+    border-radius: 7px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    border-left: 3.5px solid var(--tooltip-accent, var(--viz-focal));
+    box-shadow: 0 10px 24px var(--canvas-tooltip-shadow);
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    line-height: 1.42;
+    color: var(--ink-primary);
+    opacity: 0;
+    transition:
+      opacity 110ms ease,
+      transform 70ms var(--ease-editorial);
+    will-change: transform, opacity;
+  }
+
+  [data-case-study-page] .cs-tooltip[data-visible='true'] {
+    opacity: 1;
+  }
+
+  /* 5. Layer 2 Collapsible Technical Drawers ------------------------------- */
+
+  [data-case-study-page] details.cs-tech-drawer {
+    border-radius: 10px;
+    border: 1px solid var(--border-hairline);
+    background-color: var(--bg-card);
+    overflow: hidden;
+    margin-block: 1rem;
+  }
+
+  [data-case-study-page] details.cs-tech-drawer > summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 10px 14px;
+    background-color: var(--bg-surface);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    transition:
+      color var(--duration-fast) var(--ease-editorial),
+      background-color var(--duration-fast) var(--ease-editorial);
+  }
+
+  [data-case-study-page] details.cs-tech-drawer > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  [data-case-study-page] details.cs-tech-drawer > summary::before {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    flex: 0 0 auto;
+    border-right: 1.75px solid var(--accent-primary);
+    border-bottom: 1.75px solid var(--accent-primary);
+    transform: rotate(-45deg);
+    transition: transform var(--duration-fast) var(--ease-editorial);
+  }
+
+  [data-case-study-page] details.cs-tech-drawer[open] > summary::before {
+    transform: rotate(45deg);
+  }
+
+  [data-case-study-page] details.cs-tech-drawer > summary:hover {
+    color: var(--accent-primary);
+    background-color: var(--bg-surface-hover);
+  }
+
+  [data-case-study-page] details.cs-tech-drawer > summary:focus-visible {
+    outline: 2px solid var(--ring-focus);
+    outline-offset: -2px;
+  }
+
+  [data-case-study-page] .cs-tech-drawer-body {
+    padding: 14px 16px;
+    border-top: 1px solid var(--border-hairline);
+    background-color: var(--bg-card);
+  }
+
+  [data-case-study-page] .cs-tech-drawer-body > :first-child {
+    margin-top: 0;
+  }
+
+  [data-case-study-page] .cs-tech-drawer-body > :last-child {
+    margin-bottom: 0;
+  }
+
+  @supports (interpolate-size: allow-keywords) {
+    @media (prefers-reduced-motion: no-preference) {
+      [data-case-study-page] details.cs-tech-drawer {
+        interpolate-size: allow-keywords;
+      }
+
+      [data-case-study-page] details.cs-tech-drawer::details-content {
+        block-size: 0;
+        opacity: 0;
+        overflow: clip;
+        transition:
+          block-size var(--duration-base) var(--ease-editorial),
+          opacity var(--duration-fast) var(--ease-editorial),
+          content-visibility var(--duration-base) allow-discrete;
+      }
+
+      [data-case-study-page] details.cs-tech-drawer[open]::details-content {
+        block-size: auto;
+        opacity: 1;
+      }
+    }
+  }
+
+  /* 6. Concentric DiagramZoom Styling inside Case Studies ------------------ */
+
+  [data-case-study-page] [data-diagram-zoom] {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-block: 1.5rem;
+    padding: 14px;
+    border-radius: 12px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--card-shadow);
+    min-width: 0;
+  }
+
+  [data-case-study-page] [data-diagram-zoom] > div:first-child {
+    padding: 0 2px 8px;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  [data-case-study-page] [data-diagram-source] {
+    padding: 10px;
+    border-radius: 8px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+  }
+
+  [data-case-study-page] [data-diagram-zoom] figcaption {
+    padding: 8px 2px 0;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  [data-case-study-page] [data-diagram-expand] {
+    border-radius: 6px;
+    border-color: var(--border-strong);
+    background-color: var(--bg-card);
+  }
+
+  [data-case-study-page] [data-diagram-dialog] {
+    border-radius: 12px;
+  }
+
+  [data-case-study-page] [data-diagram-dialog] button {
+    border-radius: 6px;
+  }
+
+  /* 7. Responsive & Reduced-Motion Overrides ------------------------------- */
+
+  @media (max-width: 1024px) {
+    [data-case-study-page] .cs-masthead {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 720px) {
+    [data-case-study-page] .cs-masthead {
+      padding: 14px;
+    }
+
+    [data-case-study-page] .cs-breadcrumb-link {
+      min-height: 44px;
+    }
+
+    [data-case-study-page] .cs-masthead-metrics {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    [data-case-study-page] .cs-tab,
+    [data-case-study-page] .cs-tablist [role='tab'],
+    [data-case-study-page] .cs-pill-btn {
+      min-height: 44px;
+      padding: 8px 12px;
+    }
+
+    [data-case-study-page] [data-diagram-expand],
+    [data-case-study-page] [data-diagram-dialog] button {
+      min-height: 44px;
+      min-width: 44px;
+    }
+
+    [data-case-study-page] [data-diagram-stage] {
+      width: 100%;
+      min-width: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root:not([data-motion='on']) [data-case-study-page] .cs-tooltip,
+    :root:not([data-motion='on']) [data-case-study-page] details.cs-tech-drawer > summary::before,
+    :root:not([data-motion='on']) [data-case-study-page] .cs-range-slider::-webkit-slider-thumb,
+    :root:not([data-motion='on']) [data-case-study-page] .cs-range-slider::-moz-range-thumb {
+      transition: none;
+    }
+  }
+
+  @media print {
+    [data-case-study-page] .cs-masthead,
+    [data-case-study-page] .cs-rail-card,
+    [data-case-study-page] .cs-lab-card,
+    [data-case-study-page] [data-diagram-zoom] {
+      box-shadow: none;
+      break-inside: avoid;
+    }
+  }
+</style>
 
 <script>
   const tocNav = document.querySelector<HTMLElement>('[data-toc-nav]');
@@ -400,5 +1017,20 @@ const projectJsonLd = [
         observer.observe(heading);
       }
     }
+  }
+
+  const syncCaseRangeSlider = (input: HTMLInputElement) => {
+    input.style.setProperty('--attr-min', input.min || '0');
+    input.style.setProperty('--attr-max', input.max || '100');
+    input.style.setProperty('--control-value', input.value || input.min || '0');
+  };
+
+  const rangeSliders = Array.from(
+    document.querySelectorAll<HTMLInputElement>('[data-case-study-page] input.cs-range-slider'),
+  );
+  for (const slider of rangeSliders) {
+    syncCaseRangeSlider(slider);
+    slider.addEventListener('input', () => syncCaseRangeSlider(slider));
+    slider.addEventListener('change', () => syncCaseRangeSlider(slider));
   }
 </script>

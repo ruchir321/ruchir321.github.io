@@ -32,16 +32,12 @@ const BAR_X = 210;
 const BAR_W = 430;
 const xLift = (lift: number): number => BAR_X + (Math.min(LIFT_MAX, lift) / LIFT_MAX) * BAR_W;
 
-// Tab 2 Ward Gap initial geometry (25 wards sorted by worst infrastructure gap)
-const WARD_SVG_W = 760;
-const WARD_ROW_H = 22;
-const WARD_TOP = 32;
-const WARD_SVG_H = WARD_TOP + WARD_INFRASTRUCTURE_GAP.length * WARD_ROW_H + 14;
-const WARD_LABEL_W = 212;
-const WARD_PLOT_W = 420;
-const WARD_ZERO_X = WARD_LABEL_W + WARD_PLOT_W / 2;
-
-const xGap = (score: number): number => WARD_ZERO_X + (score / 5) * (WARD_PLOT_W / 2);
+// Tab 2 Ward Gap initial bar geometry (per-row 220x18 SVG inside semantic <button> rows)
+const WARD_BAR_W = 220;
+const WARD_BAR_MID = 110;
+const initWard = WARD_INFRASTRUCTURE_GAP[0]; // Ward 24 Scarborough-Guildwood
+const initWardRatioLabel =
+  initWard.racks === 0 ? `${initWard.thefts} (0 racks)` : initWard.theftsPerRack.toFixed(2);
 
 // Tab 3 Ridership Forecast SVG geometry
 const RID_W = 760;
@@ -86,6 +82,7 @@ const fcCiPolygon = [
 const initRidIdx = RIDERSHIP_SERIES.length - 1;
 const initRidPt = RIDERSHIP_SERIES[initRidIdx];
 const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
+const namedBrandTotal = BICYCLE_META.totalThefts - BICYCLE_META.unrecordedBrandCount;
 ---
 
 <section
@@ -93,35 +90,36 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
   data-cycling-lab=""
   data-pagefind-ignore=""
   aria-labelledby="cycling-lab-heading"
-  class="not-prose my-7 border-t-2 border-b border-rule-strong py-5 text-ink-primary"
+  class="cs-lab-card not-prose my-7 space-y-4 text-ink-primary"
 >
-  <div class="flex flex-col gap-2 border-b border-rule-hairline pb-4 sm:flex-row sm:items-end sm:justify-between">
+  <div class="flex flex-col gap-2.5 border-b border-rule-hairline pb-4 sm:flex-row sm:items-end sm:justify-between">
     <div class="space-y-1">
+      <div class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+        Interactive Cycling Safety &amp; Demand Lab
+      </div>
       <h3
         id="cycling-lab-heading"
         class="!m-0 font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary"
       >
-        Theft risk attribution, 25-ward parking gap &amp; 2028 ridership forecast
+        Theft risk by area and time, 25-ward rack gaps &amp; 2028 Bike Share forecast
       </h3>
       <div class="max-w-[44rem] text-sm leading-relaxed text-ink-secondary">
-        Score relative theft risk with the Laplace-smoothed Naive Bayes model across 17 police
-        divisions, scrub all 25 wards for theft-to-parking imbalance, and inspect Bike Share Toronto
-        growth through 2028.
+        Compare relative theft concentration across 17 Toronto Police divisions, inspect rack gaps
+        across all 25 wards, and trace Bike Share Toronto ridership through 2028.
       </div>
     </div>
     <div class="shrink-0 font-mono text-xs text-ink-muted tabular-nums">
-      {BICYCLE_META.totalThefts.toLocaleString('en-US')} thefts ·{' '}
-      {BICYCLE_META.totalParking.toLocaleString('en-US')} parking assets ·{' '}
-      {BICYCLE_META.snapshotDate}
+      {BICYCLE_META.totalThefts.toLocaleString('en-US')} thefts &middot;{' '}
+      {BICYCLE_META.totalParking.toLocaleString('en-US')} racks &middot; {BICYCLE_META.snapshotDate}
     </div>
   </div>
 
-  {/* WAI-ARIA Tablist */}
+  {/* Unified WAI-ARIA Tablist */}
   <div
     role="tablist"
     aria-label="Toronto cycling interactive lab sections"
     data-cycling-tablist=""
-    class="flex flex-wrap gap-1.5 border-b border-rule-hairline py-3.5"
+    class="cs-tablist"
   >
     <button
       type="button"
@@ -131,9 +129,9 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
       aria-controls="cycling-panel-risk"
       tabindex="0"
       data-cycling-tab="risk"
-      class="min-h-10 cursor-pointer whitespace-nowrap border border-ink-primary bg-ink-primary px-3 py-2 font-mono text-xs font-medium text-bg-canvas transition-colors duration-[var(--duration-fast)] ease-editorial aria-[selected=false]:hover:border-ink-primary aria-[selected=false]:hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      class="cs-tab min-h-11"
     >
-      1. Naive Bayes Risk Explorer
+      1. Theft Risk Explorer
     </button>
     <button
       type="button"
@@ -143,9 +141,9 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
       aria-controls="cycling-panel-wards"
       tabindex="-1"
       data-cycling-tab="wards"
-      class="min-h-10 cursor-pointer whitespace-nowrap border border-rule-hairline bg-transparent px-3 py-2 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial aria-[selected=false]:hover:border-ink-primary aria-[selected=false]:hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      class="cs-tab min-h-11"
     >
-      2. 25-Ward Infrastructure Gap
+      2. 25-Ward Rack Gaps
     </button>
     <button
       type="button"
@@ -155,21 +153,21 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
       aria-controls="cycling-panel-ridership"
       tabindex="-1"
       data-cycling-tab="ridership"
-      class="min-h-10 cursor-pointer whitespace-nowrap border border-rule-hairline bg-transparent px-3 py-2 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial aria-[selected=false]:hover:border-ink-primary aria-[selected=false]:hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      class="cs-tab min-h-11"
     >
-      3. 2015-2028 Forecast &amp; Brands
+      3. Bike Share Forecast &amp; Brands
     </button>
   </div>
 
-  {/* TAB 1: Explainable Naive Bayes Theft Risk Explorer */}
+  {/* TAB 1: Explainable Theft Risk Explorer */}
   <div
     id="cycling-panel-risk"
     role="tabpanel"
     aria-labelledby="cycling-tab-risk"
     data-cycling-panel="risk"
-    class="space-y-5 pt-5"
+    class="space-y-4 pt-1"
   >
-    <div class="grid grid-cols-1 gap-4 border-b border-rule-hairline pb-5 md:grid-cols-3">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
       <div class="space-y-1.5">
         <label for="cycling-division-select" class="block font-mono text-xs text-ink-muted">
           Police division (17 named corridors)
@@ -177,16 +175,16 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
         <select
           id="cycling-division-select"
           data-cycling-division=""
-          class="min-h-10 w-full cursor-pointer border border-rule-hairline bg-bg-canvas px-3 py-2 font-mono text-xs text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          class="min-h-11 w-full cursor-pointer rounded-[6px] border border-border-strong bg-bg-canvas px-3 py-2 font-mono text-xs text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
         >
           {POLICE_DIVISIONS.map((div) => (
             <option value={div.code} selected={div.code === 'D14'}>
-              {div.label} ({div.thefts.toLocaleString('en-US')})
+              {div.label}
             </option>
           ))}
         </select>
         <div class="font-mono text-xs text-ink-muted">
-          {BICYCLE_META.nsaDivisionCount} unspecified (NSA) records excluded.
+          {BICYCLE_META.nsaDivisionCount} unspecified division records excluded.
         </div>
       </div>
 
@@ -202,7 +200,7 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
             data-cycling-hour-readout=""
             class="whitespace-nowrap font-mono text-xs font-medium text-ink-primary tabular-nums"
           >
-            17:00 · Afternoon
+            17:00 &middot; Afternoon
           </span>
         </div>
         <input
@@ -213,7 +211,7 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
           max="23"
           step="1"
           value={String(initHour)}
-          class="mt-2 h-2 w-full cursor-pointer accent-accent-primary"
+          class="cs-range-slider w-full"
         />
         <div class="flex justify-between font-mono text-xs text-ink-muted tabular-nums">
           <span>00:00</span>
@@ -226,12 +224,12 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
 
       <div class="space-y-1.5">
         <label for="cycling-premises-select" class="block font-mono text-xs text-ink-muted">
-          Premises type (7 TPS categories)
+          Premises type (7 Toronto Police categories)
         </label>
         <select
           id="cycling-premises-select"
           data-cycling-premises=""
-          class="min-h-10 w-full cursor-pointer border border-rule-hairline bg-bg-canvas px-3 py-2 font-mono text-xs text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          class="min-h-11 w-full cursor-pointer rounded-[6px] border border-border-strong bg-bg-canvas px-3 py-2 font-mono text-xs text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
         >
           {THEFTS_BY_PREMISES.map((prem) => (
             <option value={prem.name} selected={prem.name === 'Outside'}>
@@ -245,619 +243,633 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
       </div>
     </div>
 
-    {/* Score summary + Safer Option trigger */}
-    <div
-      role="status"
-      aria-live="polite"
-      class="flex flex-col gap-4 border-l-2 border-viz-focal bg-bg-surface px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between"
-    >
-      <div class="flex flex-wrap items-baseline gap-x-6 gap-y-2">
-        <div>
-          <span class="block font-mono text-xs text-ink-muted">Relative risk score</span>
-          <span
-            data-cycling-score=""
-            class="font-display text-3xl font-medium text-ink-primary tabular-nums"
-          >
-            10 / 10
-          </span>
-        </div>
-        <div>
-          <span class="block font-mono text-xs text-ink-muted">Classification</span>
-          <span data-cycling-tier="" class="font-mono text-sm font-semibold text-viz-focal">
-            High Risk
-          </span>
-        </div>
-        <div>
-          <span class="block font-mono text-xs text-ink-muted">Baseline multiplier</span>
-          <span
-            data-cycling-ratio=""
-            class="font-mono text-sm font-semibold text-ink-primary tabular-nums"
-          >
-            {initRatio.toFixed(2)}x uniform baseline
-          </span>
-        </div>
-      </div>
-
-      <button
-        type="button"
-        data-cycling-safer-btn=""
-        class="min-h-10 cursor-pointer border border-ink-primary bg-bg-canvas px-3.5 py-2 font-mono text-xs font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:bg-ink-primary hover:text-bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+    <div class="cs-lab-well space-y-4">
+      {/* Score summary + Safer Option trigger */}
+      <div
+        role="status"
+        aria-live="polite"
+        class="cs-lab-tile cs-lab-tile--focal flex flex-col gap-3.5 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between"
       >
-        Compare safer option
-      </button>
-    </div>
+        <div class="flex flex-wrap items-baseline gap-x-6 gap-y-2">
+          <div>
+            <span class="block font-mono text-xs text-ink-muted">Relative risk score</span>
+            <span
+              data-cycling-score=""
+              class="font-display text-3xl font-medium text-ink-primary tabular-nums"
+            >
+              10 / 10
+            </span>
+          </div>
+          <div>
+            <span class="block font-mono text-xs text-ink-muted">Classification</span>
+            <span data-cycling-tier="" class="font-mono text-sm font-semibold text-viz-focal">
+              High Risk
+            </span>
+          </div>
+          <div>
+            <span class="block font-mono text-xs text-ink-muted">Baseline multiplier</span>
+            <span
+              data-cycling-ratio=""
+              class="font-mono text-sm font-semibold text-ink-primary tabular-nums"
+            >
+              {initRatio.toFixed(2)}x uniform baseline
+            </span>
+          </div>
+        </div>
 
-    {/* 3-Bar Factor Attribution SVG */}
-    <div class="space-y-2">
-      <div class="flex flex-wrap items-baseline justify-between gap-2 font-mono text-xs text-ink-muted">
-        <span>Factor lift attribution (1.00x = uniform city-wide baseline)</span>
-        <span>Product of lifts determines relative risk multiplier</span>
-      </div>
-      <svg
-        data-cycling-factors-svg=""
-        viewBox="0 0 740 134"
-        role="img"
-        aria-label="Three-bar Naive Bayes factor lift attribution for division, time bucket, and premises"
-        class="h-auto w-full border-t border-b border-rule-hairline bg-bg-canvas"
-      >
-        {/* 1.0x baseline reference line */}
-        <line
-          x1={xLift(1).toFixed(1)}
-          y1="14"
-          x2={xLift(1).toFixed(1)}
-          y2="112"
-          stroke="var(--rule-strong)"
-          stroke-dasharray="3 3"
-          stroke-width="1.2"
-        />
-        <text
-          x={xLift(1).toFixed(1)}
-          y="126"
-          text-anchor="middle"
-          fill="var(--ink-muted)"
-          font-family="var(--font-mono)"
-          font-size="10"
+        <button
+          type="button"
+          data-cycling-safer-btn=""
+          class="cs-pill-btn min-h-11 font-mono text-xs"
         >
-          1.00x baseline
-        </text>
-
-        {/* Factor 0: Division */}
-        <g>
-          <text
-            data-cycling-factor-label="division"
-            x="6"
-            y="36"
-            fill="var(--ink-primary)"
-            font-family="var(--font-mono)"
-            font-size="11"
-          >
-            Division (D14)
-          </text>
-          <rect x={BAR_X} y="24" width={BAR_W} height="16" fill="var(--bg-surface)" />
-          <rect
-            data-cycling-factor-bar="division"
-            x={BAR_X}
-            y="24"
-            width={(xLift(initDivLift) - BAR_X).toFixed(1)}
-            height="16"
-            fill="var(--viz-focal)"
-          />
-          <text
-            data-cycling-factor-val="division"
-            x="732"
-            y="36"
-            text-anchor="end"
-            fill="var(--ink-primary)"
-            font-family="var(--font-mono)"
-            font-size="11"
-          >
-            {initDivLift.toFixed(2)}x
-          </text>
-        </g>
-
-        {/* Factor 1: Time bucket */}
-        <g>
-          <text
-            data-cycling-factor-label="hour"
-            x="6"
-            y="68"
-            fill="var(--ink-primary)"
-            font-family="var(--font-mono)"
-            font-size="11"
-          >
-            Afternoon (12-6 PM)
-          </text>
-          <rect x={BAR_X} y="56" width={BAR_W} height="16" fill="var(--bg-surface)" />
-          <rect
-            data-cycling-factor-bar="hour"
-            x={BAR_X}
-            y="56"
-            width={(xLift(initHourLift) - BAR_X).toFixed(1)}
-            height="16"
-            fill="var(--viz-series-2)"
-          />
-          <text
-            data-cycling-factor-val="hour"
-            x="732"
-            y="68"
-            text-anchor="end"
-            fill="var(--ink-primary)"
-            font-family="var(--font-mono)"
-            font-size="11"
-          >
-            {initHourLift.toFixed(2)}x
-          </text>
-        </g>
-
-        {/* Factor 2: Premises */}
-        <g>
-          <text
-            data-cycling-factor-label="premises"
-            x="6"
-            y="100"
-            fill="var(--ink-primary)"
-            font-family="var(--font-mono)"
-            font-size="11"
-          >
-            Premises (Outside)
-          </text>
-          <rect x={BAR_X} y="88" width={BAR_W} height="16" fill="var(--bg-surface)" />
-          <rect
-            data-cycling-factor-bar="premises"
-            x={BAR_X}
-            y="88"
-            width={(xLift(initPremLift) - BAR_X).toFixed(1)}
-            height="16"
-            fill="var(--viz-series-3)"
-          />
-          <text
-            data-cycling-factor-val="premises"
-            x="732"
-            y="100"
-            text-anchor="end"
-            fill="var(--ink-primary)"
-            font-family="var(--font-mono)"
-            font-size="11"
-          >
-            {initPremLift.toFixed(2)}x
-          </text>
-        </g>
-      </svg>
-    </div>
-
-    {/* Safer Option Comparison Panel (shown on button click) */}
-    <div
-      data-cycling-safer-panel=""
-      role="status"
-      aria-live="polite"
-      hidden
-      class="flex flex-col gap-3 border-t border-b border-rule-hairline bg-bg-surface px-4 py-3 text-xs text-ink-primary sm:flex-row sm:items-center sm:justify-between"
-    >
-      <div class="space-y-1">
-        <div class="font-mono text-xs text-ink-muted">
-          Lowest-risk actionable combination in same police division
-        </div>
-        <div data-cycling-safer-text="" class="text-sm text-ink-primary"></div>
+          Compare safer option
+        </button>
       </div>
-      <button
-        type="button"
-        data-cycling-apply-safer=""
-        class="min-h-10 shrink-0 cursor-pointer border border-ink-primary bg-ink-primary px-3 py-1.5 font-mono text-xs font-medium text-bg-canvas transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:bg-accent-primary hover:text-ink-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+
+      {/* 3-Bar Factor Attribution SVG with flowy tooltip */}
+      <div class="cs-lab-tile space-y-2 p-3.5">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 font-mono text-xs text-ink-muted">
+          <span>Factor lift attribution (1.00x = uniform citywide baseline)</span>
+          <span>Product of lifts determines relative risk multiplier</span>
+        </div>
+        <div class="cs-chart-wrap" data-cycling-factors-wrap="">
+          <svg
+            data-cycling-factors-svg=""
+            viewBox="0 0 740 134"
+            role="img"
+            aria-label="Three-bar Naive Bayes factor lift attribution for division, time bucket, and premises"
+            class="h-auto w-full"
+          >
+            {/* 1.0x baseline reference line */}
+            <line
+              x1={xLift(1).toFixed(1)}
+              y1="14"
+              x2={xLift(1).toFixed(1)}
+              y2="112"
+              stroke="var(--rule-strong)"
+              stroke-dasharray="3 3"
+              stroke-width="1.2"
+            />
+            <text
+              x={xLift(1).toFixed(1)}
+              y="126"
+              text-anchor="middle"
+              fill="var(--ink-muted)"
+              font-family="var(--font-mono)"
+              font-size="11"
+            >
+              1.00x baseline
+            </text>
+
+            {/* Factor 0: Division */}
+            <g data-cycling-factor-row="division" class="cursor-pointer">
+              <rect x="0" y="18" width="740" height="28" fill="transparent" />
+              <text
+                data-cycling-factor-label="division"
+                x="6"
+                y="36"
+                fill="var(--ink-primary)"
+                font-family="var(--font-mono)"
+                font-size="11"
+              >
+                Division (D14)
+              </text>
+              <rect x={BAR_X} y="24" width={BAR_W} height="16" rx="2" fill="var(--bg-surface)" />
+              <rect
+                data-cycling-factor-bar="division"
+                x={BAR_X}
+                y="24"
+                width={(xLift(initDivLift) - BAR_X).toFixed(1)}
+                height="16"
+                rx="2"
+                fill="var(--viz-focal)"
+              />
+              <text
+                data-cycling-factor-val="division"
+                x="732"
+                y="36"
+                text-anchor="end"
+                fill="var(--ink-primary)"
+                font-family="var(--font-mono)"
+                font-size="11"
+              >
+                {initDivLift.toFixed(2)}x
+              </text>
+            </g>
+
+            {/* Factor 1: Time bucket */}
+            <g data-cycling-factor-row="hour" class="cursor-pointer">
+              <rect x="0" y="50" width="740" height="28" fill="transparent" />
+              <text
+                data-cycling-factor-label="hour"
+                x="6"
+                y="68"
+                fill="var(--ink-primary)"
+                font-family="var(--font-mono)"
+                font-size="11"
+              >
+                Afternoon (12-6 PM)
+              </text>
+              <rect x={BAR_X} y="56" width={BAR_W} height="16" rx="2" fill="var(--bg-surface)" />
+              <rect
+                data-cycling-factor-bar="hour"
+                x={BAR_X}
+                y="56"
+                width={(xLift(initHourLift) - BAR_X).toFixed(1)}
+                height="16"
+                rx="2"
+                fill="var(--viz-series-2)"
+              />
+              <text
+                data-cycling-factor-val="hour"
+                x="732"
+                y="68"
+                text-anchor="end"
+                fill="var(--ink-primary)"
+                font-family="var(--font-mono)"
+                font-size="11"
+              >
+                {initHourLift.toFixed(2)}x
+              </text>
+            </g>
+
+            {/* Factor 2: Premises */}
+            <g data-cycling-factor-row="premises" class="cursor-pointer">
+              <rect x="0" y="82" width="740" height="28" fill="transparent" />
+              <text
+                data-cycling-factor-label="premises"
+                x="6"
+                y="100"
+                fill="var(--ink-primary)"
+                font-family="var(--font-mono)"
+                font-size="11"
+              >
+                Premises (Outside)
+              </text>
+              <rect x={BAR_X} y="88" width={BAR_W} height="16" rx="2" fill="var(--bg-surface)" />
+              <rect
+                data-cycling-factor-bar="premises"
+                x={BAR_X}
+                y="88"
+                width={(xLift(initPremLift) - BAR_X).toFixed(1)}
+                height="16"
+                rx="2"
+                fill="var(--viz-series-3)"
+              />
+              <text
+                data-cycling-factor-val="premises"
+                x="732"
+                y="100"
+                text-anchor="end"
+                fill="var(--ink-primary)"
+                font-family="var(--font-mono)"
+                font-size="11"
+              >
+                {initPremLift.toFixed(2)}x
+              </text>
+            </g>
+          </svg>
+          <div class="cs-tooltip" data-cycling-factors-tooltip="" data-visible="false"></div>
+        </div>
+      </div>
+
+      {/* Safer Option Comparison Panel (shown on button click) */}
+      <div
+        data-cycling-safer-panel=""
+        role="status"
+        aria-live="polite"
+        hidden
+        class="cs-lab-tile cs-lab-tile--teal flex flex-col gap-3 px-4 py-3 text-xs text-ink-primary sm:flex-row sm:items-center sm:justify-between"
       >
-        Apply safer settings
-      </button>
+        <div class="space-y-1">
+          <div class="font-mono text-xs text-ink-muted">
+            Lowest-risk actionable combination in same police division
+          </div>
+          <div data-cycling-safer-text="" class="text-sm text-ink-primary"></div>
+        </div>
+        <button
+          type="button"
+          data-cycling-apply-safer=""
+          class="min-h-11 shrink-0 cursor-pointer rounded-[6px] border border-accent-fill bg-accent-fill px-3.5 py-2 font-mono text-xs font-medium text-ink-on-accent transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-hover hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+        >
+          Apply safer settings
+        </button>
+      </div>
     </div>
   </div>
 
-  {/* TAB 2: 25-Ward Infrastructure Gap Scrubber */}
+  {/* TAB 2: 25-Ward Rack Gaps (Accessible 44px semantic <button> rows, zero truncation) */}
   <div
     id="cycling-panel-wards"
     role="tabpanel"
     aria-labelledby="cycling-tab-wards"
     data-cycling-panel="wards"
     hidden
-    class="space-y-5 pt-5"
+    class="space-y-4 pt-1"
   >
-    <div class="flex flex-col gap-3 border-b border-rule-hairline pb-4 sm:flex-row sm:items-end sm:justify-between">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div class="space-y-1">
         <span class="block font-mono text-xs text-ink-muted">
-          All 25 Toronto wards · 39,593 mapped thefts vs 17,128 mapped parking assets
+          All 25 Toronto wards &middot; 39,593 mapped thefts vs 17,128 mapped city racks
         </span>
         <div class="text-xs text-ink-secondary">
-          Toggle between worst infrastructure gap (negative score signals sparse municipal parking
-          relative to theft) and highest-volume core wards. Click any ward row to inspect exact
-          counts.
+          Compare worst rack shortages (negative score marks scarce public parking relative to
+          thefts) against highest-volume downtown wards.
         </div>
       </div>
 
-      <div role="group" aria-label="Ward ranking mode" class="inline-flex flex-wrap gap-1.5">
+      <div role="group" aria-label="Ward ranking mode" class="flex flex-wrap gap-1.5">
         <button
           type="button"
           data-cycling-ward-mode="gap"
           aria-pressed="true"
-          class="min-h-10 cursor-pointer border border-ink-primary bg-ink-primary px-3 py-1.5 font-mono text-xs font-medium text-bg-canvas transition-colors duration-[var(--duration-fast)] ease-editorial aria-[pressed=false]:hover:border-ink-primary aria-[pressed=false]:hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          class="cs-pill-btn min-h-11 font-mono text-xs"
         >
-          Worst Infrastructure Gap
+          Worst Rack Gap
         </button>
         <button
           type="button"
           data-cycling-ward-mode="volume"
           aria-pressed="false"
-          class="min-h-10 cursor-pointer border border-rule-hairline bg-transparent px-3 py-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial aria-[pressed=false]:hover:border-ink-primary aria-[pressed=false]:hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          class="cs-pill-btn min-h-11 font-mono text-xs"
         >
-          Highest Volume Core Wards
+          Highest Volume Wards
         </button>
       </div>
     </div>
 
-    {/* Ward Inspection Readout */}
-    <div
-      role="status"
-      aria-live="polite"
-      class="grid grid-cols-2 gap-x-4 gap-y-2 border-l-2 border-viz-focal bg-bg-surface px-4 py-3 text-ink-primary sm:grid-cols-5"
-    >
-      <div class="col-span-2 sm:col-span-1">
-        <span class="block font-mono text-xs text-ink-muted">Selected ward</span>
-        <span data-cycling-ward-readout="name" class="font-mono text-xs font-semibold">
-          W24 · Scarborough-Guildwood
-        </span>
+    <div class="cs-lab-well space-y-3.5">
+      {/* Ward Inspection Readout */}
+      <div role="status" aria-live="polite" class="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+        <div class="cs-lab-tile cs-lab-tile--focal col-span-2 p-2.5 sm:col-span-1">
+          <span class="block font-mono text-xs text-ink-muted">Selected ward</span>
+          <span
+            data-cycling-ward-readout="name"
+            class="mt-0.5 block font-mono text-xs font-semibold text-ink-primary"
+          >
+            W{initWard.wardNum} &middot; {initWard.name}
+          </span>
+        </div>
+        <div class="cs-lab-tile p-2.5">
+          <span class="block font-mono text-xs text-ink-muted">Mapped thefts</span>
+          <span
+            data-cycling-ward-readout="thefts"
+            class="mt-0.5 block font-mono text-sm font-semibold text-viz-focal tabular-nums"
+          >
+            {initWard.thefts.toLocaleString('en-US')}
+          </span>
+        </div>
+        <div class="cs-lab-tile p-2.5">
+          <span class="block font-mono text-xs text-ink-muted">City racks</span>
+          <span
+            data-cycling-ward-readout="racks"
+            class="mt-0.5 block font-mono text-sm font-semibold text-viz-series-2 tabular-nums"
+          >
+            {initWard.racks.toLocaleString('en-US')}
+          </span>
+        </div>
+        <div class="cs-lab-tile p-2.5">
+          <span class="block font-mono text-xs text-ink-muted">Thefts per rack</span>
+          <span
+            data-cycling-ward-readout="ratio"
+            class="mt-0.5 block font-mono text-sm font-semibold text-ink-primary tabular-nums"
+          >
+            {initWardRatioLabel}
+          </span>
+        </div>
+        <div class="cs-lab-tile p-2.5">
+          <span class="block font-mono text-xs text-ink-muted">Gap score</span>
+          <span
+            data-cycling-ward-readout="gap"
+            class="mt-0.5 block font-mono text-sm font-semibold text-ink-primary tabular-nums"
+          >
+            {initWard.gapScore.toFixed(2)}
+          </span>
+        </div>
       </div>
-      <div>
-        <span class="block font-mono text-xs text-ink-muted">Mapped thefts</span>
-        <span
-          data-cycling-ward-readout="thefts"
-          class="font-mono text-sm font-semibold tabular-nums"
-        >
-          312
-        </span>
-      </div>
-      <div>
-        <span class="block font-mono text-xs text-ink-muted">Municipal racks</span>
-        <span
-          data-cycling-ward-readout="racks"
-          class="font-mono text-sm font-semibold tabular-nums"
-        >
-          0
-        </span>
-      </div>
-      <div>
-        <span class="block font-mono text-xs text-ink-muted">Thefts per rack</span>
-        <span
-          data-cycling-ward-readout="ratio"
-          class="font-mono text-sm font-semibold tabular-nums"
-        >
-          312.0
-        </span>
-      </div>
-      <div>
-        <span class="block font-mono text-xs text-ink-muted">Gap score</span>
-        <span data-cycling-ward-readout="gap" class="font-mono text-sm font-semibold tabular-nums">
-          -5.00
-        </span>
-      </div>
-    </div>
 
-    {/* Interactive 25-Ward SVG Bar Chart */}
-    <div class="overflow-x-auto">
-      <svg
-        data-cycling-wards-svg=""
-        viewBox={`0 0 ${WARD_SVG_W} ${WARD_SVG_H}`}
-        role="group"
-        aria-label="Interactive 25-ward bicycle theft and municipal bike parking infrastructure gap chart"
-        class="h-auto min-w-[600px] w-full border-t border-b border-rule-hairline bg-bg-canvas"
+      {/* Legend bar */}
+      <div
+        data-cycling-ward-legend=""
+        class="flex flex-wrap items-center justify-between gap-2 px-1 font-mono text-xs text-ink-muted"
       >
-        <text
-          data-cycling-ward-axis-left=""
-          x={WARD_LABEL_W}
-          y="18"
-          fill="var(--ink-muted)"
-          font-family="var(--font-mono)"
-          font-size="10"
-        >
-          -5.0 (Worst Gap)
-        </text>
-        <text
-          data-cycling-ward-axis-mid=""
-          x={WARD_ZERO_X}
-          y="18"
-          text-anchor="middle"
-          fill="var(--ink-muted)"
-          font-family="var(--font-mono)"
-          font-size="10"
-        >
-          0.0
-        </text>
-        <text
-          data-cycling-ward-axis-right=""
-          x={WARD_LABEL_W + WARD_PLOT_W}
-          y="18"
-          text-anchor="end"
-          fill="var(--ink-muted)"
-          font-family="var(--font-mono)"
-          font-size="10"
-        >
-          +5.0 (Covered)
-        </text>
-        <line
-          data-cycling-ward-zero-line=""
-          x1={WARD_ZERO_X}
-          y1={WARD_TOP - 4}
-          x2={WARD_ZERO_X}
-          y2={WARD_SVG_H - 10}
-          stroke="var(--rule-strong)"
-          stroke-opacity="0.45"
-          stroke-width="1"
-        />
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="inline-flex items-center gap-1.5">
+            <span
+              class="inline-block h-2.5 w-2.5 rounded-[2px] bg-viz-focal"
+              aria-hidden="true"
+            ></span>
+            <span data-cycling-ward-legend-a="">Shortage (&lt; 0)</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span
+              class="inline-block h-2.5 w-2.5 rounded-[2px] bg-viz-series-2"
+              aria-hidden="true"
+            ></span>
+            <span data-cycling-ward-legend-b="">Covered (&gt; 0)</span>
+          </span>
+        </div>
+        <span data-cycling-ward-legend-scale="">Scale: -5.0 (Worst Gap) to +5.0 (Covered)</span>
+      </div>
 
-        {/* Rows rendered by server initially in gap mode, dynamically re-ordered on toggle */}
-        <g data-cycling-ward-rows="">
+      {/* Semantic 25-Ward Button List inside .cs-chart-wrap */}
+      <div class="cs-chart-wrap" data-cycling-wards-wrap="">
+        <div
+          data-cycling-ward-list=""
+          role="group"
+          aria-label="25 Toronto wards bike theft and rack comparison"
+          class="space-y-1.5"
+        >
           {WARD_INFRASTRUCTURE_GAP.map((ward, idx) => {
-            const y = WARD_TOP + idx * WARD_ROW_H;
-            const xEnd = xGap(ward.gapScore);
-            const barX = ward.gapScore < 0 ? xEnd : WARD_ZERO_X;
-            const barW = Math.max(2, Math.abs(xEnd - WARD_ZERO_X));
+            const halfSpan = (Math.abs(ward.gapScore) / 5) * WARD_BAR_MID;
+            const barW = Math.max(3, halfSpan);
+            const barX = ward.gapScore < 0 ? WARD_BAR_MID - barW : WARD_BAR_MID;
+            const ratioTxt =
+              ward.racks === 0 ? `${ward.thefts} (0 racks)` : ward.theftsPerRack.toFixed(2);
             return (
-              <g
-                data-cycling-ward-row={ward.wardNum}
-                tabindex="0"
-                role="button"
-                aria-label={`W${ward.wardNum} ${ward.name.slice(0, 24)} ${ward.gapScore >= 0 ? '+' : ''}${ward.gapScore.toFixed(2)} (${ward.thefts.toLocaleString('en-US')} / ${ward.racks.toLocaleString('en-US')})`}
-                class="cursor-pointer focus:outline-none"
+              <button
+                type="button"
+                data-cycling-ward-btn={ward.wardNum}
+                aria-pressed={idx === 0 ? 'true' : 'false'}
+                class="cycling-ward-row cs-lab-tile grid w-full min-h-11 cursor-pointer grid-cols-1 gap-1.5 px-3 py-2 text-left transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus sm:grid-cols-[minmax(12rem,1.25fr)_minmax(0,1.35fr)_13rem] sm:items-center sm:gap-3"
               >
-                <rect
-                  data-ward-bg=""
-                  x="2"
-                  y={y}
-                  width={WARD_SVG_W - 4}
-                  height={WARD_ROW_H - 1}
-                  fill={idx === 0 ? 'var(--accent-soft)' : 'transparent'}
-                />
-                <text
+                <span class="font-mono text-xs font-medium text-ink-primary">
+                  W{ward.wardNum} &middot; {ward.name}
+                </span>
+                <svg
+                  viewBox={`0 0 ${WARD_BAR_W} 18`}
                   aria-hidden="true"
-                  x="8"
-                  y={y + 14.5}
-                  fill="var(--ink-primary)"
-                  font-family="var(--font-mono)"
-                  font-size="10.5"
-                  font-weight={idx === 0 ? '600' : '400'}
+                  class="h-4 w-full"
+                  preserveAspectRatio="none"
                 >
-                  W{ward.wardNum} {ward.name.slice(0, 24)}
-                </text>
-                <rect
-                  x={barX.toFixed(1)}
-                  y={y + 4}
-                  width={barW.toFixed(1)}
-                  height="13"
-                  fill={ward.gapScore < 0 ? 'var(--viz-focal)' : 'var(--viz-series-2)'}
-                  fill-opacity={idx === 0 ? '0.95' : '0.78'}
-                />
-                <text
-                  aria-hidden="true"
-                  x={WARD_SVG_W - 10}
-                  y={y + 14.5}
-                  text-anchor="end"
-                  fill="var(--ink-secondary)"
-                  font-family="var(--font-mono)"
-                  font-size="10.5"
-                >
+                  <line
+                    x1={WARD_BAR_MID}
+                    y1="1"
+                    x2={WARD_BAR_MID}
+                    y2="17"
+                    stroke="var(--border-strong)"
+                    stroke-width="1"
+                  />
+                  <rect
+                    x={barX.toFixed(1)}
+                    y="3"
+                    width={barW.toFixed(1)}
+                    height="12"
+                    rx="2"
+                    fill={ward.gapScore < 0 ? 'var(--viz-focal)' : 'var(--viz-series-2)'}
+                  />
+                </svg>
+                <span class="font-mono text-xs text-ink-secondary tabular-nums sm:text-right">
                   {ward.gapScore >= 0 ? '+' : ''}
                   {ward.gapScore.toFixed(2)} ({ward.thefts.toLocaleString('en-US')} /{' '}
                   {ward.racks.toLocaleString('en-US')})
-                </text>
-              </g>
+                </span>
+                <span class="sr-only">Thefts per rack: {ratioTxt}</span>
+              </button>
             );
           })}
-        </g>
-      </svg>
+        </div>
+        <div class="cs-tooltip" data-cycling-wards-tooltip="" data-visible="false"></div>
+      </div>
     </div>
   </div>
 
-  {/* TAB 3: 2015-2028 Ridership Forecast & Cleaned Brand Breakdown */}
+  {/* TAB 3: Bike Share Forecast & Brands */}
   <div
     id="cycling-panel-ridership"
     role="tabpanel"
     aria-labelledby="cycling-tab-ridership"
     data-cycling-panel="ridership"
     hidden
-    class="space-y-6 pt-5"
+    class="space-y-4 pt-1"
   >
-    {/* Ridership Line + Holt 80% CI Fan */}
-    <div class="space-y-3 border-b border-rule-hairline pb-5">
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <span class="font-mono text-xs text-ink-muted">
-          Bike Share Toronto annual ridership (2015-2025 TPA observed + 2026-2028 Holt forecast)
-        </span>
-        <span class="font-mono text-xs text-ink-secondary tabular-nums">
-          80% CI fan shaded · 10.14M projected in 2028
-        </span>
-      </div>
-
-      <svg
-        data-cycling-ridership-svg=""
-        viewBox={`0 0 ${RID_W} ${RID_H}`}
-        role="img"
-        aria-label="Bike Share Toronto annual ridership from 2015 to 2025 with 2026 to 2028 Holt forecast and 80 percent confidence band"
-        class="h-auto w-full cursor-crosshair select-none border-t border-b border-rule-hairline bg-bg-canvas"
-      >
-        {[0, 2, 4, 6, 8, 10].map((m) => {
-          const y = yRid(m * 1_000_000);
-          return (
-            <g>
-              <line
-                x1={RID_L}
-                y1={y.toFixed(1)}
-                x2={RID_W - RID_R}
-                y2={y.toFixed(1)}
-                stroke="var(--viz-grid)"
-                stroke-width="1"
-              />
-              <text
-                x={RID_L - 8}
-                y={(y + 3.5).toFixed(1)}
-                text-anchor="end"
-                fill="var(--ink-muted)"
-                font-family="var(--font-mono)"
-                font-size="10"
-              >
-                {m}M
-              </text>
-            </g>
-          );
-        })}
-
-        {/* Forecast 80% CI band */}
-        <polygon points={fcCiPolygon} fill="var(--viz-series-3)" fill-opacity="0.2" />
-
-        {/* Observed line */}
-        <polyline
-          points={obsPoints}
-          fill="none"
-          stroke="var(--viz-focal)"
-          stroke-width="2.4"
-          stroke-linejoin="round"
-        />
-
-        {/* Forecast dashed line */}
-        <polyline
-          points={fcPoints}
-          fill="none"
-          stroke="var(--viz-series-3)"
-          stroke-width="2.4"
-          stroke-dasharray="5 3"
-          stroke-linejoin="round"
-        />
-
-        {/* Data points + X labels */}
-        {RIDERSHIP_SERIES.map((pt, idx) => (
-          <g>
-            <circle
-              cx={xRid(idx).toFixed(1)}
-              cy={yRid(pt.trips).toFixed(1)}
-              r="3.2"
-              fill={pt.kind === 'forecast' ? 'var(--viz-series-3)' : 'var(--viz-focal)'}
-            />
-            {idx % 2 === 0 || idx === RIDERSHIP_SERIES.length - 1 ? (
-              <text
-                x={xRid(idx).toFixed(1)}
-                y={RID_H - 12}
-                text-anchor="middle"
-                fill="var(--ink-muted)"
-                font-family="var(--font-mono)"
-                font-size="10"
-              >
-                {pt.year}
-              </text>
-            ) : null}
-          </g>
-        ))}
-
-        {/* Active year cursor */}
-        <line
-          data-cycling-rid-cursor-line=""
-          x1={xRid(initRidIdx).toFixed(1)}
-          y1={RID_T}
-          x2={xRid(initRidIdx).toFixed(1)}
-          y2={RID_B}
-          stroke="var(--rule-strong)"
-          stroke-dasharray="3 3"
-          stroke-width="1.2"
-        />
-        <circle
-          data-cycling-rid-cursor-dot=""
-          cx={xRid(initRidIdx).toFixed(1)}
-          cy={yRid(initRidPt.trips).toFixed(1)}
-          r="5.5"
-          fill="var(--bg-canvas)"
-          stroke="var(--viz-series-3)"
-          stroke-width="2.5"
-        />
-      </svg>
-
-      {/* Year scrubber */}
-      <div class="space-y-2">
+    <div class="cs-lab-well space-y-4">
+      {/* Ridership Line + Likely Range Forecast Fan */}
+      <div class="cs-lab-tile space-y-3 p-3.5">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <label for="cycling-year-scrubber" class="font-mono text-xs text-ink-muted">
-            Ridership year scrubber (2015 to 2028)
-          </label>
-          <span
-            data-cycling-rid-status=""
-            role="status"
-            aria-live="polite"
-            class="font-mono text-xs font-medium text-ink-primary tabular-nums"
-          >
-            2028 (Holt forecast): 10.14M trips (80% CI: 9.30M to 10.97M)
+          <span class="font-mono text-xs text-ink-muted">
+            Bike Share Toronto annual ridership (2015-2025 observed + 2026-2028 forecast)
+          </span>
+          <span class="font-mono text-xs text-ink-secondary tabular-nums">
+            Likely range: 9.30M to 10.97M rides in 2028
           </span>
         </div>
-        <input
-          id="cycling-year-scrubber"
-          data-cycling-year-scrubber=""
-          type="range"
-          min="0"
-          max={String(RIDERSHIP_SERIES.length - 1)}
-          step="1"
-          value={String(initRidIdx)}
-          class="h-2 w-full cursor-pointer accent-accent-primary"
-        />
-      </div>
-    </div>
 
-    {/* Cleaned Top 10 Named Stolen Brands */}
-    <div class="space-y-2.5">
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <span class="font-mono text-xs text-ink-muted">
-          Top 10 named stolen bicycle brands (1975-2026)
-        </span>
-        <span class="font-mono text-xs text-ink-secondary tabular-nums">
-          {BICYCLE_META.unrecordedBrandCount.toLocaleString('en-US')} unrecorded/blank brand rows
-          excluded
-        </span>
+        <div class="cs-chart-wrap" data-cycling-rid-wrap="">
+          <svg
+            data-cycling-ridership-svg=""
+            viewBox={`0 0 ${RID_W} ${RID_H}`}
+            role="img"
+            aria-label="Bike Share Toronto annual ridership from 2015 to 2025 with 2026 to 2028 forecast and shaded likely range"
+            class="h-auto w-full cursor-crosshair select-none"
+          >
+            {[0, 2, 4, 6, 8, 10].map((m) => {
+              const y = yRid(m * 1_000_000);
+              return (
+                <g>
+                  <line
+                    x1={RID_L}
+                    y1={y.toFixed(1)}
+                    x2={RID_W - RID_R}
+                    y2={y.toFixed(1)}
+                    stroke="var(--viz-grid)"
+                    stroke-width="1"
+                  />
+                  <text
+                    x={RID_L - 8}
+                    y={(y + 3.5).toFixed(1)}
+                    text-anchor="end"
+                    fill="var(--ink-muted)"
+                    font-family="var(--font-mono)"
+                    font-size="11"
+                  >
+                    {m}M
+                  </text>
+                </g>
+              );
+            })}
+
+            {/* Shaded likely range (80% CI) */}
+            <polygon points={fcCiPolygon} fill="var(--viz-series-3)" fill-opacity="0.2" />
+
+            {/* Observed line */}
+            <polyline
+              points={obsPoints}
+              fill="none"
+              stroke="var(--viz-focal)"
+              stroke-width="2.4"
+              stroke-linejoin="round"
+            />
+
+            {/* Forecast dashed line */}
+            <polyline
+              points={fcPoints}
+              fill="none"
+              stroke="var(--viz-series-3)"
+              stroke-width="2.4"
+              stroke-dasharray="5 3"
+              stroke-linejoin="round"
+            />
+
+            {/* Data points + X labels */}
+            {RIDERSHIP_SERIES.map((pt, idx) => (
+              <g>
+                <circle
+                  cx={xRid(idx).toFixed(1)}
+                  cy={yRid(pt.trips).toFixed(1)}
+                  r="3.2"
+                  fill={pt.kind === 'forecast' ? 'var(--viz-series-3)' : 'var(--viz-focal)'}
+                />
+                {idx % 2 === 0 || idx === RIDERSHIP_SERIES.length - 1 ? (
+                  <text
+                    x={xRid(idx).toFixed(1)}
+                    y={RID_H - 10}
+                    text-anchor="middle"
+                    fill="var(--ink-muted)"
+                    font-family="var(--font-mono)"
+                    font-size="11"
+                  >
+                    {pt.year}
+                  </text>
+                ) : null}
+              </g>
+            ))}
+
+            {/* Active year cursor */}
+            <line
+              data-cycling-rid-cursor-line=""
+              x1={xRid(initRidIdx).toFixed(1)}
+              y1={RID_T}
+              x2={xRid(initRidIdx).toFixed(1)}
+              y2={RID_B}
+              stroke="var(--rule-strong)"
+              stroke-dasharray="3 3"
+              stroke-width="1.2"
+            />
+            <circle
+              data-cycling-rid-cursor-dot=""
+              cx={xRid(initRidIdx).toFixed(1)}
+              cy={yRid(initRidPt.trips).toFixed(1)}
+              r="5.5"
+              fill="var(--bg-card)"
+              stroke="var(--viz-series-3)"
+              stroke-width="2.5"
+            />
+          </svg>
+          <div class="cs-tooltip" data-cycling-rid-tooltip="" data-visible="false"></div>
+        </div>
+
+        {/* Year scrubber (44px ring-knob slider) */}
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <label for="cycling-year-scrubber" class="font-mono text-xs text-ink-muted">
+              Ridership year scrubber (2015 to 2028)
+            </label>
+            <span
+              data-cycling-rid-status=""
+              role="status"
+              aria-live="polite"
+              class="font-mono text-xs font-medium text-ink-primary tabular-nums"
+            >
+              2028 (Forecast): 10.14M rides &middot; Likely range: 9.30M to 10.97M
+            </span>
+          </div>
+          <input
+            id="cycling-year-scrubber"
+            data-cycling-year-scrubber=""
+            type="range"
+            min="0"
+            max={String(RIDERSHIP_SERIES.length - 1)}
+            step="1"
+            value={String(initRidIdx)}
+            class="cs-range-slider w-full"
+          />
+          <p class="!m-0 font-mono text-xs text-ink-muted">
+            Methodology: Holt linear exponential smoothing (80% CI shaded band) trained on 2015 to
+            2025 Toronto Parking Authority annual totals.
+          </p>
+        </div>
       </div>
 
-      <svg
-        viewBox="0 0 740 248"
-        role="img"
-        aria-label="Top 10 named stolen bicycle brands in Toronto led by Giant with 3,189 thefts and Trek with 2,949"
-        class="h-auto w-full border-t border-b border-rule-hairline bg-bg-canvas"
-      >
-        {TOP_STOLEN_BRANDS.map((item, idx) => {
-          const y = 10 + idx * 23;
-          const barMax = 510;
-          const barW = (item.count / maxBrandCount) * barMax;
-          return (
-            <g>
-              <text
-                x="6"
-                y={y + 13}
-                fill={idx < 2 ? 'var(--ink-primary)' : 'var(--ink-secondary)'}
-                font-family="var(--font-mono)"
-                font-size="11"
-                font-weight={idx < 2 ? '600' : '400'}
-              >
-                {idx + 1}. {item.brand}
-              </text>
-              <rect x="132" y={y + 3} width={barMax} height="13" fill="var(--bg-surface)" />
-              <rect
-                x="132"
-                y={y + 3}
-                width={barW.toFixed(1)}
-                height="13"
-                fill={idx < 2 ? 'var(--viz-focal)' : 'var(--viz-series-2)'}
-                fill-opacity={idx < 2 ? '0.92' : '0.72'}
-              />
-              <text
-                x="732"
-                y={y + 13}
-                text-anchor="end"
-                fill="var(--ink-primary)"
-                font-family="var(--font-mono)"
-                font-size="11"
-              >
-                {item.count.toLocaleString('en-US')}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
+      {/* Cleaned Top 10 Named Stolen Brands with flowy tooltip */}
+      <div class="cs-lab-tile space-y-2.5 p-3.5">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <span class="font-mono text-xs text-ink-muted">
+            Top 10 named stolen bicycle brands (1975-2026)
+          </span>
+          <span class="font-mono text-xs text-ink-secondary tabular-nums">
+            {BICYCLE_META.unrecordedBrandCount.toLocaleString('en-US')} unrecorded brand rows
+            excluded
+          </span>
+        </div>
+
+        <div class="cs-chart-wrap" data-cycling-brands-wrap="">
+          <svg
+            data-cycling-brands-svg=""
+            viewBox="0 0 740 248"
+            role="img"
+            aria-label="Top 10 named stolen bicycle brands in Toronto led by Giant with 3,189 thefts and Trek with 2,949"
+            class="h-auto w-full"
+          >
+            {TOP_STOLEN_BRANDS.map((item, idx) => {
+              const y = 10 + idx * 23;
+              const barMax = 500;
+              const barW = (item.count / maxBrandCount) * barMax;
+              const sharePct = ((item.count / namedBrandTotal) * 100).toFixed(1);
+              return (
+                <g
+                  data-brand-row=""
+                  data-brand-rank={String(idx + 1)}
+                  data-brand-name={item.brand}
+                  data-brand-count={String(item.count)}
+                  data-brand-share={sharePct}
+                  class="cursor-pointer"
+                >
+                  <rect x="0" y={y} width="740" height="21" fill="transparent" />
+                  <text
+                    x="6"
+                    y={y + 13}
+                    fill={idx < 2 ? 'var(--ink-primary)' : 'var(--ink-secondary)'}
+                    font-family="var(--font-mono)"
+                    font-size="11"
+                    font-weight={idx < 2 ? '600' : '400'}
+                  >
+                    {idx + 1}. {item.brand}
+                  </text>
+                  <rect
+                    x="138"
+                    y={y + 3}
+                    width={barMax}
+                    height="13"
+                    rx="2"
+                    fill="var(--bg-surface)"
+                  />
+                  <rect
+                    x="138"
+                    y={y + 3}
+                    width={barW.toFixed(1)}
+                    height="13"
+                    rx="2"
+                    fill={idx < 2 ? 'var(--viz-focal)' : 'var(--viz-series-2)'}
+                    fill-opacity={idx < 2 ? '0.92' : '0.78'}
+                  />
+                  <text
+                    x="732"
+                    y={y + 13}
+                    text-anchor="end"
+                    fill="var(--ink-primary)"
+                    font-family="var(--font-mono)"
+                    font-size="11"
+                  >
+                    {item.count.toLocaleString('en-US')}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+          <div class="cs-tooltip" data-cycling-brands-tooltip="" data-visible="false"></div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -870,6 +882,7 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
     THEFTS_BY_HOUR,
     THEFTS_BY_PREMISES,
     WARD_INFRASTRUCTURE_GAP,
+    type WardGapRecord,
   } from '../../data/labs/bicycle-verified';
 
   type HourBucket = 'morning' | 'afternoon' | 'evening' | 'night';
@@ -929,7 +942,7 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
     const score = ratioToScore(ratio);
     const tier = score <= 3 ? 'Low Risk' : score >= 8 ? 'High Risk' : 'Moderate Risk';
 
-    return { div, prem, bucket, divLift, hourLift, premLift, ratio, score, tier };
+    return { div, prem, bucket, hourCount, divLift, hourLift, premLift, ratio, score, tier };
   }
 
   function findSaferOption(divisionCode: string, hour: number, premisesName: string) {
@@ -965,18 +978,65 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
     return { ...best, scoreDelta: best.evalRes.score - current.score, pctReduction };
   }
 
+  function syncSliderVars(input: HTMLInputElement | null): void {
+    if (!input) return;
+    input.style.setProperty('--attr-min', input.min || '0');
+    input.style.setProperty('--attr-max', input.max || '100');
+    input.style.setProperty('--control-value', input.value || '0');
+  }
+
+  function showTooltipAt(
+    wrap: HTMLElement,
+    tip: HTMLElement,
+    relX: number,
+    relY: number,
+    accentToken: string,
+    title: string,
+    lines: string[],
+  ): void {
+    const rect = wrap.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+
+    tip.replaceChildren();
+    const titleEl = document.createElement('div');
+    titleEl.className = 'font-sans text-xs font-semibold text-ink-primary';
+    titleEl.textContent = title;
+    tip.appendChild(titleEl);
+    for (const line of lines) {
+      const row = document.createElement('div');
+      row.className = 'mt-0.5 font-mono text-xs text-ink-secondary';
+      row.textContent = line;
+      tip.appendChild(row);
+    }
+
+    tip.style.setProperty('--tooltip-accent', `var(${accentToken})`);
+    tip.dataset.visible = 'true';
+
+    const tipW = Math.min(rect.width - 16, Math.max(185, tip.offsetWidth || 220));
+    const tipH = tip.offsetHeight || 58;
+    let tx = relX + 12;
+    let ty = relY - tipH / 2;
+    if (tx + tipW > rect.width - 8) tx = Math.max(8, relX - tipW - 12);
+    if (ty < 8) ty = 8;
+    if (ty + tipH > rect.height - 8) ty = Math.max(8, rect.height - tipH - 8);
+
+    tip.style.transform = `translate3d(${Math.round(tx)}px, ${Math.round(ty)}px, 0)`;
+  }
+
+  function hideTooltip(tip: HTMLElement | null): void {
+    if (!tip) return;
+    tip.dataset.visible = 'false';
+  }
+
   const LIFT_MAX = 3.5;
   const BAR_W = 430;
   const liftWidth = (lift: number): number =>
     Math.max(4, (Math.min(LIFT_MAX, lift) / LIFT_MAX) * BAR_W);
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
-  const WARD_SVG_W = 760;
-  const WARD_ROW_H = 22;
-  const WARD_TOP = 32;
-  const WARD_LABEL_W = 212;
-  const WARD_PLOT_W = 420;
-  const WARD_ZERO_X = WARD_LABEL_W + WARD_PLOT_W / 2;
+  const WARD_BAR_W = 220;
+  const WARD_BAR_MID = 110;
+  const MAX_WARD_THEFTS = 7723;
 
   const RID_W = 760;
   const RID_L = 56;
@@ -994,23 +1054,29 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-cycling-tab]'));
     const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-cycling-panel]'));
 
+    const factorsWrap = root.querySelector<HTMLElement>('[data-cycling-factors-wrap]');
+    const factorsTip = root.querySelector<HTMLElement>('[data-cycling-factors-tooltip]');
+    const wardsWrap = root.querySelector<HTMLElement>('[data-cycling-wards-wrap]');
+    const wardsTip = root.querySelector<HTMLElement>('[data-cycling-wards-tooltip]');
+    const ridWrap = root.querySelector<HTMLElement>('[data-cycling-rid-wrap]');
+    const ridTip = root.querySelector<HTMLElement>('[data-cycling-rid-tooltip]');
+    const brandsWrap = root.querySelector<HTMLElement>('[data-cycling-brands-wrap]');
+    const brandsTip = root.querySelector<HTMLElement>('[data-cycling-brands-tooltip]');
+
     const activateTab = (targetId: string, focusTab = false): void => {
       for (const tab of tabs) {
         const isActive = tab.dataset.cyclingTab === targetId;
         tab.setAttribute('aria-selected', String(isActive));
         tab.tabIndex = isActive ? 0 : -1;
-        tab.classList.toggle('border-ink-primary', isActive);
-        tab.classList.toggle('bg-ink-primary', isActive);
-        tab.classList.toggle('text-bg-canvas', isActive);
-        tab.classList.toggle('font-medium', isActive);
-        tab.classList.toggle('border-rule-hairline', !isActive);
-        tab.classList.toggle('bg-transparent', !isActive);
-        tab.classList.toggle('text-ink-secondary', !isActive);
         if (isActive && focusTab) tab.focus();
       }
       for (const panel of panels) {
         panel.hidden = panel.dataset.cyclingPanel !== targetId;
       }
+      hideTooltip(factorsTip);
+      hideTooltip(wardsTip);
+      hideTooltip(ridTip);
+      hideTooltip(brandsTip);
     };
 
     for (const tab of tabs) {
@@ -1033,7 +1099,7 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
       });
     }
 
-    // Tab 1: Naive Bayes Risk Explorer
+    // Tab 1: Theft Risk Explorer
     const divSelect = root.querySelector<HTMLSelectElement>('[data-cycling-division]');
     const hourSlider = root.querySelector<HTMLInputElement>('[data-cycling-hour]');
     const hourReadout = root.querySelector<HTMLElement>('[data-cycling-hour-readout]');
@@ -1056,6 +1122,7 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
     const fPremBar = root.querySelector<SVGRectElement>('[data-cycling-factor-bar="premises"]');
     const fPremVal = root.querySelector<SVGTextElement>('[data-cycling-factor-val="premises"]');
 
+    let lastEval = evaluateRisk('D14', 17, 'Outside');
     let lastSafer: ReturnType<typeof findSaferOption> = null;
     let showSafer = false;
 
@@ -1063,7 +1130,10 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
       const divCode = divSelect?.value ?? 'D14';
       const hour = Number(hourSlider?.value ?? 17);
       const premName = premSelect?.value ?? 'Outside';
+      syncSliderVars(hourSlider);
+
       const res = evaluateRisk(divCode, hour, premName);
+      lastEval = res;
 
       if (hourReadout) {
         hourReadout.textContent = `${String(hour).padStart(2, '0')}:00 · ${HOUR_META[res.bucket].label}`;
@@ -1085,6 +1155,9 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
       if (fPremVal) fPremVal.textContent = `${res.premLift.toFixed(2)}x`;
 
       lastSafer = findSaferOption(divCode, hour, premName);
+      if (saferBtn) {
+        saferBtn.setAttribute('aria-pressed', String(showSafer));
+      }
       if (saferPanel && saferText && applySaferBtn) {
         if (!showSafer) {
           saferPanel.hidden = true;
@@ -1099,6 +1172,55 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
         }
       }
     };
+
+    if (factorsWrap && factorsTip) {
+      factorsWrap.addEventListener('pointermove', (ev) => {
+        const row = (ev.target as Element | null)?.closest<SVGGElement>(
+          '[data-cycling-factor-row]',
+        );
+        if (!row) {
+          hideTooltip(factorsTip);
+          return;
+        }
+        const rect = factorsWrap.getBoundingClientRect();
+        const relX = ev.clientX - rect.left;
+        const relY = ev.clientY - rect.top;
+        const kind = row.dataset.cyclingFactorRow;
+        if (kind === 'division') {
+          showTooltipAt(factorsWrap, factorsTip, relX, relY, '--viz-focal', lastEval.div.label, [
+            `Lift: ${lastEval.divLift.toFixed(2)}x uniform (1/17 share)`,
+            `${lastEval.div.thefts.toLocaleString('en-US')} recorded thefts`,
+          ]);
+        } else if (kind === 'hour') {
+          showTooltipAt(
+            factorsWrap,
+            factorsTip,
+            relX,
+            relY,
+            '--viz-series-2',
+            HOUR_META[lastEval.bucket].shortLabel,
+            [
+              `Lift: ${lastEval.hourLift.toFixed(2)}x uniform (1/4 window)`,
+              `${lastEval.hourCount.toLocaleString('en-US')} thefts in window`,
+            ],
+          );
+        } else {
+          showTooltipAt(
+            factorsWrap,
+            factorsTip,
+            relX,
+            relY,
+            '--viz-series-3',
+            `Premises: ${lastEval.prem.name}`,
+            [
+              `Lift: ${lastEval.premLift.toFixed(2)}x uniform (1/7 share)`,
+              `${lastEval.prem.thefts.toLocaleString('en-US')} recorded thefts`,
+            ],
+          );
+        }
+      });
+      factorsWrap.addEventListener('pointerleave', () => hideTooltip(factorsTip));
+    }
 
     divSelect?.addEventListener('change', renderRisk);
     hourSlider?.addEventListener('input', renderRisk);
@@ -1115,15 +1237,14 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
       renderRisk();
     });
 
-    // Tab 2: 25-Ward Infrastructure Gap Explorer
+    // Tab 2: 25-Ward Rack Gaps (Accessible semantic <button> rows)
     const wardModeBtns = Array.from(
       root.querySelectorAll<HTMLButtonElement>('[data-cycling-ward-mode]'),
     );
-    const wardRowsGroup = root.querySelector<SVGGElement>('[data-cycling-ward-rows]');
-    const wardAxisLeft = root.querySelector<SVGTextElement>('[data-cycling-ward-axis-left]');
-    const wardAxisMid = root.querySelector<SVGTextElement>('[data-cycling-ward-axis-mid]');
-    const wardAxisRight = root.querySelector<SVGTextElement>('[data-cycling-ward-axis-right]');
-    const wardZeroLine = root.querySelector<SVGLineElement>('[data-cycling-ward-zero-line]');
+    const wardListEl = root.querySelector<HTMLElement>('[data-cycling-ward-list]');
+    const legendAEl = root.querySelector<HTMLElement>('[data-cycling-ward-legend-a]');
+    const legendBEl = root.querySelector<HTMLElement>('[data-cycling-ward-legend-b]');
+    const legendScaleEl = root.querySelector<HTMLElement>('[data-cycling-ward-legend-scale]');
 
     const rName = root.querySelector<HTMLElement>('[data-cycling-ward-readout="name"]');
     const rThefts = root.querySelector<HTMLElement>('[data-cycling-ward-readout="thefts"]');
@@ -1134,6 +1255,9 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
     let wardMode: 'gap' | 'volume' = 'gap';
     let selectedWardNum = '24';
 
+    const formatTheftsPerRack = (w: WardGapRecord): string =>
+      w.racks === 0 ? `${w.thefts} (0 racks)` : w.theftsPerRack.toFixed(2);
+
     const updateWardReadout = (wardNum: string): void => {
       const w =
         WARD_INFRASTRUCTURE_GAP.find((item) => item.wardNum === wardNum) ??
@@ -1142,22 +1266,72 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
       if (rName) rName.textContent = `W${w.wardNum} · ${w.name}`;
       if (rThefts) rThefts.textContent = w.thefts.toLocaleString('en-US');
       if (rRacks) rRacks.textContent = w.racks.toLocaleString('en-US');
-      if (rRatio)
-        rRatio.textContent = w.racks === 0 ? `${w.thefts} (0 racks)` : w.theftsPerRack.toFixed(2);
+      if (rRatio) rRatio.textContent = formatTheftsPerRack(w);
       if (rGap) rGap.textContent = `${w.gapScore >= 0 ? '+' : ''}${w.gapScore.toFixed(2)}`;
+    };
+
+    const showWardTooltip = (
+      w: WardGapRecord,
+      relX: number,
+      relY: number,
+      seriesHint: 'thefts' | 'racks' | null,
+    ): void => {
+      if (!wardsWrap || !wardsTip) return;
+      const accentToken =
+        wardMode === 'volume'
+          ? seriesHint === 'racks'
+            ? '--viz-series-2'
+            : '--viz-focal'
+          : w.gapScore < 0
+            ? '--viz-focal'
+            : '--viz-series-2';
+
+      const lines =
+        wardMode === 'volume' && seriesHint === 'racks'
+          ? [
+              `City racks: ${w.racks.toLocaleString('en-US')} (focused)`,
+              `Mapped thefts: ${w.thefts.toLocaleString('en-US')}`,
+              `Thefts/rack: ${formatTheftsPerRack(w)} · Gap ${w.gapScore >= 0 ? '+' : ''}${w.gapScore.toFixed(2)}`,
+            ]
+          : wardMode === 'volume' && seriesHint === 'thefts'
+            ? [
+                `Mapped thefts: ${w.thefts.toLocaleString('en-US')} (focused)`,
+                `City racks: ${w.racks.toLocaleString('en-US')}`,
+                `Thefts/rack: ${formatTheftsPerRack(w)} · Gap ${w.gapScore >= 0 ? '+' : ''}${w.gapScore.toFixed(2)}`,
+              ]
+            : [
+                `Thefts: ${w.thefts.toLocaleString('en-US')} · Racks: ${w.racks.toLocaleString('en-US')}`,
+                `Thefts/rack: ${formatTheftsPerRack(w)}`,
+                `Gap score: ${w.gapScore >= 0 ? '+' : ''}${w.gapScore.toFixed(2)}`,
+              ];
+
+      showTooltipAt(
+        wardsWrap,
+        wardsTip,
+        relX,
+        relY,
+        accentToken,
+        `W${w.wardNum} · ${w.name}`,
+        lines,
+      );
     };
 
     const renderWards = (): void => {
       for (const btn of wardModeBtns) {
         const on = btn.dataset.cyclingWardMode === wardMode;
         btn.setAttribute('aria-pressed', String(on));
-        btn.classList.toggle('border-ink-primary', on);
-        btn.classList.toggle('bg-ink-primary', on);
-        btn.classList.toggle('font-medium', on);
-        btn.classList.toggle('text-bg-canvas', on);
-        btn.classList.toggle('border-rule-hairline', !on);
-        btn.classList.toggle('bg-transparent', !on);
-        btn.classList.toggle('text-ink-secondary', !on);
+      }
+
+      if (legendAEl && legendBEl && legendScaleEl) {
+        if (wardMode === 'gap') {
+          legendAEl.textContent = 'Shortage (< 0)';
+          legendBEl.textContent = 'Covered (> 0)';
+          legendScaleEl.textContent = 'Scale: -5.0 (Worst Gap) to +5.0 (Covered)';
+        } else {
+          legendAEl.textContent = 'Thefts (terracotta)';
+          legendBEl.textContent = 'Racks (teal)';
+          legendScaleEl.textContent = 'Thefts (terracotta) vs Racks (teal) · max 7,723';
+        }
       }
 
       const sorted =
@@ -1165,125 +1339,144 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
           ? [...WARD_INFRASTRUCTURE_GAP].sort((a, b) => a.gapScore - b.gapScore)
           : [...WARD_INFRASTRUCTURE_GAP].sort((a, b) => b.thefts - a.thefts);
 
-      if (wardAxisLeft && wardAxisMid && wardAxisRight && wardZeroLine) {
-        if (wardMode === 'gap') {
-          wardAxisLeft.textContent = '-5.0 (Worst Gap)';
-          wardAxisMid.textContent = '0.0';
-          wardAxisRight.textContent = '+5.0 (Covered)';
-          wardZeroLine.setAttribute('x1', String(WARD_ZERO_X));
-          wardZeroLine.setAttribute('x2', String(WARD_ZERO_X));
-          wardZeroLine.classList.remove('hidden');
-        } else {
-          wardAxisLeft.textContent = '0';
-          wardAxisMid.textContent = 'Thefts (ochre) vs Racks (slate)';
-          wardAxisRight.textContent = '7,723 thefts';
-          wardZeroLine.setAttribute('x1', String(WARD_LABEL_W));
-          wardZeroLine.setAttribute('x2', String(WARD_LABEL_W));
-          wardZeroLine.classList.remove('hidden');
-        }
-      }
+      if (!wardListEl) return;
+      wardListEl.replaceChildren();
 
-      if (!wardRowsGroup) return;
-      wardRowsGroup.replaceChildren();
-
-      const maxThefts = 7723;
-      sorted.forEach((ward, idx) => {
-        const y = WARD_TOP + idx * WARD_ROW_H;
+      for (const ward of sorted) {
         const isSel = ward.wardNum === selectedWardNum;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.cyclingWardBtn = ward.wardNum;
+        btn.setAttribute('aria-pressed', String(isSel));
+        btn.className =
+          'cycling-ward-row cs-lab-tile grid w-full min-h-11 cursor-pointer grid-cols-1 gap-1.5 px-3 py-2 text-left transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus sm:grid-cols-[minmax(12rem,1.25fr)_minmax(0,1.35fr)_13rem] sm:items-center sm:gap-3';
 
-        const lblText = `W${ward.wardNum} ${ward.name.slice(0, 24)}`;
-        const valText =
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'font-mono text-xs font-medium text-ink-primary';
+        nameSpan.textContent = `W${ward.wardNum} · ${ward.name}`;
+
+        const svg = document.createElementNS(SVG_NS, 'svg');
+        svg.setAttribute('viewBox', `0 0 ${WARD_BAR_W} 18`);
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('preserveAspectRatio', 'none');
+        svg.classList.add('h-4', 'w-full');
+
+        if (wardMode === 'gap') {
+          const midLine = document.createElementNS(SVG_NS, 'line');
+          midLine.setAttribute('x1', String(WARD_BAR_MID));
+          midLine.setAttribute('y1', '1');
+          midLine.setAttribute('x2', String(WARD_BAR_MID));
+          midLine.setAttribute('y2', '17');
+          midLine.setAttribute('stroke', 'var(--border-strong)');
+          midLine.setAttribute('stroke-width', '1');
+          svg.appendChild(midLine);
+
+          const halfSpan = (Math.abs(ward.gapScore) / 5) * WARD_BAR_MID;
+          const bw = Math.max(3, halfSpan);
+          const bx = ward.gapScore < 0 ? WARD_BAR_MID - bw : WARD_BAR_MID;
+          const bar = document.createElementNS(SVG_NS, 'rect');
+          bar.setAttribute('x', bx.toFixed(1));
+          bar.setAttribute('y', '3');
+          bar.setAttribute('width', bw.toFixed(1));
+          bar.setAttribute('height', '12');
+          bar.setAttribute('rx', '2');
+          bar.setAttribute('fill', ward.gapScore < 0 ? 'var(--viz-focal)' : 'var(--viz-series-2)');
+          svg.appendChild(bar);
+        } else {
+          const tW = Math.max(3, (ward.thefts / MAX_WARD_THEFTS) * WARD_BAR_W);
+          const rW = ward.racks > 0 ? Math.max(3, (ward.racks / MAX_WARD_THEFTS) * WARD_BAR_W) : 0;
+
+          const tBar = document.createElementNS(SVG_NS, 'rect');
+          tBar.setAttribute('data-series', 'thefts');
+          tBar.setAttribute('x', '0');
+          tBar.setAttribute('y', '1');
+          tBar.setAttribute('width', tW.toFixed(1));
+          tBar.setAttribute('height', '7');
+          tBar.setAttribute('rx', '2');
+          tBar.setAttribute('fill', 'var(--viz-focal)');
+          svg.appendChild(tBar);
+
+          if (rW > 0) {
+            const rBar = document.createElementNS(SVG_NS, 'rect');
+            rBar.setAttribute('data-series', 'racks');
+            rBar.setAttribute('x', '0');
+            rBar.setAttribute('y', '10');
+            rBar.setAttribute('width', rW.toFixed(1));
+            rBar.setAttribute('height', '7');
+            rBar.setAttribute('rx', '2');
+            rBar.setAttribute('fill', 'var(--viz-series-2)');
+            svg.appendChild(rBar);
+          }
+        }
+
+        const valSpan = document.createElement('span');
+        valSpan.className = 'font-mono text-xs text-ink-secondary tabular-nums sm:text-right';
+        valSpan.textContent =
           wardMode === 'gap'
             ? `${ward.gapScore >= 0 ? '+' : ''}${ward.gapScore.toFixed(2)} (${ward.thefts.toLocaleString('en-US')} / ${ward.racks.toLocaleString('en-US')})`
             : `${ward.thefts.toLocaleString('en-US')} / ${ward.racks.toLocaleString('en-US')} (${ward.gapScore >= 0 ? '+' : ''}${ward.gapScore.toFixed(2)})`;
 
-        const g = document.createElementNS(SVG_NS, 'g');
-        g.setAttribute('tabindex', '0');
-        g.setAttribute('role', 'button');
-        g.setAttribute('class', 'cursor-pointer focus:outline-none');
-        g.setAttribute('aria-label', `${lblText} ${valText}`);
+        btn.append(nameSpan, svg, valSpan);
 
-        const bg = document.createElementNS(SVG_NS, 'rect');
-        bg.setAttribute('x', '2');
-        bg.setAttribute('y', String(y));
-        bg.setAttribute('width', String(WARD_SVG_W - 4));
-        bg.setAttribute('height', String(WARD_ROW_H - 1));
-        bg.setAttribute('fill', isSel ? 'var(--accent-soft)' : 'transparent');
-        g.appendChild(bg);
-
-        const lbl = document.createElementNS(SVG_NS, 'text');
-        lbl.setAttribute('aria-hidden', 'true');
-        lbl.setAttribute('x', '8');
-        lbl.setAttribute('y', String(y + 14.5));
-        lbl.setAttribute('fill', 'var(--ink-primary)');
-        lbl.setAttribute('font-family', 'var(--font-mono)');
-        lbl.setAttribute('font-size', '10.5');
-        lbl.setAttribute('font-weight', isSel ? '600' : '400');
-        lbl.textContent = lblText;
-        g.appendChild(lbl);
-
-        if (wardMode === 'gap') {
-          const xEnd = WARD_ZERO_X + (ward.gapScore / 5) * (WARD_PLOT_W / 2);
-          const bar = document.createElementNS(SVG_NS, 'rect');
-          bar.setAttribute('x', (ward.gapScore < 0 ? xEnd : WARD_ZERO_X).toFixed(1));
-          bar.setAttribute('y', String(y + 4));
-          bar.setAttribute('width', Math.max(2, Math.abs(xEnd - WARD_ZERO_X)).toFixed(1));
-          bar.setAttribute('height', '13');
-          bar.setAttribute('fill', ward.gapScore < 0 ? 'var(--viz-focal)' : 'var(--viz-series-2)');
-          bar.setAttribute('fill-opacity', isSel ? '0.95' : '0.78');
-          g.appendChild(bar);
-        } else {
-          const tW = Math.max(2, (ward.thefts / maxThefts) * WARD_PLOT_W);
-          const rW = ward.racks > 0 ? Math.max(2, (ward.racks / maxThefts) * WARD_PLOT_W) : 0;
-
-          const tBar = document.createElementNS(SVG_NS, 'rect');
-          tBar.setAttribute('x', String(WARD_LABEL_W));
-          tBar.setAttribute('y', String(y + 3));
-          tBar.setAttribute('width', tW.toFixed(1));
-          tBar.setAttribute('height', '7');
-          tBar.setAttribute('fill', 'var(--viz-focal)');
-          tBar.setAttribute('fill-opacity', isSel ? '0.95' : '0.82');
-          g.appendChild(tBar);
-
-          if (rW > 0) {
-            const rBar = document.createElementNS(SVG_NS, 'rect');
-            rBar.setAttribute('x', String(WARD_LABEL_W));
-            rBar.setAttribute('y', String(y + 11.5));
-            rBar.setAttribute('width', rW.toFixed(1));
-            rBar.setAttribute('height', '6.5');
-            rBar.setAttribute('fill', 'var(--viz-series-2)');
-            rBar.setAttribute('fill-opacity', isSel ? '0.95' : '0.82');
-            g.appendChild(rBar);
-          }
-        }
-
-        const valTxt = document.createElementNS(SVG_NS, 'text');
-        valTxt.setAttribute('aria-hidden', 'true');
-        valTxt.setAttribute('x', String(WARD_SVG_W - 10));
-        valTxt.setAttribute('y', String(y + 14.5));
-        valTxt.setAttribute('text-anchor', 'end');
-        valTxt.setAttribute('fill', 'var(--ink-secondary)');
-        valTxt.setAttribute('font-family', 'var(--font-mono)');
-        valTxt.setAttribute('font-size', '10.5');
-        valTxt.textContent = valText;
-        g.appendChild(valTxt);
-
-        const selectWard = (): void => {
+        btn.addEventListener('click', () => {
           selectedWardNum = ward.wardNum;
           updateWardReadout(ward.wardNum);
           renderWards();
-        };
-        g.addEventListener('click', selectWard);
-        g.addEventListener('keydown', (event) => {
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            selectWard();
-          }
         });
 
-        wardRowsGroup.appendChild(g);
-      });
+        btn.addEventListener('pointermove', (ev) => {
+          if (!wardsWrap) return;
+          const rect = wardsWrap.getBoundingClientRect();
+          const relX = ev.clientX - rect.left;
+          const relY = ev.clientY - rect.top;
+
+          let seriesHint: 'thefts' | 'racks' | null = null;
+          if (wardMode === 'volume') {
+            const svgEl = btn.querySelector('svg');
+            if (svgEl) {
+              const sRect = svgEl.getBoundingClientRect();
+              if (ev.clientX >= sRect.left && ev.clientX <= sRect.right) {
+                seriesHint = ev.clientY - sRect.top > sRect.height * 0.5 ? 'racks' : 'thefts';
+              }
+              const tRect = svgEl.querySelector<SVGRectElement>('[data-series="thefts"]');
+              const rRect = svgEl.querySelector<SVGRectElement>('[data-series="racks"]');
+              if (tRect) {
+                tRect.setAttribute('fill-opacity', seriesHint === 'racks' ? '0.35' : '1');
+              }
+              if (rRect) {
+                rRect.setAttribute('fill-opacity', seriesHint === 'thefts' ? '0.35' : '1');
+              }
+            }
+          }
+          showWardTooltip(ward, relX, relY, seriesHint);
+        });
+
+        btn.addEventListener('pointerleave', () => {
+          const rects = btn.querySelectorAll<SVGRectElement>('[data-series]');
+          rects.forEach((r) => r.setAttribute('fill-opacity', '1'));
+        });
+
+        btn.addEventListener('focus', () => {
+          if (!wardsWrap) return;
+          const wrapRect = wardsWrap.getBoundingClientRect();
+          const btnRect = btn.getBoundingClientRect();
+          showWardTooltip(
+            ward,
+            Math.min(wrapRect.width * 0.65, btnRect.width * 0.6),
+            btnRect.top - wrapRect.top + btnRect.height * 0.5,
+            null,
+          );
+        });
+
+        btn.addEventListener('blur', () => {
+          hideTooltip(wardsTip);
+        });
+
+        wardListEl.appendChild(btn);
+      }
     };
+
+    wardsWrap?.addEventListener('pointerleave', () => hideTooltip(wardsTip));
 
     for (const btn of wardModeBtns) {
       btn.addEventListener('click', () => {
@@ -1293,11 +1486,12 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
           selectedWardNum = mode === 'gap' ? '24' : '13';
           updateWardReadout(selectedWardNum);
           renderWards();
+          hideTooltip(wardsTip);
         }
       });
     }
 
-    // Tab 3: Ridership Scrubber
+    // Tab 3: Ridership Scrubber + Pointer Hover Scrubbing & Tooltip
     const ridSvg = root.querySelector<SVGSVGElement>('[data-cycling-ridership-svg]');
     const yearScrubber = root.querySelector<HTMLInputElement>('[data-cycling-year-scrubber]');
     const ridStatus = root.querySelector<HTMLElement>('[data-cycling-rid-status]');
@@ -1307,7 +1501,10 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
     const renderRidership = (idx: number): void => {
       const clamped = Math.max(0, Math.min(RIDERSHIP_SERIES.length - 1, idx));
       const pt = RIDERSHIP_SERIES[clamped];
-      if (yearScrubber) yearScrubber.value = String(clamped);
+      if (yearScrubber) {
+        yearScrubber.value = String(clamped);
+        syncSliderVars(yearScrubber);
+      }
 
       const cx = xRid(clamped);
       const cy = yRid(pt.trips);
@@ -1327,7 +1524,7 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
       if (ridStatus) {
         const tripsM = (pt.trips / 1_000_000).toFixed(2);
         if (pt.kind === 'forecast' && pt.lowerCi && pt.upperCi) {
-          ridStatus.textContent = `${pt.year} (Holt forecast): ${tripsM}M trips (80% CI: ${(pt.lowerCi / 1_000_000).toFixed(2)}M to ${(pt.upperCi / 1_000_000).toFixed(2)}M)`;
+          ridStatus.textContent = `${pt.year} (Forecast): ${tripsM}M rides · Likely range: ${(pt.lowerCi / 1_000_000).toFixed(2)}M to ${(pt.upperCi / 1_000_000).toFixed(2)}M`;
         } else {
           const prev = clamped > 0 ? RIDERSHIP_SERIES[clamped - 1] : null;
           const yoy = prev
@@ -1335,7 +1532,7 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
             : '';
           const display =
             pt.trips >= 1_000_000 ? `${tripsM}M` : `${(pt.trips / 1_000).toFixed(0)}K`;
-          ridStatus.textContent = `${pt.year} (Observed TPA total): ${display} trips${yoy}`;
+          ridStatus.textContent = `${pt.year} (Observed): ${display} rides${yoy}`;
         }
       }
     };
@@ -1344,13 +1541,74 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
       renderRidership(Number(yearScrubber.value));
     });
 
-    ridSvg?.addEventListener('click', (event) => {
-      const rect = ridSvg.getBoundingClientRect();
-      if (rect.width <= 0) return;
-      const svgX = ((event.clientX - rect.left) / rect.width) * RID_W;
+    const inspectRidershipPointer = (event: PointerEvent | MouseEvent): void => {
+      if (!ridSvg || !ridWrap || !ridTip) return;
+      const svgRect = ridSvg.getBoundingClientRect();
+      const wrapRect = ridWrap.getBoundingClientRect();
+      if (svgRect.width <= 0) return;
+
+      const svgX = ((event.clientX - svgRect.left) / svgRect.width) * RID_W;
       const frac = Math.max(0, Math.min(1, (svgX - RID_L) / RID_PLOT_W));
-      renderRidership(Math.round(frac * (RIDERSHIP_SERIES.length - 1)));
-    });
+      const idx = Math.round(frac * (RIDERSHIP_SERIES.length - 1));
+      renderRidership(idx);
+
+      const pt = RIDERSHIP_SERIES[idx];
+      const tripsM = (pt.trips / 1_000_000).toFixed(2);
+      const display = pt.trips >= 1_000_000 ? `${tripsM}M` : `${(pt.trips / 1_000).toFixed(0)}K`;
+      const prev = idx > 0 ? RIDERSHIP_SERIES[idx - 1] : null;
+      const lines =
+        pt.kind === 'forecast' && pt.lowerCi && pt.upperCi
+          ? [
+              `Projected: ${display} annual rides`,
+              `Likely range: ${(pt.lowerCi / 1_000_000).toFixed(2)}M to ${(pt.upperCi / 1_000_000).toFixed(2)}M`,
+            ]
+          : [
+              `Observed: ${display} annual rides`,
+              prev
+                ? `+${(((pt.trips - prev.trips) / prev.trips) * 100).toFixed(1)}% year over year`
+                : 'Baseline year (2015)',
+            ];
+
+      showTooltipAt(
+        ridWrap,
+        ridTip,
+        event.clientX - wrapRect.left,
+        event.clientY - wrapRect.top,
+        pt.kind === 'forecast' ? '--viz-series-3' : '--viz-focal',
+        `${pt.year} · ${pt.kind === 'forecast' ? 'Forecast' : 'Observed TPA'}`,
+        lines,
+      );
+    };
+
+    ridSvg?.addEventListener('pointermove', inspectRidershipPointer);
+    ridSvg?.addEventListener('click', inspectRidershipPointer);
+    ridWrap?.addEventListener('pointerleave', () => hideTooltip(ridTip));
+
+    // Tab 3: Brands flowy tooltip
+    if (brandsWrap && brandsTip) {
+      brandsWrap.addEventListener('pointermove', (ev) => {
+        const row = (ev.target as Element | null)?.closest<SVGGElement>('[data-brand-row]');
+        if (!row) {
+          hideTooltip(brandsTip);
+          return;
+        }
+        const rect = brandsWrap.getBoundingClientRect();
+        const rank = Number(row.dataset.brandRank ?? '1');
+        const brand = row.dataset.brandName ?? '';
+        const count = Number(row.dataset.brandCount ?? '0');
+        const share = row.dataset.brandShare ?? '0.0';
+        showTooltipAt(
+          brandsWrap,
+          brandsTip,
+          ev.clientX - rect.left,
+          ev.clientY - rect.top,
+          rank <= 2 ? '--viz-focal' : '--viz-series-2',
+          `#${rank} ${brand}`,
+          [`${count.toLocaleString('en-US')} reported thefts`, `${share}% of named-brand thefts`],
+        );
+      });
+      brandsWrap.addEventListener('pointerleave', () => hideTooltip(brandsTip));
+    }
 
     renderRisk();
     updateWardReadout(selectedWardNum);
@@ -1362,3 +1620,14 @@ const maxBrandCount = TOP_STOLEN_BRANDS[0].count;
     initCyclingLab(root);
   }
 </script>
+
+<style is:global>
+  [data-cycling-lab] .cycling-ward-row:hover {
+    border-color: var(--accent-fill);
+  }
+
+  [data-cycling-lab] .cycling-ward-row[aria-pressed='true'] {
+    background-color: var(--accent-soft);
+    border-color: var(--accent-fill);
+  }
+</style>

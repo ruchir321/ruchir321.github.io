@@ -13,6 +13,15 @@ const mktMeanPct = (BAB_FACTOR_MOMENTS.mktRf.mean * 100).toFixed(4);
 const neutralWeight = (
   BAB_TWO_BUCKET_CALIBRATION.betaHighHalf / BAB_TWO_BUCKET_CALIBRATION.betaLowHalf
 ).toFixed(2);
+
+const PLAIN_PORTFOLIO_LABELS: Record<string, string> = {
+  P1: 'Safest (P1)',
+  P2: 'Low-Mid (P2)',
+  P3: 'Mid (P3)',
+  P4: 'High-Mid (P4)',
+  P5: 'Riskiest (P5)',
+  BAB: 'Low-Risk Spread (BAB)',
+};
 ---
 
 <section
@@ -20,72 +29,69 @@ const neutralWeight = (
   data-bab-lab=""
   data-pagefind-ignore=""
   aria-labelledby="bab-lab-heading"
-  class="my-8 border-t-2 border-b-2 border-rule-strong py-6 text-ink-primary"
+  class="cs-lab-card my-8 space-y-4 text-ink-primary"
 >
-  <div class="flex flex-col gap-3 border-b border-rule-hairline pb-5 sm:flex-row sm:items-end sm:justify-between">
-    <div class="space-y-1.5">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div class="space-y-1.5 min-w-0">
       <div class="font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
-        Interactive empirical asset-pricing lab · Frozen BAFI-508 ({BAB_SAMPLE_META.startMonth} to{' '}
-        {BAB_SAMPLE_META.endMonth}) + Live AQR &amp; Ken French through{' '}
-        <span data-bab-live-date="">{BAB_LIVE_SNAPSHOT.latestMonth}</span>
+        Interactive equity risk &amp; return lab · 1930–2023 study + 2024–2026 live track
       </div>
       <h3
         id="bab-lab-heading"
         class="!m-0 font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary"
       >
-        Security Market Line, FF3 factor attribution &amp; leverage-constraint workbench
+        Risk vs. return across five stock groups, market regimes &amp; borrowing limits
       </h3>
       <div class="text-sm leading-relaxed text-ink-secondary">
-        Inspect the frozen CRSP quintile and BAB classroom replication (
-        {BAB_SAMPLE_META.crspStockMonths.toLocaleString('en-US')} stock-months,{' '}
-        {BAB_SAMPLE_META.startMonth} to {BAB_SAMPLE_META.endMonth}) alongside the live monthly AQR
-        and Kenneth French out-of-sample monitor through {BAB_LIVE_SNAPSHOT.latestMonth}.
+        Compare the locked 1930–2023 U.S. stock study (
+        {BAB_SAMPLE_META.crspStockMonths.toLocaleString('en-US')} monthly stock records) beside
+        2024–2026 U.S. and Canadian market results before trading fees.
       </div>
     </div>
-    <div class="shrink-0 font-mono text-xs text-ink-muted tabular-nums">
-      Mkt-RF mean: {mktMeanPct}%/mo
+    <div class="flex shrink-0 flex-col items-start gap-1 sm:items-end">
+      <span class="font-mono text-xs text-ink-muted tabular-nums">
+        Verified snapshot · through Oct 2026
+      </span>
+      <a
+        href="https://ruchir321.github.io/Betting-Against-Beta/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="font-mono text-xs text-accent-primary underline underline-offset-4 hover:text-accent-hover"
+      >
+        Open live monthly monitor &nearr;
+      </a>
     </div>
   </div>
 
-  {/* Live Monthly AQR + Ken French Extension Strip (hydrated on ruchir321.github.io; SSR fallback locally) */}
-  <dl class="grid grid-cols-1 gap-3 border-b border-rule-hairline py-4 sm:grid-cols-3">
-    <div class="border-l-2 border-accent-primary pl-3">
-      <dt class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
-        Live AQR USA Full Sample ({BAB_LIVE_SNAPSHOT.aqrUsa.startMonth} to{' '}
-        {BAB_LIVE_SNAPSHOT.latestMonth})
+  {/* Verified Snapshot Summary Strip */}
+  <dl class="cs-lab-well !m-0 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+    <div class="cs-lab-tile cs-lab-tile--focal p-3">
+      <dt class="font-mono text-xs uppercase tracking-[0.07em] text-ink-muted">
+        96-Yr U.S. Low-Risk Edge (1930–2026)
       </dt>
-      <dd
-        data-bab-live-usa-full=""
-        class="mt-0.5 font-mono text-sm font-semibold text-ink-primary tabular-nums"
-      >
-        +{BAB_LIVE_SNAPSHOT.aqrUsa.fullSample.capmAlphaAnnPct.toFixed(2)}% CAPM alpha ·{' '}
+      <dd class="!m-0 mt-1 font-mono text-sm font-semibold text-ink-primary tabular-nums">
+        +{BAB_LIVE_SNAPSHOT.aqrUsa.fullSample.capmAlphaAnnPct.toFixed(2)}%/yr before fees ·{' '}
         {BAB_LIVE_SNAPSHOT.aqrUsa.fullSample.sharpeAnnual.toFixed(2)} Sharpe
       </dd>
     </div>
-    <div class="border-l-2 border-rule-strong pl-3">
-      <dt class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
-        Post-2023 OOS ({BAB_LIVE_SNAPSHOT.oosStart} to {BAB_LIVE_SNAPSHOT.latestMonth})
+    <div class="cs-lab-tile cs-lab-tile--teal p-3">
+      <dt class="font-mono text-xs uppercase tracking-[0.07em] text-ink-muted">
+        2024–2026 Out-of-Sample ({BAB_LIVE_SNAPSHOT.oosMonths} mo)
       </dt>
-      <dd
-        data-bab-live-oos=""
-        class="mt-0.5 font-mono text-sm font-semibold text-ink-primary tabular-nums"
-      >
-        +{BAB_LIVE_SNAPSHOT.aqrUsa.post2023.annReturnPct.toFixed(2)}% USA · +
-        {BAB_LIVE_SNAPSHOT.aqrCan.post2023.annReturnPct.toFixed(2)}% Canada
+      <dd class="!m-0 mt-1 font-mono text-sm font-semibold text-ink-primary tabular-nums">
+        +{BAB_LIVE_SNAPSHOT.aqrCan.post2023.annReturnPct.toFixed(2)}% Canada · +
+        {BAB_LIVE_SNAPSHOT.aqrUsa.post2023.annReturnPct.toFixed(2)}% U.S.
       </dd>
     </div>
-    <div class="border-l-2 border-rule-hairline pl-3">
-      <dt class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
-        Ken French Beta Quintiles ({BAB_LIVE_SNAPSHOT.kenFrenchBeta.startMonth} to{' '}
+    <div class="cs-lab-tile cs-lab-tile--slate p-3">
+      <dt class="font-mono text-xs uppercase tracking-[0.07em] text-ink-muted">
+        Ken French Beta Groups ({BAB_LIVE_SNAPSHOT.kenFrenchBeta.startMonth}–
         {BAB_LIVE_SNAPSHOT.kenFrenchBeta.endMonth})
       </dt>
-      <dd
-        data-bab-live-kf=""
-        class="mt-0.5 font-mono text-sm font-semibold text-ink-primary tabular-nums"
-      >
+      <dd class="!m-0 mt-1 font-mono text-sm font-semibold text-ink-primary tabular-nums">
         {BAB_LIVE_SNAPSHOT.kenFrenchBeta.nMonths} mo · +
         {BAB_LIVE_SNAPSHOT.kenFrenchBeta.vwSpreadCapmAlphaAnnPct.toFixed(2)}% VW / +
-        {BAB_LIVE_SNAPSHOT.kenFrenchBeta.ewSpreadCapmAlphaAnnPct.toFixed(2)}% EW Lo-Hi alpha
+        {BAB_LIVE_SNAPSHOT.kenFrenchBeta.ewSpreadCapmAlphaAnnPct.toFixed(2)}% EW
       </dd>
     </div>
   </dl>
@@ -93,9 +99,9 @@ const neutralWeight = (
   {/* Top-level WAI-ARIA tab bar */}
   <div
     role="tablist"
-    aria-label="Betting Against Beta interactive lab sections"
+    aria-label="Low-Risk Equity Monitor lab sections"
     data-bab-tablist=""
-    class="flex flex-wrap gap-1 border-b border-rule-strong pt-3"
+    class="cs-tablist"
   >
     <button
       type="button"
@@ -105,9 +111,9 @@ const neutralWeight = (
       aria-controls="bab-panel-sml"
       tabindex="0"
       data-bab-tab="sml"
-      class="min-h-11 cursor-pointer whitespace-nowrap border-b-2 border-accent-primary px-3 py-2 font-mono text-xs font-medium uppercase tracking-[0.06em] text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      class="cs-tab min-h-11"
     >
-      1. Empirical SML &amp; Quintiles
+      1. Risk vs. Return (Safest to Riskiest)
     </button>
     <button
       type="button"
@@ -117,9 +123,9 @@ const neutralWeight = (
       aria-controls="bab-panel-regimes"
       tabindex="-1"
       data-bab-tab="regimes"
-      class="min-h-11 cursor-pointer whitespace-nowrap border-b-2 border-transparent px-3 py-2 font-mono text-xs uppercase tracking-[0.06em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      class="cs-tab min-h-11"
     >
-      2. FF3 Attribution &amp; Regimes
+      2. Market Regimes &amp; Factor Drivers
     </button>
     <button
       type="button"
@@ -129,71 +135,64 @@ const neutralWeight = (
       aria-controls="bab-panel-sim"
       tabindex="-1"
       data-bab-tab="sim"
-      class="min-h-11 cursor-pointer whitespace-nowrap border-b-2 border-transparent px-3 py-2 font-mono text-xs uppercase tracking-[0.06em] text-ink-muted transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+      class="cs-tab min-h-11"
     >
-      3. Leverage &amp; Weighting
+      3. Borrowing &amp; Portfolio Mix
     </button>
   </div>
 
-  {/* TAB 1: Empirical SML & Quintile Explorer */}
+  {/* TAB 1: Risk vs. Return (Safest to Riskiest) */}
   <div
     id="bab-panel-sml"
     role="tabpanel"
     aria-labelledby="bab-tab-sml"
     data-bab-panel="sml"
-    class="space-y-5 pt-5"
+    class="cs-lab-well space-y-4"
   >
-    <div class="flex flex-col gap-3 border-b border-rule-hairline pb-4 lg:flex-row lg:items-end lg:justify-between">
-      <div class="space-y-1">
+    <div class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+      <div class="space-y-1.5 min-w-0">
         <span class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
-          Factor model view
+          Return benchmark
         </span>
-        <div
-          role="group"
-          aria-label="Asset pricing model view"
-          class="inline-flex flex-wrap border border-rule-hairline sm:flex-nowrap"
-        >
+        <div role="group" aria-label="Return benchmark view" class="flex flex-wrap gap-1.5">
           <button
             type="button"
             data-bab-model="capm"
             aria-pressed="true"
-            class="min-h-10 cursor-pointer whitespace-nowrap bg-accent-soft px-3 py-1.5 font-mono text-xs font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            class="cs-pill-btn min-h-11 sm:min-h-10"
           >
-            CAPM SML (Excess Return vs. Beta)
+            Market Risk vs. Monthly Return (CAPM)
           </button>
           <button
             type="button"
             data-bab-model="ff3"
             aria-pressed="false"
-            class="min-h-10 cursor-pointer whitespace-nowrap bg-transparent px-3 py-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            class="cs-pill-btn min-h-11 sm:min-h-10"
           >
-            Fama-French 3-Factor Alpha Decay
+            Extra Return After Size &amp; Value (FF3)
           </button>
         </div>
       </div>
 
-      <div class="space-y-1">
+      <div class="space-y-1.5 min-w-0">
         <span class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
-          Inspect portfolio
+          Selected risk group
         </span>
-        <div
-          role="group"
-          aria-label="Select portfolio to inspect"
-          class="flex flex-wrap gap-1 sm:flex-nowrap"
-        >
+        <div role="group" aria-label="Select portfolio to inspect" class="flex flex-wrap gap-1">
           {BAB_PORTFOLIOS.map((p) => (
             <button
               type="button"
               data-bab-select={p.id}
               aria-pressed={p.id === initialPortfolio.id ? 'true' : 'false'}
-              class:list={[
-                'min-h-10 cursor-pointer whitespace-nowrap border px-2.5 py-1 font-mono text-xs transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
-                p.id === initialPortfolio.id
-                  ? 'border-accent-primary bg-accent-soft font-medium text-ink-primary'
-                  : 'border-rule-hairline bg-transparent text-ink-secondary hover:border-border-strong hover:text-ink-primary',
-              ]}
+              class="cs-pill-btn min-h-11 sm:min-h-10"
             >
-              {p.shortLabel}
+              {p.id === 'P1'
+                ? 'Safest (P1)'
+                : p.id === 'P5'
+                  ? 'Riskiest (P5)'
+                  : p.id === 'BAB'
+                    ? 'Spread (BAB)'
+                    : p.shortLabel}
             </button>
           ))}
         </div>
@@ -201,30 +200,38 @@ const neutralWeight = (
     </div>
 
     {/* Interactive SVG Scatter */}
-    <div class="space-y-2 border-b border-rule-hairline pb-5">
+    <div class="cs-lab-tile space-y-2 p-3">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <span
           data-bab-sml-title=""
-          class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted"
+          class="font-mono text-xs uppercase tracking-[0.07em] text-ink-muted"
         >
-          CAPM Beta vs. Mean Monthly Excess Return (%) · Click or focus any marker
+          Market swing (Beta) vs. Monthly excess return (%, before trading fees)
         </span>
-        <span class="font-mono text-xs text-ink-muted">
-          Dashed: theoretical CAPM SML · Solid: empirical P1-P5 fit
+        <span class="font-mono text-xs text-ink-muted tabular-nums">
+          Market avg excess: {mktMeanPct}%/mo
         </span>
       </div>
 
-      <svg
-        data-bab-sml-svg=""
-        viewBox="0 0 640 310"
-        role="group"
-        aria-label="Interactive scatter chart of CAPM beta against mean monthly excess return for beta quintiles P1 through P5 and Betting Against Beta"
-        class="h-auto w-full border-t border-b border-rule-hairline bg-bg-canvas"
-      ></svg>
+      <div class="cs-chart-wrap" data-bab-sml-wrap="">
+        <svg
+          data-bab-sml-svg=""
+          viewBox="0 0 640 310"
+          role="group"
+          aria-label="Interactive scatter chart comparing market swing against monthly excess return for safest P1 through riskiest P5 and the low-risk spread BAB"
+          class="block h-auto w-full"
+        ></svg>
+        <div
+          class="cs-tooltip pointer-events-none"
+          data-bab-sml-tooltip=""
+          data-visible="false"
+          aria-hidden="true"
+        ></div>
+      </div>
     </div>
 
-    {/* Booktabs Inspection Ledger */}
-    <div class="space-y-2.5">
+    {/* Inspection Ledger */}
+    <div class="cs-lab-tile cs-lab-tile--focal space-y-3 p-3.5">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <div
           data-bab-ledger-title=""
@@ -232,7 +239,7 @@ const neutralWeight = (
           aria-live="polite"
           class="font-display text-lg font-medium text-ink-primary"
         >
-          {initialPortfolio.label}
+          {PLAIN_PORTFOLIO_LABELS[initialPortfolio.id]}
         </div>
         <span
           data-bab-ledger-model-note=""
@@ -245,11 +252,11 @@ const neutralWeight = (
 
       <dl
         data-bab-ledger=""
-        class="!m-0 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-b border-rule-strong py-3.5 sm:grid-cols-3 lg:grid-cols-5"
+        class="!m-0 grid grid-cols-2 gap-x-5 gap-y-3 border-t border-b border-rule-hairline py-3 sm:grid-cols-3 lg:grid-cols-5"
       >
         <div>
           <dt class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">
-            Mean Excess (Exact)
+            Monthly Excess
           </dt>
           <dd
             data-bab-stat="mean"
@@ -301,7 +308,7 @@ const neutralWeight = (
           </dd>
         </div>
         <div>
-          <dt class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">Model Alpha</dt>
+          <dt class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">Extra Return</dt>
           <dd
             data-bab-stat="alpha"
             class="!m-0 font-mono text-sm font-medium text-accent-primary tabular-nums"
@@ -339,7 +346,7 @@ const neutralWeight = (
         </div>
         <div>
           <dt class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">
-            Min / Max Month
+            Worst / Best Mo
           </dt>
           <dd
             data-bab-stat="minmax"
@@ -350,76 +357,84 @@ const neutralWeight = (
           </dd>
         </div>
       </dl>
+
       <div class="font-mono text-xs leading-relaxed text-ink-muted">
         Exact 4-decimal sample means are plotted in the scatter chart; parenthetical Table 1 values
-        reflect the notebook's 3-decimal rounding (e.g., BAB 0.004796 = 0.48% rounds to 0.005 =
-        0.50%).
+        reflect the notebook&apos;s 3-decimal rounding (BAB 0.004796 = 0.48% rounds to 0.005 =
+        0.50%). All returns shown before trading fees.
       </div>
     </div>
   </div>
 
-  {/* TAB 2: FF3 Attribution & Historical Factor-Regime Explorer (1930-2023) */}
+  {/* TAB 2: Market Regimes & Factor Drivers */}
   <div
     id="bab-panel-regimes"
     role="tabpanel"
     aria-labelledby="bab-tab-regimes"
     data-bab-panel="regimes"
     hidden
-    class="space-y-6 pt-5"
+    class="cs-lab-well space-y-5"
   >
     {/* Stacked FF3 Expected Excess Return Attribution */}
-    <div class="space-y-2.5 border-b border-rule-hairline pb-5">
+    <div class="cs-lab-tile space-y-3 p-3.5">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <div class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
-            Fama-French 3-Factor expected monthly excess return decomposition (%/mo)
+            What drove monthly excess returns (1930–2023, %/mo)
           </div>
           <div class="text-xs text-ink-secondary">
-            Exact additive sum: <code>alpha + b_Mkt*E[Mkt-RF] + b_SMB*E[SMB] + b_HML*E[HML]</code>{' '}
-            across 1930-2023.
+            Additive Fama-French 3-factor breakdown: extra return (Alpha), broad market (Mkt-RF),
+            company size (SMB), and value (HML).
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-ink-secondary">
           <span class="border-l-4 border-viz-focal pl-1.5">Alpha</span>
-          <span class="border-l-4 border-ink-primary pl-1.5">Mkt-RF</span>
-          <span class="border-l-4 border-viz-series-2 pl-1.5">SMB</span>
-          <span class="border-l-4 border-viz-series-3 pl-1.5">HML</span>
+          <span class="border-l-4 border-ink-primary pl-1.5">Market</span>
+          <span class="border-l-4 border-viz-series-2 pl-1.5">Size (SMB)</span>
+          <span class="border-l-4 border-viz-series-3 pl-1.5">Value (HML)</span>
         </div>
       </div>
 
-      <svg
-        data-bab-attrib-svg=""
-        viewBox="0 0 640 236"
-        role="img"
-        aria-label="Stacked horizontal bar chart decomposing expected monthly excess return into Alpha, Mkt-RF, SMB, and HML for P1 through P5 and BAB"
-        class="h-auto w-full border-t border-b border-rule-hairline bg-bg-canvas"
-      ></svg>
+      <div class="cs-chart-wrap" data-bab-attrib-wrap="">
+        <svg
+          data-bab-attrib-svg=""
+          viewBox="0 0 640 236"
+          role="group"
+          aria-label="Stacked horizontal bar chart decomposing expected monthly excess return into Alpha, Market, Size SMB, and Value HML for P1 through P5 and BAB"
+          class="block h-auto w-full"
+        ></svg>
+        <div
+          class="cs-tooltip pointer-events-none"
+          data-bab-attrib-tooltip=""
+          data-visible="false"
+          aria-hidden="true"
+        ></div>
+      </div>
     </div>
 
     {/* Historical Factor-Regime Explorer (1930-2023) */}
-    <div class="space-y-3">
+    <div class="cs-lab-tile space-y-3 p-3.5">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div class="space-y-1">
+        <div class="space-y-1 min-w-0">
           <div class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
-            Historical factor-regime explorer (real Kenneth French monthly series)
+            Market regimes through time ($1.00 compounded, log scale)
           </div>
           <div data-bab-regime-desc="" class="text-xs text-ink-secondary">
             {BAB_REGIMES[0].description}
           </div>
         </div>
 
-        <div role="group" aria-label="Historical market regime window" class="flex flex-wrap gap-1">
+        <div
+          role="group"
+          aria-label="Historical market regime window"
+          class="flex flex-wrap gap-1.5"
+        >
           {BAB_REGIMES.map((regime, idx) => (
             <button
               type="button"
               data-bab-regime={regime.id}
               aria-pressed={idx === 0 ? 'true' : 'false'}
-              class:list={[
-                'min-h-9 cursor-pointer border px-2.5 py-1 font-mono text-xs transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
-                idx === 0
-                  ? 'border-accent-primary bg-accent-soft font-medium text-ink-primary'
-                  : 'border-rule-hairline bg-transparent text-ink-secondary hover:border-border-strong hover:text-ink-primary',
-              ]}
+              class="cs-pill-btn min-h-11 sm:min-h-10"
             >
               {regime.shortLabel}
             </button>
@@ -427,35 +442,52 @@ const neutralWeight = (
         </div>
       </div>
 
-      <div class="border-l-[3px] border-accent-primary bg-accent-soft px-3.5 py-2 text-xs leading-relaxed text-ink-primary">
-        <strong class="font-medium">Methodological disclosure:</strong> <code>Mkt-RF</code> and{' '}
-        <code>RF</code> plot the actual Kenneth French monthly factor series from{' '}
-        <code>F-F_Research_Data_Factors.csv</code>. Because CRSP firm-level idiosyncratic residuals
-        are not stored in this repository, <code>P1</code>, <code>P5</code>, and <code>BAB</code>{' '}
-        curves show <strong>FF3 model-implied systematic return</strong> (
-        <code>alpha + b_Mkt*MktRF + b_SMB*SMB + b_HML*HML</code>) compounded on a log-scale $1.00
-        index.
+      {/* Wrapping HTML Flex Legend Strip (zero mobile canvas clipping) */}
+      <div
+        class="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-b border-rule-hairline py-2 font-mono text-xs text-ink-secondary"
+        aria-label="Regime wealth chart legend"
+      >
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block h-1 w-3 rounded-xs bg-viz-focal"></span>
+          <span>Low-Risk Spread (BAB)</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block h-1 w-3 rounded-xs bg-viz-series-2"></span>
+          <span>Safest (P1)</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block h-1 w-3 rounded-xs bg-viz-series-3"></span>
+          <span>Riskiest (P5)</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block h-1 w-3 rounded-xs bg-ink-primary"></span>
+          <span>Market (Mkt-RF)</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block h-0.5 w-3 border-t-2 border-dashed border-ink-muted"></span>
+          <span>Cash T-Bills (RF)</span>
+        </span>
       </div>
 
-      <div class="border-t border-b border-rule-hairline bg-bg-surface">
+      <div class="overflow-hidden rounded-md border border-rule-hairline bg-bg-surface">
         <canvas
           data-bab-regime-canvas=""
           width="680"
           height="280"
           role="img"
-          aria-label="Interactive log-scale cumulative wealth chart comparing actual Mkt-RF and RF against FF3 model-implied systematic returns for P1, P5, and BAB"
+          aria-label="Interactive log-scale cumulative wealth chart comparing Market Mkt-RF and T-Bills RF against FF3 model-implied returns for Safest P1, Riskiest P5, and Low-Risk Spread BAB"
           class="block aspect-[17/7] w-full cursor-crosshair select-none touch-none"
         ></canvas>
       </div>
 
-      {/* Interactive Date Scrubber + Live Readout */}
+      {/* Date Scrubber + Live Readout */}
       <div class="space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <label
             for="bab-regime-scrubber"
             class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted"
           >
-            Inspect month (scrub or hover chart)
+            Month selector
           </label>
           <span
             data-bab-scrub-date=""
@@ -473,7 +505,7 @@ const neutralWeight = (
           max="1122"
           value="1122"
           data-bab-scrubber=""
-          class="w-full cursor-pointer accent-accent-primary"
+          class="cs-range-slider w-full"
         />
         <div
           data-bab-scrub-readout=""
@@ -481,43 +513,43 @@ const neutralWeight = (
           class="grid grid-cols-2 gap-2 border-t border-rule-hairline pt-2.5 font-mono text-xs tabular-nums sm:grid-cols-5"
         ></div>
       </div>
+
+      <p class="!m-0 font-mono text-xs leading-relaxed text-ink-muted">
+        Disclosure: <code>Mkt-RF</code> and <code>RF</code> plot actual Kenneth French monthly
+        factors. <code>P1</code>, <code>P5</code>, and <code>BAB</code> show FF3 model-implied
+        systematic returns compounded on a $1.00 log index before trading fees.
+      </p>
     </div>
   </div>
 
-  {/* TAB 3: Leverage-Constraint (psi) & BAB Weighting Simulator */}
+  {/* TAB 3: Borrowing & Portfolio Mix */}
   <div
     id="bab-panel-sim"
     role="tabpanel"
     aria-labelledby="bab-tab-sim"
     data-bab-panel="sim"
     hidden
-    class="space-y-6 pt-5"
+    class="cs-lab-well space-y-5"
   >
-    <div class="border-l-[3px] border-accent-primary bg-accent-soft px-3.5 py-2 text-xs leading-relaxed text-ink-primary">
-      <strong class="font-medium">Analytical model:</strong> Explores Frazzini and Pedersen (2014)
-      funding-constraint mechanics (<code>alpha_i = psi * (1 - beta_i)</code>) and two-bucket
-      long-leg scaling against the verified CRSP quintile and BAB regression points.
-    </div>
-
-    {/* Part A: Funding-constraint tightness psi */}
-    <div class="space-y-3 border-b border-rule-hairline pb-5">
+    {/* Part A: Borrowing constraint tightness psi */}
+    <div class="cs-lab-tile space-y-3 p-3.5">
       <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div class="space-y-1">
+        <div class="space-y-1 min-w-0">
           <label
             for="bab-psi-slider"
             class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted"
           >
-            Funding-constraint tightness psi (0.00% to 0.60%/mo)
+            Borrowing-limit pressure psi (0.00% to 0.60%/mo)
           </label>
           <div class="text-xs text-ink-secondary">
-            Raising <code>psi</code> flattens the Security Market Line slope from <code>mu_M</code>{' '}
-            to <code>mu_M - psi</code>, tilting alpha positive for low-beta stocks.
+            Tighter borrowing limits flatten the risk-return line, lifting extra returns on calmer
+            stocks while pushing high-swing stocks below textbook predictions.
           </div>
         </div>
         <span
           data-bab-psi-value=""
           aria-live="polite"
-          class="font-mono text-base font-medium text-accent-primary tabular-nums"
+          class="shrink-0 font-mono text-base font-medium text-accent-primary tabular-nums"
         >
           psi = 0.36%/mo
         </span>
@@ -531,20 +563,28 @@ const neutralWeight = (
         step="0.01"
         value="0.36"
         data-bab-psi-slider=""
-        class="w-full cursor-pointer accent-accent-primary"
+        class="cs-range-slider w-full"
       />
 
-      <svg
-        data-bab-sim-svg=""
-        viewBox="0 0 640 270"
-        role="img"
-        aria-label="Analytical Security Market Line flattening chart comparing unconstrained CAPM SML, leverage-constrained SML, and verified P1 through P5 empirical quintiles"
-        class="h-auto w-full border-t border-b border-rule-hairline bg-bg-canvas"
-      ></svg>
+      <div class="cs-chart-wrap" data-bab-sim-wrap="">
+        <svg
+          data-bab-sim-svg=""
+          viewBox="0 0 640 270"
+          role="group"
+          aria-label="Analytical chart comparing unconstrained CAPM line, borrowing-constrained line, and verified P1 through P5 stock groups"
+          class="block h-auto w-full"
+        ></svg>
+        <div
+          class="cs-tooltip pointer-events-none"
+          data-bab-sim-tooltip=""
+          data-visible="false"
+          aria-hidden="true"
+        ></div>
+      </div>
 
-      <dl class="!m-0 grid grid-cols-2 gap-4 pt-1 font-mono text-xs tabular-nums sm:grid-cols-4">
+      <dl class="!m-0 grid grid-cols-2 gap-4 border-t border-rule-hairline pt-3 font-mono text-xs tabular-nums sm:grid-cols-4">
         <div>
-          <dt class="uppercase text-ink-muted">Implied SML Slope</dt>
+          <dt class="uppercase text-ink-muted">Implied Slope</dt>
           <dd data-bab-sim-slope="" class="!m-0 text-sm font-medium text-ink-primary">
             0.29%/mo
           </dd>
@@ -562,38 +602,30 @@ const neutralWeight = (
           </dd>
         </div>
         <div>
-          <dt class="uppercase text-ink-muted">Fit RMSE vs. P1-P5</dt>
+          <dt class="uppercase text-ink-muted">Fit Error vs. P1–P5</dt>
           <dd data-bab-sim-rmse="" class="!m-0 text-sm font-medium text-ink-primary">
             0.20%/mo
           </dd>
         </div>
       </dl>
-      <div class="font-mono text-xs leading-relaxed text-ink-muted">
-        Exact 4-decimal sample means are plotted in the scatter chart; parenthetical Table 1 values
-        reflect the notebook's 3-decimal rounding (e.g., BAB 0.004796 = 0.48% rounds to 0.005 =
-        0.50%).
-      </div>
     </div>
 
-    {/* Part B: BAB Long-Leg Weighting w_L */}
-    <div class="space-y-3">
+    {/* Part B: Long-Leg Scaling w_L */}
+    <div class="cs-lab-tile space-y-3 p-3.5">
       <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div class="space-y-1">
+        <div class="space-y-1 min-w-0">
           <label
             for="bab-wl-slider"
             class="block font-mono text-xs uppercase tracking-[0.08em] text-ink-muted"
           >
-            BAB long-leg weight w_L (1.00x to 2.50x · Notebook default 2.00x = 2*P1_2 - P2_2)
+            Calmer-stock scaling weight w_L (1.00x to 2.50x · study default 2.00x)
           </label>
           <div class="text-xs text-ink-secondary">
-            Calibrated to the Table 2 CAPM beta (<code>-0.167</code> at <code>w_L = 2.00x</code>
-            using stylized half-sample betas{' '}
-            <code>beta_L = {BAB_TWO_BUCKET_CALIBRATION.betaLowHalf}</code>,{' '}
-            <code>beta_H = {BAB_TWO_BUCKET_CALIBRATION.betaHighHalf}</code>; beta-neutral at{' '}
-            <code>w_L = {neutralWeight}x</code>).
+            Calibrated to the study&apos;s realized market beta (<code>-0.167</code> at{' '}
+            <code>2.00x</code>; exact market neutrality at <code>w_L = {neutralWeight}x</code>).
           </div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex shrink-0 items-center gap-2">
           <span
             data-bab-wl-value=""
             aria-live="polite"
@@ -601,11 +633,7 @@ const neutralWeight = (
           >
             w_L = 2.00x
           </span>
-          <button
-            type="button"
-            data-bab-wl-neutral=""
-            class="min-h-9 cursor-pointer border border-rule-hairline px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:bg-accent-soft hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-          >
+          <button type="button" data-bab-wl-neutral="" class="cs-pill-btn min-h-11 sm:min-h-10">
             Snap to beta = 0
           </button>
         </div>
@@ -619,15 +647,15 @@ const neutralWeight = (
         step="0.01"
         value="2.00"
         data-bab-wl-slider=""
-        class="w-full cursor-pointer accent-accent-primary"
+        class="cs-range-slider w-full"
       />
 
       <svg
         data-bab-beta-gauge=""
         viewBox="0 0 640 62"
         role="img"
-        aria-label="Implied BAB portfolio beta gauge from -1.0 to +0.5 showing notebook weight and exact beta-neutral point"
-        class="h-auto w-full"
+        aria-label="Implied portfolio market beta gauge from -1.0 to +0.4 showing study weight and exact market-neutral point"
+        class="block h-auto w-full"
       ></svg>
 
       <dl class="!m-0 grid grid-cols-1 gap-3 border-t border-rule-hairline pt-3 font-mono text-xs tabular-nums sm:grid-cols-3">
@@ -638,23 +666,18 @@ const neutralWeight = (
           </dd>
         </div>
         <div>
-          <dt class="uppercase text-ink-muted">Distance to Beta-Neutral</dt>
+          <dt class="uppercase text-ink-muted">Gap to Market-Neutral</dt>
           <dd data-bab-wl-dist="" class="!m-0 text-sm font-medium text-ink-secondary">
-            -0.167 (under-levered long leg by 0.22x)
+            -0.167 (raise w_L by 0.22x for beta = 0)
           </dd>
         </div>
         <div>
-          <dt class="uppercase text-ink-muted">Implied FP Alpha at current psi</dt>
+          <dt class="uppercase text-ink-muted">Implied Alpha at Current psi</dt>
           <dd data-bab-wl-alpha="" class="!m-0 text-sm font-medium text-accent-primary">
             +0.42%/mo
           </dd>
         </div>
       </dl>
-      <div class="font-mono text-xs leading-relaxed text-ink-muted">
-        Exact 4-decimal sample means are plotted in the scatter chart; parenthetical Table 1 values
-        reflect the notebook's 3-decimal rounding (e.g., BAB 0.004796 = 0.48% rounds to 0.005 =
-        0.50%).
-      </div>
     </div>
   </div>
 </section>
@@ -673,8 +696,18 @@ const neutralWeight = (
 
   type TabId = 'sml' | 'regimes' | 'sim';
   type ModelView = 'capm' | 'ff3';
+  type RegimeSeriesKey = 'wRf' | 'wMkt' | 'wP5' | 'wP1' | 'wBab';
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  const PLAIN_LABELS: Record<BabPortfolioId, string> = {
+    P1: 'Safest (P1)',
+    P2: 'Low-Mid (P2)',
+    P3: 'Mid (P3)',
+    P4: 'High-Mid (P4)',
+    P5: 'Riskiest (P5)',
+    BAB: 'Low-Risk Spread (BAB)',
+  };
 
   function svgEl<K extends keyof SVGElementTagNameMap>(
     tag: K,
@@ -708,6 +741,69 @@ const neutralWeight = (
     if (val >= 100) return `$${val.toFixed(0)}`;
     if (val >= 10) return `$${val.toFixed(1)}`;
     return `$${val.toFixed(2)}`;
+  }
+
+  function positionDomTooltip(
+    wrap: HTMLElement,
+    tooltip: HTMLElement,
+    clientX: number,
+    clientY: number,
+    title: string,
+    lines: string[],
+    accentVar: string,
+  ): void {
+    tooltip.replaceChildren();
+    const head = document.createElement('div');
+    head.className = 'font-sans text-xs font-semibold text-ink-primary';
+    head.textContent = title;
+    tooltip.appendChild(head);
+
+    for (const line of lines) {
+      const row = document.createElement('div');
+      row.className = 'font-mono text-[11px] leading-snug text-ink-secondary tabular-nums';
+      row.textContent = line;
+      tooltip.appendChild(row);
+    }
+
+    tooltip.style.setProperty('--tooltip-accent', accentVar);
+    tooltip.dataset.visible = 'true';
+
+    const wrapRect = wrap.getBoundingClientRect();
+    const relX = clientX - wrapRect.left;
+    const relY = clientY - wrapRect.top;
+    const tipW = tooltip.offsetWidth || 210;
+    const tipH = tooltip.offsetHeight || 74;
+
+    let tx = relX + 14;
+    let ty = relY - tipH / 2;
+    if (tx + tipW > wrapRect.width - 10) {
+      tx = relX - tipW - 14;
+    }
+    tx = Math.max(10, Math.min(wrapRect.width - tipW - 10, tx));
+    ty = Math.max(10, Math.min(wrapRect.height - tipH - 10, ty));
+    tooltip.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
+  }
+
+  function drawRoundedRect(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    r: number,
+  ): void {
+    const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
   }
 
   // Empirical OLS fit across P1..P5 (CAPM beta vs exact monthly excess return)
@@ -774,6 +870,13 @@ const neutralWeight = (
     return out;
   }
 
+  function syncSliderVars(el: HTMLInputElement | null): void {
+    if (!el) return;
+    el.style.setProperty('--attr-min', el.min || '0');
+    el.style.setProperty('--attr-max', el.max || '100');
+    el.style.setProperty('--control-value', el.value || '0');
+  }
+
   function initBabLab(root: HTMLElement): void {
     let activeTab: TabId = 'sml';
     let modelView: ModelView = 'capm';
@@ -781,6 +884,8 @@ const neutralWeight = (
     let regimeId: BabRegimeId = 'full';
     let regimeSeries: RegimeSeriesPoint[] = computeRegimeSeries(regimeId);
     let scrubIndex = regimeSeries.length - 1;
+    let hoverCanvas: { active: boolean; x: number; y: number; focusedKey: RegimeSeriesKey | null } =
+      { active: false, x: 0, y: 0, focusedKey: null };
     let psiPct = 0.36;
     let longWeight: number = BAB_TWO_BUCKET_CALIBRATION.defaultLongWeight;
 
@@ -792,6 +897,8 @@ const neutralWeight = (
 
     // Tab 1 elements
     const smlTitleEl = root.querySelector<HTMLElement>('[data-bab-sml-title]');
+    const smlWrap = root.querySelector<HTMLElement>('[data-bab-sml-wrap]');
+    const smlTooltip = root.querySelector<HTMLElement>('[data-bab-sml-tooltip]');
     const smlSvg = root.querySelector<SVGSVGElement>('[data-bab-sml-svg]');
     const ledgerTitleEl = root.querySelector<HTMLElement>('[data-bab-ledger-title]');
     const ledgerModelNoteEl = root.querySelector<HTMLElement>('[data-bab-ledger-model-note]');
@@ -809,6 +916,8 @@ const neutralWeight = (
     };
 
     // Tab 2 elements
+    const attribWrap = root.querySelector<HTMLElement>('[data-bab-attrib-wrap]');
+    const attribTooltip = root.querySelector<HTMLElement>('[data-bab-attrib-tooltip]');
     const attribSvg = root.querySelector<SVGSVGElement>('[data-bab-attrib-svg]');
     const regimeDescEl = root.querySelector<HTMLElement>('[data-bab-regime-desc]');
     const regimeCanvas = root.querySelector<HTMLCanvasElement>('[data-bab-regime-canvas]');
@@ -819,6 +928,8 @@ const neutralWeight = (
     // Tab 3 elements
     const psiSlider = root.querySelector<HTMLInputElement>('[data-bab-psi-slider]');
     const psiValueEl = root.querySelector<HTMLElement>('[data-bab-psi-value]');
+    const simWrap = root.querySelector<HTMLElement>('[data-bab-sim-wrap]');
+    const simTooltip = root.querySelector<HTMLElement>('[data-bab-sim-tooltip]');
     const simSvg = root.querySelector<SVGSVGElement>('[data-bab-sim-svg]');
     const simSlopeEl = root.querySelector<HTMLElement>('[data-bab-sim-slope]');
     const simA1El = root.querySelector<HTMLElement>('[data-bab-sim-a1]');
@@ -839,11 +950,6 @@ const neutralWeight = (
         const isSelected = btn.dataset.babTab === next;
         btn.setAttribute('aria-selected', String(isSelected));
         btn.tabIndex = isSelected ? 0 : -1;
-        btn.classList.toggle('border-accent-primary', isSelected);
-        btn.classList.toggle('font-medium', isSelected);
-        btn.classList.toggle('text-ink-primary', isSelected);
-        btn.classList.toggle('border-transparent', !isSelected);
-        btn.classList.toggle('text-ink-muted', !isSelected);
         if (isSelected && moveFocus) btn.focus();
       }
       for (const panel of panels) {
@@ -857,18 +963,10 @@ const neutralWeight = (
     function renderLedger(): void {
       const p = BAB_PORTFOLIOS.find((item) => item.id === selectedId) ?? BAB_PORTFOLIOS[5];
       for (const btn of selectBtns) {
-        const active = btn.dataset.babSelect === selectedId;
-        btn.setAttribute('aria-pressed', String(active));
-        btn.classList.toggle('border-accent-primary', active);
-        btn.classList.toggle('bg-accent-soft', active);
-        btn.classList.toggle('font-medium', active);
-        btn.classList.toggle('text-ink-primary', active);
-        btn.classList.toggle('border-rule-hairline', !active);
-        btn.classList.toggle('bg-transparent', !active);
-        btn.classList.toggle('text-ink-secondary', !active);
+        btn.setAttribute('aria-pressed', String(btn.dataset.babSelect === selectedId));
       }
 
-      if (ledgerTitleEl) ledgerTitleEl.textContent = p.label;
+      if (ledgerTitleEl) ledgerTitleEl.textContent = PLAIN_LABELS[p.id];
 
       const isCapm = modelView === 'capm';
       const alphaVal = isCapm ? p.capm.alpha : p.ff3.alpha;
@@ -911,16 +1009,10 @@ const neutralWeight = (
       smlSvg.replaceChildren();
 
       for (const btn of modelBtns) {
-        const active = btn.dataset.babModel === modelView;
-        btn.setAttribute('aria-pressed', String(active));
-        btn.classList.toggle('bg-accent-soft', active);
-        btn.classList.toggle('font-medium', active);
-        btn.classList.toggle('text-ink-primary', active);
-        btn.classList.toggle('bg-transparent', !active);
-        btn.classList.toggle('text-ink-secondary', !active);
+        btn.setAttribute('aria-pressed', String(btn.dataset.babModel === modelView));
       }
 
-      const pad = { left: 58, right: 24, top: 22, bottom: 42 };
+      const pad = { left: 58, right: 24, top: 24, bottom: 42 };
       const W = 640;
       const H = 310;
       const plotW = W - pad.left - pad.right;
@@ -929,8 +1021,8 @@ const neutralWeight = (
       const isCapm = modelView === 'capm';
       if (smlTitleEl) {
         smlTitleEl.textContent = isCapm
-          ? 'CAPM Beta vs. Mean Monthly Excess Return (%) · Click or focus any marker'
-          : 'FF3 Market Beta vs. Fama-French 3-Factor Monthly Alpha (%) · Monotonic P1 to P5 decay';
+          ? 'Market swing (Beta) vs. Monthly excess return (%, before trading fees)'
+          : 'FF3 Market Beta vs. Monthly extra return after Size & Value (%, before trading fees)';
       }
 
       const xMin = -0.35;
@@ -941,7 +1033,6 @@ const neutralWeight = (
       const xScale = (b: number) => pad.left + ((b - xMin) / (xMax - xMin)) * plotW;
       const yScale = (v: number) => pad.top + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
 
-      // Horizontal gridlines
       const yTicks = isCapm ? [0, 0.004, 0.008, 0.012, 0.016] : [-0.002, 0, 0.002, 0.004, 0.006];
       for (const yt of yTicks) {
         const y = yScale(yt);
@@ -971,7 +1062,6 @@ const neutralWeight = (
         );
       }
 
-      // Vertical gridlines
       for (const xt of [0, 0.5, 1.0, 1.5, 2.0]) {
         const x = xScale(xt);
         smlSvg.appendChild(
@@ -1000,7 +1090,6 @@ const neutralWeight = (
         );
       }
 
-      // Axis labels
       smlSvg.appendChild(
         svgEl(
           'text',
@@ -1012,12 +1101,11 @@ const neutralWeight = (
             'font-family': 'var(--font-mono)',
             'font-size': 11,
           },
-          isCapm ? 'Realized CAPM Market Beta' : 'Fama-French 3-Factor Market Beta',
+          isCapm ? 'Realized Market Beta (Safest -> Riskiest)' : 'Fama-French 3-Factor Market Beta',
         ),
       );
 
       if (isCapm) {
-        // Theoretical CAPM SML: E[r - rf] = beta * 0.006527
         const muM = BAB_FACTOR_MOMENTS.mktRf.mean;
         smlSvg.appendChild(
           svgEl('line', {
@@ -1031,7 +1119,6 @@ const neutralWeight = (
           }),
         );
 
-        // Empirical OLS line across P1..P5
         smlSvg.appendChild(
           svgEl('line', {
             x1: xScale(0.3),
@@ -1043,10 +1130,9 @@ const neutralWeight = (
           }),
         );
 
-        // Crisp top-left inline legend in open quadrant (zero line/marker collisions)
         const legX = pad.left + 12;
-        const legY1 = pad.top + 14;
-        const legY2 = pad.top + 32;
+        const legY1 = pad.top + 12;
+        const legY2 = pad.top + 30;
         smlSvg.appendChild(
           svgEl('line', {
             x1: legX,
@@ -1068,7 +1154,7 @@ const neutralWeight = (
               'font-family': 'var(--font-mono)',
               'font-size': 10.5,
             },
-            'Empirical P1-P5 slope',
+            'Actual P1–P5 slope',
           ),
         );
 
@@ -1094,11 +1180,10 @@ const neutralWeight = (
               'font-family': 'var(--font-mono)',
               'font-size': 10.5,
             },
-            'Theoretical CAPM SML',
+            'Textbook CAPM line',
           ),
         );
       } else {
-        // Connect P1..P5 FF3 alpha decay monotonically
         const polyPoints = QUINTILES.map(
           (q) => `${xScale(q.ff3.betaMkt).toFixed(1)},${yScale(q.ff3.alpha).toFixed(1)}`,
         ).join(' ');
@@ -1112,7 +1197,6 @@ const neutralWeight = (
         );
       }
 
-      // Draw interactive portfolio markers
       for (const p of BAB_PORTFOLIOS) {
         const bx = isCapm ? p.capm.beta : p.ff3.betaMkt;
         const by = isCapm ? p.excess.meanExact : p.ff3.alpha;
@@ -1120,7 +1204,6 @@ const neutralWeight = (
         const cy = yScale(by);
         const isSelected = p.id === selectedId;
 
-        // Alpha residual stem in CAPM mode or zero-line stem in FF3 mode
         const refY = isCapm ? yScale(bx * BAB_FACTOR_MOMENTS.mktRf.mean) : yScale(0);
         smlSvg.appendChild(
           svgEl('line', {
@@ -1134,12 +1217,26 @@ const neutralWeight = (
           }),
         );
 
+        const visibleLabel = isCapm
+          ? `${p.shortLabel} (${formatPct(by, 2)})`
+          : `${p.shortLabel} (${formatPct(by, 2, true)})`;
+
         const group = svgEl('g', {
           role: 'button',
           tabindex: 0,
-          'aria-label': `${p.label}: beta ${bx.toFixed(2)}, ${isCapm ? 'mean excess' : 'FF3 alpha'} ${formatPct(by, 2, true)}`,
+          'aria-label': `${visibleLabel} ${PLAIN_LABELS[p.id]}: beta ${bx.toFixed(2)}, ${isCapm ? 'monthly excess return' : 'FF3 extra return'} ${formatPct(by, 2, true)}`,
           class: 'cursor-pointer focus:outline-none',
         });
+
+        // Generous r=22 invisible pointer/touch hit target
+        group.appendChild(
+          svgEl('circle', {
+            cx,
+            cy,
+            r: 22,
+            fill: 'transparent',
+          }),
+        );
 
         if (isSelected) {
           group.appendChild(
@@ -1165,25 +1262,29 @@ const neutralWeight = (
           }),
         );
 
+        // Non-overlapping label placement (P4 sits cleanly above both lines)
         let labelXOffset = 0;
         let labelYOffset = -14;
         let labelAnchor = 'middle';
         if (isCapm) {
           if (p.id === 'BAB') {
-            labelXOffset = 6;
+            labelXOffset = 8;
             labelYOffset = -14;
+            labelAnchor = 'start';
           } else if (p.id === 'P1') {
             labelYOffset = -14;
           } else if (p.id === 'P2') {
             labelYOffset = 20;
           } else if (p.id === 'P3') {
-            labelYOffset = -16;
-          } else if (p.id === 'P4') {
-            // Sit cleanly below both the empirical OLS line and dashed CAPM SML
-            labelXOffset = 8;
-            labelYOffset = 28;
-          } else if (p.id === 'P5') {
             labelXOffset = -6;
+            labelYOffset = -15;
+            labelAnchor = 'end';
+          } else if (p.id === 'P4') {
+            labelXOffset = -10;
+            labelYOffset = -22;
+            labelAnchor = 'end';
+          } else if (p.id === 'P5') {
+            labelXOffset = -8;
             labelYOffset = -14;
             labelAnchor = 'end';
           }
@@ -1194,7 +1295,8 @@ const neutralWeight = (
             labelYOffset = -14;
           }
           if (p.id === 'BAB') {
-            labelXOffset = 6;
+            labelXOffset = 8;
+            labelAnchor = 'start';
           }
         }
 
@@ -1216,11 +1318,40 @@ const neutralWeight = (
           ),
         );
 
+        const showMarkerTip = (clientX: number, clientY: number): void => {
+          if (!smlWrap || !smlTooltip) return;
+          const alphaVal = isCapm ? p.capm.alpha : p.ff3.alpha;
+          const alphaT = isCapm ? p.capm.alphaT : p.ff3.alphaT;
+          positionDomTooltip(
+            smlWrap,
+            smlTooltip,
+            clientX,
+            clientY,
+            PLAIN_LABELS[p.id],
+            [
+              `Market beta: ${bx.toFixed(3)}`,
+              `Monthly excess: ${formatPct(p.excess.meanExact, 2)}`,
+              `${isCapm ? 'CAPM' : 'FF3'} alpha: ${formatPct(alphaVal, 2, true)}/mo (t = ${alphaT.toFixed(2)})`,
+              `Monthly Sharpe: ${p.excess.sharpeMonthly.toFixed(3)}`,
+            ],
+            p.isBab ? 'var(--viz-focal)' : 'var(--viz-series-2)',
+          );
+        };
+
         const selectPortfolio = () => {
           selectedId = p.id;
           renderSmlSvg();
           renderLedger();
         };
+        group.addEventListener('pointerenter', (ev) => showMarkerTip(ev.clientX, ev.clientY));
+        group.addEventListener('pointermove', (ev) => showMarkerTip(ev.clientX, ev.clientY));
+        group.addEventListener('focus', () => {
+          const box = group.getBoundingClientRect();
+          showMarkerTip(box.left + box.width * 0.5, box.top + box.height * 0.5);
+        });
+        group.addEventListener('blur', () => {
+          if (smlTooltip) smlTooltip.dataset.visible = 'false';
+        });
         group.addEventListener('click', selectPortfolio);
         group.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
@@ -1231,6 +1362,10 @@ const neutralWeight = (
         smlSvg.appendChild(group);
       }
     }
+
+    smlWrap?.addEventListener('pointerleave', () => {
+      if (smlTooltip) smlTooltip.dataset.visible = 'false';
+    });
 
     function renderAttributionSvg(): void {
       if (!attribSvg) return;
@@ -1245,7 +1380,6 @@ const neutralWeight = (
       const xScale = (v: number) => pad.left + ((v - minV) / (maxV - minV)) * plotW;
       const zeroX = xScale(0);
 
-      // Vertical gridlines
       for (const xt of [-0.002, 0, 0.004, 0.008, 0.012, 0.016]) {
         const x = xScale(xt);
         attribSvg.appendChild(
@@ -1279,20 +1413,27 @@ const neutralWeight = (
 
       BAB_PORTFOLIOS.forEach((p, idx) => {
         const y = pad.top + idx * rowH;
+        const cAlpha = p.ff3.alpha;
+        const cMkt = p.ff3.betaMkt * BAB_FACTOR_MOMENTS.mktRf.mean;
+        const cSmb = p.ff3.betaSmb * BAB_FACTOR_MOMENTS.smb.mean;
+        const cHml = p.ff3.betaHml * BAB_FACTOR_MOMENTS.hml.mean;
         const comps = [
-          { val: p.ff3.alpha, fill: 'var(--viz-focal)' },
-          { val: p.ff3.betaMkt * BAB_FACTOR_MOMENTS.mktRf.mean, fill: 'var(--ink-primary)' },
-          { val: p.ff3.betaSmb * BAB_FACTOR_MOMENTS.smb.mean, fill: 'var(--viz-series-2)' },
-          { val: p.ff3.betaHml * BAB_FACTOR_MOMENTS.hml.mean, fill: 'var(--viz-series-3)' },
+          { val: cAlpha, fill: 'var(--viz-focal)' },
+          { val: cMkt, fill: 'var(--ink-primary)' },
+          { val: cSmb, fill: 'var(--viz-series-2)' },
+          { val: cHml, fill: 'var(--viz-series-3)' },
         ];
 
-        attribSvg.appendChild(
+        const rowG = svgEl('g', {});
+
+        rowG.appendChild(
           svgEl(
             'text',
             {
               x: pad.left - 8,
               y: y + barH / 2 + 4,
               'text-anchor': 'end',
+              'aria-hidden': 'true',
               fill: p.isBab ? 'var(--accent-primary)' : 'var(--ink-primary)',
               'font-family': 'var(--font-mono)',
               'font-size': 11,
@@ -1310,7 +1451,7 @@ const neutralWeight = (
           if (c.val >= 0) {
             const x1 = xScale(posCursor);
             const x2 = xScale(posCursor + c.val);
-            attribSvg.appendChild(
+            rowG.appendChild(
               svgEl('rect', {
                 x: x1,
                 y,
@@ -1323,7 +1464,7 @@ const neutralWeight = (
           } else {
             const x1 = xScale(negCursor + c.val);
             const x2 = xScale(negCursor);
-            attribSvg.appendChild(
+            rowG.appendChild(
               svgEl('rect', {
                 x: x1,
                 y,
@@ -1336,9 +1477,8 @@ const neutralWeight = (
           }
         }
 
-        // Net total marker tick on zero-referenced sum
         const netX = xScale(p.excess.meanExact);
-        attribSvg.appendChild(
+        rowG.appendChild(
           svgEl('circle', {
             cx: netX,
             cy: y + barH / 2,
@@ -1349,12 +1489,13 @@ const neutralWeight = (
           }),
         );
 
-        attribSvg.appendChild(
+        rowG.appendChild(
           svgEl(
             'text',
             {
               x: W - pad.right + 10,
               y: y + barH / 2 + 4,
+              'aria-hidden': 'true',
               fill: 'var(--ink-secondary)',
               'font-family': 'var(--font-mono)',
               'font-size': 10.5,
@@ -1363,8 +1504,7 @@ const neutralWeight = (
           ),
         );
 
-        // Reinforce zero line over bars
-        attribSvg.appendChild(
+        rowG.appendChild(
           svgEl('line', {
             x1: zeroX,
             x2: zeroX,
@@ -1374,23 +1514,70 @@ const neutralWeight = (
             'stroke-width': 1.2,
           }),
         );
+
+        const hitRect = svgEl('rect', {
+          x: 2,
+          y: y - 5,
+          width: W - 4,
+          height: rowH - 2,
+          rx: 4,
+          fill: 'transparent',
+          role: 'button',
+          tabindex: 0,
+          'aria-label': `${p.shortLabel} ${formatPct(p.excess.meanExact, 2)} (${PLAIN_LABELS[p.id]}): Alpha ${formatPct(cAlpha, 2, true)}, Market ${formatPct(cMkt, 2, true)}, SMB ${formatPct(cSmb, 2, true)}, HML ${formatPct(cHml, 2, true)}`,
+          class: 'cursor-pointer focus:outline-none',
+        });
+
+        const showRowTip = (clientX: number, clientY: number): void => {
+          if (!attribWrap || !attribTooltip) return;
+          positionDomTooltip(
+            attribWrap,
+            attribTooltip,
+            clientX,
+            clientY,
+            `${PLAIN_LABELS[p.id]} · ${formatPct(p.excess.meanExact, 2)}/mo`,
+            [
+              `Alpha:  ${formatPct(cAlpha, 2, true)}/mo (t = ${p.ff3.alphaT.toFixed(2)})`,
+              `Market: ${formatPct(cMkt, 2, true)}/mo`,
+              `Size (SMB):  ${formatPct(cSmb, 2, true)}/mo`,
+              `Value (HML): ${formatPct(cHml, 2, true)}/mo`,
+            ],
+            p.isBab ? 'var(--viz-focal)' : 'var(--viz-series-2)',
+          );
+        };
+        hitRect.addEventListener('pointerenter', (ev) => showRowTip(ev.clientX, ev.clientY));
+        hitRect.addEventListener('pointermove', (ev) => showRowTip(ev.clientX, ev.clientY));
+        hitRect.addEventListener('focus', () => {
+          const box = hitRect.getBoundingClientRect();
+          showRowTip(box.left + box.width * 0.5, box.top + box.height * 0.5);
+        });
+        hitRect.addEventListener('blur', () => {
+          if (attribTooltip) attribTooltip.dataset.visible = 'false';
+        });
+        rowG.appendChild(hitRect);
+
+        attribSvg.appendChild(rowG);
       });
     }
+
+    attribWrap?.addEventListener('pointerleave', () => {
+      if (attribTooltip) attribTooltip.dataset.visible = 'false';
+    });
 
     function updateScrubReadout(): void {
       const pt = regimeSeries[scrubIndex];
       if (!pt) return;
       if (scrubDateEl) {
-        scrubDateEl.textContent = `${formatYm(pt.ym)} · Mkt-RF ${formatPct(pt.mktRf, 2, true)}, SMB ${formatPct(pt.smb, 2, true)}, HML ${formatPct(pt.hml, 2, true)}, RF ${formatPct(pt.rf, 2)}`;
+        scrubDateEl.textContent = `${formatYm(pt.ym)} · Market ${formatPct(pt.mktRf, 2, true)}, SMB ${formatPct(pt.smb, 2, true)}, HML ${formatPct(pt.hml, 2, true)}, Cash ${formatPct(pt.rf, 2)}`;
       }
       if (scrubReadoutEl) {
         scrubReadoutEl.replaceChildren();
         const items = [
-          { label: 'BAB (FF3 implied)', val: formatWealth(pt.wBab), cls: 'text-accent-primary' },
-          { label: 'P1 Low-Beta (FF3)', val: formatWealth(pt.wP1), cls: 'text-viz-series-2' },
-          { label: 'P5 High-Beta (FF3)', val: formatWealth(pt.wP5), cls: 'text-viz-series-3' },
-          { label: 'Mkt-RF (actual)', val: formatWealth(pt.wMkt), cls: 'text-ink-primary' },
-          { label: 'RF T-bill (actual)', val: formatWealth(pt.wRf), cls: 'text-ink-muted' },
+          { label: 'Spread (BAB)', val: formatWealth(pt.wBab), cls: 'text-accent-primary' },
+          { label: 'Safest (P1)', val: formatWealth(pt.wP1), cls: 'text-viz-series-2' },
+          { label: 'Riskiest (P5)', val: formatWealth(pt.wP5), cls: 'text-viz-series-3' },
+          { label: 'Market (Mkt-RF)', val: formatWealth(pt.wMkt), cls: 'text-ink-primary' },
+          { label: 'Cash (RF)', val: formatWealth(pt.wRf), cls: 'text-ink-muted' },
         ];
         for (const it of items) {
           const box = document.createElement('div');
@@ -1406,15 +1593,36 @@ const neutralWeight = (
       }
     }
 
+    const REGIME_PAD = { left: 54, right: 20, top: 18, bottom: 28 };
+
+    function computeRegimeBounds(): { minLog: number; maxLog: number } {
+      let minLog = Infinity;
+      let maxLog = -Infinity;
+      for (const pt of regimeSeries) {
+        const vals = [pt.wMkt, pt.wRf, pt.wP1, pt.wP5, pt.wBab];
+        for (const v of vals) {
+          const lv = Math.log10(Math.max(0.05, v));
+          if (lv < minLog) minLog = lv;
+          if (lv > maxLog) maxLog = lv;
+        }
+      }
+      const span = Math.max(0.25, maxLog - minLog);
+      return { minLog: minLog - span * 0.06, maxLog: maxLog + span * 0.08 };
+    }
+
     function drawRegimeCanvas(): void {
       if (!regimeCanvas) return;
       const ctx = regimeCanvas.getContext('2d');
       if (!ctx) return;
 
       const palette = readEditorialPalette();
+      const rootStyles = getComputedStyle(document.documentElement);
+      const tooltipShadow =
+        rootStyles.getPropertyValue('--canvas-tooltip-shadow').trim() || 'transparent';
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const cssW = regimeCanvas.clientWidth || 680;
       const cssH = Math.round((cssW * 7) / 17);
+      if (cssW <= 4 || cssH <= 4) return;
       if (
         regimeCanvas.width !== Math.round(cssW * dpr) ||
         regimeCanvas.height !== Math.round(cssH * dpr)
@@ -1429,29 +1637,15 @@ const neutralWeight = (
       ctx.fillStyle = palette.bgSurface;
       ctx.fillRect(0, 0, cssW, cssH);
 
-      const pad = { left: 54, right: 20, top: 24, bottom: 28 };
-      const plotW = cssW - pad.left - pad.right;
-      const plotH = cssH - pad.top - pad.bottom;
-
-      let minLog = Infinity;
-      let maxLog = -Infinity;
-      for (const pt of regimeSeries) {
-        const vals = [pt.wMkt, pt.wRf, pt.wP1, pt.wP5, pt.wBab];
-        for (const v of vals) {
-          const lv = Math.log10(Math.max(0.05, v));
-          if (lv < minLog) minLog = lv;
-          if (lv > maxLog) maxLog = lv;
-        }
-      }
-      const span = Math.max(0.25, maxLog - minLog);
-      minLog -= span * 0.06;
-      maxLog += span * 0.08;
+      const plotW = cssW - REGIME_PAD.left - REGIME_PAD.right;
+      const plotH = cssH - REGIME_PAD.top - REGIME_PAD.bottom;
+      const { minLog, maxLog } = computeRegimeBounds();
 
       const xForIdx = (i: number) =>
-        pad.left + (regimeSeries.length > 1 ? (i / (regimeSeries.length - 1)) * plotW : 0);
+        REGIME_PAD.left + (regimeSeries.length > 1 ? (i / (regimeSeries.length - 1)) * plotW : 0);
       const yForWealth = (w: number) => {
         const lv = Math.log10(Math.max(0.05, w));
-        return pad.top + plotH - ((lv - minLog) / (maxLog - minLog)) * plotH;
+        return REGIME_PAD.top + plotH - ((lv - minLog) / (maxLog - minLog)) * plotH;
       };
 
       // Gridlines on log scale
@@ -1461,16 +1655,16 @@ const neutralWeight = (
       ctx.textBaseline = 'middle';
       for (let s = 0; s <= ySteps; s += 1) {
         const lv = minLog + ((maxLog - minLog) * s) / ySteps;
-        const y = pad.top + plotH - (plotH * s) / ySteps;
+        const y = REGIME_PAD.top + plotH - (plotH * s) / ySteps;
         ctx.strokeStyle = palette.vizGrid;
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.moveTo(pad.left, y);
-        ctx.lineTo(cssW - pad.right, y);
+        ctx.moveTo(REGIME_PAD.left, y);
+        ctx.lineTo(cssW - REGIME_PAD.right, y);
         ctx.stroke();
 
         ctx.fillStyle = palette.inkMuted;
-        ctx.fillText(formatWealth(10 ** lv), pad.left - 8, y);
+        ctx.fillText(formatWealth(10 ** lv), REGIME_PAD.left - 8, y);
       }
 
       // X-axis date ticks
@@ -1483,27 +1677,39 @@ const neutralWeight = (
         if (!pt) continue;
         const x = xForIdx(idx);
         ctx.fillStyle = palette.inkMuted;
-        ctx.fillText(formatYm(pt.ym), x, cssH - pad.bottom + 8);
+        ctx.fillText(formatYm(pt.ym), x, cssH - REGIME_PAD.bottom + 8);
       }
 
-      // Series lines
       const seriesDefs: Array<{
-        key: keyof Pick<RegimeSeriesPoint, 'wRf' | 'wMkt' | 'wP5' | 'wP1' | 'wBab'>;
+        key: RegimeSeriesKey;
+        label: string;
         color: string;
         width: number;
         dash: number[];
       }> = [
-        { key: 'wRf', color: palette.inkMuted, width: 1.25, dash: [4, 4] },
-        { key: 'wMkt', color: palette.inkPrimary, width: 1.5, dash: [] },
-        { key: 'wP5', color: palette.vizSeries3, width: 1.5, dash: [] },
-        { key: 'wP1', color: palette.vizSeries2, width: 1.75, dash: [] },
-        { key: 'wBab', color: palette.vizFocal, width: 2.4, dash: [] },
+        { key: 'wRf', label: 'Cash (RF)', color: palette.inkMuted, width: 1.25, dash: [4, 4] },
+        { key: 'wMkt', label: 'Market (Mkt-RF)', color: palette.inkPrimary, width: 1.5, dash: [] },
+        { key: 'wP5', label: 'Riskiest (P5)', color: palette.vizSeries3, width: 1.5, dash: [] },
+        { key: 'wP1', label: 'Safest (P1)', color: palette.vizSeries2, width: 1.75, dash: [] },
+        { key: 'wBab', label: 'Spread (BAB)', color: palette.vizFocal, width: 2.3, dash: [] },
       ];
 
-      for (const s of seriesDefs) {
+      const focusedKey = hoverCanvas.active ? hoverCanvas.focusedKey : null;
+
+      // Draw non-focused curves first, then focused curve on top
+      const drawOrder = focusedKey
+        ? [
+            ...seriesDefs.filter((s) => s.key !== focusedKey),
+            ...seriesDefs.filter((s) => s.key === focusedKey),
+          ]
+        : seriesDefs;
+
+      for (const s of drawOrder) {
+        const isFocused = focusedKey === s.key;
         ctx.save();
+        ctx.globalAlpha = focusedKey === null || isFocused ? 1 : 0.28;
         ctx.strokeStyle = s.color;
-        ctx.lineWidth = s.width;
+        ctx.lineWidth = isFocused ? 2.8 : s.width;
         ctx.setLineDash(s.dash);
         ctx.beginPath();
         regimeSeries.forEach((pt, idx) => {
@@ -1516,7 +1722,7 @@ const neutralWeight = (
         ctx.restore();
       }
 
-      // Active scrubber crosshair
+      // Active scrubber crosshair & dots
       const activePt = regimeSeries[scrubIndex];
       if (activePt) {
         const sx = xForIdx(scrubIndex);
@@ -1524,37 +1730,94 @@ const neutralWeight = (
         ctx.lineWidth = 1;
         ctx.setLineDash([3, 3]);
         ctx.beginPath();
-        ctx.moveTo(sx, pad.top);
-        ctx.lineTo(sx, cssH - pad.bottom);
+        ctx.moveTo(sx, REGIME_PAD.top);
+        ctx.lineTo(sx, cssH - REGIME_PAD.bottom);
         ctx.stroke();
         ctx.setLineDash([]);
 
-        for (const s of seriesDefs) {
+        for (const s of drawOrder) {
+          const isFocused = focusedKey === s.key;
           const sy = yForWealth(activePt[s.key]);
-          ctx.fillStyle = s.color;
+          ctx.save();
+          ctx.globalAlpha = focusedKey === null || isFocused ? 1 : 0.35;
           ctx.beginPath();
-          ctx.arc(sx, sy, s.key === 'wBab' ? 4 : 3, 0, Math.PI * 2);
+          ctx.arc(sx, sy, isFocused ? 5.5 : s.key === 'wBab' ? 4 : 3, 0, Math.PI * 2);
+          ctx.fillStyle = s.color;
           ctx.fill();
+          if (isFocused) {
+            ctx.strokeStyle = palette.bgElevated;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+          ctx.restore();
         }
-      }
 
-      // Compact inline legend along top
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      const legendItems = [
-        { label: 'BAB (FF3)', color: palette.vizFocal },
-        { label: 'P1 (FF3)', color: palette.vizSeries2 },
-        { label: 'P5 (FF3)', color: palette.vizSeries3 },
-        { label: 'Mkt-RF', color: palette.inkPrimary },
-        { label: 'RF', color: palette.inkMuted },
-      ];
-      let lx = pad.left;
-      for (const item of legendItems) {
-        ctx.fillStyle = item.color;
-        ctx.fillRect(lx, 7, 10, 3);
-        ctx.fillStyle = palette.inkSecondary;
-        ctx.fillText(item.label, lx + 14, 4);
-        lx += ctx.measureText(item.label).width + 28;
+        // Flowy Canvas Tooltip clamped 10px from edges when pointer is active
+        if (hoverCanvas.active && focusedKey) {
+          const focusedDef = seriesDefs.find((s) => s.key === focusedKey) ?? seriesDefs[4];
+          const others = seriesDefs.filter((s) => s.key !== focusedDef.key).reverse();
+          const title = `${formatYm(activePt.ym)} · ${focusedDef.label}`;
+          const lines = [
+            `> ${focusedDef.label}: ${formatWealth(activePt[focusedDef.key])}`,
+            ...others.map((s) => `  ${s.label}: ${formatWealth(activePt[s.key])}`),
+          ];
+
+          const compact = cssW < 460;
+          const padX = compact ? 9 : 11;
+          const padY = compact ? 7 : 8;
+          const lineH = compact ? 13 : 15;
+          const titleFont = `600 ${compact ? 10 : 11}px "Plus Jakarta Sans Variable", system-ui, sans-serif`;
+          const bodyFont = `500 ${compact ? 9.5 : 10}px "JetBrains Mono Variable", ui-monospace, monospace`;
+
+          ctx.save();
+          ctx.font = titleFont;
+          let maxW = ctx.measureText(title).width;
+          ctx.font = bodyFont;
+          for (const line of lines) {
+            maxW = Math.max(maxW, ctx.measureText(line).width);
+          }
+          const boxW = Math.min(cssW - 20, maxW + padX * 2 + 8);
+          const boxH = padY * 2 + lineH + lines.length * lineH + 2;
+
+          let bx = hoverCanvas.x + 14;
+          let by = hoverCanvas.y - boxH / 2;
+          if (bx + boxW > cssW - 10) bx = hoverCanvas.x - boxW - 14;
+          bx = Math.max(10, Math.min(cssW - boxW - 10, bx));
+          by = Math.max(10, Math.min(cssH - boxH - 10, by));
+
+          ctx.shadowColor = tooltipShadow;
+          ctx.shadowBlur = 12;
+          ctx.shadowOffsetY = 3;
+          drawRoundedRect(ctx, bx, by, boxW, boxH, 6);
+          ctx.fillStyle = palette.bgElevated;
+          ctx.fill();
+
+          ctx.shadowColor = 'transparent';
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = palette.ruleStrong;
+          ctx.stroke();
+
+          ctx.fillStyle = focusedDef.color;
+          ctx.fillRect(bx, by + 3, 3.5, boxH - 6);
+
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.font = titleFont;
+          ctx.fillStyle = palette.inkPrimary;
+          ctx.fillText(title, bx + padX + 3, by + padY, boxW - padX * 2 - 4);
+
+          ctx.font = bodyFont;
+          ctx.fillStyle = palette.inkSecondary;
+          for (let i = 0; i < lines.length; i += 1) {
+            ctx.fillText(
+              lines[i] ?? '',
+              bx + padX + 3,
+              by + padY + lineH + 2 + i * lineH,
+              boxW - padX * 2 - 4,
+            );
+          }
+          ctx.restore();
+        }
       }
 
       ctx.restore();
@@ -1572,7 +1835,6 @@ const neutralWeight = (
       if (simA1El) simA1El.textContent = `${formatPct(aP1, 2, true)}/mo`;
       if (simA5El) simA5El.textContent = `${formatPct(aP5, 2, true)}/mo`;
 
-      // RMSE of constrained SML vs verified P1..P5 excess returns
       const sqErr =
         QUINTILES.reduce((acc, q) => {
           const pred = psi + q.capm.beta * (muM - psi);
@@ -1652,7 +1914,7 @@ const neutralWeight = (
           );
         }
 
-        // Standard CAPM SML (dashed)
+        // Standard CAPM line (dashed)
         simSvg.appendChild(
           svgEl('line', {
             x1: xScale(0),
@@ -1689,11 +1951,14 @@ const neutralWeight = (
           }),
         );
 
-        // Verified empirical quintile points
+        // Verified empirical quintile points with interactive flowy tooltip
         for (const q of QUINTILES) {
           const cx = xScale(q.capm.beta);
           const cy = yScale(q.excess.meanExact);
-          const modelY = yScale(psi + q.capm.beta * (muM - psi));
+          const modelRet = psi + q.capm.beta * (muM - psi);
+          const modelAlpha = psi * (1 - q.capm.beta);
+          const modelY = yScale(modelRet);
+
           simSvg.appendChild(
             svgEl('line', {
               x1: cx,
@@ -1705,22 +1970,30 @@ const neutralWeight = (
               'stroke-dasharray': '2 2',
             }),
           );
-          simSvg.appendChild(
+
+          const dotG = svgEl('g', {
+            role: 'button',
+            tabindex: 0,
+            'aria-label': `${q.shortLabel} (${PLAIN_LABELS[q.id]}): actual ${formatPct(q.excess.meanExact, 2)}/mo vs model ${formatPct(modelRet, 2)}/mo`,
+            class: 'cursor-pointer focus:outline-none',
+          });
+          dotG.appendChild(svgEl('circle', { cx, cy, r: 18, fill: 'transparent' }));
+          dotG.appendChild(
             svgEl('circle', {
               cx,
               cy,
-              r: 5,
+              r: 5.5,
               fill: 'var(--viz-series-2)',
               stroke: 'var(--bg-canvas)',
               'stroke-width': 1.5,
             }),
           );
-          simSvg.appendChild(
+          dotG.appendChild(
             svgEl(
               'text',
               {
                 x: cx,
-                y: cy - 9,
+                y: cy - 10,
                 'text-anchor': 'middle',
                 fill: 'var(--ink-secondary)',
                 'font-family': 'var(--font-mono)',
@@ -1729,6 +2002,34 @@ const neutralWeight = (
               q.shortLabel,
             ),
           );
+
+          const showSimTip = (clientX: number, clientY: number): void => {
+            if (!simWrap || !simTooltip) return;
+            positionDomTooltip(
+              simWrap,
+              simTooltip,
+              clientX,
+              clientY,
+              PLAIN_LABELS[q.id],
+              [
+                `Market beta: ${q.capm.beta.toFixed(3)}`,
+                `Actual return: ${formatPct(q.excess.meanExact, 2)}/mo`,
+                `Model return:  ${formatPct(modelRet, 2)}/mo`,
+                `Implied alpha: ${formatPct(modelAlpha, 2, true)}/mo`,
+              ],
+              'var(--viz-series-2)',
+            );
+          };
+          dotG.addEventListener('pointerenter', (ev) => showSimTip(ev.clientX, ev.clientY));
+          dotG.addEventListener('pointermove', (ev) => showSimTip(ev.clientX, ev.clientY));
+          dotG.addEventListener('focus', () => {
+            const box = dotG.getBoundingClientRect();
+            showSimTip(box.left + box.width * 0.5, box.top + box.height * 0.5);
+          });
+          dotG.addEventListener('blur', () => {
+            if (simTooltip) simTooltip.dataset.visible = 'false';
+          });
+          simSvg.appendChild(dotG);
         }
 
         simSvg.appendChild(
@@ -1736,7 +2037,7 @@ const neutralWeight = (
             'text',
             {
               x: pad.left + 8,
-              y: yScale(psi) - 7,
+              y: Math.max(pad.top + 10, yScale(psi) - 7),
               fill: 'var(--viz-focal)',
               'font-family': 'var(--font-mono)',
               'font-size': 10,
@@ -1761,7 +2062,7 @@ const neutralWeight = (
         const diffW = neutralW - longWeight;
         wlDistEl.textContent =
           Math.abs(impliedBeta) < 0.005
-            ? 'Exact beta-neutral (beta = 0.000)'
+            ? 'Exact market-neutral (beta = 0.000)'
             : `${impliedBeta > 0 ? '+' : ''}${impliedBeta.toFixed(3)} (${diffW > 0 ? `raise w_L by ${diffW.toFixed(2)}x` : `lower w_L by ${Math.abs(diffW).toFixed(2)}x`} for beta = 0)`;
       }
       if (wlAlphaEl) wlAlphaEl.textContent = `${formatPct(fpBabAlpha, 2, true)}/mo`;
@@ -1775,18 +2076,17 @@ const neutralWeight = (
         const bMax = 0.4;
         const xB = (b: number) => padL + ((b - bMin) / (bMax - bMin)) * (W - padL - padR);
 
-        // Track
         betaGaugeSvg.appendChild(
           svgEl('rect', {
             x: padL,
             y: 22,
             width: W - padL - padR,
             height: 8,
+            rx: 4,
             fill: 'var(--bg-surface)',
           }),
         );
 
-        // Highlight span between 0 and impliedBeta
         const x0 = xB(0);
         const xCur = xB(Math.max(bMin, Math.min(bMax, impliedBeta)));
         betaGaugeSvg.appendChild(
@@ -1795,11 +2095,11 @@ const neutralWeight = (
             y: 22,
             width: Math.max(2, Math.abs(xCur - x0)),
             height: 8,
+            rx: 4,
             fill: Math.abs(impliedBeta) < 0.01 ? 'var(--viz-series-3)' : 'var(--viz-focal)',
           }),
         );
 
-        // Zero beta tick
         betaGaugeSvg.appendChild(
           svgEl('line', {
             x1: x0,
@@ -1825,7 +2125,6 @@ const neutralWeight = (
           ),
         );
 
-        // Notebook default (-0.167) reference tick
         const xNb = xB(-0.167);
         betaGaugeSvg.appendChild(
           svgEl('line', {
@@ -1849,11 +2148,10 @@ const neutralWeight = (
               'font-family': 'var(--font-mono)',
               'font-size': 10,
             },
-            'Notebook -0.167 (2.0x)',
+            'Study -0.167 (2.0x)',
           ),
         );
 
-        // Current indicator handle
         betaGaugeSvg.appendChild(
           svgEl('circle', {
             cx: xCur,
@@ -1864,11 +2162,14 @@ const neutralWeight = (
             'stroke-width': 2,
           }),
         );
+
+        // Clamp label strictly inside [padL + 44, W - padR - 44] so slider extremes never clip
+        const clampedLabelX = Math.max(padL + 44, Math.min(W - padR - 44, xCur));
         betaGaugeSvg.appendChild(
           svgEl(
             'text',
             {
-              x: xCur,
+              x: clampedLabelX,
               y: 12,
               'text-anchor': 'middle',
               fill: 'var(--ink-primary)',
@@ -1881,6 +2182,10 @@ const neutralWeight = (
         );
       }
     }
+
+    simWrap?.addEventListener('pointerleave', () => {
+      if (simTooltip) simTooltip.dataset.visible = 'false';
+    });
 
     // Bind Tab navigation
     tabBtns.forEach((btn, idx) => {
@@ -1934,24 +2239,18 @@ const neutralWeight = (
         if (!next || next === regimeId) return;
         regimeId = next;
         for (const candidate of regimeBtns) {
-          const active = candidate === btn;
-          candidate.setAttribute('aria-pressed', String(active));
-          candidate.classList.toggle('border-accent-primary', active);
-          candidate.classList.toggle('bg-accent-soft', active);
-          candidate.classList.toggle('font-medium', active);
-          candidate.classList.toggle('text-ink-primary', active);
-          candidate.classList.toggle('border-rule-hairline', !active);
-          candidate.classList.toggle('bg-transparent', !active);
-          candidate.classList.toggle('text-ink-secondary', !active);
+          candidate.setAttribute('aria-pressed', String(candidate === btn));
         }
         const regimeObj = BAB_REGIMES.find((r) => r.id === regimeId);
         if (regimeDescEl && regimeObj) regimeDescEl.textContent = regimeObj.description;
 
         regimeSeries = computeRegimeSeries(regimeId);
         scrubIndex = regimeSeries.length - 1;
+        hoverCanvas = { active: false, x: 0, y: 0, focusedKey: null };
         if (scrubber) {
           scrubber.max = String(Math.max(0, regimeSeries.length - 1));
           scrubber.value = String(scrubIndex);
+          syncSliderVars(scrubber);
         }
         updateScrubReadout();
         drawRegimeCanvas();
@@ -1960,33 +2259,76 @@ const neutralWeight = (
 
     scrubber?.addEventListener('input', () => {
       scrubIndex = Number(scrubber.value);
+      syncSliderVars(scrubber);
       updateScrubReadout();
       drawRegimeCanvas();
     });
 
     regimeCanvas?.addEventListener('pointermove', (event) => {
       const rect = regimeCanvas.getBoundingClientRect();
-      const padLeft = 54;
-      const padRight = 20;
-      const relX = event.clientX - rect.left - padLeft;
-      const plotW = Math.max(1, rect.width - padLeft - padRight);
-      const frac = Math.max(0, Math.min(1, relX / plotW));
+      const cssW = regimeCanvas.clientWidth || rect.width || 680;
+      const cssH = Math.round((cssW * 7) / 17);
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      const px = ((event.clientX - rect.left) / rect.width) * cssW;
+      const py = ((event.clientY - rect.top) / rect.height) * cssH;
+      const plotW = Math.max(1, cssW - REGIME_PAD.left - REGIME_PAD.right);
+      const plotH = Math.max(1, cssH - REGIME_PAD.top - REGIME_PAD.bottom);
+      const frac = Math.max(0, Math.min(1, (px - REGIME_PAD.left) / plotW));
       const idx = Math.round(frac * (regimeSeries.length - 1));
+      const pt = regimeSeries[idx];
+
+      let bestKey: RegimeSeriesKey = 'wBab';
+      if (pt) {
+        const { minLog, maxLog } = computeRegimeBounds();
+        const yForW = (w: number) => {
+          const lv = Math.log10(Math.max(0.05, w));
+          return REGIME_PAD.top + plotH - ((lv - minLog) / (maxLog - minLog)) * plotH;
+        };
+        const keys: RegimeSeriesKey[] = ['wBab', 'wP1', 'wP5', 'wMkt', 'wRf'];
+        let bestDist = Infinity;
+        for (const k of keys) {
+          const dist = Math.abs(py - yForW(pt[k]));
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestKey = k;
+          }
+        }
+      }
+
+      hoverCanvas = { active: true, x: px, y: py, focusedKey: bestKey };
       if (idx !== scrubIndex) {
         scrubIndex = idx;
-        if (scrubber) scrubber.value = String(idx);
+        if (scrubber) {
+          scrubber.value = String(idx);
+          syncSliderVars(scrubber);
+        }
         updateScrubReadout();
-        drawRegimeCanvas();
       }
+      drawRegimeCanvas();
     });
+
+    regimeCanvas?.addEventListener('pointerleave', () => {
+      hoverCanvas = { active: false, x: 0, y: 0, focusedKey: null };
+      drawRegimeCanvas();
+    });
+
+    if (regimeCanvas && typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => {
+        if (activeTab === 'regimes') drawRegimeCanvas();
+      });
+      ro.observe(regimeCanvas);
+    }
 
     // Tab 3 controls
     psiSlider?.addEventListener('input', () => {
       psiPct = Number(psiSlider.value);
+      syncSliderVars(psiSlider);
       renderSimulator();
     });
     wlSlider?.addEventListener('input', () => {
       longWeight = Number(wlSlider.value);
+      syncSliderVars(wlSlider);
       renderSimulator();
     });
     wlNeutralBtn?.addEventListener('click', () => {
@@ -1995,119 +2337,26 @@ const neutralWeight = (
           2,
         ),
       );
-      if (wlSlider) wlSlider.value = String(longWeight);
+      if (wlSlider) {
+        wlSlider.value = String(longWeight);
+        syncSliderVars(wlSlider);
+      }
       renderSimulator();
     });
 
-    // Theme & resize reactivity for canvas
+    syncSliderVars(scrubber);
+    syncSliderVars(psiSlider);
+    syncSliderVars(wlSlider);
+
     observeThemeChanges(() => {
       if (activeTab === 'regimes') drawRegimeCanvas();
     });
-    window.addEventListener('resize', () => {
-      if (activeTab === 'regimes') drawRegimeCanvas();
-    });
 
-    // Initial render
     renderSmlSvg();
     renderLedger();
     renderAttributionSvg();
     updateScrubReadout();
     renderSimulator();
-
-    void hydrateLiveBab(root);
-  }
-
-  interface LiveBabPayload {
-    meta?: {
-      sources?: {
-        aqr_bab?: { latestMonth?: string };
-        kf_beta?: { startMonth?: string; latestMonth?: string; months?: number };
-      };
-    };
-    aqrRegions?: {
-      USA?: {
-        fullSample?: {
-          capm?: { alphaAnnual?: number };
-          moments?: { sharpeAnnual?: number };
-        };
-        post2023?: {
-          moments?: { annReturn?: number };
-        };
-      };
-      CAN?: {
-        post2023?: {
-          moments?: { annReturn?: number };
-        };
-      };
-    };
-    kenFrenchBeta?: {
-      nMonths?: number;
-      valueWeighted?: {
-        quintiles?: Array<{ name?: string; fullSample?: { capm?: { alphaAnnual?: number } } }>;
-      };
-      equalWeighted?: {
-        quintiles?: Array<{ name?: string; fullSample?: { capm?: { alphaAnnual?: number } } }>;
-      };
-    };
-  }
-
-  async function hydrateLiveBab(root: HTMLElement): Promise<void> {
-    const host = window.location.hostname;
-    if (host !== 'ruchir321.github.io') return;
-
-    try {
-      const response = await fetch('/Betting-Against-Beta/data/bab-live.json', {
-        cache: 'no-store',
-        credentials: 'same-origin',
-      });
-      if (!response.ok) return;
-      const payload = (await response.json()) as LiveBabPayload;
-
-      const latestMonth = payload.meta?.sources?.aqr_bab?.latestMonth;
-      const usaAlpha = payload.aqrRegions?.USA?.fullSample?.capm?.alphaAnnual;
-      const usaSharpe = payload.aqrRegions?.USA?.fullSample?.moments?.sharpeAnnual;
-      const usaOos = payload.aqrRegions?.USA?.post2023?.moments?.annReturn;
-      const canOos = payload.aqrRegions?.CAN?.post2023?.moments?.annReturn;
-
-      const dateEl = root.querySelector<HTMLElement>('[data-bab-live-date]');
-      if (dateEl && latestMonth) {
-        dateEl.textContent = latestMonth;
-      }
-
-      const usaFullEl = root.querySelector<HTMLElement>('[data-bab-live-usa-full]');
-      if (usaFullEl && typeof usaAlpha === 'number' && typeof usaSharpe === 'number') {
-        const sign = usaAlpha >= 0 ? '+' : '';
-        usaFullEl.textContent = `${sign}${(usaAlpha * 100).toFixed(2)}% CAPM alpha · ${usaSharpe.toFixed(2)} Sharpe`;
-      }
-
-      const oosEl = root.querySelector<HTMLElement>('[data-bab-live-oos]');
-      if (oosEl && typeof usaOos === 'number' && typeof canOos === 'number') {
-        const usaSign = usaOos >= 0 ? '+' : '';
-        const canSign = canOos >= 0 ? '+' : '';
-        oosEl.textContent = `${usaSign}${(usaOos * 100).toFixed(2)}% USA · ${canSign}${(canOos * 100).toFixed(2)}% Canada`;
-      }
-
-      const kfEl = root.querySelector<HTMLElement>('[data-bab-live-kf]');
-      const kfMonths = payload.kenFrenchBeta?.nMonths ?? payload.meta?.sources?.kf_beta?.months;
-      const vwSpread = payload.kenFrenchBeta?.valueWeighted?.quintiles?.find(
-        (q) => q.name === 'Lo 20 - Hi 20',
-      )?.fullSample?.capm?.alphaAnnual;
-      const ewSpread = payload.kenFrenchBeta?.equalWeighted?.quintiles?.find(
-        (q) => q.name === 'Lo 20 - Hi 20',
-      )?.fullSample?.capm?.alphaAnnual;
-      if (
-        kfEl &&
-        typeof kfMonths === 'number' &&
-        typeof vwSpread === 'number' &&
-        typeof ewSpread === 'number'
-      ) {
-        const vwSign = vwSpread >= 0 ? '+' : '';
-        const ewSign = ewSpread >= 0 ? '+' : '';
-        kfEl.textContent = `${kfMonths} mo · ${vwSign}${(vwSpread * 100).toFixed(2)}% VW / ${ewSign}${(ewSpread * 100).toFixed(2)}% EW Lo-Hi alpha`;
-      }
-    } catch {
-      // Silently fall back to SSR snapshot when live JSON is unavailable.
-    }
   }
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-bab-lab]')) {

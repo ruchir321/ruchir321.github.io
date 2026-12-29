@@ -1,12 +1,13 @@
 ---
 title: 'Toronto Open Data AI Assistant'
-summary: 'Lets non-technical city staff and analysts query Toronto public datasets in plain English behind read-only safeguards, citing exact source datasets behind every answer and built to cut ad-hoc SQL wait times. Earned a Toronto Open Data Awards 2025 Honorable Mention.'
-seoDescription: 'Read-only CKAN MCP assistant for querying Toronto public datasets in plain English with source citations. Toronto Open Data Awards 2025 Honorable Mention.'
-impact: "Toronto's open-data portal holds hundreds of civic datasets, yet most staff and journalists cannot inspect them without writing SQL or API code. This open-source Model Context Protocol (CKAN MCP) assistant lets non-technical users ask plain-language questions of municipal datasets directly through an AI assistant, trimming raw portal metadata by 62–63% behind 8 read-only tools and network-safety guards."
+summary: "Connects Toronto's public open-data catalog to an AI assistant behind strict read-only safeguards so staff and residents get source-cited answers in plain English without writing SQL. Earned a Toronto Open Data Awards 2025 Honorable Mention."
+seoDescription: 'Read-only AI assistant for querying Toronto public datasets in plain English with exact source citations. Toronto Open Data Awards 2025 Honorable Mention.'
+impact: "Connects Toronto's official open-data catalog to an AI assistant under 8 read-only tools, trimming portal metadata by 62% to 63%, verifying exact column filters (52 rows vs 0 on keyword search in RentSafeTO), and guarding external bylaw lookups with a five-gate link check."
 byline: 'Maintainer · Toronto Open Data Awards 2025 Honorable Mention (Innovation) · Live demo to the City of Toronto Open Data Team'
 tier: 'flagship'
 featured: true
 order: 1
+category: 'Civic AI'
 periodStart: '2025-11'
 periodEnd: '2026-01'
 publishedAt: 2026-01-15
@@ -28,15 +29,15 @@ lenses:
 metrics:
   - label: 'Recognition'
     value: '2025 Hon. Mention'
-    context: 'Toronto Open Data Awards 2025 for Innovation; demonstrated live to the City of Toronto Open Data Team'
-  - label: 'Metadata Trimmed'
+    context: 'Toronto Open Data Awards 2025 for Innovation; live demo to the City of Toronto Open Data Team'
+  - label: 'Less File Clutter'
     value: '62–63% smaller'
-    context: 'RentSafeTO 10,959 -> 4,157 chars (62%) and Short-Term Rentals 6,526 -> 2,386 chars (63%)'
-  - label: 'Query Safety'
-    value: '8 read-only tools'
-    context: 'Read-only default surface with SSRF DNS guard and exact filters returning 52 rows vs 0 on naive text search'
+    context: 'RentSafeTO 10,959 to 4,157 chars (62%) and Short-Term Rentals 6,526 to 2,386 chars (63%)'
+  - label: 'Read-Only Guardrails'
+    value: '8 safe tools'
+    context: 'Read-only default surface with link safety guard and exact filters returning 52 rows vs 0 on keyword search (RentSafeTO)'
 repoUrl: 'https://github.com/ruchir321/ckan-mcp-server'
-architectureSummary: 'FastMCP 3.4+ server exposing 8 read-only CKAN tools by default, paired with a progressively disclosed Agent Skill, an SSRF-safe web and PDF crawler, and a built-in BM25 ranker.'
+architectureSummary: 'FastMCP 3.4+ server exposing 8 read-only CKAN tools by default, paired with a progressively disclosed Agent Skill, an SSRF-safe web and PDF crawler, and a built-in pure-Python BM25 ranker.'
 agentEvalNotes: 'Offline pytest checks validate tool schemas, PublicAddressResolver SSRF blocks, crawl character caps, and BM25 chunk ranking without calling live portals.'
 draft: false
 ---
@@ -45,49 +46,63 @@ import CkanMcpDiagram from '../../components/diagrams/CkanMcpDiagram.astro';
 import CkanMcpLab from '../../components/interactive/CkanMcpLab.astro';
 import DiagramZoom from '../../components/interactive/DiagramZoom.astro';
 
-## Why civic open data stays out of reach
+## Making city data answer plain-English questions
 
-Public municipal portals hold thousands of datasets on transit, housing, budgets, and infrastructure, yet most of that information stays behind technical barriers. A resident looking up neighborhood records or a journalist checking municipal figures usually has to dig through nested CKAN portals and write SQL or API queries before getting a single answer.
+Municipal open-data portals publish thousands of public records on housing, transit, permits, and bylaws, yet answering a single everyday question usually demands portal navigation and SQL or API code. Staff, journalists, and residents often stall before reaching the right table.
 
-CKAN MCP Server removes that barrier. Anyone using an AI assistant can ask plain-language questions about Toronto's open data and get answers grounded in live portal tables and attached municipal documentation. The project earned an Honorable Mention for Innovation at the Toronto Open Data Awards 2025 and was demonstrated live as a proof of concept to the City of Toronto Open Data Team.
+This open-source CKAN MCP assistant connects Toronto's official public catalog directly to an AI assistant under strict read-only safeguards. Users ask plain-English questions and receive answers backed by exact portal tables and primary city bylaw pages. The project earned an Honorable Mention for Innovation at the Toronto Open Data Awards 2025, was demonstrated live as a proof of concept to the City of Toronto Open Data Team, and powers civic investigations published on `@to.the.data`.
 
-Connecting language models to live municipal portals introduces real failure modes: bloated tool lists crowd context limits, and unverified documentation links create server-side request forgery (SSRF) risks. Maintained from the `ondics/ckan-mcp-server` fork (MPL-2.0) and upgraded to Python 3.13+ on FastMCP 3.4+, the server handles those constraints through 8 read-only default tools (with 8 additional tools gated behind an opt-in flag), a guided four-step lookup sequence (discover, inspect, query, ground), and a network-safe web and PDF reader with built-in BM25 ranking.
+Verified snapshots from December 10, 2026 measure two direct gains. First, stripping verbose catalog metadata shrinks package summaries by 62% to 63% (RentSafeTO drops from 10,959 to 4,157 characters; Short-Term Rentals drops from 6,526 to 2,386 characters), leaving room in the assistant's context window for real table rows and citations. Second, inspecting real column names before running a lookup returns 52 exact rows on RentSafeTO (`PRIVATE` buildings in Spadina-Fort York) where keyword search returns 0. In the Short-Term Rentals scenario, the 8,561 count covers the full active citywide registry snapshot, while the exact single-ward subset total remains unverified in the static demo.
 
 <DiagramZoom
-  title="CKAN MCP Server v1.3.0 request and grounding flow"
-  caption="An MCP client follows the progressively disclosed Agent Skill across 8 read-only default tools, querying the CKAN Action API and grounding definitions through an SSRF-hardened crawler and built-in BM25 scorer."
+  title="How a plain-English question safely queries Toronto CKAN data"
+  caption="The assistant runs four read-only steps (find dataset, inspect columns, run exact lookup, verify city bylaws) while blocking unsafe external web links."
 >
   <CkanMcpDiagram />
 </DiagramZoom>
 
 <CkanMcpLab />
 
-## Lean tool surface and progressive disclosure
+## Four safeguards that keep answers accurate
 
-By default, the server registers 8 read-only MCP tools that cover dataset discovery, schema inspection, datastore queries, and documentation grounding:
+Connecting language models to live city portals creates real operational hazards: oversized tool lists bloat context windows, mismatched column names yield false zeros, and unvetted documentation URLs expose servers to unsafe network targets. Four safeguards control those risks:
 
-1. `ckan_package_search` and `ckan_package_show` for catalog discovery and dataset metadata.
-2. `ckan_dataset_schema` and `ckan_resource_preview` for column types and bounded row sampling.
-3. `ckan_datastore_search` for filtered tabular queries against CKAN datastore endpoints.
-4. `ckan_fetch_dataset_docs`, `ckan_search_dataset_docs`, and `ckan_read_web_document` for extracting and querying HTML and PDF documentation attached to datasets.
+1. **Read-only access by default**: The server registers 8 read-only tools for catalog search, schema inspection, filtered lookups, and bylaw reading, keeping 8 extended portal tools locked behind an explicit opt-in flag.
+2. **Four-step guided lookup**: A structured workflow steps the assistant from dataset search to column inspection, exact column filtering, and primary bylaw verification so every answer cites its source table and rule.
+3. **Five-gate link safety guard**: Before reading attached city web pages or PDFs, the server validates URL syntax, checks DNS resolution against public IP ranges, re-validates every HTTP redirect hop, enforces approved HTML and PDF formats, and caps extracted text at 30,000 characters per page (60,000 per crawl).
+4. **Built-in bylaw search**: Extracted municipal pages split into 1,200-character passages ranked locally in Python, grounding field definitions directly in official `toronto.ca` wording with zero external search services.
 
-Eight additional tools remain available behind `CKAN_EXPOSE_ALL_TOOLS=1` for workflows that need extended portal operations. Keeping the default set to 8 read-only tools lowers schema token overhead and prevents unplanned portal calls.
+The same City of Toronto CKAN datasets tested in the December 10, 2026 lab snapshots above also back the live December 23, 2026 civic dashboards across the [Toronto 25-Ward Civic Atlas](/atlas/), the [25-Ward Civic Lookup](/wards/), the [Top 15 Condo STR Towers](/towers/) registry audit, and the locked pull receipts on [Methodology & Data Sources](/methodology/).
 
-An accompanying Agent Skill (`skills/toronto-open-data/SKILL.md`) guides compatible clients through a four-stage sequence: **discover -> inspect -> query -> ground**. Clients first locate candidate datasets, inspect schemas and previews before writing datastore filters, and ground field definitions against dataset documentation.
+## Technical architecture & verification
 
-## Grounded crawler, SSRF defense, and built-in BM25
+<details class="cs-tech-drawer">
+  <summary>MCP tool surface, CKAN API parameters &amp; progressive disclosure</summary>
+  <div class="cs-tech-drawer-body">
 
-Dataset records frequently link to external municipal web pages and PDF methodologies. Reading those documents safely requires guarding both URL parsing and DNS resolution:
+Maintained from the `ondics/ckan-mcp-server` fork (MPL-2.0) and upgraded to Python 3.13+ on FastMCP 3.4+, the server exposes 8 default read-only tools:
 
-- `is_safe_url` validates scheme and host syntax and supports an optional host allowlist.
-- `PublicAddressResolver` intercepts `aiohttp` DNS lookups and blocks private, loopback, and link-local IP ranges before sockets connect, closing DNS rebinding gaps.
-- HTML pages pass through `beautifulsoup4` and `markdownify`, while PDF attachments extract text through `pypdf`.
-- Strict output budgets cap each crawled page at 30,000 characters and each multi-page crawl at 60,000 characters.
+1. `ckan_package_search` and `ckan_package_show` for catalog discovery and compact metadata (`full=false` trims 18 extra top-level keys and verbose per-resource metadata blobs; `full=true` returns raw CKAN JSON).
+2. `ckan_dataset_schema` and `ckan_resource_preview` for inspecting column names, types, and bounded sample rows via `datastore_search(limit=0)`.
+3. `ckan_datastore_search` for exact column `filters` queries that avoid PostgreSQL `plainto_tsquery` false zeros on multi-column phrases (verified live on RentSafeTO: 52 exact rows vs. 0 full-text rows).
+4. `ckan_fetch_dataset_docs`, `ckan_search_dataset_docs`, and `ckan_read_web_document` for reading and searching HTML and PDF documentation attached to datasets.
 
-Extracted text splits into 1,200-character paragraph chunks indexed by a pure-Python BM25 scorer. Writing BM25 directly inside the package replaced external `rank-bm25` and `numpy` dependencies, reducing install size and keeping wheel resolution clean on Python 3.13+.
+Eight additional tools stay gated behind `CKAN_EXPOSE_ALL_TOOLS=1`. An accompanying Agent Skill (`skills/toronto-open-data/SKILL.md`) guides compatible MCP clients through the four-stage sequence: **discover -> inspect -> query -> ground**.
 
-## Verification
+  </div>
+</details>
 
-An offline `pytest` suite exercises tool parameter validation, CKAN pagination, SSRF IP filtering, crawl caps, PDF parsing, and BM25 ranking using mocked HTTP responses. Continuous integration runs `pytest` and `ruff` on GitHub Actions with zero live portal network calls.
+<details class="cs-tech-drawer">
+  <summary>SSRF DNS guard, pure-Python BM25 ranker &amp; offline pytest suite</summary>
+  <div class="cs-tech-drawer-body">
 
-The same City of Toronto CKAN datasets tested in the interactive workbench above also back the public [Toronto 25-Ward Civic Atlas](/atlas/), the [25-Ward Civic Lookup](/wards/), the [Top 15 Condo STR Towers](/towers/) registry audit, and the locked CKAN pull receipts documented on [Methodology & Data Sources](/methodology/).
+- **URL and DNS validation**: `is_safe_url` enforces `http:` and `https:` schemes, rejects embedded credentials and port 0, and supports an optional host allowlist. `PublicAddressResolver` intercepts `aiohttp` DNS resolution and blocks private RFC1918, loopback, link-local, carrier-grade NAT, and reserved ranges before TCP connections open, closing DNS rebinding gaps.
+- **Manual redirect re-checking**: `_request_with_redirects` runs with `allow_redirects=False` and re-runs both URL syntax and public IP checks on every hop (maximum 5 redirects).
+- **Parsing and output budgets**: HTML documents pass through `beautifulsoup4` and `markdownify`, PDFs extract via `pypdf`, unsupported MIME types fail closed at `_document_kind()`, and output caps hold each page to 30,000 characters and each multi-page crawl to 60,000 characters.
+- **Pure-Python Okapi BM25**: Extracted text splits into 1,200-character passages scored with `k1=1.5`, `b=0.75`, and `epsilon=0.25` plus a tiny-corpus term-overlap fallback when IDF collapses at or below zero. Replacing `rank-bm25` and `numpy` shrinks install size and keeps wheel resolution clean on Python 3.13+.
+- **Offline CI verification**: A `pytest` suite tests parameter schemas, CKAN pagination, SSRF IP blocks, redirect loops, crawl caps, PDF parsing, and BM25 ranking using mocked HTTP responses, paired with `ruff` on GitHub Actions with zero live portal calls.
+
+All security checks, character caps, and ranking parameters run offline in CI against mocked municipal responses.
+
+  </div>
+</details>

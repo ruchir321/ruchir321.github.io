@@ -1,14 +1,14 @@
 ---
-// Architecture diagram for Toronto on Two Wheels
+// Quiet schematic architecture diagram for Toronto Bike Thefts & Bike Share Growth
 ---
 
 <svg
-  viewBox="0 0 780 280"
+  viewBox="0 0 820 296"
   role="img"
-  aria-label="Architecture diagram of Toronto on Two Wheels showing City of Toronto CKAN theft and parking data and Toronto Parking Authority annual ridership reports feeding a Python offline pipeline, combined with live Bike Share Toronto GBFS feeds inside a zero-build ES6 SPA"
-  class="h-auto w-full"
+  aria-label="Architecture diagram of Toronto Bike Thefts and Bike Share Growth showing City of Toronto CKAN theft and bike rack datasets and Toronto Parking Authority annual ridership reports feeding an offline Python pipeline, combined with live Bike Share Toronto GBFS feeds inside a zero-build ES6 browser app"
+  class="bike-diag h-auto w-full"
 >
-  <title>Toronto on Two Wheels architecture</title>
+  <title>Toronto Bike Thefts &amp; Bike Share Growth architecture</title>
   <defs>
     <marker
       id="bike-arrow-accent"
@@ -32,470 +32,392 @@
     >
       <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--border-strong)"></path>
     </marker>
-    <radialGradient id="bike-glow">
-      <stop stop-color="var(--accent-primary)" stop-opacity="0.65" />
-      <stop offset="1" stop-color="var(--accent-primary)" stop-opacity="0" />
-    </radialGradient>
-    <g id="bike-packet">
-      <circle r="7" fill="url(#bike-glow)" />
-      <circle r="2.6" fill="var(--accent-primary)" stroke="var(--bg-elevated)" stroke-width="1" />
-    </g>
+    <marker
+      id="bike-arrow-teal"
+      viewBox="0 0 10 10"
+      refX="8.5"
+      refY="5"
+      markerWidth="6.5"
+      markerHeight="6.5"
+      orient="auto-start-reverse"
+    >
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--viz-series-2)"></path>
+    </marker>
   </defs>
 
-  <rect
-    x="10"
-    y="14"
-    width="216"
-    height="88"
-    rx="10"
-    fill="var(--bg-elevated)"
-    stroke="var(--border-strong)"
-    stroke-width="1.5"
-  ></rect>
-  <text
-    x="118"
-    y="38"
-    text-anchor="middle"
-    fill="var(--ink-primary)"
-    font-size="12.5"
-    font-family="var(--font-sans)"
-    font-weight="600"
-  >
-    City of Toronto CKAN
-  </text>
-  <text
-    x="118"
-    y="58"
-    text-anchor="middle"
-    fill="var(--ink-secondary)"
-    font-size="10"
-    font-family="var(--font-mono)"
-  >
-    39,969 thefts (39,593 PIP)
-  </text>
-  <text
-    x="118"
-    y="74"
-    text-anchor="middle"
-    fill="var(--ink-secondary)"
-    font-size="10"
-    font-family="var(--font-mono)"
-  >
-    17,137 racks (WARD attr)
-  </text>
-  <text
-    x="118"
-    y="90"
-    text-anchor="middle"
-    fill="var(--ink-muted)"
-    font-size="10"
-    font-family="var(--font-mono)"
-  >
-    25 municipal ward polygons
-  </text>
+  {/* Source 1: City of Toronto CKAN */}
+  <g class="diag-node">
+    <rect
+      class="diag-frame"
+      x="14"
+      y="14"
+      width="232"
+      height="92"
+      rx="8"
+      fill="var(--bg-elevated)"
+      stroke="var(--border-strong)"
+      stroke-width="1.25"
+    ></rect>
+    <text
+      x="130"
+      y="38"
+      text-anchor="middle"
+      fill="var(--ink-primary)"
+      font-size="12.5"
+      font-family="var(--font-sans)"
+      font-weight="600"
+    >
+      City of Toronto CKAN
+    </text>
+    <text
+      x="130"
+      y="58"
+      text-anchor="middle"
+      fill="var(--ink-secondary)"
+      font-size="11"
+      font-family="var(--font-mono)"
+    >
+      39,969 thefts (39,593 PIP)
+    </text>
+    <text
+      x="130"
+      y="76"
+      text-anchor="middle"
+      fill="var(--ink-secondary)"
+      font-size="11"
+      font-family="var(--font-mono)"
+    >
+      17,137 racks (WARD attr)
+    </text>
+    <text
+      x="130"
+      y="94"
+      text-anchor="middle"
+      fill="var(--ink-muted)"
+      font-size="11"
+      font-family="var(--font-mono)"
+    >
+      25 municipal ward polygons
+    </text>
+  </g>
 
-  <rect
-    x="10"
-    y="112"
-    width="216"
-    height="60"
-    rx="10"
-    fill="var(--bg-elevated)"
-    stroke="var(--border-strong)"
-    stroke-width="1.5"
-  ></rect>
-  <text
-    x="118"
-    y="134"
-    text-anchor="middle"
-    fill="var(--ink-primary)"
-    font-size="12"
-    font-family="var(--font-sans)"
-    font-weight="600"
-  >
-    TPA Year in Review
-  </text>
-  <text
-    x="118"
-    y="150"
-    text-anchor="middle"
-    fill="var(--ink-secondary)"
-    font-size="10"
-    font-family="var(--font-mono)"
-  >
-    city-wide ridership (2015-2025)
-  </text>
-  <text
-    x="118"
-    y="164"
-    text-anchor="middle"
-    fill="var(--ink-muted)"
-    font-size="10"
-    font-family="var(--font-mono)"
-  >
-    665K to 7.8M annual trips
-  </text>
+  {/* Source 2: TPA Year in Review */}
+  <g class="diag-node">
+    <rect
+      class="diag-frame"
+      x="14"
+      y="116"
+      width="232"
+      height="68"
+      rx="8"
+      fill="var(--bg-elevated)"
+      stroke="var(--border-strong)"
+      stroke-width="1.25"
+    ></rect>
+    <text
+      x="130"
+      y="140"
+      text-anchor="middle"
+      fill="var(--ink-primary)"
+      font-size="12.5"
+      font-family="var(--font-sans)"
+      font-weight="600"
+    >
+      TPA Year in Review
+    </text>
+    <text
+      x="130"
+      y="158"
+      text-anchor="middle"
+      fill="var(--ink-secondary)"
+      font-size="11"
+      font-family="var(--font-mono)"
+    >
+      2015-2025 citywide trips
+    </text>
+    <text
+      x="130"
+      y="174"
+      text-anchor="middle"
+      fill="var(--ink-muted)"
+      font-size="11"
+      font-family="var(--font-mono)"
+    >
+      665K to 7.8M annual rides
+    </text>
+  </g>
 
-  <rect
-    x="10"
-    y="182"
-    width="216"
-    height="84"
-    rx="10"
-    fill="var(--accent-soft)"
-    stroke="var(--accent-primary)"
-    stroke-width="1.5"
-  ></rect>
-  <text
-    x="118"
-    y="206"
-    text-anchor="middle"
-    fill="var(--ink-primary)"
-    font-size="12.5"
-    font-family="var(--font-sans)"
-    font-weight="600"
-  >
-    Bike Share Toronto GBFS
-  </text>
-  <text
-    x="118"
-    y="224"
-    text-anchor="middle"
-    fill="var(--accent-primary)"
-    font-size="10.25"
-    font-family="var(--font-mono)"
-  >
-    live station_information
-  </text>
-  <text
-    x="118"
-    y="240"
-    text-anchor="middle"
-    fill="var(--accent-primary)"
-    font-size="10.25"
-    font-family="var(--font-mono)"
-  >
-    live station_status
-  </text>
-  <text
-    x="118"
-    y="256"
-    text-anchor="middle"
-    fill="var(--ink-muted)"
-    font-size="10"
-    font-family="var(--font-mono)"
-  >
-    real-time dock counts
-  </text>
+  {/* Source 3: Bike Share Toronto GBFS */}
+  <g class="diag-node">
+    <rect
+      class="diag-frame"
+      x="14"
+      y="194"
+      width="232"
+      height="88"
+      rx="8"
+      fill="var(--viz-teal-soft)"
+      stroke="var(--viz-series-2)"
+      stroke-width="1.25"
+    ></rect>
+    <text
+      x="130"
+      y="218"
+      text-anchor="middle"
+      fill="var(--ink-primary)"
+      font-size="12.5"
+      font-family="var(--font-sans)"
+      font-weight="600"
+    >
+      Bike Share Toronto GBFS
+    </text>
+    <text
+      x="130"
+      y="238"
+      text-anchor="middle"
+      fill="var(--viz-series-2)"
+      font-size="11"
+      font-family="var(--font-mono)"
+    >
+      live station_information
+    </text>
+    <text
+      x="130"
+      y="256"
+      text-anchor="middle"
+      fill="var(--viz-series-2)"
+      font-size="11"
+      font-family="var(--font-mono)"
+    >
+      live station_status
+    </text>
+    <text
+      x="130"
+      y="272"
+      text-anchor="middle"
+      fill="var(--ink-muted)"
+      font-size="11"
+      font-family="var(--font-mono)"
+    >
+      real-time dock counts
+    </text>
+  </g>
 
+  {/* Arrows into offline pipeline */}
   <path
-    id="bike-input"
-    d="M 226 58 L 270 58"
+    d="M 246 60 L 282 60"
     stroke="var(--accent-primary)"
-    stroke-width="1.75"
+    stroke-width="1.25"
     marker-end="url(#bike-arrow-accent)"
   ></path>
   <line
-    class="secondary"
-    stroke-dasharray="4 3"
-    x1="226"
-    y1="142"
-    x2="270"
-    y2="142"
+    x1="246"
+    y1="150"
+    x2="282"
+    y2="150"
     stroke="var(--border-strong)"
-    stroke-width="1.5"
+    stroke-width="1.25"
+    stroke-dasharray="4 3"
     marker-end="url(#bike-arrow-muted)"
   ></line>
 
-  <rect
-    x="276"
-    y="14"
-    width="224"
-    height="158"
-    rx="10"
-    class="halo"
-    aria-hidden="true"
-    fill="none"
-    stroke="var(--accent-primary)"
-  ></rect>
-  <rect
-    x="276"
-    y="14"
-    width="224"
-    height="158"
-    rx="10"
-    fill="var(--bg-elevated)"
-    stroke="var(--accent-primary)"
-    stroke-width="1.5"
-  ></rect>
-  <text
-    x="388"
-    y="42"
-    text-anchor="middle"
-    fill="var(--ink-primary)"
-    font-size="13"
-    font-family="var(--font-sans)"
-    font-weight="600"
-  >
-    Python Offline Pipeline
-  </text>
-  <text
-    x="388"
-    y="66"
-    text-anchor="middle"
-    fill="var(--ink-secondary)"
-    font-size="10"
-    font-family="var(--font-mono)"
-  >
-    Theft PIP + Parking WARD group
-  </text>
-  <text
-    x="388"
-    y="86"
-    text-anchor="middle"
-    fill="var(--ink-secondary)"
-    font-size="10.25"
-    font-family="var(--font-mono)"
-  >
-    Holt Smoothing (2026-2028)
-  </text>
-  <text
-    x="388"
-    y="108"
-    text-anchor="middle"
-    fill="var(--ink-secondary)"
-    font-size="10.25"
-    font-family="var(--font-mono)"
-  >
-    Rolling +/-2 sigma Anomalies
-  </text>
-  <text
-    x="388"
-    y="130"
-    text-anchor="middle"
-    fill="var(--ink-muted)"
-    font-size="10"
-    font-family="var(--font-mono)"
-  >
-    statsmodels, numpy, requests
-  </text>
-  <text
-    x="388"
-    y="152"
-    text-anchor="middle"
-    fill="var(--accent-primary)"
-    font-size="10"
-    font-family="var(--font-mono)"
-  >
-    zero GIS binary dependencies
-  </text>
+  {/* Offline Python Pipeline */}
+  <g class="diag-node">
+    <rect
+      class="diag-frame"
+      x="288"
+      y="14"
+      width="248"
+      height="170"
+      rx="8"
+      fill="var(--bg-elevated)"
+      stroke="var(--accent-primary)"
+      stroke-width="1.25"
+    ></rect>
+    <text
+      x="412"
+      y="42"
+      text-anchor="middle"
+      fill="var(--ink-primary)"
+      font-size="13"
+      font-family="var(--font-sans)"
+      font-weight="600"
+    >
+      Python Offline Pipeline
+    </text>
+    <text
+      x="412"
+      y="68"
+      text-anchor="middle"
+      fill="var(--ink-secondary)"
+      font-size="11"
+      font-family="var(--font-mono)"
+    >
+      Theft PIP + Rack WARD join
+    </text>
+    <text
+      x="412"
+      y="90"
+      text-anchor="middle"
+      fill="var(--ink-secondary)"
+      font-size="11"
+      font-family="var(--font-mono)"
+    >
+      Holt Forecast (2026-2028)
+    </text>
+    <text
+      x="412"
+      y="112"
+      text-anchor="middle"
+      fill="var(--ink-secondary)"
+      font-size="11"
+      font-family="var(--font-mono)"
+    >
+      Rolling +/-2 sigma Bands
+    </text>
+    <text
+      x="412"
+      y="134"
+      text-anchor="middle"
+      fill="var(--ink-muted)"
+      font-size="11"
+      font-family="var(--font-mono)"
+    >
+      statsmodels, numpy, requests
+    </text>
+    <text
+      x="412"
+      y="160"
+      text-anchor="middle"
+      fill="var(--accent-primary)"
+      font-size="11"
+      font-family="var(--font-mono)"
+    >
+      zero GIS binary deps
+    </text>
+  </g>
 
+  {/* Arrows to browser app */}
   <path
-    id="bike-output"
-    d="M 500 93 L 548 93"
+    d="M 536 99 L 572 99"
     stroke="var(--border-strong)"
-    stroke-width="1.5"
+    stroke-width="1.25"
     marker-end="url(#bike-arrow-muted)"
   ></path>
 
   <path
-    id="bike-live"
-    d="M 226 224 L 548 224"
-    stroke="var(--accent-primary)"
-    stroke-width="1.5"
-    marker-end="url(#bike-arrow-accent)"
+    d="M 246 238 L 572 238"
+    stroke="var(--viz-series-2)"
+    stroke-width="1.25"
+    marker-end="url(#bike-arrow-teal)"
   ></path>
   <text
-    x="388"
-    y="214"
+    x="412"
+    y="228"
     text-anchor="middle"
     fill="var(--ink-muted)"
-    font-size="10"
+    font-size="11"
     font-family="var(--font-mono)"
   >
     live client-side GBFS fetch
   </text>
 
-  <rect
-    x="554"
-    y="14"
-    width="210"
-    height="252"
-    rx="10"
-    fill="var(--bg-elevated)"
-    stroke="var(--border-strong)"
-    stroke-width="1.5"
-  ></rect>
-  <text
-    x="659"
-    y="44"
-    text-anchor="middle"
-    fill="var(--ink-primary)"
-    font-size="13"
-    font-family="var(--font-sans)"
-    font-weight="600"
-  >
-    Zero-Build ES6 SPA
-  </text>
+  {/* Browser App */}
+  <g class="diag-node">
+    <rect
+      class="diag-frame"
+      x="578"
+      y="14"
+      width="228"
+      height="268"
+      rx="8"
+      fill="var(--bg-elevated)"
+      stroke="var(--border-strong)"
+      stroke-width="1.25"
+    ></rect>
+    <text
+      x="692"
+      y="44"
+      text-anchor="middle"
+      fill="var(--ink-primary)"
+      font-size="13"
+      font-family="var(--font-sans)"
+      font-weight="600"
+    >
+      Zero-Build ES6 Browser App
+    </text>
 
-  <rect
-    x="568"
-    y="64"
-    width="182"
-    height="52"
-    rx="6"
-    fill="var(--bg-surface)"
-    stroke="var(--border-hairline)"
-    stroke-width="1.25"
-  ></rect>
-  <text
-    x="659"
-    y="94"
-    text-anchor="middle"
-    fill="var(--ink-primary)"
-    font-size="10.75"
-    font-family="var(--font-mono)"
-  >
-    Leaflet.js Ward Maps
-  </text>
+    <rect
+      x="592"
+      y="64"
+      width="200"
+      height="54"
+      rx="6"
+      fill="var(--bg-surface)"
+      stroke="var(--border-hairline)"
+      stroke-width="1.25"
+    ></rect>
+    <text
+      x="692"
+      y="95"
+      text-anchor="middle"
+      fill="var(--ink-primary)"
+      font-size="11"
+      font-family="var(--font-mono)"
+    >
+      Leaflet.js Ward Maps
+    </text>
 
-  <rect
-    x="568"
-    y="130"
-    width="182"
-    height="52"
-    rx="6"
-    fill="var(--bg-surface)"
-    stroke="var(--border-hairline)"
-    stroke-width="1.25"
-  ></rect>
-  <text
-    x="659"
-    y="160"
-    text-anchor="middle"
-    fill="var(--ink-primary)"
-    font-size="10.75"
-    font-family="var(--font-mono)"
-  >
-    Chart.js Trends &amp; Surges
-  </text>
+    <rect
+      x="592"
+      y="134"
+      width="200"
+      height="54"
+      rx="6"
+      fill="var(--bg-surface)"
+      stroke="var(--border-hairline)"
+      stroke-width="1.25"
+    ></rect>
+    <text
+      x="692"
+      y="165"
+      text-anchor="middle"
+      fill="var(--ink-primary)"
+      font-size="11"
+      font-family="var(--font-mono)"
+    >
+      Chart.js Trends &amp; Gaps
+    </text>
 
-  <rect
-    x="568"
-    y="196"
-    width="182"
-    height="52"
-    rx="6"
-    fill="var(--accent-soft)"
-    stroke="var(--accent-primary)"
-    stroke-width="1.25"
-  ></rect>
-  <text
-    x="659"
-    y="226"
-    text-anchor="middle"
-    fill="var(--accent-primary)"
-    font-size="10.75"
-    font-family="var(--font-mono)"
-  >
-    Naive Bayes Risk Scorer
-  </text>
-
-  <g class="packets" aria-hidden="true" pointer-events="none">
-    <use href="#bike-packet" opacity="0">
-      <animateMotion
-        dur="5.6s"
-        repeatCount="indefinite"
-        calcMode="linear"
-        keyPoints="0;1;1"
-        keyTimes="0;0.32;1"
-      >
-        <mpath href="#bike-input" />
-      </animateMotion>
-      <animate
-        attributeName="opacity"
-        dur="5.6s"
-        repeatCount="indefinite"
-        values="0;1;1;0;0"
-        keyTimes="0;0.05;0.23;0.32;1"
-      />
-    </use>
-    <use href="#bike-packet" opacity="0">
-      <animateMotion
-        dur="5.6s"
-        repeatCount="indefinite"
-        calcMode="linear"
-        keyPoints="0;0;1;1"
-        keyTimes="0;0.42;0.86;1"
-      >
-        <mpath href="#bike-output" />
-      </animateMotion>
-      <animate
-        attributeName="opacity"
-        dur="5.6s"
-        repeatCount="indefinite"
-        values="0;0;1;1;0;0"
-        keyTimes="0;0.42;0.48;0.77;0.86;1"
-      />
-    </use>
-    <use href="#bike-packet" opacity="0">
-      <animateMotion
-        dur="5.6s"
-        repeatCount="indefinite"
-        calcMode="linear"
-        keyPoints="0;1"
-        keyTimes="0;1"
-      >
-        <mpath href="#bike-live" />
-      </animateMotion>
-      <animate
-        attributeName="opacity"
-        dur="5.6s"
-        repeatCount="indefinite"
-        values="0;1;1;0"
-        keyTimes="0;0.04;0.94;1"
-      />
-    </use>
+    <rect
+      x="592"
+      y="204"
+      width="200"
+      height="54"
+      rx="6"
+      fill="var(--accent-soft)"
+      stroke="var(--accent-primary)"
+      stroke-width="1.25"
+    ></rect>
+    <text
+      x="692"
+      y="235"
+      text-anchor="middle"
+      fill="var(--accent-primary)"
+      font-size="11"
+      font-family="var(--font-mono)"
+    >
+      Naive Bayes Risk Scorer
+    </text>
   </g>
 </svg>
 
 <style>
-  .halo {
-    animation: bike-breathe 5.6s ease-in-out infinite;
-    pointer-events: none;
+  .bike-diag .diag-frame {
+    transition: stroke var(--duration-fast) var(--ease-editorial);
   }
 
-  .secondary {
-    animation: bike-flow 2.8s linear infinite;
-  }
-
-  @keyframes bike-breathe {
-    0%,
-    75%,
-    100% {
-      stroke-width: 1;
-      stroke-opacity: 0;
-    }
-    36% {
-      stroke-width: 8;
-      stroke-opacity: 0.2;
-    }
-  }
-
-  @keyframes bike-flow {
-    to {
-      stroke-dashoffset: -21;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce), print {
-    .packets,
-    .halo {
-      display: none;
-    }
-    .halo,
-    .secondary {
-      animation: none;
-    }
+  .bike-diag .diag-node:hover .diag-frame {
+    stroke: var(--accent-primary);
   }
 </style>

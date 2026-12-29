@@ -1,10 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
-import ProjectSpecimenCard from '../../components/primitives/ProjectSpecimenCard.astro';
-import { INTERACTIVE_LAB_IDS, PROJECTS_PAGE } from '../../data/home';
+import { INTERACTIVE_LAB_IDS, PROJECT_LAB_ANCHORS, PROJECTS_PAGE } from '../../data/home';
 import { SITE } from '../../data/site';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { compareProjectPeriodsDesc } from '../../utils/period';
+import { compareProjectPeriodsDesc, formatProjectPeriod } from '../../utils/period';
 
 const allProjects = (await getCollection('projects', ({ data }) => !data.draft)).sort((a, b) => {
   if (a.data.featured !== b.data.featured) {
@@ -27,18 +26,28 @@ function getCategoryKeys(entry: (typeof allProjects)[number]): string[] {
   return Array.from(keys);
 }
 
-const enrichedProjects = allProjects.map((project) => ({
-  project,
-  categories: getCategoryKeys(project),
-  isFlagship: project.data.tier === 'flagship' || project.data.featured,
-}));
+const enrichedProjects = allProjects.map((project) => {
+  const isFlagship = project.data.tier === 'flagship' || project.data.featured;
+  const hasInteractiveLab = INTERACTIVE_LAB_IDS.has(project.id);
+  const labAnchor = PROJECT_LAB_ANCHORS[project.id];
+  return {
+    project,
+    categories: getCategoryKeys(project),
+    isFlagship,
+    hasInteractiveLab,
+    period: formatProjectPeriod(project.data.periodStart, project.data.periodEnd),
+    metrics: project.data.metrics.slice(0, 3),
+    stackPreview: project.data.stack.slice(0, isFlagship ? 4 : 3),
+    detailHref: `/projects/${project.id}/`,
+    labHref: hasInteractiveLab && labAnchor ? `/projects/${project.id}/#${labAnchor}` : null,
+    repoHref: project.data.repoUrl ?? null,
+  };
+});
 
 const flagshipItems = enrichedProjects.filter((item) => item.isFlagship);
 const archiveItems = enrichedProjects.filter((item) => !item.isFlagship);
 const featuredCount = enrichedProjects.filter((p) => p.categories.includes('featured')).length;
-const interactiveLabCount = enrichedProjects.filter((p) =>
-  INTERACTIVE_LAB_IDS.has(p.project.id),
-).length;
+const interactiveLabCount = enrichedProjects.filter((p) => p.hasInteractiveLab).length;
 
 const filters = [
   { id: 'all', label: 'All', count: enrichedProjects.length },
@@ -50,26 +59,32 @@ const filters = [
   },
   {
     id: 'risk',
-    label: 'Risk & Governance',
+    label: 'Audits & Safeguards',
     count: enrichedProjects.filter((p) => p.categories.includes('risk')).length,
   },
   {
     id: 'forecasting',
-    label: 'Forecasting & Modeling',
+    label: 'Forecasting',
     count: enrichedProjects.filter((p) => p.categories.includes('forecasting')).length,
   },
   {
     id: 'ai',
-    label: 'Applied AI & Automation',
+    label: 'Applied AI',
     count: enrichedProjects.filter((p) => p.categories.includes('ai')).length,
   },
 ];
 
+const metricAccentClasses = [
+  'catalog-metric-tile--focal',
+  'catalog-metric-tile--teal',
+  'catalog-metric-tile--ochre',
+] as const;
+
 const githubUrl = SITE.socials.find((s) => s.label === 'GitHub')?.href;
 
-const projectsTitle = 'Projects | Data Science, BI & Applied AI | Ruchir Attri';
+const projectsTitle = 'Projects | Data Science, Forecasting & Civic AI | Ruchir Attri';
 const projectsDescription =
-  'Fourteen audited Data Science, Business Intelligence, Risk, Forecasting, and Applied AI case studies with live interactive labs by Ruchir Attri.';
+  'Fourteen audited data science, forecasting, and source-cited AI case studies with interactive browser tools by Toronto data scientist Ruchir Attri.';
 
 const projectsJsonLd = [
   {
@@ -108,36 +123,37 @@ const projectsJsonLd = [
   preloadItalicFont={true}
   jsonLd={projectsJsonLd}
 >
-  {/* Spatial Civic Atlas Exhibition Catalog Masthead */}
-  <header class="atlas-page-card p-5 sm:p-6">
-    <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-      <div class="space-y-2.5">
+  {/* Concentric Project Catalog Masthead */}
+  <header class="catalog-masthead">
+    <div class="catalog-masthead-top">
+      <div class="space-y-2.5 min-w-0">
         <p class="atlas-coord-tag">
-          Case Study Catalog &middot; {enrichedProjects.length} Audited Builds
+          Project Catalog &middot; {enrichedProjects.length} Audited Case Studies
         </p>
-        <h1 class="font-display text-4xl leading-[1.08] font-medium tracking-[-0.022em] text-ink-primary sm:text-[2.9rem]">
-          Business intelligence, <em class="italic text-accent-primary">forecasting</em> &amp;
-          governed AI.
+        <h1 class="font-display text-4xl leading-[1.08] font-medium tracking-[-0.022em] text-ink-primary sm:text-[2.85rem]">
+          Plain-English data, <em class="italic text-accent-primary">forecasts</em> &amp; safe AI.
         </h1>
-        <p class="max-w-[46rem] text-sm leading-relaxed text-ink-secondary sm:text-[0.98rem]">
-          {PROJECTS_PAGE.intro}
+        <p class="max-w-[46rem] text-sm leading-relaxed text-ink-secondary sm:text-[0.96rem]">
+          Fourteen hands-on case studies across public transit, Canadian trade, retail operations,
+          cycling safety, market research, and source-cited AI. Each write-up leads with the
+          plain-English finding and decision before opening the underlying pipeline and math.
         </p>
       </div>
 
-      <div class="atlas-well grid shrink-0 grid-cols-3 gap-2 p-2.5">
-        <div class="atlas-well-tile px-3 py-2 text-center">
+      <div class="catalog-summary-well" aria-label="Catalog counts">
+        <div class="catalog-summary-tile catalog-metric-tile--focal">
           <p class="font-mono text-base font-semibold text-ink-primary tabular-nums">
             {flagshipItems.length}
           </p>
           <p class="atlas-meta-mono">Flagship</p>
         </div>
-        <div class="atlas-well-tile px-3 py-2 text-center">
+        <div class="catalog-summary-tile catalog-metric-tile--teal">
           <p class="font-mono text-base font-semibold text-ink-primary tabular-nums">
             {archiveItems.length}
           </p>
           <p class="atlas-meta-mono">Archive</p>
         </div>
-        <div class="atlas-well-tile px-3 py-2 text-center">
+        <div class="catalog-summary-tile catalog-metric-tile--ochre">
           <p class="font-mono text-base font-semibold text-accent-primary tabular-nums">
             {interactiveLabCount}
           </p>
@@ -146,43 +162,35 @@ const projectsJsonLd = [
       </div>
     </div>
 
-    {/* Segmented Spatial Filter Bar */}
-    <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-rule-hairline pt-4">
+    {/* Concentric Category Filter Bar */}
+    <div class="catalog-filter-bar">
       <nav
         aria-label="Filter projects by category"
         data-project-filters=""
-        class="atlas-pill-group"
+        class="catalog-filter-group"
       >
         {filters.map((filter, idx) => (
           <button
             type="button"
             data-filter-btn={filter.id}
             aria-pressed={idx === 0 ? 'true' : 'false'}
-            class="atlas-pill-btn"
+            class="catalog-filter-btn"
           >
             <span data-filter-label="">{filter.label}</span>
-            <span data-filter-count="" class="atlas-pill-count">
+            <span data-filter-count="" class="catalog-filter-count">
               {filter.count}
             </span>
           </button>
         ))}
       </nav>
 
-      <div class="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          data-lab-only-btn=""
-          aria-pressed="false"
-          class="atlas-pill-btn border border-border-hairline bg-bg-surface"
-        >
+      <div class="catalog-filter-actions">
+        <button type="button" data-lab-only-btn="" aria-pressed="false" class="catalog-lab-toggle">
           <span>Interactive labs only</span>
-          <span class="atlas-pill-count">{interactiveLabCount}</span>
+          <span class="catalog-filter-count">{interactiveLabCount}</span>
         </button>
 
-        <a
-          href="/"
-          class="inline-flex min-h-11 items-center font-mono text-xs font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-deep sm:min-h-0"
-        >
+        <a href="/" class="catalog-inline-link">
           3D Carousel &rarr;
         </a>
       </div>
@@ -193,7 +201,7 @@ const projectsJsonLd = [
     Showing all {enrichedProjects.length} projects.
   </p>
 
-  {/* Flagship Engineering Systems Plate Grid */}
+  {/* Flagship Case Studies Grid */}
   <section data-flagship-section="" class="mt-9 space-y-4" aria-labelledby="flagship-heading">
     <div class="flex flex-wrap items-baseline justify-between gap-2">
       <div class="space-y-0.5">
@@ -202,60 +210,270 @@ const projectsJsonLd = [
           id="flagship-heading"
           class="font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary"
         >
-          Flagship Analytics, Risk &amp; Governed AI
+          Flagship Data, Forecasting &amp; Civic AI
         </h2>
       </div>
       <span class="atlas-meta-mono">
-        {flagshipItems.length} flagships &middot; business decisions &amp; verified outcomes
+        {flagshipItems.length} flagships &middot; plain-English findings &amp; live labs
       </span>
     </div>
 
-    <div data-flagship-grid="" class="projects-flagship-grid">
-      {flagshipItems.map(({ project, categories }) => (
-        <ProjectSpecimenCard
-          project={project}
-          variant="flagship"
-          categories={categories}
-          headingLevel="h3"
-          showLabLink={true}
-        />
+    <div data-flagship-grid="" class="catalog-grid catalog-grid--flagship">
+      {flagshipItems.map((item) => (
+        <article
+          data-project-card=""
+          data-categories={item.categories.join(' ')}
+          data-has-lab={item.hasInteractiveLab ? 'true' : 'false'}
+          class="catalog-card group"
+        >
+          <div class="space-y-3 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="atlas-meta-mono">
+                <span>{item.period}</span>
+                {item.project.data.category && (
+                  <>
+                    <span aria-hidden="true"> &middot; </span>
+                    <span>{item.project.data.category}</span>
+                  </>
+                )}
+              </p>
+              <div class="flex items-center gap-2.5">
+                {item.project.data.featured && (
+                  <span class="font-mono text-xs font-semibold tracking-[0.07em] uppercase text-accent-primary">
+                    Featured
+                  </span>
+                )}
+                {item.hasInteractiveLab && (
+                  <span class="font-mono text-xs font-medium text-status-positive-text">
+                    Live lab
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div class="min-w-0">
+              <h3
+                data-vt-title={item.project.id}
+                class="font-display text-[1.4rem] leading-[1.18] font-medium tracking-[-0.016em] text-ink-primary sm:text-[1.55rem]"
+              >
+                <a
+                  href={item.detailHref}
+                  class="transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+                >
+                  {item.project.data.title}
+                </a>
+              </h3>
+
+              <p class="mt-1.5 text-sm leading-[1.6] text-ink-secondary">
+                {item.project.data.summary}
+              </p>
+            </div>
+
+            {item.metrics.length > 0 && (
+              <div
+                class="catalog-metrics-well"
+                aria-label={`Verified metrics for ${item.project.data.title}`}
+              >
+                {item.metrics.map((metric, idx) => (
+                  <div class:list={['catalog-metric-tile', metricAccentClasses[idx % 3]]}>
+                    <strong
+                      data-vt-metric={idx === 0 ? item.project.id : undefined}
+                      class="font-mono text-[0.84rem] leading-tight font-semibold text-ink-primary tabular-nums"
+                    >
+                      {metric.value}
+                    </strong>
+                    <span class="atlas-meta-mono text-xs leading-snug">{metric.label}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div class="space-y-2.5 pt-1 min-w-0">
+            <div class="project-stack-list" aria-label="Core stack">
+              {item.stackPreview.map((tech) => (
+                <span class="project-stack-chip">{tech}</span>
+              ))}
+            </div>
+
+            <div class="catalog-card-footer">
+              <a
+                href={item.detailHref}
+                aria-label={`Case study for ${item.project.data.title}`}
+                class="catalog-card-link catalog-card-link--primary"
+              >
+                <span>Case study</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                {item.labHref && (
+                  <a
+                    href={item.labHref}
+                    aria-label={`Live lab for ${item.project.data.title}`}
+                    class="catalog-card-link"
+                  >
+                    Live lab
+                  </a>
+                )}
+
+                {item.repoHref && (
+                  <a
+                    href={item.repoHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`GitHub repository for ${item.project.data.title}`}
+                    class="catalog-card-link"
+                  >
+                    GitHub
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        </article>
       ))}
     </div>
   </section>
 
-  {/* Earlier & Research Archive Specimen Grid */}
+  {/* Archive Case Studies Grid */}
   {archiveItems.length > 0 && (
     <section data-archive-section="" class="mt-14 space-y-4" aria-labelledby="archive-heading">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <div class="space-y-0.5">
-          <p class="atlas-coord-tag">Applied Benchmarks &amp; Core Engineering Builds</p>
+          <p class="atlas-coord-tag">Additional Case Studies &amp; Core ML</p>
           <h2
             id="archive-heading"
             class="font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary"
           >
-            Forecasting, Sector Risk &amp; Engineering Archive
+            Forecasting, Text Analytics &amp; Engineering Archive
           </h2>
         </div>
         <span class="atlas-meta-mono">
-          {archiveItems.length} case studies &middot; forecasting, sector audits &amp; core builds
+          {archiveItems.length} case studies &middot; applied benchmarks &amp; core builds
         </span>
       </div>
 
-      <div data-project-grid="" class="projects-archive-grid">
-        {archiveItems.map(({ project, categories }) => (
-          <ProjectSpecimenCard
-            project={project}
-            variant="archive"
-            categories={categories}
-            headingLevel="h3"
-            showLabLink={true}
-          />
+      <div data-project-grid="" class="catalog-grid catalog-grid--archive">
+        {archiveItems.map((item) => (
+          <article
+            data-project-card=""
+            data-categories={item.categories.join(' ')}
+            data-has-lab={item.hasInteractiveLab ? 'true' : 'false'}
+            class="catalog-card group"
+          >
+            <div class="space-y-3 min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="atlas-meta-mono">
+                  <span>{item.period}</span>
+                  {item.project.data.category && (
+                    <>
+                      <span aria-hidden="true"> &middot; </span>
+                      <span>{item.project.data.category}</span>
+                    </>
+                  )}
+                </p>
+                <div class="flex items-center gap-2.5">
+                  {item.project.data.featured && (
+                    <span class="font-mono text-xs font-semibold tracking-[0.07em] uppercase text-accent-primary">
+                      Featured
+                    </span>
+                  )}
+                  {item.hasInteractiveLab && (
+                    <span class="font-mono text-xs font-medium text-status-positive-text">
+                      Live lab
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div class="min-w-0">
+                <h3
+                  data-vt-title={item.project.id}
+                  class="font-display text-[1.24rem] leading-[1.18] font-medium tracking-[-0.016em] text-ink-primary sm:text-[1.34rem]"
+                >
+                  <a
+                    href={item.detailHref}
+                    class="transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+                  >
+                    {item.project.data.title}
+                  </a>
+                </h3>
+
+                <p class="mt-1.5 text-sm leading-[1.6] text-ink-secondary">
+                  {item.project.data.summary}
+                </p>
+              </div>
+
+              {item.metrics.length > 0 && (
+                <div
+                  class="catalog-metrics-well"
+                  aria-label={`Verified metrics for ${item.project.data.title}`}
+                >
+                  {item.metrics.map((metric, idx) => (
+                    <div class:list={['catalog-metric-tile', metricAccentClasses[idx % 3]]}>
+                      <strong
+                        data-vt-metric={idx === 0 ? item.project.id : undefined}
+                        class="font-mono text-[0.84rem] leading-tight font-semibold text-ink-primary tabular-nums"
+                      >
+                        {metric.value}
+                      </strong>
+                      <span class="atlas-meta-mono text-xs leading-snug">{metric.label}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div class="space-y-2.5 pt-1 min-w-0">
+              <div class="project-stack-list" aria-label="Core stack">
+                {item.stackPreview.map((tech) => (
+                  <span class="project-stack-chip">{tech}</span>
+                ))}
+              </div>
+
+              <div class="catalog-card-footer">
+                <a
+                  href={item.detailHref}
+                  aria-label={`Case study for ${item.project.data.title}`}
+                  class="catalog-card-link catalog-card-link--primary"
+                >
+                  <span>Case study</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </a>
+
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                  {item.labHref && (
+                    <a
+                      href={item.labHref}
+                      aria-label={`Live lab for ${item.project.data.title}`}
+                      class="catalog-card-link"
+                    >
+                      Live lab
+                    </a>
+                  )}
+
+                  {item.repoHref && (
+                    <a
+                      href={item.repoHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`GitHub repository for ${item.project.data.title}`}
+                      class="catalog-card-link"
+                    >
+                      GitHub
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+          </article>
         ))}
       </div>
     </section>
   )}
 
-  <div class="atlas-well mt-12 flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+  <div class="catalog-closing-well mt-12">
     <p class="text-sm text-ink-secondary">
       {PROJECTS_PAGE.closingNote}{' '}
       {githubUrl ? (
@@ -279,14 +497,313 @@ const projectsJsonLd = [
       </a>
       .
     </p>
-    <a
-      href="/resume/"
-      class="inline-flex min-h-11 items-center font-mono text-xs font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep sm:min-h-0"
-    >
-      Read resume dossier &rarr;
+    <a href="/resume/" class="catalog-inline-link">
+      Read full resume &rarr;
     </a>
   </div>
 </BaseLayout>
+
+<style>
+  .catalog-masthead {
+    padding: 14px;
+    border-radius: 12px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--card-shadow);
+    min-width: 0;
+  }
+
+  .catalog-masthead-top {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  @media (min-width: 1024px) {
+    .catalog-masthead-top {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+    }
+  }
+
+  .catalog-summary-well {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px;
+    border-radius: 8px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    flex-shrink: 0;
+  }
+
+  .catalog-summary-tile {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    border-radius: 6px;
+    padding: 8px 12px;
+    text-align: center;
+    min-width: 0;
+  }
+
+  .catalog-filter-bar {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule-hairline);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+  }
+
+  .catalog-filter-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 8px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    max-width: 100%;
+  }
+
+  .catalog-filter-btn,
+  .catalog-lab-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 6px 11px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: var(--ink-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      background-color var(--duration-fast) var(--ease-editorial),
+      border-color var(--duration-fast) var(--ease-editorial),
+      color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .catalog-lab-toggle {
+    background-color: var(--bg-surface);
+    border-color: var(--border-hairline);
+  }
+
+  .catalog-filter-btn:hover,
+  .catalog-lab-toggle:hover {
+    color: var(--ink-primary);
+    background-color: var(--bg-card);
+    border-color: var(--border-strong);
+  }
+
+  .catalog-filter-btn[aria-pressed='true'],
+  .catalog-lab-toggle[aria-pressed='true'] {
+    background-color: var(--accent-soft);
+    border-color: var(--accent-fill);
+    color: var(--accent-primary);
+    font-weight: 600;
+    box-shadow: var(--thumb-shadow);
+  }
+
+  .catalog-filter-count {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .catalog-filter-btn[aria-pressed='true'] .catalog-filter-count,
+  .catalog-lab-toggle[aria-pressed='true'] .catalog-filter-count {
+    color: var(--accent-primary);
+  }
+
+  .catalog-filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+  }
+
+  .catalog-inline-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--accent-primary);
+    text-decoration: underline;
+    text-decoration-color: var(--rule-accent);
+    text-underline-offset: 4px;
+    transition: color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .catalog-inline-link:hover {
+    color: var(--accent-deep);
+  }
+
+  .catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .catalog-grid--archive {
+    gap: 14px;
+  }
+
+  .catalog-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px;
+    min-width: 0;
+    border-radius: 12px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--card-shadow);
+    transition:
+      border-color var(--duration-base) var(--ease-editorial),
+      box-shadow var(--duration-base) var(--ease-editorial);
+  }
+
+  .catalog-card:hover {
+    border-color: var(--accent-fill);
+    box-shadow: var(--card-shadow-active);
+  }
+
+  .catalog-card[hidden],
+  .catalog-card.hidden {
+    display: none;
+  }
+
+  .catalog-metrics-well {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px;
+    border-radius: 8px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    min-width: 0;
+  }
+
+  .catalog-metric-tile {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3px;
+    padding: 8px 10px;
+    min-width: 0;
+    border-radius: 6px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    border-left: 3px solid var(--viz-focal);
+  }
+
+  .catalog-metric-tile--focal {
+    border-left-color: var(--viz-focal);
+  }
+
+  .catalog-metric-tile--teal {
+    border-left-color: var(--viz-series-2);
+  }
+
+  .catalog-metric-tile--ochre {
+    border-left-color: var(--viz-series-3);
+  }
+
+  .catalog-card-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 16px;
+    border-top: 1px solid var(--rule-hairline);
+    padding-top: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .catalog-card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 32px;
+    color: var(--ink-secondary);
+    text-decoration: underline;
+    text-decoration-color: var(--rule-hairline);
+    text-underline-offset: 4px;
+    transition:
+      color var(--duration-fast) var(--ease-editorial),
+      text-decoration-color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .catalog-card-link:hover {
+    color: var(--accent-primary);
+    text-decoration-color: var(--accent-primary);
+  }
+
+  .catalog-card-link--primary {
+    font-weight: 500;
+    color: var(--accent-primary);
+    text-decoration-color: var(--rule-accent);
+  }
+
+  .catalog-card-link--primary:hover {
+    color: var(--accent-deep);
+    text-decoration-color: var(--accent-deep);
+  }
+
+  .catalog-closing-well {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+  }
+
+  @media (max-width: 1024px) {
+    .catalog-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .catalog-filter-group {
+      width: 100%;
+    }
+
+    .catalog-filter-btn,
+    .catalog-lab-toggle,
+    .catalog-inline-link,
+    .catalog-card-link {
+      min-height: 44px;
+    }
+
+    .catalog-filter-btn,
+    .catalog-lab-toggle {
+      padding: 8px 12px;
+    }
+
+    .catalog-metrics-well {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
 
 <script>
   const nav = document.querySelector<HTMLElement>('[data-project-filters]');
