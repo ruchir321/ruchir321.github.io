@@ -33,6 +33,29 @@ const MONTHS = {
   12: 'December',
 };
 
+const SHORT_MONTHS = {
+  '01': 'Jan',
+  '02': 'Feb',
+  '03': 'Mar',
+  '04': 'Apr',
+  '05': 'May',
+  '06': 'Jun',
+  '07': 'Jul',
+  '08': 'Aug',
+  '09': 'Sep',
+  10: 'Oct',
+  11: 'Nov',
+  12: 'Dec',
+};
+
+const TYPST_BOXED_SKILLS = new Set([
+  'scikit-learn',
+  'Gradient-Boosted Trees',
+  'Hybrid Retrieval-Augmented Generation (RAG)',
+  'Cross-Encoder Reranking',
+  'Conformalized Quantile Regression (CQR)',
+]);
+
 const MARGIN_PRESETS = {
   compact: 'left=12.7mm,right=12.7mm,top=12.7mm,bottom=12.7mm',
   standard: 'left=15mm,right=15mm,top=13.5mm,bottom=13.5mm',
@@ -643,6 +666,243 @@ function which(command) {
   return null;
 }
 
+function resolveTypstBinary() {
+  const fromPath = which('typst');
+  if (fromPath) return fromPath;
+  const candidates = [
+    join(process.env.HOME || '', '.local', 'bin', 'typst'),
+    '/home/local-wsl/.local/bin/typst',
+  ];
+  for (const candidate of candidates) {
+    if (candidate && existsSync(candidate)) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
+function typstEscape(value) {
+  return String(value ?? '')
+    .trim()
+    .replace(/[\\#*_@$<>[\]`~]/g, (ch) => `\\${ch}`);
+}
+
+function typstStringEscape(value) {
+  return String(value ?? '')
+    .trim()
+    .replace(/\\/g, '\\\\')
+    .replace(/"/g, '\\"');
+}
+
+function formatShortDate(value) {
+  const trimmed = String(value ?? '').trim();
+  if (!trimmed) return '';
+  if (/^present$/i.test(trimmed)) return 'Present';
+  if (trimmed.length === 7 && trimmed[4] === '-') {
+    const [year, month] = trimmed.split('-');
+    return `${SHORT_MONTHS[month] ?? month} ${year}`;
+  }
+  return trimmed;
+}
+
+function formatShortPeriod(startDate, endDate) {
+  const start = formatShortDate(startDate);
+  const rawEnd = String(endDate ?? '').trim();
+  if (!rawEnd || rawEnd === startDate) {
+    return start;
+  }
+  const end = formatShortDate(rawEnd);
+  return end ? `${start} - ${end}` : start;
+}
+
+function formatTypstBullet(text) {
+  const trimmed = String(text ?? '').trim();
+  const leadMatch = trimmed.match(/^([^:]{2,48}):\s+(.+)$/);
+  if (leadMatch) {
+    return `- *${typstEscape(leadMatch[1])}:* ${typstEscape(leadMatch[2])}`;
+  }
+  return `- ${typstEscape(trimmed)}`;
+}
+
+function formatTypstDegree(degree) {
+  const trimmed = String(degree ?? '').trim();
+  if (/^BTech\.\s+in\s+Electronics\s*&\s*Telecommunication\s+Engineering$/i.test(trimmed)) {
+    return 'B.Tech. Electronics & Telecommunication';
+  }
+  return trimmed;
+}
+
+function formatTypstSkillToken(skill) {
+  const escaped = typstEscape(skill);
+  if (TYPST_BOXED_SKILLS.has(skill)) {
+    return `#box[${escaped}]`;
+  }
+  return escaped;
+}
+
+/**
+ * Emit deterministic 1-page US Letter Typst source (v4.1 airy_sans) synced directly
+ * from sanitized public portfolio RESUME data (zero phone number, zero employer targets).
+ */
+export function renderPortfolioTypst(resumeData = RESUME) {
+  const {
+    basics,
+    careerHighlights = [],
+    skills = [],
+    work = [],
+    projects = [],
+    education = [],
+  } = resumeData;
+
+  const docTitle = `${basics.name} - ${basics.label}`;
+  const docAuthor = basics.name.toUpperCase();
+  const subtitle = basics.subtitle || basics.label;
+
+  const emailTarget = hyperlinkTarget(basics.email, { email: true });
+  const websiteTarget = hyperlinkTarget(basics.url);
+  const contactParts = [
+    typstEscape(basics.location),
+    `#link("${typstStringEscape(emailTarget)}")[${typstEscape(basics.email)}]`,
+    `#link("${typstStringEscape(websiteTarget)}")[${typstEscape(visibleUrl(basics.url))}]`,
+  ];
+
+  for (const profile of basics.profiles ?? []) {
+    if (!profile.url) continue;
+    const target = hyperlinkTarget(profile.url);
+    contactParts.push(
+      `#link("${typstStringEscape(target)}")[${typstEscape(visibleUrl(profile.url))}]`,
+    );
+  }
+
+  const lines = [
+    `#set document(title: "${typstStringEscape(docTitle)}", author: "${typstStringEscape(docAuthor)}")`,
+    '#set page(paper: "us-letter", margin: (left: 14mm, right: 14mm, top: 13mm, bottom: 12mm))',
+    '#set text(font: "Liberation Sans", size: 9.5pt, hyphenate: false, ligatures: false, fill: rgb("#111111"))',
+    '#set par(leading: 5.6pt, spacing: 5.2pt, first-line-indent: 0pt, justify: false)',
+    '#set list(indent: 2pt, body-indent: 4.5pt, spacing: 4.8pt, tight: true, marker: [•])',
+    '#show list: set block(above: 3.2pt, below: 3.2pt)',
+    '#show regex("[A-Za-z0-9]+(?:,[0-9]+)*(?:-[A-Za-z0-9]+)+"): box',
+    '#show heading.where(level: 1): it => block(',
+    '  above: 10.0pt,',
+    '  below: 4.6pt,',
+    '  sticky: true,',
+    '  stack(',
+    '    dir: ttb,',
+    '    spacing: 2.3pt,',
+    '    text(size: 10.3pt, weight: "bold", fill: rgb("#0f2942"), upper(it.body)),',
+    '    line(length: 100%, stroke: 0.6pt + rgb("#0f2942")),',
+    '  ),',
+    ')',
+    '',
+    '#block(width: 100%, above: 0pt, below: 4.5pt)[',
+    '  #align(center)[',
+    `    #text(size: 14.5pt, weight: "bold", fill: rgb("#0f2942"))[${typstEscape(docAuthor)}] \\`,
+    `    #text(size: 9.1pt, weight: "semibold", fill: rgb("#334155"))[${typstEscape(subtitle)}] \\`,
+    `    #text(size: 8.7pt)[${contactParts.join(' | ')}]`,
+    '  ]',
+    ']',
+  ];
+
+  if (careerHighlights.length > 0) {
+    lines.push('', '= Career Highlights', '');
+    for (const item of careerHighlights) {
+      lines.push(`- *${typstEscape(item.lead)}:* ${typstEscape(item.text)}`);
+    }
+  }
+
+  if (skills.length > 0) {
+    lines.push('', '= Core Technical Stack', '');
+    skills.forEach((group, idx) => {
+      const suffix = idx < skills.length - 1 ? ' \\' : '';
+      const kwList = group.keywords.map(formatTypstSkillToken).join(', ');
+      lines.push(`*${typstEscape(group.name)}:* ${kwList}${suffix}`);
+    });
+  }
+
+  if (work.length > 0) {
+    lines.push('', '= Professional Experience', '');
+    for (const role of work) {
+      const period = formatShortPeriod(role.startDate, role.endDate);
+      lines.push('#block(breakable: false, width: 100%, above: 2.2pt, below: 6.5pt)[');
+      lines.push(
+        `  *${typstEscape(role.organization)}* | _${typstEscape(role.position)}_ #h(1fr) ${typstEscape(period)}`,
+      );
+      for (const bullet of role.highlights ?? []) {
+        lines.push(`  ${formatTypstBullet(bullet)}`);
+      }
+      lines.push(']');
+    }
+  }
+
+  const pdfProjects = projects.filter((project) => project.includeInPdf !== false);
+  if (pdfProjects.length > 0) {
+    lines.push('', '= Technical Projects', '');
+    for (const project of pdfProjects) {
+      const period = formatShortPeriod(project.startDate, project.endDate);
+      lines.push('#block(breakable: false, width: 100%, above: 2.2pt, below: 6.5pt)[');
+      lines.push(`  *${typstEscape(project.name)}* #h(1fr) ${typstEscape(period)}`);
+      for (const bullet of project.highlights ?? []) {
+        lines.push(`  ${formatTypstBullet(bullet)}`);
+      }
+      lines.push(']');
+    }
+  }
+
+  if (education.length > 0) {
+    lines.push('', '= Education', '');
+    education.forEach((edu, idx) => {
+      const isLast = idx === education.length - 1;
+      const above = isLast ? '1pt' : '1.5pt';
+      const below = isLast ? '1pt' : '4.5pt';
+      const period = formatShortPeriod(edu.startDate, edu.endDate);
+      const gpaSegment = edu.gpa ? ` | GPA: ${typstEscape(edu.gpa)}` : '';
+      const rightSegment = [period, edu.location].filter(Boolean).map(typstEscape).join(' | ');
+      lines.push(`#block(breakable: false, width: 100%, above: ${above}, below: ${below})[`);
+      lines.push(
+        `  *${typstEscape(formatTypstDegree(edu.degree))}*, _${typstEscape(edu.institution)}_${gpaSegment} #h(1fr) ${rightSegment}`,
+      );
+      lines.push(']');
+    });
+  }
+
+  return `${lines.join('\n')}\n`;
+}
+
+function compileWithLocalTypst(typstSource, outputPath) {
+  const typstBin = resolveTypstBinary();
+  if (!typstBin) {
+    throw new Error(
+      'Typst compiler not found. Install typst (e.g. ~/.local/bin/typst) or pass --engine tex.',
+    );
+  }
+
+  const staging = mkdtempSync(join(tmpdir(), 'portfolio-resume-typst-'));
+  try {
+    const typFile = join(staging, 'resume.typ');
+    const renderedPdf = join(staging, 'resume.pdf');
+    writeFileSync(typFile, typstSource, 'utf8');
+
+    const res = spawnSync(typstBin, ['compile', typFile, renderedPdf], {
+      cwd: staging,
+      encoding: 'utf8',
+      timeout: 120_000,
+    });
+
+    if (res.status !== 0 || !existsSync(renderedPdf)) {
+      throw new Error(
+        `Typst compilation failed (exit ${res.status}):\n${res.stderr || res.stdout}`,
+      );
+    }
+
+    mkdirSync(dirname(outputPath), { recursive: true });
+    const tempOut = `${outputPath}.tmp-${process.pid}`;
+    copyFileSync(renderedPdf, tempOut);
+    renameSync(tempOut, outputPath);
+  } finally {
+    rmSync(staging, { recursive: true, force: true });
+  }
+}
+
 function compileWithCurator(curatorDir, jobResume, outputPath) {
   const curatorRoot = resolve(curatorDir);
   const venvPython = join(curatorRoot, '.venv', 'bin', 'python');
@@ -773,8 +1033,10 @@ function parseArgs(argv) {
   const opts = {
     outputPath: DEFAULT_OUTPUT_PATH,
     curatorDir: process.env.RESUME_CURATOR_DIR || '',
+    engine: 'typst',
     emitJson: '',
     emitTex: '',
+    emitTyp: '',
     fontSize: 10,
     margins: 'standard',
   };
@@ -785,10 +1047,14 @@ function parseArgs(argv) {
       opts.outputPath = resolve(ROOT_DIR, argv[++i]);
     } else if (arg === '--curator-dir' && argv[i + 1]) {
       opts.curatorDir = argv[++i];
+    } else if (arg === '--engine' && argv[i + 1]) {
+      opts.engine = argv[++i];
     } else if (arg === '--emit-json' && argv[i + 1]) {
       opts.emitJson = argv[++i];
     } else if (arg === '--emit-tex' && argv[i + 1]) {
       opts.emitTex = argv[++i];
+    } else if (arg === '--emit-typ' && argv[i + 1]) {
+      opts.emitTyp = argv[++i];
     } else if (arg === '--font-size' && argv[i + 1]) {
       opts.fontSize = Number.parseInt(argv[++i], 10);
     } else if (arg === '--margins' && argv[i + 1]) {
@@ -803,45 +1069,66 @@ function parseArgs(argv) {
 
 function main() {
   const opts = parseArgs(process.argv.slice(2));
-  const jobResume = buildPortfolioJobResume(RESUME, {
-    fontSize: opts.fontSize,
-    margins: opts.margins,
-  });
+  const typstSource = renderPortfolioTypst(RESUME);
 
-  if (opts.emitJson) {
-    const jsonOut = `${JSON.stringify(jobResume, null, 2)}\n`;
-    if (opts.emitJson === '-') {
-      process.stdout.write(jsonOut);
+  if (opts.emitTyp) {
+    if (opts.emitTyp === '-') {
+      process.stdout.write(typstSource);
     } else {
-      mkdirSync(dirname(resolve(ROOT_DIR, opts.emitJson)), { recursive: true });
-      writeFileSync(resolve(ROOT_DIR, opts.emitJson), jsonOut, 'utf8');
+      mkdirSync(dirname(resolve(ROOT_DIR, opts.emitTyp)), { recursive: true });
+      writeFileSync(resolve(ROOT_DIR, opts.emitTyp), typstSource, 'utf8');
     }
   }
 
-  const texSource = renderJobResumeLatex(jobResume);
-  if (opts.emitTex) {
-    if (opts.emitTex === '-') {
-      process.stdout.write(texSource);
-    } else {
-      mkdirSync(dirname(resolve(ROOT_DIR, opts.emitTex)), { recursive: true });
-      writeFileSync(resolve(ROOT_DIR, opts.emitTex), texSource, 'utf8');
+  if (opts.emitJson || opts.emitTex || opts.curatorDir || opts.engine === 'tex') {
+    const jobResume = buildPortfolioJobResume(RESUME, {
+      fontSize: opts.fontSize,
+      margins: opts.margins,
+    });
+
+    if (opts.emitJson) {
+      const jsonOut = `${JSON.stringify(jobResume, null, 2)}\n`;
+      if (opts.emitJson === '-') {
+        process.stdout.write(jsonOut);
+      } else {
+        mkdirSync(dirname(resolve(ROOT_DIR, opts.emitJson)), { recursive: true });
+        writeFileSync(resolve(ROOT_DIR, opts.emitJson), jsonOut, 'utf8');
+      }
     }
-  }
 
-  if (opts.emitJson || opts.emitTex) {
+    const texSource = renderJobResumeLatex(jobResume);
+    if (opts.emitTex) {
+      if (opts.emitTex === '-') {
+        process.stdout.write(texSource);
+      } else {
+        mkdirSync(dirname(resolve(ROOT_DIR, opts.emitTex)), { recursive: true });
+        writeFileSync(resolve(ROOT_DIR, opts.emitTex), texSource, 'utf8');
+      }
+    }
+
+    if (opts.emitJson || opts.emitTex || opts.emitTyp) {
+      return;
+    }
+
+    if (opts.curatorDir) {
+      const findings = compileWithCurator(opts.curatorDir, jobResume, opts.outputPath);
+      console.log(
+        `Generated sanitized public resume PDF via resume curator at ${opts.outputPath} (${findings.length} quality note(s)).`,
+      );
+      return;
+    }
+
+    compileWithLocalTex(texSource, opts.outputPath);
+    console.log(`Generated sanitized public resume PDF via LaTeX at ${opts.outputPath}.`);
     return;
   }
 
-  if (opts.curatorDir) {
-    const findings = compileWithCurator(opts.curatorDir, jobResume, opts.outputPath);
-    console.log(
-      `Generated sanitized public resume PDF via resume curator at ${opts.outputPath} (${findings.length} quality note(s)).`,
-    );
+  if (opts.emitTyp) {
     return;
   }
 
-  compileWithLocalTex(texSource, opts.outputPath);
-  console.log(`Generated sanitized public resume PDF via LaTeX at ${opts.outputPath}.`);
+  compileWithLocalTypst(typstSource, opts.outputPath);
+  console.log(`Generated sanitized public resume PDF via Typst at ${opts.outputPath}.`);
 }
 
 main();

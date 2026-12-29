@@ -23,14 +23,14 @@ const trajectoryStops = [
     headlineMetric: '8.45 / 10',
     headlineLabel: 'Undergraduate GPA · IRJET publication',
     summary:
-      'Foundations in algorithms, neural networks, computer vision, and big data analytics at K.J. Somaiya College of Engineering.',
+      'Built foundations in algorithms, neural networks, computer vision, and big data analytics at K.J. Somaiya College of Engineering.',
     highlights: [
-      'Trained a MobileNetV2 Pix2Pix GAN in CIE LAB color space across 7,200 curated images (26.87 dB PSNR, 0.0107 MSE, ~61 ms inference).',
-      'Published peer-reviewed capstone paper in IRJET (Vol. 8, Issue 10, Oct 2021).',
-      'Core coursework: Big Data Analytics, Neural Networks and Fuzzy Logic, Data Structures and Analysis of Algorithms.',
+      'Trained a MobileNetV2 Pix2Pix colorization model in CIE LAB color space across 7,200 curated images (26.87 dB PSNR, 0.0107 MSE, ~61 ms per image).',
+      'Published peer-reviewed capstone findings in IRJET (Vol. 8, Issue 10, Oct 2021).',
+      'Completed core coursework in Big Data Analytics, Neural Networks, Data Structures, and Algorithms.',
     ],
-    nx: 0.14,
-    ny: 0.56,
+    nx: 0.1,
+    ny: 0.65,
     colorKey: 'slate' as const,
   },
   {
@@ -47,14 +47,14 @@ const trajectoryStops = [
     headlineMetric: '+60%',
     headlineLabel: 'Sensitive-data detection recall · ~$3K/mo AWS saved',
     summary:
-      'Automated enterprise reporting across 10+ cloud data sources and built sensitive-data governance pipelines for Fortune 500 clients.',
+      'Automated reporting across 10+ enterprise cloud sources and built sensitive-data detection pipelines for Fortune 500 clients.',
     highlights: [
-      'Improved sensitive-data detection recall by 60% by combining spaCy and BERT NLP models with custom pattern rules across enterprise governance pipelines.',
-      'Automated enterprise reporting across 10+ client sources including Snowflake, AWS Redshift, DynamoDB, Azure CosmosDB, Hadoop, and SAS.',
-      'Reduced monthly AWS compute and storage spend by ~$3,000 and lifted 8-person team delivery velocity by 50% as Scrum master.',
+      'Lifted sensitive-data detection recall by 60% by combining spaCy and BERT NLP models with custom pattern rules.',
+      'Built automated reporting connectors across 10+ client platforms including Snowflake, AWS Redshift, DynamoDB, Azure CosmosDB, Hadoop, and SAS.',
+      'Cut ~$3,000 a month in AWS compute and storage spend and lifted 8-person sprint velocity by 50% as Scrum master.',
     ],
-    nx: 0.39,
-    ny: 0.38,
+    nx: 0.37,
+    ny: 0.34,
     colorKey: 'ochre' as const,
   },
   {
@@ -69,16 +69,16 @@ const trajectoryStops = [
     shortOrg: 'UBC Sauder',
     role: 'Master of Business Analytics (MBAN)',
     headlineMetric: '3.8 / 4.0',
-    headlineLabel: 'Graduate GPA · Applied ML & optimization',
+    headlineLabel: 'Graduate GPA · Forecasting & applied ML',
     summary:
-      'Focused graduate training in applied machine learning, forecasting, operations research, and large-scale data management.',
+      'Graduate training in applied machine learning, demand forecasting, optimization, and executive data visualization.',
     highlights: [
-      'Built integer linear programming kidney exchange simulations (605 Monte Carlo runs) and empirical asset-pricing replications.',
-      'Audited 179,976 eCommerce order items across 10 US hubs in the UBC Google Cloud Hackathon with BigQuery ML ARIMA_PLUS.',
-      'Coursework: Business Applications of Machine Learning, Forecasting and Time Series Prediction, Data Visualization.',
+      'Simulated kidney exchange matching with integer linear programming across 605 Monte Carlo runs and replicated 96 years of low-risk equity returns.',
+      'Audited 179,976 eCommerce order items across 10 US hubs in the UBC Google Cloud Hackathon with BigQuery ML ARIMA_PLUS demand forecasts.',
+      'Completed graduate coursework in Applied Machine Learning, Time-Series Forecasting, Data Management, and Data Visualization.',
     ],
-    nx: 0.65,
-    ny: 0.58,
+    nx: 0.64,
+    ny: 0.65,
     colorKey: 'teal' as const,
   },
   {
@@ -88,86 +88,91 @@ const trajectoryStops = [
     coords: '43.65° N, 79.38° W',
     period: 'Sep 2024 to Present',
     startYear: 2024.7,
-    endYear: 2027.0,
-    org: 'CIBC & Open Civic Systems',
+    endYear: 2026.95,
+    org: 'CIBC & Civic Open Data',
     shortOrg: 'CIBC · Civic',
-    role: 'Data Scientist · BI & Applied AI',
+    role: 'Data Scientist & AI Engineer',
     headlineMetric: '14M',
-    headlineLabel: 'CIBC client records · Toronto Open Data Hon. Mention (2025)',
+    headlineLabel: 'CIBC records · Toronto Open Data Hon. Mention (2025)',
     summary:
-      'Built SAS/SQL credit modeling datasets and live Tableau dashboards at CIBC, then shipped award-winning open-data AI and forecasting tools in Toronto.',
+      'Modeled retail banking credit drivers and live Tableau dashboards at CIBC, then built award-recognized civic AI and forecasting tools in Toronto.',
     highlights: [
-      'Built a 250+ variable SAS and SQL dataset across 14M CIBC client records (10+ CIW tables), explainable credit acquisition and retention models, a live Tableau dashboard wired to monthly modeling tables, and SAS-to-Python workflows.',
-      'Earned a Toronto Open Data Awards 2025 Honorable Mention for Innovation for the Toronto Open Data AI Assistant (CKAN MCP) and demonstrated it live to the City of Toronto Open Data Team.',
-      'Built live forecasting, retail turnover BI, transit data-quality audits, and a self-hosted Python AI workflow testbed (9,400+ postings screened, 2,000+ scrubbed eval runs).',
+      'Unified 250+ customer indicators across 14 million CIBC records, built explainable credit acquisition and retention models, and delivered a live monthly Tableau dashboard for marketing teams.',
+      'Earned a 2025 City of Toronto Open Data Honorable Mention for Innovation for the Toronto Open Data AI Assistant and demonstrated it live to the City Open Data Team.',
+      'Shipped live Canadian marine freight forecasts, a 591-store retail turnover study, Toronto transit delay audits, and a personal AI workflow evaluated across 2,000+ test runs.',
     ],
-    nx: 0.87,
+    nx: 0.9,
     ny: 0.3,
     colorKey: 'accent' as const,
   },
 ];
 
-const engineeringCommitments = [
+const teamCapabilities = [
   {
-    index: 'Governance',
-    title: 'Auditable Controls',
-    body: 'Automated analytics and AI workflows stay trustworthy when boundaries are enforced mechanically. Separating 18 Python packages into a strict 4-layer DAG eliminated 19 circular dependencies and isolated credentials behind Unix domain sockets.',
-    href: '/projects/agentic-job-search-platform/',
-    linkLabel: 'Inspect architecture case study',
+    index: '01 · BI & Forecasting',
+    sliver: 'focal' as const,
+    title: 'Decision-Ready Dashboards & Forecasts',
+    body: 'Clear scorecards and demand forecasts designed for business owners, marketing teams, and operations leaders, from monthly credit driver dashboards at CIBC to 6-month Canadian freight forecasts.',
+    href: '/projects/freight-flow/',
+    linkLabel: 'Canadian Marine Trade Forecast',
   },
   {
-    index: 'Verification',
-    title: 'Tested Before Release',
-    body: 'Models and AI assistants carry the same release bar as financial reporting pipelines: typed schemas, paired baseline checks across 2,000+ scrubbed runs, human review queues for uncertain calls, and file-locked spend caps.',
-    href: '/writing/deleting-46-percent-ai-codebase/',
-    linkLabel: 'Read reliability field note',
+    index: '02 · Communication',
+    sliver: 'teal' as const,
+    title: 'Plain-English Data Storytelling',
+    body: 'Visual narratives anyone on a team can follow, whether separating real bus delays from zero-minute subway logs or showing retail leaders why August staff turnover barely affects store profit.',
+    href: '/projects/civic-heartbeat-ttc/',
+    linkLabel: 'Toronto Transit Delay Audit',
   },
   {
-    index: 'Traceability',
-    title: 'Full Data Lineage (Source to Output)',
-    body: 'Whether joining 14 million CIBC client records for Tableau reporting and SHAP attribution, wrapping civic portals behind read-only safeguards, or auditing 189,335 transit delay logs, every published figure ties back to inspectable raw inputs.',
+    index: '03 · Applied AI',
+    sliver: 'ochre' as const,
+    title: 'Safe, Source-Cited AI Tools',
+    body: 'Source-cited AI assistants built with read-only rules and offline checks so every answer traces back to real data, including a 2025 City of Toronto Open Data award-recognized civic assistant.',
     href: '/projects/ckan-mcp-server/',
-    linkLabel: 'Inspect Open Data AI Assistant',
+    linkLabel: 'Toronto Open Data AI Assistant',
   },
   {
-    index: 'Business Impact',
-    title: 'Built for Business Teams',
-    body: 'Analytics turns into action only when stakeholders can read why a signal fired: +60% sensitive-data detection recall and ~$3K/mo AWS savings at Accenture, plus live Tableau dashboards and explainable credit drivers at CIBC.',
+    index: '04 · Delivery',
+    sliver: 'slate' as const,
+    title: 'Cross-Functional Team Delivery',
+    body: 'Direct partnership with marketing, operations, and engineering teams to scope work, ship on schedule, and keep cloud costs lean, backed by a 50% sprint velocity gain and ~$3,000/month AWS savings at Accenture.',
     href: '/resume/',
-    linkLabel: 'View industry track record',
+    linkLabel: 'Review industry experience',
   },
 ];
 
-const ecosystemGroups = [
+const partnerGroups = [
   {
-    label: 'Industry & Academic',
+    label: 'Recognition & Publication',
+    sliver: 'focal' as const,
     items: [
-      'CIBC (Data Scientist · Retail Banking)',
-      'Accenture (ML Engineer · Fortune 500 Data Governance)',
-      'UBC Sauder School of Business (MBAN · 3.8 / 4.0)',
-      'University of Mumbai (BTech · 8.45 / 10)',
-      'IRJET (Peer-Reviewed Computer Vision Publication)',
+      'City of Toronto Open Data Awards 2025 (Honorable Mention, Innovation)',
+      'Live proof-of-concept demo to the City of Toronto Open Data Team',
+      'IRJET Peer-Reviewed Computer Vision Paper (Vol. 8, Issue 10, Oct 2021)',
     ],
   },
   {
-    label: 'Toronto Civic & Transit Open Data',
+    label: 'Toronto Civic Data',
+    sliver: 'teal' as const,
     items: [
-      'City of Toronto Open Data Awards 2025 (Honorable Mention · Innovation)',
-      'Toronto Police Service (39,969 bicycle theft records)',
-      'TTC (189,335 hourly delay records · Transit Delay Audit)',
-      'Bike Share Toronto & Toronto Parking Authority',
+      'TTC transit delay archives (189,335 logged delay records)',
+      'Toronto Police Service (39,969 bicycle theft records across 25 wards)',
+      'Bike Share Toronto & Toronto Parking Authority (17,137 bike racks)',
     ],
   },
   {
-    label: 'Canadian & Global Public Datasets',
+    label: 'Canadian & Global Public Data',
+    sliver: 'ochre' as const,
     items: [
-      'Statistics Canada (118 months Canadian marine trade)',
+      'Statistics Canada (118 months of Canadian marine trade & rail volume)',
       'Ports of Vancouver, Montreal, Prince Rupert & Halifax',
-      'Canadian Blood Services & IRENA Renewable Energy',
-      'SEC EDGAR · CRSP · AQR · Kenneth French · BigQuery ML',
+      'IRENA Renewable Energy, Canadian Blood Services, SEC EDGAR, CRSP & AQR',
     ],
   },
 ];
+
+const proofSlivers = ['ochre', 'focal', 'teal'] as const;
 
 const githubUrl =
   SITE.socials.find((s) => s.label === 'GitHub')?.href ?? 'https://github.com/ruchir321';
@@ -177,9 +182,9 @@ const linkedinUrl =
 
 const initialStop = trajectoryStops[trajectoryStops.length - 1];
 
-const aboutTitle = 'About Ruchir Attri | Data Science & BI (Toronto)';
+const aboutTitle = 'About Ruchir Attri | Data Scientist & AI Engineer (Toronto)';
 const aboutDescription =
-  'Ruchir Attri is a Toronto Data Scientist (CIBC, Accenture, UBC Sauder MBAN 3.8/4.0) building BI dashboards, risk models, and Toronto Open Data tools.';
+  'Toronto Data Scientist and AI Engineer (CIBC, Accenture, UBC Sauder) turning banking, enterprise, and civic datasets into dashboards, forecasts, and safe AI tools.';
 
 const aboutJsonLd = [
   {
@@ -209,95 +214,84 @@ const aboutJsonLd = [
   preloadItalicFont={true}
   jsonLd={aboutJsonLd}
 >
-  {/* Signature Personal Brand Dossier Card with Framed Archival Portrait */}
+  {/* Section 1: Hero Masthead */}
   <section class="atlas-page-card about-masthead" aria-labelledby="about-heading">
     <div class="about-masthead-copy">
-      <div class="space-y-4">
-        <p class="atlas-coord-tag">
-          About &middot; {SITE.location} &middot; 43.6532&deg; N, 79.3832&deg; W
-        </p>
+      <div class="about-masthead-text">
+        <p class="atlas-coord-tag">Toronto, Canada &middot; Data Scientist &amp; AI Engineer</p>
 
         <h1
           id="about-heading"
-          class="font-display text-4xl leading-[1.06] font-medium tracking-[-0.024em] text-ink-primary sm:text-[3.1rem]"
+          class="font-display text-3xl leading-[1.08] font-medium tracking-[-0.024em] text-ink-primary sm:text-[2.65rem]"
         >
-          Ruchir Attri:{' '}
-          <em class="italic text-accent-primary">Data Science, BI &amp; Applied AI</em> in Toronto
+          I make complex data make sense for real people and{' '}
+          <em class="italic text-accent-primary">business teams.</em>
         </h1>
 
-        <p class="max-w-[44rem] text-[0.98rem] leading-[1.72] text-ink-secondary sm:text-[1.03rem]">
-          {RESUME.basics.summary}
+        <p class="max-w-[44rem] text-[0.96rem] leading-[1.68] text-ink-secondary sm:text-[1rem]">
+          Teams bring me in to turn tangled enterprise tables, spreadsheets, and public registries
+          into dashboards, forecasts, and source-cited AI assistants that non-technical stakeholders
+          can act on right away.
         </p>
 
-        <p class="max-w-[44rem] text-sm leading-[1.68] text-ink-muted">
-          Across CIBC in Toronto, Accenture in Bengaluru, and UBC Sauder in Vancouver, I bridge
-          business teams and raw data. Every dashboard, forecast, and AI tool I ship is built for
-          clear human decisions and full audit trails.
+        <p class="max-w-[44rem] text-sm leading-[1.66] text-ink-secondary">
+          Across Accenture, UBC Sauder, CIBC, and Toronto's civic open-data community, I have helped
+          Fortune 500 clients lift sensitive-data detection by 60%, cut $3,000 a month in AWS costs,
+          modeled 14 million retail banking records for live Tableau reporting, and earned a 2025
+          City of Toronto Open Data Honorable Mention.
         </p>
       </div>
 
-      <div class="space-y-4">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <Button href="/projects/" variant="primary" size="md">
-            Explore 14 projects
-          </Button>
-          <Button href="/resume/" variant="secondary" size="md">
-            Full resume dossier
-          </Button>
-          <Button
-            href="/assets/pdf/Resume_Ruchir_Attri.pdf"
-            variant="secondary"
-            size="md"
-            target="_blank"
-          >
-            Resume PDF
-          </Button>
-          <a
-            href={githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex min-h-10 items-center px-2 font-mono text-xs text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
-          >
-            GitHub
-          </a>
-          <a
-            href={linkedinUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex min-h-10 items-center px-2 font-mono text-xs text-ink-secondary underline decoration-rule-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-primary hover:decoration-accent-primary"
-          >
-            LinkedIn
-          </a>
-        </div>
+      <div class="about-masthead-actions">
+        <Button href="/resume/" variant="primary" size="md">
+          View resume
+        </Button>
+        <Button
+          href="/assets/pdf/Resume_Ruchir_Attri.pdf"
+          variant="secondary"
+          size="md"
+          target="_blank"
+        >
+          Resume PDF
+        </Button>
+        <Button href="/projects/" variant="secondary" size="md">
+          Browse 14 projects
+        </Button>
+        <a href={githubUrl} target="_blank" rel="noopener noreferrer" class="about-social-link">
+          GitHub
+        </a>
+        <a href={linkedinUrl} target="_blank" rel="noopener noreferrer" class="about-social-link">
+          LinkedIn
+        </a>
+      </div>
 
-        {/* Recessed Verified Proof Strip matching homepage Card 01 telemetry */}
-        <div class="about-proof-grid" aria-label="Verified career highlights">
-          {HOME_HERO.proofLedger.map((item) => (
-            <div class="about-proof-cell">
-              <p class="font-mono text-xs tracking-[0.06em] uppercase text-ink-muted">
-                {item.organization}
-              </p>
-              <p class="mt-1 font-display text-lg font-medium tracking-[-0.015em] text-ink-primary">
-                {item.highlight}
-              </p>
-              <p class="mt-0.5 font-mono text-xs text-accent-primary">{item.detail}</p>
-            </div>
-          ))}
-        </div>
+      {/* Recessed 3-Tile Proof Strip */}
+      <div class="about-proof-grid" aria-label="Career highlights">
+        {HOME_HERO.proofLedger.map((item, idx) => (
+          <div class:list={['about-proof-cell', `about-sliver--${proofSlivers[idx] ?? 'focal'}`]}>
+            <p class="font-mono text-xs tracking-[0.06em] uppercase text-ink-muted">
+              {item.organization}
+            </p>
+            <p class="mt-1 font-display text-lg font-medium tracking-[-0.015em] text-ink-primary">
+              {item.highlight}
+            </p>
+            <p class="mt-0.5 font-mono text-xs text-accent-primary">{item.detail}</p>
+          </div>
+        ))}
       </div>
     </div>
 
-    {/* Framed Archival Portrait Plate */}
+    {/* Framed Portrait */}
     <figure class="about-portrait-plate">
-      <div class="flex items-center justify-between gap-2">
-        <span class="atlas-meta-mono uppercase tracking-[0.08em]">Portrait Specimen</span>
-        <span class="atlas-meta-mono">{RESUME.basics.label}</span>
+      <div class="about-portrait-bar">
+        <span class="atlas-meta-mono uppercase tracking-[0.06em]">Toronto, Canada</span>
+        <span class="atlas-meta-mono">Data &amp; AI</span>
       </div>
 
       <div class="about-portrait-frame">
         <Image
           src={portraitImg}
-          alt="Portrait of Ruchir Attri, Data Scientist and AI Engineer in Toronto"
+          alt="Ruchir Attri, Data Scientist and AI Engineer in Toronto"
           width={640}
           height={640}
           format="webp"
@@ -309,23 +303,59 @@ const aboutJsonLd = [
         />
       </div>
 
-      <figcaption class="flex flex-wrap items-baseline justify-between gap-2 pt-0.5">
+      <figcaption class="about-portrait-bar">
         <span class="font-display text-base font-medium text-ink-primary">{SITE.name}</span>
-        <span class="atlas-meta-mono">Open to roles across Canada</span>
+        <span class="atlas-meta-mono">Open across Canada</span>
       </figcaption>
     </figure>
   </section>
 
-  {/* Interactive Career Trajectory & Geographic Arc Instrument */}
-  <section class="atlas-page-card mt-8 p-5 sm:p-6" aria-labelledby="trajectory-heading">
-    <div class="flex flex-col gap-3 border-b border-rule-hairline pb-4 lg:flex-row lg:items-end lg:justify-between">
+  {/* Section 2: What I Bring to a Team (Impact & Capabilities-First) */}
+  <section class="atlas-page-card mt-5" aria-labelledby="capabilities-heading">
+    <div class="about-card-header">
       <div class="space-y-1">
-        <p class="atlas-coord-tag">Trajectory Instrument &middot; 2017 to Present</p>
+        <p class="atlas-coord-tag">What I Bring to a Team</p>
+        <h2
+          id="capabilities-heading"
+          class="font-display text-2xl font-medium tracking-[-0.018em] text-ink-primary sm:text-[1.72rem]"
+        >
+          Four ways I help teams turn data into action
+        </h2>
+      </div>
+    </div>
+
+    <div class="about-pillars-well mt-3">
+      {teamCapabilities.map((item) => (
+        <article class:list={['about-pillar-tile', `about-sliver--${item.sliver}`]}>
+          <div class="space-y-1.5">
+            <p class="font-mono text-xs font-semibold tracking-[0.06em] uppercase text-accent-primary">
+              {item.index}
+            </p>
+            <h3 class="font-display text-xl font-medium tracking-[-0.015em] text-ink-primary">
+              {item.title}
+            </h3>
+            <p class="text-sm leading-[1.6] text-ink-secondary">{item.body}</p>
+          </div>
+
+          <a href={item.href} class="about-inline-link">
+            <span>{item.linkLabel}</span>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  {/* Section 3: Interactive Career Path */}
+  <section class="atlas-page-card mt-5" aria-labelledby="trajectory-heading">
+    <div class="about-card-header about-card-header--split">
+      <div class="space-y-1">
+        <p class="atlas-coord-tag">Career Path &middot; 2017 to Present</p>
         <h2
           id="trajectory-heading"
-          class="font-display text-2xl font-medium tracking-[-0.018em] text-ink-primary sm:text-[1.75rem]"
+          class="font-display text-2xl font-medium tracking-[-0.018em] text-ink-primary sm:text-[1.72rem]"
         >
-          Four cities, one continuous ML &amp; data engineering arc
+          Four cities, measurable impact at every stop
         </h2>
       </div>
 
@@ -344,21 +374,39 @@ const aboutJsonLd = [
       </div>
     </div>
 
-    <div class="about-trajectory-grid mt-5">
+    <div class="about-trajectory-grid mt-3">
       <div class="about-canvas-well">
-        <canvas
-          id="about-trajectory-canvas"
-          class="about-trajectory-canvas"
-          role="img"
-          aria-label="Interactive career trajectory arc across Mumbai, Bengaluru, Vancouver, and Toronto from 2017 to 2026"
-        ></canvas>
-        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div class="about-stage-bar">
           <span class="atlas-meta-mono">
             Mumbai &rarr; Bengaluru &rarr; Vancouver &rarr; Toronto
           </span>
-          <span class="atlas-meta-mono">
-            Click any city node or tab above to inspect deliverables
+          <button
+            type="button"
+            class="about-motion-btn"
+            data-trajectory-play
+            data-state="running"
+            aria-label="Pause career path animation"
+          >
+            <span class="about-motion-dot" aria-hidden="true"></span>
+            <span data-trajectory-play-label>Pause</span>
+          </button>
+        </div>
+
+        <div class="about-canvas-box">
+          <canvas
+            id="about-trajectory-canvas"
+            class="about-trajectory-canvas"
+            tabindex="0"
+            role="img"
+            aria-label="Career path across Mumbai, Bengaluru, Vancouver, and Toronto from 2017 to present"
+          ></canvas>
+        </div>
+
+        <div class="about-stage-foot">
+          <span class="atlas-meta-mono about-stage-status" data-trajectory-status>
+            Active stop: Toronto &middot; CIBC &amp; Civic Open Data
           </span>
+          <span class="atlas-meta-mono about-stage-span">2017 to Present</span>
         </div>
       </div>
 
@@ -385,7 +433,7 @@ const aboutJsonLd = [
             </p>
           </div>
 
-          <div class="atlas-well-tile flex items-baseline justify-between gap-3 px-3.5 py-2.5">
+          <div class="about-stop-metric about-sliver--focal">
             <strong
               data-stop-metric-val
               class="font-mono text-lg font-semibold text-ink-primary tabular-nums"
@@ -408,83 +456,38 @@ const aboutJsonLd = [
           </ul>
         </div>
 
-        <div class="flex items-center justify-between border-t border-rule-hairline pt-3">
-          <span class="atlas-meta-mono">Verified from resume &amp; published case studies</span>
-          <a
-            href="/resume/"
-            class="font-mono text-xs font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
-          >
-            Full timeline &rarr;
+        <div class="flex items-center justify-between gap-2 border-t border-rule-hairline pt-3">
+          <span class="atlas-meta-mono">Experience &amp; education</span>
+          <a href="/resume/" class="about-inline-link">
+            <span>Full timeline</span>
+            <span aria-hidden="true">&rarr;</span>
           </a>
         </div>
       </div>
     </div>
   </section>
 
-  {/* Asymmetric Editorial Commitments Spread (No Generic 4-Box Grid) */}
-  <section class="mt-14 about-manifesto-grid" aria-labelledby="principles-heading">
-    <div class="about-manifesto-sticky space-y-3">
-      <p class="atlas-coord-tag">Engineering Practice</p>
-      <h2
-        id="principles-heading"
-        class="font-display text-3xl leading-[1.12] font-medium tracking-[-0.02em] text-ink-primary"
-      >
-        How I build production AI &amp; data systems
-      </h2>
-      <p class="text-sm leading-relaxed text-ink-secondary">
-        Four working commitments visible across my industry roles and public engineering case
-        studies.
-      </p>
-    </div>
-
-    <div>
-      {engineeringCommitments.map((item) => (
-        <article class="about-commitment-row">
-          <p class="font-mono text-xs font-semibold tracking-[0.09em] uppercase text-accent-primary">
-            {item.index}
-          </p>
-          <div class="space-y-2">
-            <h3 class="font-display text-xl font-medium tracking-[-0.015em] text-ink-primary sm:text-[1.35rem]">
-              {item.title}
-            </h3>
-            <p class="text-sm leading-[1.68] text-ink-secondary sm:text-[0.94rem]">{item.body}</p>
-            <a
-              href={item.href}
-              class="inline-flex min-h-9 items-center gap-1 font-mono text-xs font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-accent-deep"
-            >
-              <span>{item.linkLabel}</span>
-              <span aria-hidden="true">&rarr;</span>
-            </a>
-          </div>
-        </article>
-      ))}
-    </div>
-  </section>
-
-  {/* Capabilities & Provenance Dual Specimen Plates */}
-  <section
-    class="mt-14 grid grid-cols-1 gap-6 lg:grid-cols-2"
-    aria-label="Technical stack and verified data ecosystems"
-  >
-    <div class="atlas-page-card p-5 sm:p-6">
-      <div class="border-b border-rule-hairline pb-3.5">
-        <p class="atlas-coord-tag">Technical Stack</p>
-        <h2 class="mt-1 font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary">
-          Core capabilities
-        </h2>
+  {/* Section 4: Lower Dual Cards (Core Skills + Awards & Public Data Partners) */}
+  <section class="about-lower-grid mt-5" aria-label="Core skills, awards, and public data partners">
+    <div class="atlas-page-card about-lower-card">
+      <div class="about-card-header">
+        <div class="space-y-1">
+          <p class="atlas-coord-tag">Tools &amp; Skills</p>
+          <h2 class="font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary">
+            Core skills
+          </h2>
+        </div>
       </div>
 
-      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div class="about-stack-list">
         {RESUME.skills.map((group) => (
-          <div class="atlas-well p-3.5">
-            <h3 class="font-mono text-xs font-semibold tracking-[0.08em] uppercase text-ink-primary">
+          <div class="about-stack-well">
+            <h3 class="font-mono text-xs font-semibold tracking-[0.07em] uppercase text-ink-primary">
               {group.name}
             </h3>
-            <div class="project-stack-list mt-2.5">
+            <div class="about-chip-list">
               {group.keywords.map((kw) => (
-                <span class="atlas-well-tile px-2 py-1 font-mono text-xs text-ink-secondary">
-                  {kw}
-                </span>
+                <span class="about-skill-chip">{kw}</span>
               ))}
             </div>
           </div>
@@ -492,25 +495,29 @@ const aboutJsonLd = [
       </div>
     </div>
 
-    <div class="atlas-page-card p-5 sm:p-6">
-      <div class="border-b border-rule-hairline pb-3.5">
-        <p class="atlas-coord-tag">Verified Provenance</p>
-        <h2 class="mt-1 font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary">
-          Organizations &amp; data ecosystems
-        </h2>
+    <div class="atlas-page-card about-lower-card">
+      <div class="about-card-header">
+        <div class="space-y-1">
+          <p class="atlas-coord-tag">Public Data &amp; Recognition</p>
+          <h2 class="font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary">
+            Awards &amp; public data partners
+          </h2>
+        </div>
       </div>
 
-      <div class="mt-4 space-y-3">
-        {ecosystemGroups.map((group) => (
-          <div class="atlas-well p-3.5">
-            <h3 class="font-mono text-xs font-semibold tracking-[0.08em] uppercase text-accent-primary">
-              {group.label}
-            </h3>
-            <ul class="mt-2 space-y-1.5 text-sm text-ink-secondary">
-              {group.items.map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
+      <div class="about-eco-list">
+        {partnerGroups.map((group) => (
+          <div class="about-eco-well">
+            <div class:list={['about-eco-tile', `about-sliver--${group.sliver}`]}>
+              <h3 class="font-mono text-xs font-semibold tracking-[0.07em] uppercase text-accent-primary">
+                {group.label}
+              </h3>
+              <ul class="about-eco-items">
+                {group.items.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </div>
           </div>
         ))}
       </div>
@@ -526,3 +533,522 @@ const aboutJsonLd = [
     import '../scripts/about-trajectory';
   </script>
 </BaseLayout>
+
+<style>
+  /* Concentric Spatial Civic Atlas grammar scoped to /about/ (zero raw hex colors) */
+  .atlas-page-card {
+    padding: 14px;
+    border-radius: 12px;
+  }
+
+  .about-card-header {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 2px 2px 12px;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .about-card-header--split {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+  }
+
+  /* Data-token 3.5px left slivers */
+  .about-sliver--focal {
+    border-left: 3.5px solid var(--viz-focal);
+  }
+
+  .about-sliver--teal {
+    border-left: 3.5px solid var(--viz-series-2);
+  }
+
+  .about-sliver--ochre {
+    border-left: 3.5px solid var(--viz-series-3);
+  }
+
+  .about-sliver--slate {
+    border-left: 3.5px solid var(--viz-series-4);
+  }
+
+  .about-inline-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 28px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent-primary);
+    text-decoration: underline;
+    text-decoration-color: var(--rule-accent);
+    text-underline-offset: 4px;
+    transition:
+      color var(--duration-fast) var(--ease-editorial),
+      text-decoration-color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .about-inline-link:hover {
+    color: var(--accent-deep);
+    text-decoration-color: var(--accent-deep);
+  }
+
+  /* Section 1: Hero Masthead */
+  .about-masthead {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(240px, 288px);
+    gap: 14px;
+    padding: 14px;
+    align-items: stretch;
+  }
+
+  .about-masthead-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+    padding: 6px 8px;
+    min-width: 0;
+  }
+
+  .about-masthead-text {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .about-masthead-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .about-social-link {
+    display: inline-flex;
+    min-height: 36px;
+    align-items: center;
+    padding: 0 6px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-secondary);
+    text-decoration: underline;
+    text-decoration-color: var(--rule-hairline);
+    text-underline-offset: 4px;
+    transition:
+      color var(--duration-fast) var(--ease-editorial),
+      text-decoration-color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .about-social-link:hover {
+    color: var(--accent-primary);
+    text-decoration-color: var(--accent-primary);
+  }
+
+  .about-proof-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 10px;
+    border-radius: 8px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .about-proof-cell {
+    background-color: var(--bg-card);
+    border-top: 1px solid var(--border-hairline);
+    border-right: 1px solid var(--border-hairline);
+    border-bottom: 1px solid var(--border-hairline);
+    border-radius: 6px;
+    padding: 10px 12px;
+    min-width: 0;
+  }
+
+  .about-portrait-plate {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 8px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    min-width: 0;
+  }
+
+  .about-portrait-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 8px;
+    padding: 0 2px;
+  }
+
+  .about-portrait-frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-card);
+    width: 100%;
+    max-width: none;
+    flex: 1 1 auto;
+    min-height: 220px;
+    aspect-ratio: 4 / 4.35;
+  }
+
+  .about-portrait-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 18%;
+  }
+
+  /* Section 2: What I Bring to a Team */
+  .about-pillars-well {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 10px;
+    border-radius: 8px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .about-pillar-tile {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 14px;
+    border-radius: 6px;
+    background-color: var(--bg-card);
+    border-top: 1px solid var(--border-hairline);
+    border-right: 1px solid var(--border-hairline);
+    border-bottom: 1px solid var(--border-hairline);
+    min-width: 0;
+  }
+
+  /* Section 3: Interactive Career Path */
+  .about-trajectory-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.48fr) minmax(300px, 0.92fr);
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .about-canvas-well {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 8px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    min-width: 0;
+  }
+
+  .about-stage-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    flex-wrap: wrap;
+    padding: 0 2px;
+  }
+
+  .about-motion-btn {
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 5px;
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-card);
+    color: var(--ink-primary);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition:
+      border-color var(--duration-fast) var(--ease-editorial),
+      background-color var(--duration-fast) var(--ease-editorial),
+      color var(--duration-fast) var(--ease-editorial);
+  }
+
+  .about-motion-btn:hover {
+    border-color: var(--accent-fill);
+    color: var(--accent-primary);
+  }
+
+  .about-motion-btn[data-state='paused'] {
+    border-color: var(--accent-fill);
+    background-color: var(--accent-soft);
+    color: var(--accent-primary);
+  }
+
+  .about-motion-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--accent-fill);
+    flex-shrink: 0;
+  }
+
+  .about-motion-btn[data-state='paused'] .about-motion-dot {
+    background-color: transparent;
+    border: 1.5px solid var(--accent-primary);
+  }
+
+  .about-canvas-box {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 320px;
+    border-radius: 6px;
+    overflow: hidden;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .about-trajectory-canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 6px;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+
+  .about-trajectory-canvas:focus-visible {
+    outline: 2px solid var(--ring-focus);
+    outline-offset: -2px;
+  }
+
+  .about-stage-foot {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+    flex-wrap: wrap;
+    padding: 0 2px;
+  }
+
+  .about-stage-status {
+    color: var(--ink-secondary);
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    min-width: 0;
+  }
+
+  .about-stage-span {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .about-stop-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px;
+    border-radius: 8px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    min-width: 0;
+  }
+
+  .about-stop-metric {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 6px;
+    background-color: var(--bg-card);
+    border-top: 1px solid var(--border-hairline);
+    border-right: 1px solid var(--border-hairline);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .about-stop-highlights {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 0.87rem;
+    line-height: 1.54;
+    color: var(--ink-secondary);
+  }
+
+  .about-stop-highlights li::marker {
+    color: var(--accent-primary);
+  }
+
+  /* Section 4: Equal-Height Lower Dual Cards */
+  .about-lower-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  .about-lower-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .about-stack-list,
+  .about-eco-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1 1 auto;
+  }
+
+  .about-stack-well {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    flex: 1 1 0;
+    padding: 10px;
+    border-radius: 8px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    min-width: 0;
+  }
+
+  .about-chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .about-skill-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: var(--ink-secondary);
+  }
+
+  .about-eco-well {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1 1 0;
+    padding: 10px;
+    border-radius: 8px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    min-width: 0;
+  }
+
+  .about-eco-tile {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    flex: 1 1 auto;
+    padding: 11px 13px;
+    border-radius: 6px;
+    background-color: var(--bg-card);
+    border-top: 1px solid var(--border-hairline);
+    border-right: 1px solid var(--border-hairline);
+    border-bottom: 1px solid var(--border-hairline);
+    min-width: 0;
+  }
+
+  .about-eco-items {
+    margin: 0;
+    padding-left: 1.05rem;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.87rem;
+    line-height: 1.5;
+    color: var(--ink-secondary);
+  }
+
+  .about-eco-items li::marker {
+    color: var(--ink-muted);
+  }
+
+  /* Responsive Breakpoints */
+  @media (max-width: 1024px) {
+    .about-masthead {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      padding: 14px;
+    }
+
+    .about-portrait-frame {
+      flex: 0 0 auto;
+      max-width: 260px;
+      width: 100%;
+      margin: 0 auto;
+      min-height: 0;
+      aspect-ratio: 4 / 4.25;
+    }
+
+    .about-trajectory-grid,
+    .about-lower-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .about-masthead {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 14px;
+    }
+
+    .about-masthead-copy {
+      padding: 4px 2px;
+    }
+
+    .about-portrait-frame {
+      flex: 0 0 auto;
+      max-width: 240px;
+      width: 100%;
+      margin: 0 auto;
+      min-height: 0;
+      aspect-ratio: 4 / 4.25;
+    }
+
+    .about-proof-grid,
+    .about-pillars-well {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .about-canvas-box {
+      min-height: 276px;
+      height: 276px;
+    }
+
+    .about-motion-btn {
+      min-height: 36px;
+      padding: 0 12px;
+    }
+  }
+</style>
