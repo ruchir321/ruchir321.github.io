@@ -1,8 +1,8 @@
 ---
 title: 'Auditable AI Workflow & Source-Cited Drafting System'
 seoTitle: 'Auditable AI Workflow & Drafting System'
-summary: 'Core engineering build testing automated AI safety controls across 9,400+ job-posting records in Python. Uses human approval checkpoints and source-cited drafting rules to prevent unsupported AI claims.'
-seoDescription: 'Python AI safety testbed screening 9,400+ job postings into 860+ target roles with human approval gates and source-cited drafting rules.'
+summary: 'Screens 9,400+ job postings into 860+ real matches under source-citation and privacy guardrails, pausing for human approval so AI never invents claims.'
+seoDescription: 'Screens 9,400+ job postings down to 860+ target roles with source-cited resume guardrails, privacy boundaries, and human approval checkpoints.'
 impact: 'Unconstrained AI drafting tools frequently fabricate credentials or break document layouts at scale. This self-hosted Python testbed monitors 40+ alert senders and 230+ employer boards across 10 hiring systems, filtering 9,400+ job postings into 860+ target roles. Targeted human review checkpoints (240-second inline Telegram Q&A and bounded 5-to-10-minute attended browser handoffs) handle uncertain calls while tying every resume edit to verified career records and exact job-posting passages.'
 byline: 'Architect & Sole Developer · Core AI engineering & safety testbed'
 tier: 'lab'
@@ -47,45 +47,38 @@ import AgenticPlatformDiagram from '../../components/diagrams/AgenticPlatformDia
 import AgenticDagLab from '../../components/interactive/AgenticDagLab.astro';
 import DiagramZoom from '../../components/interactive/DiagramZoom.astro';
 
+Generic AI resume tools often invent credentials or break document layouts, which costs candidates trust before a recruiter reads the page. This self-hosted platform screens 9,400+ job postings from 40+ alert senders and 230+ employer boards across 10 hiring systems down to 860+ real matches under strict source-citation and privacy guardrails so AI never fabricates a single career claim.
+
+## Why safe job-search automation needs source citations
+
+Every proposed resume edit must cite a verified career record and an exact passage from the source job description before entering a draft. Whenever role fit, privacy rules, or an application question is ambiguous, the workflow pauses for an owner decision in Telegram (240-second inline Q&A) or a bounded 5-to-10-minute attended browser handoff. Full package boundaries, process-isolated credentials, sandboxed PDF builds, and local monitoring live in the technical architecture section below.
+
 <AgenticDagLab />
 
-## Why job-search automation breaks trust
-
-A serious job search means tracking hundreds of employer portals and alert emails while customizing applications without losing factual accuracy. Manual tracking burns hours every week. Generic AI resume tools create a worse problem: unconstrained models invent credentials or produce broken layouts that fail applicant screening.
-
-I built this self-hosted platform to handle job discovery and resume tailoring under strict human control. The intake pipeline monitors 40+ alert senders and 230+ employer boards across 10 hiring systems. It has collected 9,400+ job postings and narrowed them to 860+ target roles for owner review. Whenever a role fit or application question is ambiguous, the system pauses in Telegram so a human makes the final call. Every proposed resume edit must cite a verified career record and an exact passage from the job description before entering a draft.
-
-Single-script prototypes fail once real rate limits, portal changes, and secret boundaries enter the picture. To stay maintainable, the codebase enforces a four-layer dependency graph across 18 Python packages (17 runtime packages plus 1 offline evaluation package) that removed 19 circular dependencies. Automated prose and screening checks, Linux-sandboxed PDF compilation, offline evaluations over 2,000+ scrubbed runs, and local telemetry (`TranscriptLogger`, `RuntimeGauges`, and 5-minute `systemd` alert-only monitors) keep production behavior observable and repeatable.
-
 <DiagramZoom
-  title="Agentic Job-Search and Resume Platform architecture"
-  caption="Fixed-role LLM agents operate inside deterministic workflow stages backed by value-bound career provenance, Landlock-sandboxed PDF compilation, human approval gates, and shared telemetry."
+  title="Auditable AI Workflow and Source-Cited Drafting architecture"
+  caption="Fixed-role LLM agents run inside deterministic workflow stages backed by provenance-locked career records, Landlock-sandboxed PDF compilation, human approval gates, and local TranscriptLogger and RuntimeGauges telemetry."
 >
   <AgenticPlatformDiagram />
 </DiagramZoom>
 
-## Bounded multi-agent orchestration
+## How human checkpoints and source citations work
 
-Each LLM call holds a single fixed responsibility behind a shared inference layer with provider failover and structured JSON schemas:
+Each AI step holds a single fixed responsibility behind a shared inference layer with provider failover and structured JSON schemas:
 
 1. **Relevance Judge:** Evaluates incoming ATS board listings and career alerts against documented role-family policies and seniority rules, producing an auditable `proceed` or `reject` verdict for owner review.
 2. **Item-Level Resume Curator:** Reads a provenance-locked master career profile (`provenance_version = 2`), classifies the posting into a target role family, and proposes edits at the individual summary or bullet level. Every proposal must cite attached career evidence IDs and exact substrings from bounded job-description passages (`J1..J120`), rejecting unsupported claims before merge.
 3. **Application Q&A Drafter & Answer Memory:** Drafts concise answers to open-ended technical and behavioral questions grounded in verified profile records while abstaining on personal, legal, or compensation fields and storing owner-approved answers for reuse.
+4. **Targeted Human Escalation:** A local FastAPI review interface and interactive Telegram bot handle owner sign-offs, 240-second inline Q&A replies on uncertain fields, and bounded 5-to-10-minute attended browser handoffs for authentication or anti-bot checks.
 
-## Deterministic quality gates and sandboxed publishing
+## Technical architecture and safety boundaries
 
-Generated resumes pass a multi-stage verification pipeline before any file is published:
+Single-script prototypes fail once real rate limits, portal changes, and credential boundaries enter production. This platform enforces hard isolation across code packages, document builds, and runtime processes:
 
-- **Prose and ATS auditing:** Deterministic validators check chronology ordering, spelling locale, opening-verb variety, bullet length budgets, and must-have keyword coverage across dated experience entries, allowing at most one bounded retry with structured feedback.
-- **Progressive layout repair:** When rendered output exceeds two US Letter pages, a staged repair ladder adjusts margins and trims lower-priority projects and bullets within strict floors without fabricating or altering verified metrics.
+- **Four-layer package DAG:** Enforces a strict one-way dependency graph across 18 Python packages (17 runtime packages plus 1 offline evaluation package) with zero dependency cycles, eliminating 19 circular dependencies during refactoring.
+- **Deterministic prose and ATS auditing:** Validators check chronology ordering, spelling locale, opening-verb variety, bullet length budgets, and must-have keyword coverage across dated experience entries, allowing at most one bounded retry with structured feedback. When rendered output exceeds two US Letter pages, a staged repair ladder adjusts margins and trims lower-priority projects and bullets within strict floors without altering verified metrics.
 - **Sandboxed PDF compilation:** XeLaTeX/Tectonic compilation executes inside a temporary staging directory under Linux Landlock filesystem isolation and `RLIMIT_*` resource caps, followed by `pypdf` checks confirming valid dimensions, non-blank text extraction, clean glyph rendering, and intact hyperlinks.
-
-## Security boundaries, observability, and read-only MCP
-
-Operational reliability and trust boundaries sit at the platform layer:
-
-- **Process-isolated credentials:** Model API keys, read-only mail OAuth tokens, and bot credentials stay outside the web process and worker environment behind Unix domain sockets (`SO_PEERCRED`).
-- **Targeted human escalation:** A local FastAPI review interface and interactive messaging bot handle owner approvals, 240-second inline Q&A replies on uncertain fields, and bounded 5-to-10-minute attended browser handoffs for authentication or anti-bot checks.
-- **Local telemetry and read-only MCP:** Local `TranscriptLogger` and `RuntimeGauges` modules paired with 5-minute `systemd` alert-only monitors track worker throughput, alert relay health, and error rates (replacing earlier self-hosted Docker, Langfuse, and Prometheus/Grafana stacks retired in Dec 2026), while a read-only FastMCP stdio server exposes structured query tools for inspection.
+- **Process-isolated credentials:** Model API tokens, read-only mail OAuth tokens, and bot credentials stay outside the web process and worker environment behind Unix domain sockets (`SO_PEERCRED`) with zero secret `.env` files.
+- **Offline evaluations, local telemetry, and read-only MCP:** Offline evaluation gates compare 2,000+ scrubbed runs against paired baselines. Local `TranscriptLogger` and `RuntimeGauges` modules paired with 5-minute `systemd` alert-only monitors track worker throughput, alert relay health, and error rates (self-hosted Docker, Langfuse, and Prometheus/Grafana stacks were retired in Dec 2026), while a read-only FastMCP stdio server exposes structured query tools for inspection.
 
 Two engineering field notes document the build-week governance and post-build pruning of this platform: [From 9 tangled build lanes to 4 isolated ones in a 46-hour build week](/writing/multi-agent-build-week-4-lanes/) and [Deleting 46% of an AI codebase without losing a feature](/writing/deleting-46-percent-ai-codebase/).

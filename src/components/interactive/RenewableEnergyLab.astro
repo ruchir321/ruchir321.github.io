@@ -69,11 +69,11 @@ const SERIES: EnergySeries[] = [
 
 // Initial SSR geometry for Total renewable
 const W = 740;
-const H = 268;
+const H = 276;
 const L = 74;
-const R = 32;
+const R = 30;
 const T = 30;
-const B = 224;
+const B = 232;
 const PLOT_W = W - L - R;
 const PLOT_H = B - T;
 
@@ -105,6 +105,7 @@ const yAt = (val: number, min: number, max: number) => B - ((val - min) / (max -
 const initActualPoints = init.actuals
   .map((v, i) => `${xAt(i).toFixed(1)},${yAt(v, initBounds.yMin, initBounds.yMax).toFixed(1)}`)
   .join(' ');
+const initActualAreaPoints = `${xAt(0).toFixed(1)},${B.toFixed(1)} ${initActualPoints} ${xAt(ACTUAL_YEARS.length - 1).toFixed(1)},${B.toFixed(1)}`;
 const initForecastPoints = [init.actuals[init.actuals.length - 1], ...init.forecasts]
   .map(
     (v, i) =>
@@ -128,22 +129,22 @@ const xTickIndices = [0, 3, 6, 9, 12, 14];
 <div id="energy-lab" data-energy-lab="" data-pagefind-ignore="">
   <section
     aria-labelledby="energy-lab-heading"
-    class="my-8 border-t-2 border-b-2 border-rule-strong py-6 text-ink-primary"
+    class="not-prose atlas-page-card my-8 rounded-[12px] p-[14px] space-y-3 text-ink-primary"
   >
-    <div class="flex flex-col gap-3 border-b border-rule-hairline pb-4 sm:flex-row sm:items-end sm:justify-between">
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
       <div class="space-y-1">
-        <div class="font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
-          Interactive capacity explorer · IRENA Canada (2015–2029)
+        <div class="atlas-coord-tag">
+          IRENA Canada capacity data &middot; 10-yr actuals + 5-yr SARIMAX(1,1,1) outlook
         </div>
         <h3
           id="energy-lab-heading"
-          class="!m-0 font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary"
+          class="font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary"
         >
-          Installed capacity actuals vs. SARIMAX(1,1,1) forecasts
+          Canada's 15-Year Power Grid Shift (2015 to 2029)
         </h3>
       </div>
       <div class="font-mono text-xs text-ink-muted tabular-nums">
-        Actuals 2015–2024 · Forecast 2025–2029 (MW)
+        Actuals 2015 to 2024 &middot; Forecast 2025 to 2029 (MW)
       </div>
     </div>
 
@@ -151,7 +152,7 @@ const xTickIndices = [0, 3, 6, 9, 12, 14];
       role="tablist"
       aria-label="Select electricity capacity technology"
       data-energy-tablist=""
-      class="flex flex-wrap gap-1 border-b border-rule-strong pt-3"
+      class="atlas-pill-group w-full sm:w-auto"
     >
       {SERIES.map((series, idx) => (
         <button
@@ -163,10 +164,10 @@ const xTickIndices = [0, 3, 6, 9, 12, 14];
           tabindex={idx === 0 ? 0 : -1}
           data-energy-tab={series.id}
           class:list={[
-            'min-h-11 cursor-pointer border-b-2 px-3 py-2 font-mono text-xs uppercase tracking-[0.06em] transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
+            'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[5px] border px-3 py-2 font-mono text-xs transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
             idx === 0
-              ? 'border-accent-primary font-medium text-ink-primary'
-              : 'border-transparent text-ink-muted hover:text-ink-primary',
+              ? 'border-accent-fill bg-bg-card font-semibold text-accent-primary shadow-[var(--thumb-shadow)]'
+              : 'border-transparent bg-transparent font-medium text-ink-secondary hover:bg-bg-card hover:text-ink-primary',
           ]}
         >
           {series.shortLabel}
@@ -178,197 +179,350 @@ const xTickIndices = [0, 3, 6, 9, 12, 14];
       id="energy-chart-panel"
       role="tabpanel"
       aria-labelledby={`energy-tab-${init.id}`}
-      class="space-y-4 pt-5"
+      class="space-y-3"
     >
-      <div class="flex flex-wrap items-baseline justify-between gap-2 font-mono text-xs text-ink-muted">
-        <span data-energy-subtitle="">
-          {init.label} installed capacity (MW) · 2015–2024 actuals and 2025–2029 SARIMAX(1,1,1)
-          forecast
-        </span>
-        <span class="flex items-center gap-4 tabular-nums">
-          <span class="inline-flex items-center gap-1.5">
-            <span class="inline-block h-0.5 w-4 bg-viz-focal" aria-hidden="true"></span>
-            Actuals
-          </span>
-          <span class="inline-flex items-center gap-1.5">
-            <span
-              class="inline-block h-0.5 w-4 border-t-2 border-dashed border-viz-series-2"
-              aria-hidden="true"
-            ></span>
-            Forecast
-          </span>
-        </span>
-      </div>
+      <div class="atlas-well rounded-[8px] p-[10px]">
+        <div class="rounded-[6px] border border-border-hairline bg-bg-card p-2.5 space-y-2.5">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 font-mono text-xs text-ink-muted">
+            <span data-energy-subtitle="">
+              {init.label} installed capacity (MW) &middot; 2015 to 2024 actuals and 2025 to 2029
+              SARIMAX(1,1,1) forecast
+            </span>
+            <span class="flex flex-wrap items-center gap-4 tabular-nums">
+              <span class="inline-flex items-center gap-1.5 text-ink-secondary">
+                <span class="inline-block h-0.5 w-4 bg-viz-focal" aria-hidden="true"></span>
+                Actuals
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-ink-secondary">
+                <span
+                  class="inline-block h-0.5 w-4 border-t-2 border-dashed border-viz-series-2"
+                  aria-hidden="true"
+                ></span>
+                Forecast
+              </span>
+            </span>
+          </div>
 
-      <svg
-        data-energy-svg=""
-        viewBox={`0 0 ${W} ${H}`}
-        role="img"
-        aria-label={`${init.label} capacity from ${fmtMw(init.actuals[0])} in 2015 to ${fmtMw(init.actuals[9])} in 2024, forecast to ${fmtMw(init.forecasts[4])} by 2029`}
-        class="h-auto w-full select-none border-t border-b border-rule-hairline bg-bg-canvas"
-      >
-        <title data-energy-svg-title="">
-          Canada {init.label} installed capacity actuals (2015–2024) and SARIMAX(1,1,1) forecast (2025–2029)
-        </title>
+          <div
+            data-energy-chart-wrap=""
+            tabindex="0"
+            role="group"
+            aria-label="Interactive capacity chart. Hover or use Left and Right arrow keys to inspect yearly values from 2015 to 2029, or Escape to clear."
+            class="relative rounded-[6px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          >
+            <svg
+              data-energy-svg=""
+              viewBox={`0 0 ${W} ${H}`}
+              role="img"
+              aria-label={`${init.label} capacity from ${fmtMw(init.actuals[0])} in 2015 to ${fmtMw(init.actuals[9])} in 2024, forecast to ${fmtMw(init.forecasts[4])} by 2029`}
+              class="block h-auto w-full select-none"
+            >
+              <title data-energy-svg-title="">
+                Canada {init.label} installed capacity actuals (2015 to 2024) and SARIMAX(1,1,1)
+                forecast (2025 to 2029)
+              </title>
 
-        {/* Forecast shaded region */}
-        <rect
-          x={splitX.toFixed(1)}
-          y={T}
-          width={(W - R - splitX).toFixed(1)}
-          height={PLOT_H}
-          fill="var(--bg-surface)"
-          opacity="0.7"
-        />
+              <defs>
+                <linearGradient id="energy-actuals-wash" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--viz-focal)" stop-opacity="0.15"></stop>
+                  <stop offset="100%" stop-color="var(--viz-focal)" stop-opacity="0"></stop>
+                </linearGradient>
+              </defs>
 
-        {/* Grid lines and Y ticks */}
-        <g data-energy-grid="">
-          {initTicks.map((tick) => (
-            <g>
+              {/* Forecast shaded region (light & dark parity) */}
+              <rect
+                x={splitX.toFixed(1)}
+                y={T}
+                width={(W - R - splitX).toFixed(1)}
+                height={PLOT_H}
+                fill="var(--viz-teal-soft)"
+                opacity="0.65"
+              ></rect>
+
+              {/* Grid lines and Y ticks */}
+              <g data-energy-grid="">
+                {initTicks.map((tick) => (
+                  <g>
+                    <line
+                      x1={L}
+                      y1={tick.y.toFixed(1)}
+                      x2={W - R}
+                      y2={tick.y.toFixed(1)}
+                      stroke="var(--viz-grid)"
+                      stroke-width="1"
+                    ></line>
+                    <text
+                      x={L - 10}
+                      y={(tick.y + 4).toFixed(1)}
+                      text-anchor="end"
+                      fill="var(--ink-muted)"
+                      font-family="var(--font-mono)"
+                      font-size="11"
+                    >
+                      {tick.label}
+                    </text>
+                  </g>
+                ))}
+              </g>
+
+              {/* Forecast split divider */}
               <line
-                x1={L}
-                y1={tick.y.toFixed(1)}
-                x2={W - R}
-                y2={tick.y.toFixed(1)}
-                stroke="var(--viz-grid)"
-                stroke-width="1"
-              />
+                x1={splitX.toFixed(1)}
+                y1={T}
+                x2={splitX.toFixed(1)}
+                y2={B}
+                stroke="var(--viz-series-2)"
+                stroke-width="1.4"
+                stroke-dasharray="4 4"
+              ></line>
               <text
-                x={L - 10}
-                y={(tick.y + 4).toFixed(1)}
-                text-anchor="end"
-                fill="var(--ink-muted)"
+                x={(splitX + 8).toFixed(1)}
+                y={T + 14}
+                fill="var(--viz-series-2)"
                 font-family="var(--font-mono)"
                 font-size="11"
+                font-weight="600"
               >
-                {tick.label}
+                2025 to 2029 Forecast
               </text>
-            </g>
-          ))}
-        </g>
 
-        {/* Forecast split line */}
-        <line
-          x1={splitX.toFixed(1)}
-          y1={T}
-          x2={splitX.toFixed(1)}
-          y2={B}
-          stroke="var(--rule-strong)"
-          stroke-width="1"
-          stroke-dasharray="4 4"
-        />
-        <text
-          x={(splitX + 8).toFixed(1)}
-          y={T + 13}
-          fill="var(--ink-muted)"
-          font-family="var(--font-mono)"
-          font-size="10"
-        >
-          SARIMAX(1,1,1)
-        </text>
+              {/* Subtle gradient area wash under actuals */}
+              <polygon
+                data-energy-actual-area=""
+                fill="url(#energy-actuals-wash)"
+                points={initActualAreaPoints}
+              ></polygon>
 
-        {/* Actuals and forecast polylines */}
-        <polyline
-          data-energy-actual-line=""
-          fill="none"
-          stroke="var(--viz-focal)"
-          stroke-width="2.5"
-          stroke-linejoin="round"
-          stroke-linecap="round"
-          points={initActualPoints}
-        />
-        <polyline
-          data-energy-forecast-line=""
-          fill="none"
-          stroke="var(--viz-series-2)"
-          stroke-width="2.5"
-          stroke-dasharray="6 4"
-          stroke-linejoin="round"
-          stroke-linecap="round"
-          points={initForecastPoints}
-        />
+              {/* Actuals and forecast polylines */}
+              <polyline
+                data-energy-actual-line=""
+                fill="none"
+                stroke="var(--viz-focal)"
+                stroke-width="2.5"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+                points={initActualPoints}
+              ></polyline>
+              <polyline
+                data-energy-forecast-line=""
+                fill="none"
+                stroke="var(--viz-series-2)"
+                stroke-width="2.5"
+                stroke-dasharray="6 4"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+                points={initForecastPoints}
+              ></polyline>
 
-        {/* Data points */}
-        <g data-energy-points="">
-          {init.actuals.map((v, i) => (
-            <circle
-              cx={xAt(i).toFixed(1)}
-              cy={yAt(v, initBounds.yMin, initBounds.yMax).toFixed(1)}
-              r="3.2"
-              fill="var(--viz-focal)"
-            />
-          ))}
-          {init.forecasts.map((v, i) => (
-            <circle
-              cx={xAt(ACTUAL_YEARS.length + i).toFixed(1)}
-              cy={yAt(v, initBounds.yMin, initBounds.yMax).toFixed(1)}
-              r="3.4"
-              fill="var(--bg-canvas)"
-              stroke="var(--viz-series-2)"
-              stroke-width="2"
-            />
-          ))}
-        </g>
+              {/* Data points */}
+              <g data-energy-points="">
+                {init.actuals.map((v, i) => (
+                  <circle
+                    cx={xAt(i).toFixed(1)}
+                    cy={yAt(v, initBounds.yMin, initBounds.yMax).toFixed(1)}
+                    r="3.2"
+                    fill="var(--viz-focal)"
+                  ></circle>
+                ))}
+                {init.forecasts.map((v, i) => (
+                  <circle
+                    cx={xAt(ACTUAL_YEARS.length + i).toFixed(1)}
+                    cy={yAt(v, initBounds.yMin, initBounds.yMax).toFixed(1)}
+                    r="3.4"
+                    fill="var(--bg-card)"
+                    stroke="var(--viz-series-2)"
+                    stroke-width="2"
+                  ></circle>
+                ))}
+              </g>
 
-        {/* X axis year labels */}
-        <g>
-          {xTickIndices.map((idx) => (
-            <text
-              x={xAt(idx).toFixed(1)}
-              y={B + 22}
-              text-anchor="middle"
-              fill="var(--ink-muted)"
-              font-family="var(--font-mono)"
-              font-size="11"
+              {/* X axis year labels */}
+              <g>
+                {xTickIndices.map((idx) => (
+                  <text
+                    x={xAt(idx).toFixed(1)}
+                    y={B + 22}
+                    text-anchor="middle"
+                    fill="var(--ink-muted)"
+                    font-family="var(--font-mono)"
+                    font-size="11"
+                  >
+                    {ALL_YEARS[idx]}
+                  </text>
+                ))}
+              </g>
+
+              {/* Hover crosshair and active marker */}
+              <line
+                data-energy-crosshair=""
+                x1="0"
+                y1={T}
+                x2="0"
+                y2={B}
+                stroke="var(--border-strong)"
+                stroke-width="1.25"
+                stroke-dasharray="3 3"
+                visibility="hidden"
+                pointer-events="none"
+              ></line>
+              <circle
+                data-energy-halo=""
+                cx="0"
+                cy="0"
+                r="8"
+                fill="var(--accent-soft)"
+                opacity="0.9"
+                visibility="hidden"
+                pointer-events="none"
+              ></circle>
+              <circle
+                data-energy-dot=""
+                cx="0"
+                cy="0"
+                r="4.5"
+                fill="var(--viz-focal)"
+                stroke="var(--bg-card)"
+                stroke-width="2"
+                visibility="hidden"
+                pointer-events="none"
+              ></circle>
+
+              {/* Transparent plot hit overlay for smooth pointer scrubbing */}
+              <rect
+                data-energy-hit=""
+                x={L}
+                y={T}
+                width={PLOT_W}
+                height={PLOT_H}
+                fill="transparent"
+                class="cursor-crosshair"
+              ></rect>
+
+              {/* Flowy cursor-following tooltip (transform-only positioning, zero inline style) */}
+              <g data-energy-tooltip="" visibility="hidden" pointer-events="none">
+                <rect
+                  x="0"
+                  y="3"
+                  width="228"
+                  height="68"
+                  rx="6"
+                  fill="var(--canvas-tooltip-shadow)"
+                ></rect>
+                <rect
+                  x="0"
+                  y="0"
+                  width="228"
+                  height="68"
+                  rx="6"
+                  fill="var(--bg-card)"
+                  stroke="var(--rule-strong)"
+                  stroke-width="1"
+                ></rect>
+                <rect
+                  data-energy-tip-bar=""
+                  x="0"
+                  y="3"
+                  width="3.5"
+                  height="62"
+                  rx="1.5"
+                  fill="var(--viz-focal)"
+                ></rect>
+                <text
+                  data-energy-tip-title=""
+                  x="12"
+                  y="19"
+                  fill="var(--ink-primary)"
+                  font-family="var(--font-sans)"
+                  font-size="11.5"
+                  font-weight="600"
+                ></text>
+                <text
+                  data-energy-tip-val=""
+                  x="12"
+                  y="38"
+                  fill="var(--ink-primary)"
+                  font-family="var(--font-mono)"
+                  font-size="11.5"
+                  font-weight="600"
+                ></text>
+                <text
+                  data-energy-tip-delta=""
+                  x="12"
+                  y="56"
+                  fill="var(--ink-secondary)"
+                  font-family="var(--font-mono)"
+                  font-size="10.5"
+                ></text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-ink-muted">
+            <span>Hover chart or focus and press Left/Right arrow keys to scrub 2015 to 2029</span>
+            <span class="sr-only" aria-live="polite" data-energy-scrub-live=""></span>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom KPI strip */}
+      <div class="atlas-well rounded-[8px] p-[10px]">
+        <dl class="m-0 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          <div class="rounded-[6px] border border-border-hairline bg-bg-card p-3 space-y-1">
+            <dt class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">
+              2015 Actual
+            </dt>
+            <dd
+              data-energy-stat-2015=""
+              class="m-0 font-mono text-lg font-medium text-ink-primary tabular-nums"
             >
-              {ALL_YEARS[idx]}
-            </text>
-          ))}
-        </g>
-      </svg>
+              {fmtMw(init.actuals[0])}
+            </dd>
+          </div>
 
-      <dl class="grid grid-cols-1 gap-4 border-b border-rule-hairline pb-4 sm:grid-cols-3">
-        <div class="space-y-1">
-          <dt class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">2015 Actual</dt>
-          <dd
-            data-energy-stat-2015=""
-            class="font-mono text-lg font-medium text-ink-primary tabular-nums"
-          >
-            {fmtMw(init.actuals[0])}
-          </dd>
-        </div>
-        <div class="space-y-1">
-          <dt class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
-            2024 Actual (10-yr)
-          </dt>
-          <dd
-            data-energy-stat-2024=""
-            class="font-mono text-lg font-medium text-ink-primary tabular-nums"
-          >
-            {fmtMw(init.actuals[9])} ({init.change1524})
-          </dd>
-        </div>
-        <div class="space-y-1">
-          <dt class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
-            2029 Forecast
-          </dt>
-          <dd
-            data-energy-stat-2029=""
-            class="font-mono text-lg font-medium text-accent-primary tabular-nums"
-          >
-            {fmtMw(init.forecasts[4])}
-          </dd>
-        </div>
-      </dl>
+          <div class="rounded-[6px] border border-border-hairline border-l-[3px] border-l-accent-fill bg-bg-card p-3 space-y-1">
+            <dt class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">
+              2024 Actual
+            </dt>
+            <dd class="m-0 flex flex-wrap items-baseline gap-2">
+              <span
+                data-energy-stat-2024=""
+                class="font-mono text-lg font-medium text-ink-primary tabular-nums"
+              >
+                {fmtMw(init.actuals[9])}
+              </span>
+              <span
+                data-energy-delta-pill=""
+                class="inline-flex items-center rounded-[4px] bg-status-positive-soft px-1.5 py-0.5 font-mono text-xs font-semibold text-status-positive-text tabular-nums"
+              >
+                {init.change1524}
+              </span>
+            </dd>
+          </div>
 
-      <p
-        data-energy-note=""
-        role="status"
-        aria-live="polite"
-        class="!m-0 text-sm text-ink-secondary"
-      >
-        {init.note}
-      </p>
+          <div class="rounded-[6px] border border-border-hairline border-l-[3px] border-l-viz-series-2 bg-bg-card p-3 space-y-1">
+            <dt class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">
+              2029 Forecast
+            </dt>
+            <dd
+              data-energy-stat-2029=""
+              class="m-0 font-mono text-lg font-medium text-viz-series-2 tabular-nums"
+            >
+              {fmtMw(init.forecasts[4])}
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="border-t border-border-hairline pt-2.5">
+        <p
+          data-energy-note=""
+          role="status"
+          aria-live="polite"
+          class="m-0 text-sm leading-relaxed text-ink-secondary"
+        >
+          {init.note}
+        </p>
+      </div>
     </div>
   </section>
 
@@ -405,53 +559,151 @@ const xTickIndices = [0, 3, 6, 9, 12, 14];
     const tablist = root.querySelector<HTMLElement>('[data-energy-tablist]');
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-energy-tab]'));
     const panel = root.querySelector<HTMLElement>('#energy-chart-panel');
+    const chartWrap = root.querySelector<HTMLElement>('[data-energy-chart-wrap]');
     const svg = root.querySelector<SVGSVGElement>('[data-energy-svg]');
     const svgTitle = root.querySelector<SVGTitleElement>('[data-energy-svg-title]');
     const gridGroup = root.querySelector<SVGGElement>('[data-energy-grid]');
+    const actualArea = root.querySelector<SVGPolygonElement>('[data-energy-actual-area]');
     const actualLine = root.querySelector<SVGPolylineElement>('[data-energy-actual-line]');
     const forecastLine = root.querySelector<SVGPolylineElement>('[data-energy-forecast-line]');
     const pointsGroup = root.querySelector<SVGGElement>('[data-energy-points]');
+    const hitRect = root.querySelector<SVGRectElement>('[data-energy-hit]');
+    const crosshair = root.querySelector<SVGLineElement>('[data-energy-crosshair]');
+    const halo = root.querySelector<SVGCircleElement>('[data-energy-halo]');
+    const dot = root.querySelector<SVGCircleElement>('[data-energy-dot]');
+    const tooltip = root.querySelector<SVGGElement>('[data-energy-tooltip]');
+    const tipBar = root.querySelector<SVGRectElement>('[data-energy-tip-bar]');
+    const tipTitle = root.querySelector<SVGTextElement>('[data-energy-tip-title]');
+    const tipVal = root.querySelector<SVGTextElement>('[data-energy-tip-val]');
+    const tipDelta = root.querySelector<SVGTextElement>('[data-energy-tip-delta]');
+    const scrubLive = root.querySelector<HTMLElement>('[data-energy-scrub-live]');
     const subtitleEl = root.querySelector<HTMLElement>('[data-energy-subtitle]');
     const stat2015 = root.querySelector<HTMLElement>('[data-energy-stat-2015]');
     const stat2024 = root.querySelector<HTMLElement>('[data-energy-stat-2024]');
+    const deltaPill = root.querySelector<HTMLElement>('[data-energy-delta-pill]');
     const stat2029 = root.querySelector<HTMLElement>('[data-energy-stat-2029]');
     const noteEl = root.querySelector<HTMLElement>('[data-energy-note]');
 
     const SVG_NS = 'http://www.w3.org/2000/svg';
     const W = 740;
     const L = 74;
-    const R = 32;
+    const R = 30;
     const T = 30;
-    const B = 224;
+    const B = 232;
     const PLOT_W = W - L - R;
     const PLOT_H = B - T;
+    const TIP_W = 228;
+    const TIP_H = 68;
     const totalPoints = payload.allYears.length;
     const actualCount = payload.actualYears.length;
+
+    let activeSeries: EnergySeriesPayload = payload.series[0];
+    let activeBounds = { yMin: 0, yMax: 1 };
+    let activeHoverIdx: number | null = null;
 
     const xAt = (idx: number) => L + (idx / (totalPoints - 1)) * PLOT_W;
     const yAt = (val: number, min: number, max: number) => B - ((val - min) / (max - min)) * PLOT_H;
 
     const fmtMw = (val: number) =>
-      `${val.toLocaleString('en-US', { maximumFractionDigits: 1 })} MW`;
+      `${val.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MW`;
+    const fmtGw = (val: number) => `${(val / 1000).toFixed(1)} GW`;
+    const fmtPct = (pct: number) => `${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%`;
     const fmtTick = (val: number) => {
       if (val >= 10000) return `${(val / 1000).toFixed(0)}k`;
       if (val >= 1000) return `${(val / 1000).toFixed(1)}k`;
       return `${Math.round(val)}`;
     };
 
+    const hideTooltip = () => {
+      activeHoverIdx = null;
+      crosshair?.setAttribute('visibility', 'hidden');
+      halo?.setAttribute('visibility', 'hidden');
+      dot?.setAttribute('visibility', 'hidden');
+      tooltip?.setAttribute('visibility', 'hidden');
+    };
+
+    const showYearTooltip = (idx: number, announce = false) => {
+      const clampedIdx = Math.max(0, Math.min(totalPoints - 1, idx));
+      activeHoverIdx = clampedIdx;
+      const allVals = [...activeSeries.actuals, ...activeSeries.forecasts];
+      const val = allVals[clampedIdx];
+      const year = payload.allYears[clampedIdx];
+      const isForecast = clampedIdx >= actualCount;
+
+      const px = xAt(clampedIdx);
+      const py = yAt(val, activeBounds.yMin, activeBounds.yMax);
+
+      const accentToken = isForecast ? 'var(--viz-series-2)' : 'var(--viz-focal)';
+      const haloToken = isForecast ? 'var(--viz-teal-soft)' : 'var(--accent-soft)';
+
+      crosshair?.setAttribute('x1', px.toFixed(1));
+      crosshair?.setAttribute('x2', px.toFixed(1));
+      crosshair?.setAttribute('visibility', 'visible');
+
+      halo?.setAttribute('cx', px.toFixed(1));
+      halo?.setAttribute('cy', py.toFixed(1));
+      halo?.setAttribute('fill', haloToken);
+      halo?.setAttribute('visibility', 'visible');
+
+      dot?.setAttribute('cx', px.toFixed(1));
+      dot?.setAttribute('cy', py.toFixed(1));
+      dot?.setAttribute('fill', accentToken);
+      dot?.setAttribute('visibility', 'visible');
+
+      tipBar?.setAttribute('fill', accentToken);
+
+      const titleStr = `${year} · ${isForecast ? 'SARIMAX Forecast' : 'Observed Actual'}`;
+      const valStr = `${fmtMw(val)} (${fmtGw(val)})`;
+      const base2015 = allVals[0];
+      const vsBase = base2015 > 0 ? ((val - base2015) / base2015) * 100 : 0;
+      let deltaStr: string;
+      if (clampedIdx === 0) {
+        deltaStr = 'Baseline year · 2015 = 0.0%';
+      } else {
+        const prev = allVals[clampedIdx - 1];
+        const yoy = prev > 0 ? ((val - prev) / prev) * 100 : 0;
+        deltaStr = `YoY ${fmtPct(yoy)} · vs. 2015 ${fmtPct(vsBase)}`;
+      }
+
+      if (tipTitle) tipTitle.textContent = titleStr;
+      if (tipVal) tipVal.textContent = valStr;
+      if (tipDelta) tipDelta.textContent = deltaStr;
+
+      let bx = px + 14;
+      if (bx + TIP_W > W - 8) {
+        bx = px - TIP_W - 14;
+      }
+      bx = Math.max(L + 4, Math.min(W - TIP_W - 8, bx));
+
+      let by = py - TIP_H / 2;
+      by = Math.max(T + 4, Math.min(B - TIP_H - 4, by));
+
+      tooltip?.setAttribute('transform', `translate(${bx.toFixed(1)}, ${by.toFixed(1)})`);
+      tooltip?.setAttribute('visibility', 'visible');
+
+      if (announce && scrubLive) {
+        scrubLive.textContent = `${activeSeries.label} ${titleStr}: ${valStr}, ${deltaStr}`;
+      }
+    };
+
     const renderSeries = (id: string) => {
       const series = seriesById.get(id);
       if (!series) return;
+      activeSeries = series;
 
       for (const tab of tabs) {
         const active = tab.dataset.energyTab === id;
         tab.setAttribute('aria-selected', String(active));
         tab.tabIndex = active ? 0 : -1;
-        tab.classList.toggle('border-accent-primary', active);
-        tab.classList.toggle('font-medium', active);
-        tab.classList.toggle('text-ink-primary', active);
+        tab.classList.toggle('border-accent-fill', active);
+        tab.classList.toggle('bg-bg-card', active);
+        tab.classList.toggle('font-semibold', active);
+        tab.classList.toggle('text-accent-primary', active);
+        tab.classList.toggle('shadow-[var(--thumb-shadow)]', active);
         tab.classList.toggle('border-transparent', !active);
-        tab.classList.toggle('text-ink-muted', !active);
+        tab.classList.toggle('bg-transparent', !active);
+        tab.classList.toggle('font-medium', !active);
+        tab.classList.toggle('text-ink-secondary', !active);
       }
 
       panel?.setAttribute('aria-labelledby', `energy-tab-${series.id}`);
@@ -462,6 +714,7 @@ const xTickIndices = [0, 3, 6, 9, 12, 14];
       const span = Math.max(maxRaw - minRaw, maxRaw * 0.1, 1);
       const yMin = Math.max(0, minRaw - span * 0.14);
       const yMax = maxRaw + span * 0.14;
+      activeBounds = { yMin, yMax };
 
       if (gridGroup) {
         gridGroup.replaceChildren();
@@ -496,10 +749,12 @@ const xTickIndices = [0, 3, 6, 9, 12, 14];
       const actualPts = series.actuals
         .map((v, i) => `${xAt(i).toFixed(1)},${yAt(v, yMin, yMax).toFixed(1)}`)
         .join(' ');
+      const actualAreaPts = `${xAt(0).toFixed(1)},${B.toFixed(1)} ${actualPts} ${xAt(actualCount - 1).toFixed(1)},${B.toFixed(1)}`;
       const forecastPts = [series.actuals[series.actuals.length - 1], ...series.forecasts]
         .map((v, i) => `${xAt(actualCount - 1 + i).toFixed(1)},${yAt(v, yMin, yMax).toFixed(1)}`)
         .join(' ');
 
+      actualArea?.setAttribute('points', actualAreaPts);
       actualLine?.setAttribute('points', actualPts);
       forecastLine?.setAttribute('points', forecastPts);
 
@@ -518,7 +773,7 @@ const xTickIndices = [0, 3, 6, 9, 12, 14];
           c.setAttribute('cx', xAt(actualCount + i).toFixed(1));
           c.setAttribute('cy', yAt(v, yMin, yMax).toFixed(1));
           c.setAttribute('r', '3.4');
-          c.setAttribute('fill', 'var(--bg-canvas)');
+          c.setAttribute('fill', 'var(--bg-card)');
           c.setAttribute('stroke', 'var(--viz-series-2)');
           c.setAttribute('stroke-width', '2');
           pointsGroup.appendChild(c);
@@ -534,16 +789,77 @@ const xTickIndices = [0, 3, 6, 9, 12, 14];
         `${series.label} capacity from ${fmtMw(v2015)} in 2015 to ${fmtMw(v2024)} in 2024, forecast to ${fmtMw(v2029)} by 2029`,
       );
       if (svgTitle) {
-        svgTitle.textContent = `Canada ${series.label} installed capacity actuals (2015–2024) and SARIMAX(1,1,1) forecast (2025–2029)`;
+        svgTitle.textContent = `Canada ${series.label} installed capacity actuals (2015 to 2024) and SARIMAX(1,1,1) forecast (2025 to 2029)`;
       }
       if (subtitleEl) {
-        subtitleEl.textContent = `${series.label} installed capacity (MW) · 2015–2024 actuals and 2025–2029 SARIMAX(1,1,1) forecast`;
+        subtitleEl.textContent = `${series.label} installed capacity (MW) · 2015 to 2024 actuals and 2025 to 2029 SARIMAX(1,1,1) forecast`;
       }
       if (stat2015) stat2015.textContent = fmtMw(v2015);
-      if (stat2024) stat2024.textContent = `${fmtMw(v2024)} (${series.change1524})`;
+      if (stat2024) stat2024.textContent = fmtMw(v2024);
+      if (deltaPill) {
+        const isNegative = series.change1524.startsWith('-');
+        deltaPill.textContent = series.change1524;
+        deltaPill.classList.toggle('bg-status-positive-soft', !isNegative);
+        deltaPill.classList.toggle('text-status-positive-text', !isNegative);
+        deltaPill.classList.toggle('bg-[var(--sev-high-soft)]', isNegative);
+        deltaPill.classList.toggle('text-[var(--sev-high-ink)]', isNegative);
+      }
       if (stat2029) stat2029.textContent = fmtMw(v2029);
       if (noteEl) noteEl.textContent = series.note;
+
+      if (activeHoverIdx !== null) {
+        showYearTooltip(activeHoverIdx);
+      }
     };
+
+    const resolvePointerYearIdx = (event: PointerEvent): number | null => {
+      if (!svg) return null;
+      const rect = svg.getBoundingClientRect();
+      if (rect.width <= 0) return null;
+      const svgX = ((event.clientX - rect.left) / rect.width) * W;
+      const ratio = (svgX - L) / PLOT_W;
+      const idx = Math.round(ratio * (totalPoints - 1));
+      return Math.max(0, Math.min(totalPoints - 1, idx));
+    };
+
+    hitRect?.addEventListener('pointermove', (event) => {
+      const idx = resolvePointerYearIdx(event);
+      if (idx !== null) showYearTooltip(idx);
+    });
+
+    hitRect?.addEventListener('pointerdown', (event) => {
+      const idx = resolvePointerYearIdx(event);
+      if (idx !== null) showYearTooltip(idx, true);
+    });
+
+    hitRect?.addEventListener('pointerleave', () => {
+      hideTooltip();
+    });
+
+    chartWrap?.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        const next = activeHoverIdx === null ? 0 : Math.min(totalPoints - 1, activeHoverIdx + 1);
+        showYearTooltip(next, true);
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        const next = activeHoverIdx === null ? totalPoints - 1 : Math.max(0, activeHoverIdx - 1);
+        showYearTooltip(next, true);
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        showYearTooltip(0, true);
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        showYearTooltip(totalPoints - 1, true);
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        hideTooltip();
+      }
+    });
+
+    chartWrap?.addEventListener('blur', () => {
+      hideTooltip();
+    });
 
     tablist?.addEventListener('click', (event) => {
       const target = event.target;
@@ -574,5 +890,8 @@ const xTickIndices = [0, 3, 6, 9, 12, 14];
         }
       }
     });
+
+    // Initialize active bounds for default series
+    renderSeries(payload.series[0].id);
   }
 </script>

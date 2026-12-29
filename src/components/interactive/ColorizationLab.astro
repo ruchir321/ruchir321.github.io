@@ -10,37 +10,32 @@ const initialSample = CURATED_SAMPLES[0];
   data-colorization-lab=""
   data-pagefind-ignore=""
   aria-labelledby="colorization-lab-heading"
-  class="my-8 border-t-2 border-b-2 border-rule-strong py-6 text-ink-primary"
+  class="not-prose atlas-page-card my-8 scroll-mt-24 rounded-[12px] p-[14px] space-y-3 text-ink-primary"
 >
-  <div class="flex flex-col gap-2 border-b border-rule-hairline pb-4">
-    <div class="font-mono text-xs uppercase tracking-[0.1em] text-ink-muted">
-      Interactive client-side lab · Zero server · Zero API keys
+  <div class="flex flex-col gap-1.5">
+    <div class="atlas-coord-tag">
+      On-device TensorFlow.js &middot; Zero server &middot; Opt-in weights
     </div>
     <h3
       id="colorization-lab-heading"
-      class="!m-0 font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary"
+      class="font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary"
     >
-      CIE LAB colorization sandbox
+      Live Browser Photo Colorization Lab
     </h3>
-    <div class="max-w-[65ch] text-sm leading-relaxed text-ink-secondary">
-      Compare clean-room TensorFlow.js weights for the paper's two LAB models directly in your
-      browser across six held-out CC0 landscape test photographs (view-only, 256&times;256).
-    </div>
+    <p class="m-0 max-w-[65ch] text-sm leading-relaxed text-ink-secondary">
+      Compare clean-room TensorFlow.js weights for both CIE LAB models directly in your browser
+      across six held-out CC0 nature test photos (view-only, 256&times;256).
+    </p>
   </div>
 
-  {/* Model selector (open booktabs bar with WAI-ARIA roving tabindex) */}
-  <div class="border-b border-rule-hairline py-4">
-    <div class="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
+  {/* Model architecture picker */}
+  <div class="atlas-well rounded-[8px] p-[10px] space-y-2">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
       <span class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
         Model architecture
       </span>
-      <span
-        data-colorize-status=""
-        role="status"
-        aria-live="polite"
-        class="font-mono text-xs text-ink-muted tabular-nums"
-      >
-        Idle · Grayscale L* preview loaded (weights fetched on demand)
+      <span class="font-mono text-xs text-ink-muted">
+        Select one generator before loading weights
       </span>
     </div>
 
@@ -58,10 +53,10 @@ const initialSample = CURATED_SAMPLES[0];
           tabindex={idx === 0 ? 0 : -1}
           data-colorize-model={model.id}
           class:list={[
-            'flex min-h-11 cursor-pointer flex-col items-start gap-1 rounded-sm border px-3.5 py-2.5 text-left transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
+            'flex min-h-11 cursor-pointer flex-col items-start gap-1 rounded-[6px] border px-3.5 py-2.5 text-left transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
             idx === 0
-              ? 'border-accent-primary bg-accent-soft text-ink-primary'
-              : 'border-rule-hairline bg-transparent text-ink-secondary hover:border-border-strong hover:text-ink-primary',
+              ? 'border-accent-fill bg-accent-soft text-ink-primary'
+              : 'border-border-hairline bg-bg-card text-ink-secondary hover:border-border-strong hover:text-ink-primary',
           ]}
         >
           <span class="flex w-full items-baseline justify-between gap-2">
@@ -78,246 +73,252 @@ const initialSample = CURATED_SAMPLES[0];
     </div>
   </div>
 
-  {/* Curated sample picker + view-only Before/After split canvas */}
-  <div class="grid grid-cols-1 gap-6 border-b border-rule-hairline py-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-    <div class="space-y-3">
-      <div class="flex items-baseline justify-between gap-2">
-        <span class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
-          Curated test bench (6 held-out scenes)
-        </span>
-        <span class="font-mono text-xs text-ink-muted">Input: L* channel</span>
+  {/* Main workbench: 6-scene grid + comparison stage */}
+  <div class="atlas-well rounded-[8px] p-[10px]">
+    <div class="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.2fr)]">
+      {/* Left column: 6 held-out outdoor scenes */}
+      <div class="flex flex-col justify-between gap-3">
+        <div class="space-y-2.5">
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+              Held-out nature test scenes (6)
+            </span>
+            <span class="font-mono text-xs text-ink-muted">Input: L* channel</span>
+          </div>
+
+          <div
+            role="radiogroup"
+            aria-label="Curated held-out grayscale nature test scenes"
+            data-colorize-sample-group=""
+            class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2"
+          >
+            {CURATED_SAMPLES.map((sample, idx) => (
+              <button
+                type="button"
+                role="radio"
+                aria-checked={idx === 0 ? 'true' : 'false'}
+                tabindex={idx === 0 ? 0 : -1}
+                data-colorize-sample={sample.id}
+                data-sample-src={sample.src}
+                data-sample-label={sample.label}
+                class:list={[
+                  'group flex min-h-11 cursor-pointer flex-col overflow-hidden rounded-[6px] border text-left transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
+                  idx === 0
+                    ? 'border-accent-fill bg-accent-soft'
+                    : 'border-border-hairline bg-bg-card hover:border-border-strong',
+                ]}
+              >
+                <img
+                  src={sample.src}
+                  alt={sample.alt}
+                  width="256"
+                  height="256"
+                  loading="eager"
+                  decoding="async"
+                  class="m-0 block aspect-square w-full object-cover grayscale"
+                />
+                <span class="flex flex-col px-2.5 py-1.5">
+                  <span class="text-xs font-medium text-ink-primary">{sample.label}</span>
+                  <span class="font-mono text-xs text-ink-secondary">{sample.scene}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="rounded-[6px] border border-border-hairline border-l-[3px] border-l-accent-fill bg-bg-card px-3 py-2 text-xs leading-relaxed text-ink-secondary">
+          <strong class="font-medium text-ink-primary">Guardrails:</strong> Restricted to six
+          held-out CC0 nature test samples at 256&times;256 with view-only output, single-flight
+          execution, and automatic GPU tensor cleanup.
+        </div>
       </div>
 
-      <div
-        role="radiogroup"
-        aria-label="Curated held-out grayscale landscape samples"
-        data-colorize-sample-group=""
-        class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2"
-      >
-        {CURATED_SAMPLES.map((sample, idx) => (
+      {/* Right column: comparison stage */}
+      <div class="flex min-w-0 flex-col gap-3 rounded-[6px] border border-border-hairline bg-bg-card p-2.5">
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
           <button
             type="button"
-            role="radio"
-            aria-checked={idx === 0 ? 'true' : 'false'}
-            tabindex={idx === 0 ? 0 : -1}
-            data-colorize-sample={sample.id}
-            data-sample-src={sample.src}
-            data-sample-label={sample.label}
-            class:list={[
-              'group flex cursor-pointer flex-col overflow-hidden rounded-sm border text-left transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus',
-              idx === 0
-                ? 'border-accent-primary bg-accent-soft'
-                : 'border-rule-hairline bg-transparent hover:border-border-strong',
-            ]}
+            data-colorize-run=""
+            class="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[6px] bg-accent-fill px-4 py-2 text-sm font-medium text-ink-on-accent transition-colors duration-[var(--duration-fast)] ease-editorial hover:bg-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <img
-              src={sample.src}
-              alt={sample.alt}
-              width="256"
-              height="256"
-              loading="lazy"
-              decoding="async"
-              class="!m-0 aspect-square w-full object-cover grayscale"
-            />
-            <span class="flex flex-col px-2.5 py-1.5">
-              <span class="text-xs font-medium text-ink-primary">{sample.label}</span>
-              <span class="font-mono text-xs text-ink-secondary">{sample.scene}</span>
-            </span>
+            <span data-colorize-run-label="">Load model &amp; colorize</span>
           </button>
-        ))}
-      </div>
+          <button
+            type="button"
+            data-colorize-compare-both=""
+            class="inline-flex min-h-11 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[6px] border border-border-strong bg-bg-card px-3.5 py-2 text-sm font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+          >
+            <span data-colorize-compare-label="">Compare both models</span>
+          </button>
+        </div>
 
-      <div class="border-l-[3px] border-accent-primary bg-accent-soft px-3 py-2 text-xs leading-relaxed text-ink-primary">
-        <strong class="font-medium text-ink-primary">Guardrails:</strong> Restricted to six held-out
-        CC0 nature test samples at 256&times;256 with view-only output, single-flight execution, and
-        automatic GPU tensor cleanup.
-      </div>
-    </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span
+            data-colorize-stage-caption=""
+            class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted"
+          >
+            {initialSample.label} &middot; Grayscale L* / Predicted LAB
+          </span>
 
-    {/* Canvas stage + split slider + live pixel CIE LAB inspector */}
-    <div class="flex min-w-0 flex-col gap-3">
-      <div class="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          data-colorize-run=""
-          class="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-sm bg-accent-primary px-4 py-2 text-sm font-medium text-ink-on-accent transition-colors duration-[var(--duration-fast)] ease-editorial hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          <span data-colorize-run-label="">Load model &amp; colorize</span>
-        </button>
-        <button
-          type="button"
-          data-colorize-compare-both=""
-          class="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-sm border border-border-strong bg-transparent px-3.5 py-2 text-sm font-medium text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-primary hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          <span data-colorize-compare-label="">Compare both models</span>
-        </button>
-      </div>
+          <div role="group" aria-label="Comparison view mode" class="atlas-pill-group">
+            <button
+              type="button"
+              data-compare-mode="input-pred"
+              data-colorize-mode="input-pred"
+              aria-pressed="true"
+              class="inline-flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-[5px] border border-accent-fill bg-bg-card px-2.5 py-1.5 font-mono text-xs font-semibold text-accent-primary shadow-[var(--thumb-shadow)] transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              Input / Pred
+            </button>
+            <button
+              type="button"
+              data-compare-mode="pred-gt"
+              data-colorize-mode="pred-gt"
+              aria-pressed="false"
+              class="inline-flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-[5px] border border-transparent bg-transparent px-2.5 py-1.5 font-mono text-xs font-medium text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:bg-bg-card hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              Pred / Truth
+            </button>
+            <button
+              type="button"
+              data-compare-mode="pix2pix-cnn"
+              data-colorize-mode="pix2pix-cnn"
+              aria-pressed="false"
+              class="inline-flex min-h-11 cursor-pointer items-center justify-center whitespace-nowrap rounded-[5px] border border-transparent bg-transparent px-2.5 py-1.5 font-mono text-xs font-medium text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:bg-bg-card hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              Pix2Pix / CNN
+            </button>
+          </div>
+        </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <span
-          data-colorize-stage-caption=""
-          class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted"
+        <div class="relative overflow-hidden rounded-[6px] border border-border-strong bg-bg-surface">
+          <canvas
+            data-colorize-canvas=""
+            width="512"
+            height="512"
+            role="img"
+            aria-label="Before and after colorization comparison canvas. Drag horizontally to adjust split or move pointer to inspect pixel CIE LAB values."
+            class="block aspect-square w-full cursor-ew-resize select-none touch-none"
+          ></canvas>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <label
+            for="colorize-split-slider"
+            class="shrink-0 font-mono text-xs uppercase tracking-[0.06em] text-ink-muted"
+          >
+            Split
+          </label>
+          <input
+            id="colorize-split-slider"
+            data-colorize-slider=""
+            type="range"
+            min="0"
+            max="100"
+            value="50"
+            aria-label="Split comparison percentage"
+            aria-valuetext="50% split"
+            class="colorize-split-slider min-h-11 w-full cursor-pointer accent-accent-fill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          />
+          <span
+            data-colorize-split-value=""
+            class="w-10 shrink-0 text-right font-mono text-xs text-ink-muted tabular-nums"
+          >
+            50%
+          </span>
+        </div>
+
+        {/* Accessible static pixel CIE LAB inspector */}
+        <div
+          data-colorize-inspector=""
+          class="rounded-[6px] border border-border-hairline bg-bg-surface px-3 py-2 font-mono text-xs text-ink-secondary tabular-nums"
         >
-          {initialSample.label} · Grayscale L* / Predicted LAB
-        </span>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <span class="uppercase tracking-[0.06em] text-ink-muted">Pixel LAB inspector</span>
+            <span data-inspector-xy="">Hover canvas to read (x, y)</span>
+          </div>
+          <div class="mt-1.5 grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2">
+            <span class="whitespace-nowrap">
+              <span class="text-ink-muted">L*:</span>{' '}
+              <span data-inspector-l="" class="text-ink-primary">
+                --
+              </span>
+            </span>
+            <span class="whitespace-nowrap">
+              <span class="text-ink-muted">&Delta;E76:</span>{' '}
+              <span data-inspector-de="" class="text-accent-primary">
+                --
+              </span>
+            </span>
+            <span class="whitespace-nowrap">
+              <span class="text-ink-muted">Pred ab:</span>{' '}
+              <span data-inspector-pred-ab="" class="text-ink-primary">
+                --
+              </span>
+            </span>
+            <span class="whitespace-nowrap">
+              <span class="text-ink-muted">Truth ab:</span>{' '}
+              <span data-inspector-gt-ab="" class="text-ink-primary">
+                --
+              </span>
+            </span>
+          </div>
+        </div>
 
         <div
-          role="group"
-          aria-label="Comparison view mode"
-          class="inline-flex shrink-0 flex-nowrap items-center overflow-hidden rounded-sm border border-rule-hairline"
-        >
-          <button
-            type="button"
-            data-compare-mode="input-pred"
-            data-colorize-mode="input-pred"
-            aria-pressed="true"
-            class="min-h-9 cursor-pointer whitespace-nowrap bg-accent-soft px-2.5 py-1 font-mono text-xs text-ink-primary transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-          >
-            Input / Pred
-          </button>
-          <button
-            type="button"
-            data-compare-mode="pred-gt"
-            data-colorize-mode="pred-gt"
-            aria-pressed="false"
-            class="min-h-9 cursor-pointer whitespace-nowrap border-l border-rule-hairline bg-transparent px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-          >
-            Pred / Truth
-          </button>
-          <button
-            type="button"
-            data-compare-mode="pix2pix-cnn"
-            data-colorize-mode="pix2pix-cnn"
-            aria-pressed="false"
-            class="min-h-9 cursor-pointer whitespace-nowrap border-l border-rule-hairline bg-transparent px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-          >
-            Pix2Pix / CNN
-          </button>
-        </div>
+          data-colorize-error=""
+          role="alert"
+          class="hidden rounded-[6px] border border-accent-fill bg-accent-soft px-3 py-2 text-xs text-ink-primary"
+        ></div>
       </div>
-
-      <div class="relative overflow-hidden rounded-sm border border-border-strong bg-bg-surface">
-        <canvas
-          data-colorize-canvas=""
-          width="512"
-          height="512"
-          role="img"
-          aria-label="Before and after colorization comparison canvas. Drag horizontally to adjust split or move pointer to inspect pixel CIE LAB values."
-          class="block aspect-square w-full cursor-ew-resize select-none touch-none"
-        ></canvas>
-      </div>
-
-      <div class="flex items-center gap-3">
-        <label
-          for="colorize-split-slider"
-          class="shrink-0 font-mono text-xs uppercase tracking-[0.08em] text-ink-muted"
-        >
-          Split
-        </label>
-        <input
-          id="colorize-split-slider"
-          data-colorize-slider=""
-          type="range"
-          min="0"
-          max="100"
-          value="50"
-          aria-label="Before and after comparison split percentage"
-          class="h-2 w-full cursor-pointer accent-accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-        />
-        <span
-          data-colorize-split-value=""
-          class="w-10 shrink-0 text-right font-mono text-xs text-ink-muted tabular-nums"
-        >
-          50%
-        </span>
-      </div>
-
-      {/* Live hover pixel CIE LAB inspector */}
-      <div
-        data-colorize-inspector=""
-        class="border-t border-rule-hairline pt-2.5 font-mono text-xs text-ink-secondary tabular-nums"
-      >
-        <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <span class="uppercase tracking-[0.06em] text-ink-muted">Pixel LAB inspector</span>
-          <span data-inspector-xy="">Hover canvas to read (x, y)</span>
-        </div>
-        <div class="mt-1.5 grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2">
-          <span class="whitespace-nowrap">
-            <span class="text-ink-muted">L*:</span>{' '}
-            <span data-inspector-l="" class="text-ink-primary">
-              --
-            </span>
-          </span>
-          <span class="whitespace-nowrap">
-            <span class="text-ink-muted">&Delta;E76:</span>{' '}
-            <span data-inspector-de="" class="text-accent-primary">
-              --
-            </span>
-          </span>
-          <span class="whitespace-nowrap">
-            <span class="text-ink-muted">Pred ab:</span>{' '}
-            <span data-inspector-pred-ab="" class="text-ink-primary">
-              --
-            </span>
-          </span>
-          <span class="whitespace-nowrap">
-            <span class="text-ink-muted">Truth ab:</span>{' '}
-            <span data-inspector-gt-ab="" class="text-ink-primary">
-              --
-            </span>
-          </span>
-        </div>
-      </div>
-
-      <div
-        data-colorize-error=""
-        role="alert"
-        class="hidden rounded-sm border border-accent-primary bg-accent-soft px-3 py-2 text-xs text-ink-primary"
-      ></div>
     </div>
   </div>
 
-  {/* Live quantitative telemetry strip */}
-  <div class="border-b border-rule-hairline py-4">
-    <dl class="!m-0 grid grid-cols-2 gap-4 sm:grid-cols-4">
-      <div class="space-y-0.5">
-        <dt class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">Active model</dt>
-        <dd data-metric-model="" class="!m-0 font-display text-lg font-medium text-ink-primary">
+  {/* Quantitative telemetry strip */}
+  <div class="atlas-well rounded-[8px] p-[10px] space-y-2.5">
+    <dl class="m-0 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+      <div class="rounded-[6px] border border-border-hairline border-l-[3px] border-l-accent-fill bg-bg-card p-3 space-y-0.5">
+        <dt class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">Active model</dt>
+        <dd data-metric-model="" class="m-0 font-display text-lg font-medium text-ink-primary">
           Pix2Pix MobileNetV2
         </dd>
+        <dd class="m-0 font-mono text-xs text-ink-muted">Selected generator</dd>
       </div>
-      <div class="space-y-0.5">
-        <dt class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
+      <div class="rounded-[6px] border border-border-hairline bg-bg-card p-3 space-y-0.5">
+        <dt class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">
           Backend &amp; time
         </dt>
         <dd
           data-metric-latency=""
           data-metric-backend=""
-          class="!m-0 font-mono text-base font-medium text-ink-primary tabular-nums"
+          class="m-0 font-mono text-base font-medium text-ink-primary tabular-nums"
         >
           --
         </dd>
+        <dd class="m-0 font-mono text-xs text-ink-muted">On-device latency</dd>
       </div>
-      <div class="space-y-0.5">
-        <dt class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">CC0 Scene MSE</dt>
+      <div class="rounded-[6px] border border-border-hairline bg-bg-card p-3 space-y-0.5">
+        <dt class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">CC0 Scene MSE</dt>
         <dd
           data-metric-mse=""
-          class="!m-0 font-mono text-base font-medium text-ink-primary tabular-nums"
+          class="m-0 font-mono text-base font-medium text-ink-primary tabular-nums"
         >
           --
         </dd>
+        <dd class="m-0 font-mono text-xs text-ink-muted">Pixel error &middot; lower is better</dd>
       </div>
-      <div class="space-y-0.5">
-        <dt class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">CC0 Scene PSNR</dt>
+      <div class="rounded-[6px] border border-border-hairline bg-bg-card p-3 space-y-0.5">
+        <dt class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">CC0 Scene PSNR</dt>
         <dd
           data-metric-psnr=""
-          class="!m-0 font-mono text-base font-medium text-ink-primary tabular-nums"
+          class="m-0 font-mono text-base font-medium text-ink-primary tabular-nums"
         >
           --
         </dd>
+        <dd class="m-0 font-mono text-xs text-ink-muted">Fidelity &middot; higher is better</dd>
       </div>
     </dl>
-    <div class="mt-3 border-l-[3px] border-rule-strong bg-bg-surface px-3 py-2 text-xs leading-relaxed text-ink-secondary">
+    <div class="rounded-[6px] border border-border-hairline border-l-[3px] border-l-rule-strong bg-bg-card px-3 py-2 text-xs leading-relaxed text-ink-secondary">
       <strong class="font-medium text-ink-primary">Metric scope:</strong> Live MSE and PSNR above
       evaluate clean-room UINT8 browser weights on out-of-distribution CC0 scenes, so scores are
       lower than the paper's held-out IRJET test split (where full-precision Pix2Pix scored{' '}
@@ -326,172 +327,217 @@ const initialSample = CURATED_SAMPLES[0];
   </div>
 
   {/* 3D CIE L*a*b* Chrominance Gamut Cloud + Dual-Model Comparison Ledger */}
-  <div class="grid grid-cols-1 gap-6 border-b border-rule-hairline py-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-    <div class="space-y-2.5">
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <div>
-          <div class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
-            3D CIE L*a*b* chrominance gamut cloud (1,600 strided pixels)
+  <div class="atlas-well rounded-[8px] p-[10px]">
+    <div class="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.22fr)_minmax(0,1fr)]">
+      <div class="rounded-[6px] border border-border-hairline bg-bg-card p-3 space-y-2.5">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div class="space-y-0.5">
+            <div class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">
+              3D CIE L*a*b* chrominance gamut cloud (1,600 strided pixels)
+            </div>
+            <div class="text-xs text-ink-secondary">
+              Compare Baseline CNN collapse toward neutral (0, 0) against Pix2Pix chrominance
+              spread.
+            </div>
           </div>
-          <div class="text-xs text-ink-secondary">
-            Compare Baseline CNN collapse toward neutral (0, 0) against Pix2Pix chrominance spread.
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              data-gamut-pause=""
+              aria-pressed="false"
+              class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[6px] border border-border-strong bg-bg-card px-3 py-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              Pause
+            </button>
+            <button
+              type="button"
+              data-gamut-reset=""
+              class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[6px] border border-border-strong bg-bg-card px-3 py-1.5 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-accent-fill hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              Reset 3D view
+            </button>
           </div>
         </div>
-        <div class="flex items-center gap-1.5">
-          <button
-            type="button"
-            data-gamut-pause=""
-            aria-pressed="false"
-            class="min-h-8 cursor-pointer rounded-sm border border-rule-hairline px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-          >
-            Pause
-          </button>
-          <button
-            type="button"
-            data-gamut-reset=""
-            class="min-h-8 cursor-pointer rounded-sm border border-rule-hairline px-2.5 py-1 font-mono text-xs text-ink-secondary transition-colors duration-[var(--duration-fast)] ease-editorial hover:border-border-strong hover:text-ink-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-          >
-            Reset
-          </button>
+
+        <div class="overflow-hidden rounded-[6px] border border-border-hairline bg-bg-surface">
+          <canvas
+            data-colorize-gamut-canvas=""
+            width="640"
+            height="360"
+            tabindex="0"
+            role="img"
+            aria-label="Interactive 3D rotating CIE L*a*b* chrominance gamut scatter cloud. Hover points to inspect L*, a*, b* coordinates, drag or use Arrow keys to orbit, plus or minus to zoom, Space to pause, R to reset."
+            class="block aspect-[16/9] w-full cursor-grab select-none touch-none active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          ></canvas>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div role="group" aria-label="3D gamut series visibility" class="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              data-gamut-series="gt"
+              aria-pressed="true"
+              class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[6px] border border-viz-series-2 bg-bg-surface px-2.5 py-1 font-mono text-xs text-viz-series-2 transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              Ground Truth
+            </button>
+            <button
+              type="button"
+              data-gamut-series="pix2pix"
+              aria-pressed="true"
+              class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[6px] border border-viz-focal bg-bg-surface px-2.5 py-1 font-mono text-xs text-viz-focal transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              Pix2Pix MobileNetV2
+            </button>
+            <button
+              type="button"
+              data-gamut-series="cnn"
+              aria-pressed="true"
+              class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[6px] border border-viz-series-3 bg-bg-surface px-2.5 py-1 font-mono text-xs text-viz-series-3 transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+            >
+              Baseline CNN
+            </button>
+          </div>
+          <span class="font-mono text-xs text-ink-muted">
+            Hover: inspect &middot; Drag / Arrows: orbit
+          </span>
         </div>
       </div>
 
-      <div class="overflow-hidden rounded-sm border border-rule-hairline bg-bg-surface">
-        <canvas
-          data-colorize-gamut-canvas=""
-          width="640"
-          height="360"
-          tabindex="0"
-          role="img"
-          aria-label="Interactive 3D rotating CIE L*a*b* chrominance gamut scatter cloud. Drag or use Arrow keys to orbit, plus or minus to zoom, Space to pause, R to reset."
-          class="block aspect-[16/9] w-full cursor-grab select-none touch-none active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-        ></canvas>
-      </div>
+      {/* Head-to-head comparison ledger */}
+      <div class="flex flex-col justify-between gap-3 rounded-[6px] border border-border-hairline bg-bg-card p-3">
+        <div class="space-y-2">
+          <div class="font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">
+            Head-to-head ledger (active scene)
+          </div>
+          <div class="text-xs leading-relaxed text-ink-secondary">
+            Run both architectures on the active scene to compare latency, held-out error, and
+            average chromatic spread in real time.
+          </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div role="group" aria-label="3D gamut series visibility" class="flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            data-gamut-series="gt"
-            aria-pressed="true"
-            class="min-h-8 cursor-pointer rounded-sm border border-viz-series-2 bg-bg-surface px-2.5 py-1 font-mono text-xs text-viz-series-2 transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
+          <div
+            tabindex="0"
+            role="region"
+            aria-label="Head-to-head colorization metrics ledger"
+            class="overflow-x-auto"
           >
-            Ground Truth
-          </button>
-          <button
-            type="button"
-            data-gamut-series="pix2pix"
-            aria-pressed="true"
-            class="min-h-8 cursor-pointer rounded-sm border border-viz-focal bg-bg-surface px-2.5 py-1 font-mono text-xs text-viz-focal transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-          >
-            Pix2Pix MobileNetV2
-          </button>
-          <button
-            type="button"
-            data-gamut-series="cnn"
-            aria-pressed="true"
-            class="min-h-8 cursor-pointer rounded-sm border border-viz-series-3 bg-bg-surface px-2.5 py-1 font-mono text-xs text-viz-series-3 transition-colors duration-[var(--duration-fast)] ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring-focus"
-          >
-            Baseline CNN
-          </button>
-        </div>
-        <span class="font-mono text-xs text-ink-muted">Drag / Arrows: orbit · Space: pause</span>
-      </div>
-    </div>
-
-    {/* Head-to-head open-booktabs comparison ledger */}
-    <div class="flex flex-col justify-between gap-3">
-      <div class="space-y-2">
-        <div class="font-mono text-xs uppercase tracking-[0.08em] text-ink-muted">
-          Head-to-head ledger (active scene)
-        </div>
-        <div class="text-xs leading-relaxed text-ink-secondary">
-          Run both architectures on the active scene to compare latency, held-out error, and average
-          chromatic spread in real time.
+            <table class="col-ledger-table w-full border-collapse font-mono text-xs tabular-nums">
+              <thead>
+                <tr class="text-left text-xs uppercase tracking-[0.06em] text-ink-muted">
+                  <th class="py-2 pr-2 font-medium">Model</th>
+                  <th class="py-2 px-1.5 text-right font-medium">ms</th>
+                  <th class="py-2 px-1.5 text-right font-medium">MSE</th>
+                  <th class="py-2 px-1.5 text-right font-medium">PSNR</th>
+                  <th class="py-2 pl-1.5 text-right font-medium">Chroma</th>
+                </tr>
+              </thead>
+              <tbody class="text-ink-secondary">
+                <tr>
+                  <td class="py-2 pr-2 font-medium text-viz-focal">Pix2Pix MobileNetV2</td>
+                  <td data-ledger-pix2pix-ms="" class="py-2 px-1.5 text-right">
+                    --
+                  </td>
+                  <td data-ledger-pix2pix-mse="" class="py-2 px-1.5 text-right">
+                    --
+                  </td>
+                  <td data-ledger-pix2pix-psnr="" class="py-2 px-1.5 text-right">
+                    --
+                  </td>
+                  <td data-ledger-pix2pix-chroma="" class="py-2 pl-1.5 text-right">
+                    --
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 font-medium text-viz-series-3">Baseline CNN</td>
+                  <td data-ledger-cnn-ms="" class="py-2 px-1.5 text-right">
+                    --
+                  </td>
+                  <td data-ledger-cnn-mse="" class="py-2 px-1.5 text-right">
+                    --
+                  </td>
+                  <td data-ledger-cnn-psnr="" class="py-2 px-1.5 text-right">
+                    --
+                  </td>
+                  <td data-ledger-cnn-chroma="" class="py-2 pl-1.5 text-right">
+                    --
+                  </td>
+                </tr>
+                <tr class="text-ink-primary">
+                  <td class="py-2 pr-2 font-medium">Delta (Pix2Pix - CNN)</td>
+                  <td data-ledger-delta-ms="" class="py-2 px-1.5 text-right">
+                    --
+                  </td>
+                  <td data-ledger-delta-mse="" class="py-2 px-1.5 text-right">
+                    --
+                  </td>
+                  <td data-ledger-delta-psnr="" class="py-2 px-1.5 text-right">
+                    --
+                  </td>
+                  <td data-ledger-delta-chroma="" class="py-2 pl-1.5 text-right">
+                    --
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
 
         <div
-          tabindex="0"
-          role="region"
-          aria-label="Head-to-head colorization metrics ledger"
-          class="overflow-x-auto"
+          data-gamut-spread-summary=""
+          class="border-t border-border-hairline pt-2.5 font-mono text-xs leading-relaxed text-ink-secondary tabular-nums"
         >
-          <table class="!my-2 w-full border-collapse border-t border-b border-rule-strong font-mono text-xs tabular-nums">
-            <thead>
-              <tr class="border-b border-rule-strong text-left text-xs uppercase tracking-[0.06em] text-ink-muted">
-                <th class="py-2 pr-2 font-medium">Model</th>
-                <th class="py-2 px-1.5 text-right font-medium">ms</th>
-                <th class="py-2 px-1.5 text-right font-medium">MSE</th>
-                <th class="py-2 px-1.5 text-right font-medium">PSNR</th>
-                <th class="py-2 pl-1.5 text-right font-medium">Chroma</th>
-              </tr>
-            </thead>
-            <tbody class="text-ink-secondary">
-              <tr class="border-b border-rule-hairline">
-                <td class="py-2 pr-2 font-medium text-viz-focal">Pix2Pix MobileNetV2</td>
-                <td data-ledger-pix2pix-ms="" class="py-2 px-1.5 text-right">
-                  --
-                </td>
-                <td data-ledger-pix2pix-mse="" class="py-2 px-1.5 text-right">
-                  --
-                </td>
-                <td data-ledger-pix2pix-psnr="" class="py-2 px-1.5 text-right">
-                  --
-                </td>
-                <td data-ledger-pix2pix-chroma="" class="py-2 pl-1.5 text-right">
-                  --
-                </td>
-              </tr>
-              <tr class="border-b border-rule-hairline">
-                <td class="py-2 pr-2 font-medium text-viz-series-3">Baseline CNN</td>
-                <td data-ledger-cnn-ms="" class="py-2 px-1.5 text-right">
-                  --
-                </td>
-                <td data-ledger-cnn-mse="" class="py-2 px-1.5 text-right">
-                  --
-                </td>
-                <td data-ledger-cnn-psnr="" class="py-2 px-1.5 text-right">
-                  --
-                </td>
-                <td data-ledger-cnn-chroma="" class="py-2 pl-1.5 text-right">
-                  --
-                </td>
-              </tr>
-              <tr class="text-ink-primary">
-                <td class="py-2 pr-2 font-medium">Delta (Pix2Pix - CNN)</td>
-                <td data-ledger-delta-ms="" class="py-2 px-1.5 text-right">
-                  --
-                </td>
-                <td data-ledger-delta-mse="" class="py-2 px-1.5 text-right">
-                  --
-                </td>
-                <td data-ledger-delta-psnr="" class="py-2 px-1.5 text-right">
-                  --
-                </td>
-                <td data-ledger-delta-chroma="" class="py-2 pl-1.5 text-right">
-                  --
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          Mean ab radius: Truth -- &middot; Pix2Pix -- &middot; CNN --
         </div>
-      </div>
-
-      <div
-        data-gamut-spread-summary=""
-        class="border-t border-rule-hairline pt-2.5 font-mono text-xs leading-relaxed text-ink-secondary tabular-nums"
-      >
-        Mean ab radius: Truth -- · Pix2Pix -- · CNN --
       </div>
     </div>
   </div>
 
-  <div class="mt-4 font-mono text-xs leading-relaxed text-ink-muted">
-    Clean-room TensorFlow models trained in CIE LAB space on CC0 1.0 nature photographs
-    (KoalaAI/StockImages-CC0, 90/10 split; showcase photos strictly held out from training).
-    Published paper metrics below reflect the original 7,200-image IRJET study.
+  {/* Dedicated full-width footer status bar (zero truncation, zero height pulsation) */}
+  <div class="flex min-h-[2.25rem] flex-col gap-1.5 border-t border-border-hairline pt-2.5">
+    <div
+      data-colorize-status=""
+      role="status"
+      aria-live="polite"
+      class="whitespace-normal break-words font-mono text-xs leading-relaxed text-ink-secondary tabular-nums"
+    >
+      Idle &middot; Grayscale L* preview loaded (weights fetched on demand)
+    </div>
+    <div class="font-mono text-xs leading-relaxed text-ink-muted">
+      Clean-room TensorFlow models trained in CIE LAB space on CC0 1.0 nature photographs
+      (KoalaAI/StockImages-CC0, 90/10 split; showcase photos strictly held out from training).
+      Published paper metrics below reflect the original 7,200-image IRJET study.
+    </div>
   </div>
 </section>
+
+<style>
+  .col-ledger-table {
+    margin-block: 0.5rem;
+    border-top: 1px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  .col-ledger-table thead tr {
+    border-bottom: 1px solid var(--rule-strong);
+  }
+
+  .col-ledger-table tbody tr {
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .col-ledger-table tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .col-ledger-table th,
+  .col-ledger-table td {
+    padding-block: 0.5rem;
+  }
+
+  .colorize-split-slider {
+    background: transparent;
+  }
+</style>
 
 <script>
   import {
@@ -527,10 +573,48 @@ const initialSample = CURATED_SAMPLES[0];
     x: number;
     y: number;
     z: number;
+    lVal: number;
+    aVal: number;
+    bVal: number;
     series: GamutSeriesId;
   }
 
   const STRIDE_GRID = 40; // 40 x 40 = 1,600 strided pixels
+  const FONT_SANS = '"Plus Jakarta Sans Variable", system-ui, -apple-system, sans-serif';
+  const FONT_MONO = '"JetBrains Mono Variable", ui-monospace, monospace';
+
+  const drawRoundedRect = (
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    r: number,
+  ) => {
+    const radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(x + w, y, x + w, y + h, radius);
+    ctx.arcTo(x + w, y + h, x, y + h, radius);
+    ctx.arcTo(x, y + h, x, y, radius);
+    ctx.arcTo(x, y, x + w, y, radius);
+    ctx.closePath();
+  };
+
+  const readLabExtras = () => {
+    const styles = getComputedStyle(document.documentElement);
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const read = (name: string, fallback: string) =>
+      styles.getPropertyValue(name).trim() || fallback;
+    return {
+      tooltipShadow: read(
+        '--canvas-tooltip-shadow',
+        isDark ? 'rgba(0, 0, 0, 0.55)' : 'rgba(17, 17, 17, 0.14)',
+      ),
+      accentFill: read('--accent-fill', isDark ? 'rgb(240, 113, 72)' : 'rgb(200, 67, 27)'),
+      borderStrong: read('--border-strong', isDark ? 'rgb(62, 66, 80)' : 'rgb(184, 180, 168)'),
+    };
+  };
 
   const w = window as Window & { __portfolioColorizationLabBound?: boolean };
   if (!w.__portfolioColorizationLabBound) {
@@ -591,7 +675,10 @@ const initialSample = CURATED_SAMPLES[0];
       let hasRunOnce = false;
       let isBusy = false;
       let hoverPixel: { x: number; y: number } | null = null;
+      let gamutHover: { x: number; y: number } | null = null;
+      let gamutDragging = false;
       let palette: EditorialPalette = readEditorialPalette();
+      let labExtras = readLabExtras();
 
       const seriesEnabled: Record<GamutSeriesId, boolean> = {
         gt: true,
@@ -669,29 +756,45 @@ const initialSample = CURATED_SAMPLES[0];
               const px = Math.floor(((gx + 0.5) * MODEL_INPUT_SIZE) / STRIDE_GRID);
               const idx = py * MODEL_INPUT_SIZE + px;
               const abIdx = idx << 1;
-              const yNorm = (lRaw[idx] - 50) / 50;
+              const lVal = lRaw[idx];
+              const yNorm = (lVal - 50) / 50;
 
               if (gtAb) {
+                const aVal = gtAb[abIdx] * 128;
+                const bVal = gtAb[abIdx + 1] * 128;
                 pts.push({
-                  x: clampCoord((gtAb[abIdx] * 128) / 92),
+                  x: clampCoord(aVal / 92),
                   y: yNorm,
-                  z: clampCoord((gtAb[abIdx + 1] * 128) / 92),
+                  z: clampCoord(bVal / 92),
+                  lVal,
+                  aVal,
+                  bVal,
                   series: 'gt',
                 });
               }
               if (pixRes) {
+                const aVal = pixRes.predAbNorm[abIdx] * 128;
+                const bVal = pixRes.predAbNorm[abIdx + 1] * 128;
                 pts.push({
-                  x: clampCoord((pixRes.predAbNorm[abIdx] * 128) / 92),
+                  x: clampCoord(aVal / 92),
                   y: yNorm,
-                  z: clampCoord((pixRes.predAbNorm[abIdx + 1] * 128) / 92),
+                  z: clampCoord(bVal / 92),
+                  lVal,
+                  aVal,
+                  bVal,
                   series: 'pix2pix',
                 });
               }
               if (cnnRes) {
+                const aVal = cnnRes.predAbNorm[abIdx] * 128;
+                const bVal = cnnRes.predAbNorm[abIdx + 1] * 128;
                 pts.push({
-                  x: clampCoord((cnnRes.predAbNorm[abIdx] * 128) / 92),
+                  x: clampCoord(aVal / 92),
                   y: yNorm,
-                  z: clampCoord((cnnRes.predAbNorm[abIdx + 1] * 128) / 92),
+                  z: clampCoord(bVal / 92),
+                  lVal,
+                  aVal,
+                  bVal,
                   series: 'cnn',
                 });
               }
@@ -806,6 +909,91 @@ const initialSample = CURATED_SAMPLES[0];
         stageCaptionEl.textContent = `${sample.label} · ${modeLabel}`;
       };
 
+      const drawPixelLoupeTooltip = (
+        ctx: CanvasRenderingContext2D,
+        wPx: number,
+        hPx: number,
+        cx: number,
+        cy: number,
+        px: number,
+        py: number,
+        lVal: number,
+        deltaEStr: string,
+        predRgb: [number, number, number],
+        gtRgb: [number, number, number],
+      ) => {
+        ctx.save();
+        const padX = 11;
+        const padY = 8;
+        const lineH = 16;
+        const titleText = `(${px}, ${py}) · L* ${lVal.toFixed(1)}`;
+        const deltaText = `ΔE76: ${deltaEStr}`;
+
+        ctx.font = `600 11.5px ${FONT_SANS}`;
+        const titleW = ctx.measureText(titleText).width;
+        ctx.font = `500 10.5px ${FONT_MONO}`;
+        const deltaW = ctx.measureText(deltaText).width;
+        const swatchRowW = 132;
+        const boxW = Math.min(wPx - 20, Math.max(titleW, deltaW, swatchRowW) + padX * 2 + 8);
+        const boxH = padY * 2 + lineH * 3 + 2;
+
+        let bx = cx + 16;
+        let by = cy - boxH / 2;
+        if (bx + boxW > wPx - 10) bx = cx - boxW - 16;
+        if (bx < 10) bx = 10;
+        if (by < 44) by = 44;
+        if (by + boxH > hPx - 10) by = hPx - boxH - 10;
+
+        ctx.shadowColor = labExtras.tooltipShadow;
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetY = 4;
+        drawRoundedRect(ctx, bx, by, boxW, boxH, 6);
+        ctx.fillStyle = palette.bgElevated;
+        ctx.fill();
+
+        ctx.shadowColor = 'transparent';
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = palette.ruleStrong;
+        ctx.stroke();
+
+        ctx.fillStyle = labExtras.accentFill;
+        ctx.fillRect(bx, by + 3, 3.5, boxH - 6);
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.font = `600 11.5px ${FONT_SANS}`;
+        ctx.fillStyle = palette.inkPrimary;
+        ctx.fillText(titleText, bx + padX + 3, by + padY, boxW - padX * 2 - 4);
+
+        ctx.font = `500 10.5px ${FONT_MONO}`;
+        ctx.fillStyle = palette.inkSecondary;
+        ctx.fillText(deltaText, bx + padX + 3, by + padY + lineH + 1, boxW - padX * 2 - 4);
+
+        const rowY = by + padY + lineH * 2 + 4;
+        const swatchSize = 10;
+        const sx1 = bx + padX + 3;
+        ctx.fillStyle = `rgb(${predRgb[0]}, ${predRgb[1]}, ${predRgb[2]})`;
+        ctx.fillRect(sx1, rowY, swatchSize, swatchSize);
+        ctx.strokeStyle = palette.ruleStrong;
+        ctx.lineWidth = 0.85;
+        ctx.strokeRect(sx1, rowY, swatchSize, swatchSize);
+
+        ctx.font = `500 10px ${FONT_MONO}`;
+        ctx.fillStyle = palette.inkSecondary;
+        ctx.fillText('Pred', sx1 + swatchSize + 5, rowY);
+
+        const sx2 = sx1 + 58;
+        ctx.fillStyle = `rgb(${gtRgb[0]}, ${gtRgb[1]}, ${gtRgb[2]})`;
+        ctx.fillRect(sx2, rowY, swatchSize, swatchSize);
+        ctx.strokeStyle = palette.ruleStrong;
+        ctx.lineWidth = 0.85;
+        ctx.strokeRect(sx2, rowY, swatchSize, swatchSize);
+
+        ctx.fillStyle = palette.inkSecondary;
+        ctx.fillText('Truth', sx2 + swatchSize + 5, rowY);
+        ctx.restore();
+      };
+
       const renderCanvas = () => {
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
@@ -826,7 +1014,7 @@ const initialSample = CURATED_SAMPLES[0];
 
         if (!grayscale) {
           ctx.fillStyle = palette.inkPrimary;
-          ctx.font = '500 14px "JetBrains Mono Variable", monospace';
+          ctx.font = `500 14px ${FONT_MONO}`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText('Decoding grayscale L* preview...', wPx / 2, hPx / 2);
@@ -889,30 +1077,12 @@ const initialSample = CURATED_SAMPLES[0];
           // Crisp split hairline divider
           ctx.fillStyle = palette.bgCanvas;
           ctx.fillRect(Math.max(0, splitX - 2), 0, 4, hPx);
-          ctx.fillStyle = palette.accentPrimary;
+          ctx.fillStyle = labExtras.accentFill;
           ctx.fillRect(Math.max(0, splitX - 1), 0, 2, hPx);
         }
 
-        // Hover pixel reticle
-        if (hoverPixel) {
-          const cx = ((hoverPixel.x + 0.5) / MODEL_INPUT_SIZE) * wPx;
-          const cy = ((hoverPixel.y + 0.5) / MODEL_INPUT_SIZE) * hPx;
-          ctx.save();
-          ctx.strokeStyle = palette.bgCanvas;
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.arc(cx, cy, 8, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.strokeStyle = palette.accentPrimary;
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.arc(cx, cy, 8, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        }
-
         // Minimal corner badges
-        ctx.font = '600 11px "JetBrains Mono Variable", monospace';
+        ctx.font = `600 11px ${FONT_MONO}`;
         ctx.textBaseline = 'top';
 
         const drawBadge = (text: string, align: 'left' | 'right') => {
@@ -923,13 +1093,19 @@ const initialSample = CURATED_SAMPLES[0];
           const boxH = 24;
           const bx = align === 'left' ? 12 : wPx - boxW - 12;
           const by = 12;
-          ctx.fillStyle = palette.bgCanvas;
-          ctx.globalAlpha = 0.9;
-          ctx.fillRect(bx, by, boxW, boxH);
+          ctx.save();
+          drawRoundedRect(ctx, bx, by, boxW, boxH, 5);
+          ctx.fillStyle = palette.bgElevated;
+          ctx.globalAlpha = 0.92;
+          ctx.fill();
           ctx.globalAlpha = 1;
+          ctx.strokeStyle = labExtras.borderStrong;
+          ctx.lineWidth = 1;
+          ctx.stroke();
           ctx.fillStyle = palette.inkPrimary;
           ctx.textAlign = 'left';
           ctx.fillText(text, bx + padX, by + padY);
+          ctx.restore();
         };
 
         drawBadge(leftLabel, 'left');
@@ -937,22 +1113,188 @@ const initialSample = CURATED_SAMPLES[0];
           drawBadge(rightLabel, 'right');
         }
 
-        if (showPreInferenceBanner) {
+        // Clean centered rounded pill card before inference
+        if (showPreInferenceBanner && !hoverPixel) {
           const bannerText =
             compareMode === 'pix2pix-cnn'
-              ? 'CLICK "COMPARE BOTH MODELS" ABOVE TO RUN SIDE-BY-SIDE'
-              : 'GRAYSCALE L* INPUT READY · CLICK "LOAD MODEL & COLORIZE" ABOVE';
-          ctx.font = '500 11px "JetBrains Mono Variable", monospace';
-          const barH = 30;
-          ctx.fillStyle = palette.bgCanvas;
-          ctx.globalAlpha = 0.88;
-          ctx.fillRect(0, hPx - barH, wPx, barH);
-          ctx.globalAlpha = 1;
+              ? 'Click "Compare both models" to run side-by-side'
+              : 'Click "Load model & colorize" to run in browser';
+          ctx.save();
+          ctx.font = `600 13px ${FONT_SANS}`;
+          const maxPillW = Math.round(wPx * 0.84);
+          const textW = ctx.measureText(bannerText).width;
+          const pillW = Math.min(maxPillW, textW + 34);
+          const pillH = 38;
+          const px = (wPx - pillW) / 2;
+          const py = hPx - pillH - 18;
+
+          ctx.shadowColor = labExtras.tooltipShadow;
+          ctx.shadowBlur = 16;
+          ctx.shadowOffsetY = 4;
+          drawRoundedRect(ctx, px, py, pillW, pillH, 999);
+          ctx.fillStyle = palette.bgElevated;
+          ctx.fill();
+
+          ctx.shadowColor = 'transparent';
+          ctx.strokeStyle = labExtras.accentFill;
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+
           ctx.fillStyle = palette.inkPrimary;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(bannerText, wPx / 2, hPx - barH / 2);
+          ctx.fillText(bannerText, wPx / 2, py + pillH / 2, pillW - 24);
+          ctx.restore();
         }
+
+        // Hover pixel reticle + flowy cursor-following loupe tooltip
+        if (hoverPixel) {
+          const cx = ((hoverPixel.x + 0.5) / MODEL_INPUT_SIZE) * wPx;
+          const cy = ((hoverPixel.y + 0.5) / MODEL_INPUT_SIZE) * hPx;
+          ctx.save();
+          ctx.strokeStyle = palette.bgElevated;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = labExtras.accentFill;
+          ctx.lineWidth = 1.75;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          const lRaw = activeResult?.lRaw ?? decoded?.channels.lRaw ?? null;
+          const gtAbNorm = activeResult?.gtAbNorm ?? decoded?.channels.abNorm ?? null;
+          if (lRaw && gtAbNorm && gtRgba) {
+            const idx = hoverPixel.y * MODEL_INPUT_SIZE + hoverPixel.x;
+            const abIdx = idx << 1;
+            const rgbaIdx = idx << 2;
+            const lVal = lRaw[idx];
+            const gtA = gtAbNorm[abIdx] * 128;
+            const gtB = gtAbNorm[abIdx + 1] * 128;
+
+            const predSource = activeResult?.predictedRgba ?? grayscale;
+            const predRgb: [number, number, number] = [
+              predSource[rgbaIdx],
+              predSource[rgbaIdx + 1],
+              predSource[rgbaIdx + 2],
+            ];
+            const gtRgb: [number, number, number] = [
+              gtRgba[rgbaIdx],
+              gtRgba[rgbaIdx + 1],
+              gtRgba[rgbaIdx + 2],
+            ];
+
+            let deltaEStr = '-- (preview)';
+            if (activeResult) {
+              const predA = activeResult.predAbNorm[abIdx] * 128;
+              const predB = activeResult.predAbNorm[abIdx + 1] * 128;
+              deltaEStr = Math.hypot(predA - gtA, predB - gtB).toFixed(1);
+            }
+
+            drawPixelLoupeTooltip(
+              ctx,
+              wPx,
+              hPx,
+              cx,
+              cy,
+              hoverPixel.x,
+              hoverPixel.y,
+              lVal,
+              deltaEStr,
+              predRgb,
+              gtRgb,
+            );
+          }
+        }
+      };
+
+      const sizeGamutCanvas = (
+        ctx: CanvasRenderingContext2D,
+      ): { width: number; height: number } => {
+        if (!gamutCanvas) return { width: 0, height: 0 };
+        const cssW = gamutCanvas.clientWidth || 640;
+        const cssH = gamutCanvas.clientHeight || 360;
+        if (cssW <= 4 || cssH <= 4) return { width: 0, height: 0 };
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.round(cssW * dpr);
+        const targetH = Math.round(cssH * dpr);
+        if (gamutCanvas.width !== targetW || gamutCanvas.height !== targetH) {
+          gamutCanvas.width = targetW;
+          gamutCanvas.height = targetH;
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { width: cssW, height: cssH };
+      };
+
+      const drawGamutTooltip = (
+        ctx: CanvasRenderingContext2D,
+        cssW: number,
+        cssH: number,
+        pt: {
+          x: number;
+          y: number;
+          lVal: number;
+          aVal: number;
+          bVal: number;
+          series: GamutSeriesId;
+          color: string;
+        },
+      ) => {
+        ctx.save();
+        const seriesName =
+          pt.series === 'gt'
+            ? 'Ground Truth'
+            : pt.series === 'pix2pix'
+              ? 'Pix2Pix MobileNetV2'
+              : 'Baseline CNN';
+        const fmtSigned = (v: number) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}`;
+        const coordLine = `L* ${pt.lVal.toFixed(1)} · a* ${fmtSigned(pt.aVal)} · b* ${fmtSigned(pt.bVal)}`;
+
+        const padX = 10;
+        const padY = 7;
+        const lineH = 15;
+        ctx.font = `600 11px ${FONT_SANS}`;
+        const titleW = ctx.measureText(seriesName).width;
+        ctx.font = `500 10px ${FONT_MONO}`;
+        const bodyW = ctx.measureText(coordLine).width;
+
+        const boxW = Math.min(cssW - 16, Math.max(titleW, bodyW) + padX * 2 + 8);
+        const boxH = padY * 2 + lineH * 2 + 2;
+
+        let bx = pt.x + 14;
+        let by = pt.y - boxH / 2;
+        if (bx + boxW > cssW - 8) bx = pt.x - boxW - 14;
+        if (bx < 8) bx = 8;
+        if (by < 8) by = 8;
+        if (by + boxH > cssH - 8) by = cssH - boxH - 8;
+
+        ctx.shadowColor = labExtras.tooltipShadow;
+        ctx.shadowBlur = 12;
+        ctx.shadowOffsetY = 3;
+        drawRoundedRect(ctx, bx, by, boxW, boxH, 5);
+        ctx.fillStyle = palette.bgElevated;
+        ctx.fill();
+
+        ctx.shadowColor = 'transparent';
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = palette.ruleStrong;
+        ctx.stroke();
+
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(bx, by + 3, 3.5, boxH - 6);
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.font = `600 11px ${FONT_SANS}`;
+        ctx.fillStyle = palette.inkPrimary;
+        ctx.fillText(seriesName, bx + padX + 3, by + padY, boxW - padX * 2 - 4);
+
+        ctx.font = `500 10px ${FONT_MONO}`;
+        ctx.fillStyle = palette.inkSecondary;
+        ctx.fillText(coordLine, bx + padX + 3, by + padY + lineH + 2, boxW - padX * 2 - 4);
+        ctx.restore();
       };
 
       const renderGamutCloud = (orbit: OrbitState) => {
@@ -960,15 +1302,16 @@ const initialSample = CURATED_SAMPLES[0];
         const ctx = gamutCanvas.getContext('2d');
         if (!ctx) return;
 
-        const wPx = gamutCanvas.width;
-        const hPx = gamutCanvas.height;
-        const scale = Math.min(wPx, hPx) * 0.44 * orbit.zoom;
+        const { width: cssW, height: cssH } = sizeGamutCanvas(ctx);
+        if (cssW <= 0 || cssH <= 0) return;
+
+        const scale = Math.min(cssW, cssH) * 0.44 * orbit.zoom;
 
         ctx.fillStyle = palette.bgSurface;
-        ctx.fillRect(0, 0, wPx, hPx);
+        ctx.fillRect(0, 0, cssW, cssH);
 
         const proj = (x: number, y: number, z: number) =>
-          projectPoint3D(x, y, z, orbit.yaw, orbit.pitch, wPx, hPx, scale, 3.6);
+          projectPoint3D(x, y, z, orbit.yaw, orbit.pitch, cssW, cssH, scale, 3.6);
 
         // Neutral L*=50 horizontal reference grid
         ctx.strokeStyle = palette.vizGrid;
@@ -1015,7 +1358,7 @@ const initialSample = CURATED_SAMPLES[0];
         ctx.stroke();
 
         // Axis labels
-        ctx.font = '600 11px "JetBrains Mono Variable", monospace';
+        ctx.font = `600 10.5px ${FONT_MONO}`;
         ctx.fillStyle = palette.inkMuted;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -1034,7 +1377,14 @@ const initialSample = CURATED_SAMPLES[0];
           r: number;
           color: string;
           alpha: number;
+          lVal: number;
+          aVal: number;
+          bVal: number;
+          series: GamutSeriesId;
         }> = [];
+
+        let nearest: (typeof projected)[number] | null = null;
+        let nearestDistSq = 18 * 18;
 
         for (let i = 0; i < gamutPointsCache.length; i += 1) {
           const pt = gamutPointsCache[i];
@@ -1047,14 +1397,32 @@ const initialSample = CURATED_SAMPLES[0];
                 ? palette.vizFocal
                 : palette.vizSeries3;
           const alpha = pt.series === 'gt' ? 0.42 : 0.72;
-          projected.push({
+          const item = {
             x: p.x,
             y: p.y,
             depth: p.depth,
-            r: Math.max(1.2, Math.min(3.0, 2.0 * p.scale)),
+            r: Math.max(1.4, Math.min(3.2, 2.2 * p.scale)),
             color,
             alpha,
-          });
+            lVal: pt.lVal,
+            aVal: pt.aVal,
+            bVal: pt.bVal,
+            series: pt.series,
+          };
+          projected.push(item);
+
+          if (gamutHover && !gamutDragging) {
+            const dx = p.x - gamutHover.x;
+            const dy = p.y - gamutHover.y;
+            const dSq = dx * dx + dy * dy;
+            if (
+              dSq < nearestDistSq ||
+              (Math.abs(dSq - nearestDistSq) < 4 && nearest && p.depth < nearest.depth)
+            ) {
+              nearestDistSq = dSq;
+              nearest = item;
+            }
+          }
         }
 
         projected.sort((a, b) => b.depth - a.depth);
@@ -1066,6 +1434,20 @@ const initialSample = CURATED_SAMPLES[0];
           ctx.fillRect(p.x - p.r * 0.5, p.y - p.r * 0.5, p.r, p.r);
         }
         ctx.globalAlpha = 1;
+
+        if (nearest) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(nearest.x, nearest.y, 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = palette.bgElevated;
+          ctx.fill();
+          ctx.strokeStyle = nearest.color;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+
+          drawGamutTooltip(ctx, cssW, cssH, nearest);
+        }
       };
 
       const orbitController = gamutCanvas
@@ -1080,6 +1462,14 @@ const initialSample = CURATED_SAMPLES[0];
           })
         : null;
 
+      let gamutResizeObserver: ResizeObserver | null = null;
+      if (gamutCanvas && orbitController && typeof ResizeObserver !== 'undefined') {
+        gamutResizeObserver = new ResizeObserver(() => {
+          renderGamutCloud(orbitController.state);
+        });
+        gamutResizeObserver.observe(gamutCanvas);
+      }
+
       const syncPauseButton = () => {
         if (!gamutPauseBtn || !orbitController) return;
         const paused = orbitController.state.paused;
@@ -1092,11 +1482,11 @@ const initialSample = CURATED_SAMPLES[0];
           const isSelected = btn.dataset.colorizeModel === activeModelId;
           btn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
           btn.tabIndex = isSelected ? 0 : -1;
-          btn.classList.toggle('border-accent-primary', isSelected);
+          btn.classList.toggle('border-accent-fill', isSelected);
           btn.classList.toggle('bg-accent-soft', isSelected);
           btn.classList.toggle('text-ink-primary', isSelected);
-          btn.classList.toggle('border-rule-hairline', !isSelected);
-          btn.classList.toggle('bg-transparent', !isSelected);
+          btn.classList.toggle('border-border-hairline', !isSelected);
+          btn.classList.toggle('bg-bg-card', !isSelected);
           btn.classList.toggle('text-ink-secondary', !isSelected);
         }
 
@@ -1104,18 +1494,23 @@ const initialSample = CURATED_SAMPLES[0];
           const isSelected = btn.dataset.colorizeSample === activeSampleId;
           btn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
           btn.tabIndex = isSelected ? 0 : -1;
-          btn.classList.toggle('border-accent-primary', isSelected);
+          btn.classList.toggle('border-accent-fill', isSelected);
           btn.classList.toggle('bg-accent-soft', isSelected);
-          btn.classList.toggle('border-rule-hairline', !isSelected);
-          btn.classList.toggle('bg-transparent', !isSelected);
+          btn.classList.toggle('border-border-hairline', !isSelected);
+          btn.classList.toggle('bg-bg-card', !isSelected);
         }
 
         for (const btn of modeButtons) {
           const isSelected = btn.dataset.compareMode === compareMode;
           btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
-          btn.classList.toggle('bg-accent-soft', isSelected);
-          btn.classList.toggle('text-ink-primary', isSelected);
+          btn.classList.toggle('border-accent-fill', isSelected);
+          btn.classList.toggle('bg-bg-card', isSelected);
+          btn.classList.toggle('font-semibold', isSelected);
+          btn.classList.toggle('text-accent-primary', isSelected);
+          btn.classList.toggle('shadow-[var(--thumb-shadow)]', isSelected);
+          btn.classList.toggle('border-transparent', !isSelected);
           btn.classList.toggle('bg-transparent', !isSelected);
+          btn.classList.toggle('font-medium', !isSelected);
           btn.classList.toggle('text-ink-secondary', !isSelected);
         }
 
@@ -1272,7 +1667,10 @@ const initialSample = CURATED_SAMPLES[0];
 
       const setSplitPercent = (next: number) => {
         splitPercent = Math.max(0, Math.min(100, Math.round(next)));
-        if (slider) slider.value = String(splitPercent);
+        if (slider) {
+          slider.value = String(splitPercent);
+          slider.setAttribute('aria-valuetext', `${splitPercent}% split`);
+        }
         if (splitValueEl) splitValueEl.textContent = `${splitPercent}%`;
         renderCanvas();
       };
@@ -1406,6 +1804,38 @@ const initialSample = CURATED_SAMPLES[0];
         }
       });
 
+      gamutCanvas?.addEventListener('pointerdown', () => {
+        gamutDragging = true;
+        gamutHover = null;
+        if (orbitController) renderGamutCloud(orbitController.state);
+      });
+
+      gamutCanvas?.addEventListener('pointermove', (event) => {
+        if (gamutDragging || !gamutCanvas || !orbitController) return;
+        const rect = gamutCanvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        gamutHover = {
+          x: ((event.clientX - rect.left) / rect.width) * (gamutCanvas.clientWidth || rect.width),
+          y: ((event.clientY - rect.top) / rect.height) * (gamutCanvas.clientHeight || rect.height),
+        };
+        renderGamutCloud(orbitController.state);
+      });
+
+      gamutCanvas?.addEventListener('pointerup', () => {
+        gamutDragging = false;
+      });
+
+      gamutCanvas?.addEventListener('pointercancel', () => {
+        gamutDragging = false;
+      });
+
+      gamutCanvas?.addEventListener('pointerleave', () => {
+        if (gamutHover) {
+          gamutHover = null;
+          if (orbitController) renderGamutCloud(orbitController.state);
+        }
+      });
+
       slider?.addEventListener('input', () => {
         setSplitPercent(Number(slider.value));
       });
@@ -1470,6 +1900,7 @@ const initialSample = CURATED_SAMPLES[0];
 
       const stopThemeObserver = observeThemeChanges((nextPalette) => {
         palette = nextPalette;
+        labExtras = readLabExtras();
         renderCanvas();
         if (orbitController) renderGamutCloud(orbitController.state);
       });
@@ -1481,6 +1912,7 @@ const initialSample = CURATED_SAMPLES[0];
       window.addEventListener('pagehide', () => {
         stopThemeObserver();
         stopMotionObserver();
+        gamutResizeObserver?.disconnect();
         orbitController?.destroy();
         if (hasRunOnce) {
           void import('../../utils/colorization/engine').then((mod) =>
