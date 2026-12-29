@@ -7,7 +7,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
 const episodesTitle = 'Civic Data Episodes | Toronto Open Data | TOtheData';
 const episodesDescription =
-  'Published @to.the.data civic episodes with locked City of Toronto open-data receipts on 1987 building permits, condo STRs, TTC delays, and 311 requests.';
+  'Published @to.the.data civic episodes backed by official City of Toronto Open Data on 1987 building permits, condo short-term rentals, TTC delays, and 311 requests.';
 
 const episodesJsonLd = [
   {
@@ -75,72 +75,89 @@ const episodesJsonLd = [
 >
   <CivicSubnav activePath="/episodes/" />
 
-  <header class="atlas-page-card flex flex-col justify-between gap-3 p-5 sm:flex-row sm:items-end sm:p-6">
+  <header class="atlas-page-card civic-card-shell flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
     <div class="space-y-1.5">
-      <p class="atlas-coord-tag">@to.the.data &middot; Verified Reels Archive</p>
+      <p class="atlas-coord-tag">@to.the.data &middot; Watch &amp; Verify</p>
       <h1 class="font-display text-3xl font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl">
-        Published Episodes &amp; Receipts
+        Every Reel, backed by the City's own numbers.
       </h1>
       <p class="max-w-3xl text-sm leading-relaxed text-ink-secondary">
-        Every published <code>@to.the.data</code> video maps directly to a locked JSON evidence
-        receipt audited against City of Toronto Open Data CKAN exports.
+        Saw a <code>@to.the.data</code> video on Instagram and want to check the numbers for your
+        street or ward? Every episode below links straight to the verified City of Toronto tables,
+        caveats, and downloadable records behind the story.
       </p>
     </div>
     <a
       href="/methodology/"
-      class="inline-flex min-h-10 shrink-0 items-center font-mono text-xs font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
+      class="civic-action-link inline-flex min-h-11 shrink-0 items-center font-mono text-xs font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
     >
-      Audit source timestamps &rarr;
+      Data sources &amp; methods &rarr;
     </a>
   </header>
 
   <div class="mt-6 space-y-6">
     {/* EP04 */}
     <article id="ep04" class="atlas-page-card civic-episode-dossier">
-      <div class="atlas-well p-3.5" aria-hidden="true">
-        <svg class="civic-svg-plate" viewBox="0 0 360 136" xmlns="http://www.w3.org/2000/svg">
-          <line x1="12" y1="106" x2="348" y2="106" class="svg-rule"></line>
-          <rect x="18" y="102" width="42" height="4" rx="2" class="svg-focal"></rect>
-          <text x="39" y="96" text-anchor="middle" class="svg-label-strong">
-            1,192
+      <div class="atlas-well p-3">
+        <svg
+          class="civic-svg-chart"
+          viewBox="0 0 320 194"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Open Toronto building permits by application year: Pre-2000 1,192; 2000 to 2009 20.5k; 2010 to 2014 26.6k; 2015 to 2019 38.5k; 2020 to 2024 51.2k; 2025 to 2026 46.9k."
+        >
+          <text x="8" y="18" font-size="12.5" class="svg-label-strong">
+            OPEN PERMITS BY APPLICATION YEAR
           </text>
-          <text x="39" y="121" text-anchor="middle" class="svg-label-muted">
+          <line x1="8" y1="26" x2="312" y2="26" class="svg-rule"></line>
+          <line x1="84" y1="34" x2="84" y2="184" class="svg-rule"></line>
+
+          <text x="76" y="50" text-anchor="end" font-size="12.5" class="svg-label">
             Pre-2000
           </text>
-          <rect x="74" y="72" width="42" height="34" rx="2" class="svg-focal"></rect>
-          <text x="95" y="66" text-anchor="middle" class="svg-label">
-            20.5k
+          <rect x="84" y="38" width="6" height="16" rx="2" class="svg-focal"></rect>
+          <text x="312" y="50" text-anchor="end" font-size="12.5" class="svg-label-strong">
+            1,192
           </text>
-          <text x="95" y="121" text-anchor="middle" class="svg-label-muted">
+
+          <text x="76" y="75" text-anchor="end" font-size="12.5" class="svg-label">
             2000-09
           </text>
-          <rect x="130" y="62" width="42" height="44" rx="2" class="svg-focal-soft"></rect>
-          <text x="151" y="56" text-anchor="middle" class="svg-label">
-            26.6k
+          <rect x="84" y="63" width="68" height="16" rx="2" class="svg-focal"></rect>
+          <text x="312" y="75" text-anchor="end" font-size="12.5" class="svg-label">
+            20.5k
           </text>
-          <text x="151" y="121" text-anchor="middle" class="svg-label-muted">
+
+          <text x="76" y="100" text-anchor="end" font-size="12.5" class="svg-label">
             2010-14
           </text>
-          <rect x="186" y="42" width="42" height="64" rx="2" class="svg-focal-soft"></rect>
-          <text x="207" y="36" text-anchor="middle" class="svg-label">
-            38.5k
+          <rect x="84" y="88" width="89" height="16" rx="2" class="svg-amber"></rect>
+          <text x="312" y="100" text-anchor="end" font-size="12.5" class="svg-label">
+            26.6k
           </text>
-          <text x="207" y="121" text-anchor="middle" class="svg-label-muted">
+
+          <text x="76" y="125" text-anchor="end" font-size="12.5" class="svg-label">
             2015-19
           </text>
-          <rect x="242" y="21" width="42" height="85" rx="2" class="svg-teal"></rect>
-          <text x="263" y="15" text-anchor="middle" class="svg-label-strong">
-            51.2k
+          <rect x="84" y="113" width="128" height="16" rx="2" class="svg-amber"></rect>
+          <text x="312" y="125" text-anchor="end" font-size="12.5" class="svg-label">
+            38.5k
           </text>
-          <text x="263" y="121" text-anchor="middle" class="svg-label-muted">
+
+          <text x="76" y="150" text-anchor="end" font-size="12.5" class="svg-label">
             2020-24
           </text>
-          <rect x="298" y="28" width="42" height="78" rx="2" class="svg-muted-fill"></rect>
-          <text x="319" y="22" text-anchor="middle" class="svg-label">
-            46.9k
+          <rect x="84" y="138" width="170" height="16" rx="2" class="svg-teal"></rect>
+          <text x="312" y="150" text-anchor="end" font-size="12.5" class="svg-label-strong">
+            51.2k
           </text>
-          <text x="319" y="121" text-anchor="middle" class="svg-label-muted">
+
+          <text x="76" y="175" text-anchor="end" font-size="12.5" class="svg-label">
             2025-26
+          </text>
+          <rect x="84" y="163" width="156" height="16" rx="2" class="svg-slate"></rect>
+          <text x="312" y="175" text-anchor="end" font-size="12.5" class="svg-label">
+            46.9k
           </text>
         </svg>
       </div>
@@ -172,10 +189,10 @@ const episodesJsonLd = [
             <dd class="civic-kpi-val civic-kpi-val--teal">39.69y</dd>
           </div>
         </dl>
-        <div class="flex flex-wrap items-center gap-4 pt-1 font-mono text-xs">
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-1 pt-1 font-mono text-xs">
           <a
             href="/episodes/ep04-1987-zombie-permits/"
-            class="font-semibold text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
+            class="civic-action-link inline-flex min-h-11 items-center font-semibold text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
           >
             Open Full EP04 Receipt &rarr;
           </a>
@@ -183,9 +200,9 @@ const episodesJsonLd = [
             href={EP04.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary"
+            class="civic-action-link inline-flex min-h-11 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary"
           >
-            Watch EP04 on Instagram (DhYzpiUy_n0)
+            Watch EP04 Reel on Instagram &#8599;
           </a>
         </div>
       </div>
@@ -193,50 +210,66 @@ const episodesJsonLd = [
 
     {/* EP03 */}
     <article id="ep03" class="atlas-page-card civic-episode-dossier">
-      <div class="atlas-well p-3.5" aria-hidden="true">
-        <svg class="civic-svg-plate" viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg">
-          <line x1="12" y1="104" x2="348" y2="104" class="svg-rule"></line>
-          <rect x="20" y="18" width="32" height="86" rx="2" class="svg-focal"></rect>
-          <text x="36" y="13" text-anchor="middle" class="svg-label-strong">
-            267
+      <div class="atlas-well p-3">
+        <svg
+          class="civic-svg-chart"
+          viewBox="0 0 320 194"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Condo short-term rental registrations by Toronto tower: 251 Jarvis 267; 300 Front W 238; 21 Iceboat 188; 14 York St 188; 101 Peter 154; 12 York St 139."
+        >
+          <text x="8" y="18" font-size="12.5" class="svg-label-strong">
+            CONDO STR REGISTRATIONS BY TOWER
           </text>
-          <text x="36" y="118" text-anchor="middle" class="svg-label-muted">
+          <line x1="8" y1="26" x2="312" y2="26" class="svg-rule"></line>
+          <line x1="106" y1="34" x2="106" y2="184" class="svg-rule"></line>
+
+          <text x="98" y="50" text-anchor="end" font-size="12.5" class="svg-label-strong">
             251 Jarvis
           </text>
-          <rect x="77" y="27" width="32" height="77" rx="2" class="svg-focal-soft"></rect>
-          <text x="93" y="22" text-anchor="middle" class="svg-label">
+          <rect x="106" y="38" width="166" height="16" rx="2" class="svg-focal"></rect>
+          <text x="312" y="50" text-anchor="end" font-size="12.5" class="svg-label-strong">
+            267
+          </text>
+
+          <text x="98" y="75" text-anchor="end" font-size="12.5" class="svg-label">
+            300 Front W
+          </text>
+          <rect x="106" y="63" width="148" height="16" rx="2" class="svg-amber"></rect>
+          <text x="312" y="75" text-anchor="end" font-size="12.5" class="svg-label">
             238
           </text>
-          <text x="93" y="118" text-anchor="middle" class="svg-label-muted">
-            300 Front
-          </text>
-          <rect x="134" y="43" width="32" height="61" rx="2" class="svg-focal-soft"></rect>
-          <text x="150" y="38" text-anchor="middle" class="svg-label">
-            188
-          </text>
-          <text x="150" y="118" text-anchor="middle" class="svg-label-muted">
+
+          <text x="98" y="100" text-anchor="end" font-size="12.5" class="svg-label">
             21 Iceboat
           </text>
-          <rect x="191" y="43" width="32" height="61" rx="2" class="svg-focal-soft"></rect>
-          <text x="207" y="38" text-anchor="middle" class="svg-label">
+          <rect x="106" y="88" width="117" height="16" rx="2" class="svg-amber"></rect>
+          <text x="312" y="100" text-anchor="end" font-size="12.5" class="svg-label">
             188
           </text>
-          <text x="207" y="118" text-anchor="middle" class="svg-label-muted">
-            14 York
+
+          <text x="98" y="125" text-anchor="end" font-size="12.5" class="svg-label">
+            14 York St
           </text>
-          <rect x="248" y="54" width="32" height="50" rx="2" class="svg-focal-soft"></rect>
-          <text x="264" y="49" text-anchor="middle" class="svg-label">
-            154
+          <rect x="106" y="113" width="117" height="16" rx="2" class="svg-teal"></rect>
+          <text x="312" y="125" text-anchor="end" font-size="12.5" class="svg-label">
+            188
           </text>
-          <text x="264" y="118" text-anchor="middle" class="svg-label-muted">
+
+          <text x="98" y="150" text-anchor="end" font-size="12.5" class="svg-label">
             101 Peter
           </text>
-          <rect x="305" y="59" width="32" height="45" rx="2" class="svg-muted-fill"></rect>
-          <text x="321" y="54" text-anchor="middle" class="svg-label">
-            139
+          <rect x="106" y="138" width="96" height="16" rx="2" class="svg-teal"></rect>
+          <text x="312" y="150" text-anchor="end" font-size="12.5" class="svg-label">
+            154
           </text>
-          <text x="321" y="118" text-anchor="middle" class="svg-label-muted">
-            12 York
+
+          <text x="98" y="175" text-anchor="end" font-size="12.5" class="svg-label">
+            12 York St
+          </text>
+          <rect x="106" y="163" width="86" height="16" rx="2" class="svg-slate"></rect>
+          <text x="312" y="175" text-anchor="end" font-size="12.5" class="svg-label">
+            139
           </text>
         </svg>
       </div>
@@ -247,9 +280,10 @@ const episodesJsonLd = [
           Toronto's Vertical Condo Hotels
         </h2>
         <p class="text-sm leading-relaxed text-ink-secondary">
-          Three downtown wards hold 50.40% of all active Toronto short-term rentals (4,279
-          registrations), led by Spadina-Fort York (2,555) and 251 JARVIS ST (267 strict condo STRs,
-          286 total across property types).
+          Just three downtown wards hold half (50.4%) of all 8,490 registered short-term rentals in
+          Toronto, and 251 Jarvis St alone logs 267 condo registrations (286 across all unit types).
+          When 57 towers hold 81.86% of registered condo short-term rentals, neighbours in those
+          buildings experience a very different housing market from the rest of the city.
         </p>
         <dl class="civic-kpi-row">
           <div class="civic-kpi-tile">
@@ -265,10 +299,10 @@ const episodesJsonLd = [
             <dd class="civic-kpi-val civic-kpi-val--teal">50.40%</dd>
           </div>
         </dl>
-        <div class="flex flex-wrap items-center gap-4 pt-1 font-mono text-xs">
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-1 pt-1 font-mono text-xs">
           <a
             href="/towers/"
-            class="font-semibold text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
+            class="civic-action-link inline-flex min-h-11 items-center font-semibold text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
           >
             Inspect Top 15 Towers &rarr;
           </a>
@@ -276,9 +310,9 @@ const episodesJsonLd = [
             href="https://www.instagram.com/reel/DhTwuPzMwKu/"
             target="_blank"
             rel="noopener noreferrer"
-            class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary"
+            class="civic-action-link inline-flex min-h-11 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary"
           >
-            Watch EP03 on Instagram (DhTwuPzMwKu)
+            Watch EP03 Reel on Instagram &#8599;
           </a>
         </div>
       </div>
@@ -286,29 +320,33 @@ const episodesJsonLd = [
 
     {/* EP02 */}
     <article id="ep02" class="atlas-page-card civic-episode-dossier">
-      <div class="atlas-well p-3.5" aria-hidden="true">
-        <svg class="civic-svg-plate" viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg">
-          <text x="12" y="34" class="svg-label-strong">
-            Bus
+      <div class="atlas-well p-3">
+        <svg
+          class="civic-svg-chart"
+          viewBox="0 0 320 164"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="TTC operational delay minutes by transit mode: Bus 1.24 million minutes; Streetcar 241 thousand minutes with 10-minute median; Subway 80 thousand minutes with 65.87 percent zero-minute entries."
+        >
+          <text x="8" y="18" font-size="12.5" class="svg-label-strong">
+            OPERATIONAL DELAY MINUTES BY MODE
           </text>
-          <rect x="78" y="21" width="184" height="18" rx="2" class="svg-focal"></rect>
-          <text x="270" y="34" class="svg-label-strong">
-            1.24M min
+          <line x1="8" y1="26" x2="312" y2="26" class="svg-rule"></line>
+
+          <text x="14" y="48" font-size="12.5" class="svg-label-strong">
+            Bus &middot; 1.24M min
           </text>
-          <text x="12" y="70" class="svg-label">
-            Streetcar
+          <rect x="14" y="54" width="292" height="16" rx="2" class="svg-focal"></rect>
+
+          <text x="14" y="92" font-size="12.5" class="svg-label">
+            Streetcar &middot; 241k min (10m med.)
           </text>
-          <rect x="78" y="57" width="38" height="18" rx="2" class="svg-amber"></rect>
-          <text x="124" y="70" class="svg-label">
-            241k min (10m med.)
+          <rect x="14" y="98" width="57" height="16" rx="2" class="svg-amber"></rect>
+
+          <text x="14" y="136" font-size="12.5" class="svg-label">
+            Subway &middot; 80k min (65.87% 0-min)
           </text>
-          <text x="12" y="106" class="svg-label">
-            Subway
-          </text>
-          <rect x="78" y="93" width="14" height="18" rx="2" class="svg-teal"></rect>
-          <text x="100" y="106" class="svg-label">
-            80k min (65.9% zero-min)
-          </text>
+          <rect x="14" y="142" width="19" height="16" rx="2" class="svg-teal"></rect>
         </svg>
       </div>
 
@@ -316,10 +354,13 @@ const episodesJsonLd = [
         <p class="atlas-coord-tag">EP02 &middot; Published 2026-12-22 &middot; Getting Around</p>
         <h2 class="font-display text-2xl font-medium text-ink-primary">The TTC Delay Illusion</h2>
         <p class="text-sm leading-relaxed text-ink-secondary">
-          Across 189,335 logged TTC rows (Jan 2025 to Oct 2026), 65.87% of subway rows record 0
-          minutes. Excluding trauma emergencies (21,320 rows) and separating 10,400 diversions,
-          surface buses and streetcars absorb 94.9% of operational delay minutes.
+          Subway delays dominate group chats, yet 65.87% of logged subway entries report zero delay
+          minutes while bus and streetcar riders absorb 94.9% of real delay time (1,240,937 bus
+          minutes and 241,037 streetcar minutes). Looking past the reporting noise raises a direct
+          question for commuters: why do street-level routes still wait longest for fixes?
         </p>
+
+        <p class="civic-scroll-hint">Swipe table to compare columns &rarr;</p>
 
         <div
           class="civic-table-wrap"
@@ -371,16 +412,16 @@ const episodesJsonLd = [
           </table>
         </div>
 
-        <div class="flex flex-wrap items-center gap-4 pt-1 font-mono text-xs">
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-1 pt-1 font-mono text-xs">
           <a
             href="/projects/civic-heartbeat-ttc/"
-            class="font-semibold text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
+            class="civic-action-link inline-flex min-h-11 items-center font-semibold text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
           >
-            Open Interactive TTC Web Audio Lab &rarr;
+            Explore the Transit Delay Audit &rarr;
           </a>
           <a
-            href="/methodology/"
-            class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary"
+            href="/methodology/#ttc-rules"
+            class="civic-action-link inline-flex min-h-11 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary"
           >
             Audit TTC Filters
           </a>
@@ -388,9 +429,9 @@ const episodesJsonLd = [
             href="https://www.instagram.com/reel/DhP6I7jMtt6/"
             target="_blank"
             rel="noopener noreferrer"
-            class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary"
+            class="civic-action-link inline-flex min-h-11 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary"
           >
-            Watch EP02 on Instagram (DhP6I7jMtt6)
+            Watch EP02 Reel on Instagram &#8599;
           </a>
         </div>
       </div>
@@ -398,33 +439,53 @@ const episodesJsonLd = [
 
     {/* EP01 */}
     <article id="ep01" class="atlas-page-card civic-episode-dossier">
-      <div class="atlas-well p-3.5" aria-hidden="true">
-        <svg class="civic-svg-plate" viewBox="0 0 360 130" xmlns="http://www.w3.org/2000/svg">
-          <line x1="24" y1="104" x2="336" y2="104" class="svg-rule"></line>
-          <line x1="24" y1="54" x2="336" y2="54" class="svg-dash"></line>
-          <text x="334" y="46" text-anchor="end" class="svg-label-muted">
-            Citywide 1,822 / 10k
+      <div class="atlas-well p-3">
+        <svg
+          class="civic-svg-chart"
+          viewBox="0 0 320 188"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Toronto 311 calls per 10,000 residents: Ward 14 Danforth 2,934; Citywide 1,822; Ward 7 Black Creek 1,145."
+        >
+          <text x="8" y="18" font-size="12.5" class="svg-label-strong">
+            311 CALLS PER 10,000 RESIDENTS
           </text>
-          <rect x="44" y="24" width="52" height="80" rx="2" class="svg-focal"></rect>
-          <text x="70" y="17" text-anchor="middle" class="svg-label-strong">
+          <line x1="8" y1="26" x2="312" y2="26" class="svg-rule"></line>
+          <line x1="16" y1="144" x2="304" y2="144" class="svg-rule"></line>
+          <line x1="16" y1="88" x2="304" y2="88" class="svg-dash"></line>
+
+          <rect x="36" y="54" width="52" height="90" rx="2" class="svg-focal"></rect>
+          <text x="62" y="47" text-anchor="middle" font-size="12.5" class="svg-label-strong">
             2,934
           </text>
-          <text x="70" y="119" text-anchor="middle" class="svg-label">
-            W14 Danforth
+          <text x="62" y="160" text-anchor="middle" font-size="12.5" class="svg-label-strong">
+            <tspan x="62" dy="0">
+              W14
+            </tspan>
+            <tspan x="62" dy="16">
+              Danforth
+            </tspan>
           </text>
-          <rect x="154" y="54" width="52" height="50" rx="2" class="svg-focal-soft"></rect>
-          <text x="180" y="47" text-anchor="middle" class="svg-label">
+
+          <rect x="134" y="88" width="52" height="56" rx="2" class="svg-amber"></rect>
+          <text x="160" y="81" text-anchor="middle" font-size="12.5" class="svg-label">
             1,822
           </text>
-          <text x="180" y="119" text-anchor="middle" class="svg-label">
-            25-Ward Avg
+          <text x="160" y="160" text-anchor="middle" font-size="12.5" class="svg-label">
+            Citywide
           </text>
-          <rect x="264" y="73" width="52" height="31" rx="2" class="svg-muted-fill"></rect>
-          <text x="290" y="67" text-anchor="middle" class="svg-label">
+
+          <rect x="232" y="109" width="52" height="35" rx="2" class="svg-slate"></rect>
+          <text x="258" y="103" text-anchor="middle" font-size="12.5" class="svg-label">
             1,145
           </text>
-          <text x="290" y="119" text-anchor="middle" class="svg-label">
-            W07 Black Creek
+          <text x="258" y="160" text-anchor="middle" font-size="12.5" class="svg-label">
+            <tspan x="258" dy="0">
+              W07
+            </tspan>
+            <tspan x="258" dy="16">
+              Black Creek
+            </tspan>
           </text>
         </svg>
       </div>
@@ -435,13 +496,14 @@ const episodesJsonLd = [
           What Your Ward Actually Complained About
         </h2>
         <p class="text-sm leading-relaxed text-ink-secondary">
-          Ward 14 Toronto-Danforth logged 2,934.1 requests per 10,000 residents (30,677 raw
-          requests), compared with 1,144.7 per 10,000 in Ward 7 Humber River-Black Creek across
-          January to November 2026.
+          Toronto residents filed 503,139 requests with 311 between January and November 2026, yet
+          Toronto-Danforth called at 2.56 times the per-person rate of Humber River-Black Creek
+          (2,934.1 vs. 1,144.7 per 10,000 residents). Look up your ward to see what tops local
+          complaints and ask whether quieter wards have fewer issues or less trust in calling 311.
         </p>
         <dl class="civic-kpi-row">
           <div class="civic-kpi-tile">
-            <dt class="civic-kpi-label">Total 311 Rows</dt>
+            <dt class="civic-kpi-label">311 Requests (2026)</dt>
             <dd class="civic-kpi-val civic-kpi-val--focal">503,139</dd>
           </div>
           <div class="civic-kpi-tile">
@@ -453,10 +515,10 @@ const episodesJsonLd = [
             <dd class="civic-kpi-val civic-kpi-val--teal">1,822.1</dd>
           </div>
         </dl>
-        <div class="flex flex-wrap items-center gap-4 pt-1 font-mono text-xs">
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-1 pt-1 font-mono text-xs">
           <a
             href="/wards/?sort=311"
-            class="font-semibold text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
+            class="civic-action-link inline-flex min-h-11 items-center font-semibold text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
           >
             Inspect 25-Ward Lookup &rarr;
           </a>
@@ -464,9 +526,9 @@ const episodesJsonLd = [
             href="https://www.instagram.com/reel/Dg_MkQjsm3H/"
             target="_blank"
             rel="noopener noreferrer"
-            class="text-ink-secondary underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary"
+            class="civic-action-link inline-flex min-h-11 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary"
           >
-            Watch EP01 on Instagram (Dg_MkQjsm3H)
+            Watch EP01 Reel on Instagram &#8599;
           </a>
         </div>
       </div>

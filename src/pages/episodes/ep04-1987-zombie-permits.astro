@@ -10,6 +10,26 @@ const ep04Title = `EP04: ${EP04.title} | TOtheData`;
 const ep04Description =
   'Audit of 1.10M Toronto building permits: 86,781 pre-2020 active backlog files (46.96%), led by an unclosed 1987 residential permit open 39.69 years.';
 
+const maxCohortPermits = Math.max(...EP04.ageCohorts.map((row) => row.activePermits), 1);
+
+function cohortBarClass(shortLabel: string): string {
+  if (shortLabel === '2020-24') return 'civic-bar-fill--teal';
+  if (shortLabel === '2025-26') return 'civic-bar-fill--slate';
+  return 'civic-bar-fill--accent';
+}
+
+function statusBarClass(status: string): string {
+  if (status === 'Inspection') return 'civic-bar-fill--accent';
+  if (status === 'Permit Issued' || status === 'Revision Issued') return 'civic-bar-fill--teal';
+  return 'civic-bar-fill--slate';
+}
+
+function permitGroupFor(permitType: string): 'small-res' | 'trade' | 'additions' {
+  if (permitType === 'Small Residential Projects') return 'small-res';
+  if (permitType === 'Plumbing(PS)' || permitType === 'Mechanical(MS)') return 'trade';
+  return 'additions';
+}
+
 const ep04JsonLd = [
   {
     '@context': 'https://schema.org',
@@ -75,11 +95,11 @@ const ep04JsonLd = [
 >
   <CivicSubnav activePath="/episodes/" />
 
-  <header class="atlas-page-card space-y-4 p-5 sm:p-6">
+  <header class="atlas-page-card civic-card-shell space-y-4">
     <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
       <div class="space-y-1.5">
         <p class="atlas-coord-tag">
-          EP04 Receipt &middot; Published {EP04.publishedDate} &middot; CKAN Pull {EP04.pullDate}
+          EP04 &middot; Building Permit Audit &middot; Data pulled Dec 15, 2026
         </p>
         <h1 class="font-display text-3xl font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl">
           {EP04.title}
@@ -92,13 +112,13 @@ const ep04JsonLd = [
           href={EP04.instagramUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex min-h-10 items-center rounded-sm bg-accent-fill px-3.5 py-2 font-semibold text-ink-on-accent hover:bg-accent-hover"
+          class="inline-flex min-h-11 items-center rounded-sm bg-accent-fill px-3.5 py-2 font-semibold text-ink-on-accent hover:bg-accent-hover"
         >
-          Watch Reel (DhYzpiUy_n0)
+          Watch Reel on Instagram &#8599;
         </a>
         <a
           href="/episodes/"
-          class="inline-flex min-h-10 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary"
+          class="civic-action-link inline-flex min-h-11 items-center text-ink-secondary underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary"
         >
           All Episodes
         </a>
@@ -107,19 +127,19 @@ const ep04JsonLd = [
 
     <dl class="civic-kpi-four" aria-label="EP04 headline verified metrics">
       <div class="civic-kpi-tile">
-        <dt class="civic-kpi-label">Permit Rows Audited</dt>
+        <dt class="civic-kpi-label">Permits Audited</dt>
         <dd class="civic-kpi-val civic-kpi-val--focal">
           {intFmt.format(EP04.headlines.totalRowsAnalyzed)}
         </dd>
         <dd class="atlas-meta-mono">184,792 active + 916,128 cleared</dd>
       </div>
       <div class="civic-kpi-tile">
-        <dt class="civic-kpi-label">Pre-2020 Active Backlog</dt>
+        <dt class="civic-kpi-label">Pre-2020 Backlog</dt>
         <dd class="civic-kpi-val">{intFmt.format(EP04.headlines.pre2020Count)}</dd>
         <dd class="atlas-meta-mono">{EP04.headlines.pre2020Pct}% of active files</dd>
       </div>
       <div class="civic-kpi-tile">
-        <dt class="civic-kpi-label">Oldest Active Permit</dt>
+        <dt class="civic-kpi-label">Oldest Open Permit</dt>
         <dd class="civic-kpi-val civic-kpi-val--teal">{EP04.headlines.oldestAgeYears} yrs</dd>
         <dd class="atlas-meta-mono">
           {EP04.headlines.oldestPermitNum} ({EP04.headlines.oldestAppDate})
@@ -127,14 +147,14 @@ const ep04JsonLd = [
       </div>
       <div class="civic-kpi-tile">
         <dt class="civic-kpi-label">2025-2026 Median Wait</dt>
-        <dd class="civic-kpi-val">{EP04.headlines.waitCombinedMedianDays.toFixed(1)}d</dd>
+        <dd class="civic-kpi-val">{Math.round(EP04.headlines.waitCombinedMedianDays)} days</dd>
         <dd class="atlas-meta-mono">Combined vs. 32.0d active-only</dd>
       </div>
     </dl>
   </header>
 
   <section class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-    <div class="atlas-page-card space-y-3 p-5">
+    <div class="atlas-page-card civic-card-shell space-y-3">
       <p class="atlas-coord-tag">Active Backlog Cohorts</p>
       <h2 class="font-display text-xl font-medium text-ink-primary">
         When Toronto's 184,792 Active Permits Were Applied For
@@ -153,19 +173,45 @@ const ep04JsonLd = [
             </tr>
           </thead>
           <tbody>
-            {EP04.ageCohorts.map((row) => (
-              <tr>
-                <th scope="row">{row.cohort}</th>
-                <td class="num">{intFmt.format(row.activePermits)}</td>
-                <td class="num">{row.sharePct.toFixed(2)}%</td>
-              </tr>
-            ))}
+            {EP04.ageCohorts.map((row) => {
+              const barWidth = Math.max(
+                4,
+                Math.round((row.activePermits / maxCohortPermits) * 100),
+              );
+              return (
+                <tr>
+                  <th scope="row">{row.cohort}</th>
+                  <td class="num">{intFmt.format(row.activePermits)}</td>
+                  <td class="num">
+                    <div class="ml-auto flex w-16 flex-col items-end gap-1 sm:w-24">
+                      <span>{row.sharePct.toFixed(2)}%</span>
+                      <svg
+                        class="civic-inline-bar"
+                        viewBox="0 0 100 8"
+                        preserveAspectRatio="none"
+                        aria-hidden="true"
+                      >
+                        <rect x="0" y="0" width="100" height="8" rx="1.5" class="civic-bar-track" />
+                        <rect
+                          x="0"
+                          y="0"
+                          width={String(barWidth)}
+                          height="8"
+                          rx="1.5"
+                          class={cohortBarClass(row.shortLabel)}
+                        />
+                      </svg>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
     </div>
 
-    <div class="atlas-page-card space-y-3 p-5">
+    <div class="atlas-page-card civic-card-shell space-y-3">
       <p class="atlas-coord-tag">Pre-2020 Status Distribution</p>
       <h2 class="font-display text-xl font-medium text-ink-primary">
         72.46% of Pre-2020 Files Sit in Inspection Status
@@ -189,32 +235,69 @@ const ep04JsonLd = [
             </tr>
           </thead>
           <tbody>
-            {EP04.pre2020ByStatus.map((row) => (
-              <tr class={row.status === 'Inspection' ? 'is-focal' : undefined}>
-                <th scope="row">{row.status}</th>
-                <td class="num">{intFmt.format(row.count)}</td>
-                <td class="num">{row.sharePct.toFixed(2)}%</td>
-              </tr>
-            ))}
+            {EP04.pre2020ByStatus.map((row) => {
+              const barWidth = Math.max(4, Math.round(row.sharePct));
+              return (
+                <tr class={row.status === 'Inspection' ? 'is-focal' : undefined}>
+                  <th scope="row">{row.status}</th>
+                  <td class="num">{intFmt.format(row.count)}</td>
+                  <td class="num">
+                    <div class="ml-auto flex w-16 flex-col items-end gap-1 sm:w-24">
+                      <span>{row.sharePct.toFixed(2)}%</span>
+                      <svg
+                        class="civic-inline-bar"
+                        viewBox="0 0 100 8"
+                        preserveAspectRatio="none"
+                        aria-hidden="true"
+                      >
+                        <rect x="0" y="0" width="100" height="8" rx="1.5" class="civic-bar-track" />
+                        <rect
+                          x="0"
+                          y="0"
+                          width={String(barWidth)}
+                          height="8"
+                          rx="1.5"
+                          class={statusBarClass(row.status)}
+                        />
+                      </svg>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
     </div>
   </section>
 
-  <section class="atlas-page-card mt-6 space-y-4 p-5 sm:p-6">
+  <section class="atlas-page-card civic-card-shell mt-6 space-y-4">
     <div class="space-y-1">
       <p class="atlas-coord-tag">Survivorship Bias Audit</p>
       <h2 class="font-display text-2xl font-medium text-ink-primary">
         Permits Issued in 2025-2026: Active-Only vs. Combined Wait Times
       </h2>
-      <p class="max-w-3xl text-sm text-ink-secondary">
-        Measuring permit wait times solely from the active file excludes faster projects that
-        already cleared, inflating the median issuance wait by +4.0 days (+14.29%) and p90 by +46.0
-        days.
+      <p class="max-w-3xl text-sm leading-relaxed text-ink-secondary">
+        Measuring permit wait times from open files alone leaves out faster projects that already
+        finished and cleared, inflating the median wait by +4.0 days (+14.3%) and the
+        90th-percentile wait by +46.0 days.
       </p>
     </div>
 
+    <div class="atlas-well grid grid-cols-1 gap-3 p-3.5 sm:grid-cols-2">
+      <div class="atlas-well-tile space-y-1 p-3">
+        <p class="civic-kpi-label">Active-only median</p>
+        <p class="civic-kpi-val civic-kpi-val--focal">32.0 days</p>
+        <p class="atlas-meta-mono">+14.3% upward bias &middot; 210.0d at 90th-percentile wait</p>
+      </div>
+      <div class="atlas-well-tile space-y-1 p-3">
+        <p class="civic-kpi-label">Unbiased combined median</p>
+        <p class="civic-kpi-val civic-kpi-val--teal">28.0 days</p>
+        <p class="atlas-meta-mono">46 days faster at the 90th-percentile wait (164.0d)</p>
+      </div>
+    </div>
+
+    <p class="civic-scroll-hint">Swipe table horizontally to compare all columns &rarr;</p>
     <div
       class="civic-table-wrap"
       tabindex="0"
@@ -235,10 +318,10 @@ const ep04JsonLd = [
               Mean (Days)
             </th>
             <th scope="col" class="num">
-              75th Pct
+              75th-Pct Wait
             </th>
             <th scope="col" class="num">
-              90th Pct
+              90th-Percentile Wait
             </th>
           </tr>
         </thead>
@@ -257,6 +340,7 @@ const ep04JsonLd = [
       </table>
     </div>
 
+    <p class="civic-scroll-hint">Swipe table horizontally to compare permit durations &rarr;</p>
     <div
       class="civic-table-wrap"
       tabindex="0"
@@ -277,7 +361,7 @@ const ep04JsonLd = [
               Median Years
             </th>
             <th scope="col" class="num">
-              90th Pct Years
+              90th-Percentile Years
             </th>
           </tr>
         </thead>
@@ -296,20 +380,34 @@ const ep04JsonLd = [
     </div>
   </section>
 
-  <section class="atlas-page-card mt-6 space-y-4 p-5 sm:p-6">
+  <section class="atlas-page-card civic-card-shell mt-6 space-y-4">
     <div class="space-y-1">
       <p class="atlas-coord-tag">Housing Pipeline Deduplication</p>
       <h2 class="font-display text-2xl font-medium text-ink-primary">
-        Project-Deduplicated Active Dwelling Units (278,358 across 96,920 Projects)
+        How Many Proposed Homes Sit in Open Permits? (278,358 Units)
       </h2>
-      <p class="max-w-3xl text-sm text-ink-secondary">
-        Summing raw active permit rows double-counts dwelling units across plumbing, mechanical,
-        drain, and revision records. Deduplicating by project stem (<code>YY NNNNNN</code> max)
-        yields 278,358 proposed dwelling units, of which 155,065 (55.71%) originate from pre-2020
-        applications.
+      <p class="max-w-3xl text-sm leading-relaxed text-ink-secondary">
+        A single apartment building or home renovation often triggers separate plumbing, mechanical,
+        drain, and revision permits that each repeat the same proposed home count. Adding raw rows
+        together double-counts 3,998 homes; counting each building project once gives 278,358
+        proposed homes across 96,920 active projects, with 155,065 (55.71%) filed before 2020.
       </p>
     </div>
 
+    <details class="atlas-well civic-details p-3.5">
+      <summary class="flex min-h-11 cursor-pointer items-center font-mono text-xs font-semibold text-accent-primary">
+        How project-stem deduplication (YY NNNNNN) works
+      </summary>
+      <p class="mt-2.5 text-sm leading-relaxed text-ink-secondary">
+        City of Toronto permit numbers share a two-digit year and six-digit project stem (
+        <code>YY NNNNNN</code>) across linked trade and revision filings for the same build. Taking
+        the maximum dwelling-unit count per project stem removes duplicate counts across plumbing (
+        <code>PLB</code>), mechanical (<code>HVA</code>), drain (<code>DRN</code>), and building (
+        <code>BLD</code>) rows while keeping multi-phase sites separate.
+      </p>
+    </details>
+
+    <p class="civic-scroll-hint">Swipe table horizontally to read deduplication notes &rarr;</p>
     <div
       class="civic-table-wrap"
       tabindex="0"
@@ -339,51 +437,121 @@ const ep04JsonLd = [
     </div>
   </section>
 
-  <section class="atlas-page-card mt-6 space-y-4 p-5 sm:p-6">
+  <section class="atlas-page-card civic-card-shell mt-6 space-y-4">
     <div class="space-y-1">
       <p class="atlas-coord-tag">Strictly Anonymized Records</p>
       <h2 class="font-display text-2xl font-medium text-ink-primary">
         Oldest 10 Still-Active Building Permits
       </h2>
-      <p class="max-w-3xl text-sm text-ink-secondary">
-        All private street numbers, street names, <code>GEO_ID</code> values, and free-text
-        descriptions are stripped. Locations are reported strictly by official 25-ward model and
-        3-character postal FSA.
+      <p class="max-w-3xl text-sm leading-relaxed text-ink-secondary">
+        Private street addresses, house numbers, and map IDs are stripped to protect homeowner
+        privacy. Each permit appears strictly by its Toronto ward and 3-character postal prefix.
       </p>
     </div>
 
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="atlas-pill-group" role="group" aria-label="Filter oldest permits by category">
+        <button
+          type="button"
+          class="atlas-pill-btn"
+          data-ep04-permit-filter="all"
+          aria-pressed="true"
+        >
+          All (10)
+        </button>
+        <button
+          type="button"
+          class="atlas-pill-btn"
+          data-ep04-permit-filter="small-res"
+          aria-pressed="false"
+        >
+          Small Residential (4)
+        </button>
+        <button
+          type="button"
+          class="atlas-pill-btn"
+          data-ep04-permit-filter="trade"
+          aria-pressed="false"
+        >
+          Plumbing &amp; Mechanical (4)
+        </button>
+        <button
+          type="button"
+          class="atlas-pill-btn"
+          data-ep04-permit-filter="additions"
+          aria-pressed="false"
+        >
+          Additions (2)
+        </button>
+      </div>
+      <p class="atlas-meta-mono" id="ep04-oldest-count">
+        Showing 10 of 10 permits
+      </p>
+    </div>
+    <p class="sr-only" id="ep04-oldest-status" role="status"></p>
+
+    <p class="civic-scroll-hint">Swipe table horizontally to inspect all permit columns &rarr;</p>
     <div
       class="civic-table-wrap"
       tabindex="0"
       role="region"
       aria-label="Oldest 10 still-active Toronto building permits"
     >
-      <table class="civic-table">
+      <table class="civic-table civic-table--sticky-first" id="ep04-oldest-table">
         <thead>
           <tr>
-            <th scope="col">Permit Num</th>
-            <th scope="col">Applied</th>
+            <th scope="col" data-col="permit-num" data-type="string">
+              <button type="button" data-sort-col="" aria-description="Sortable">
+                Permit Num
+              </button>
+            </th>
+            <th scope="col" data-col="applied" data-type="string" aria-sort="ascending">
+              <button type="button" data-sort-col="" aria-description="Sortable">
+                Applied
+              </button>
+            </th>
             <th scope="col">Issued</th>
-            <th scope="col" class="num">
-              Age (Yrs)
+            <th
+              scope="col"
+              class="num"
+              data-col="age-years"
+              data-type="number"
+              data-default-sort="descending"
+            >
+              <button type="button" data-sort-col="" aria-description="Sortable">
+                Age (Yrs)
+              </button>
             </th>
             <th scope="col">Status</th>
-            <th scope="col">Permit Type</th>
-            <th scope="col">Ward / FSA</th>
+            <th scope="col" data-col="permit-type" data-type="string">
+              <button type="button" data-sort-col="" aria-description="Sortable">
+                Permit Type
+              </button>
+            </th>
+            <th scope="col" data-col="ward-fsa" data-type="string">
+              <button type="button" data-sort-col="" aria-description="Sortable">
+                Ward / FSA
+              </button>
+            </th>
           </tr>
         </thead>
         <tbody>
           {EP04.oldest10Permits.map((row, idx) => (
-            <tr class={idx === 0 ? 'is-focal' : undefined}>
-              <th scope="row">
+            <tr
+              class={idx === 0 ? 'is-focal' : undefined}
+              data-permit-group={permitGroupFor(row.permitType)}
+            >
+              <th scope="row" data-value={row.permitNum}>
                 <code>{row.permitNum}</code>
               </th>
-              <td>{row.appDate}</td>
-              <td>{row.issuedDate}</td>
-              <td class="num">{row.ageYears.toFixed(2)}</td>
-              <td>{row.status}</td>
-              <td>{row.permitType}</td>
-              <td>
+              <td data-value={row.appDate}>{row.appDate}</td>
+              <td data-value={row.issuedDate}>{row.issuedDate}</td>
+              <td class="num" data-value={String(row.ageYears)}>
+                {row.ageYears.toFixed(2)}
+              </td>
+              <td data-value={row.status}>{row.status}</td>
+              <td data-value={row.permitType}>{row.permitType}</td>
+              <td data-value={`${row.wardLabel}, ${row.fsa}`}>
                 {row.wardLabel}, {row.fsa}
               </td>
             </tr>
@@ -393,62 +561,111 @@ const ep04JsonLd = [
     </div>
   </section>
 
-  <section class="atlas-page-card mt-6 space-y-4 p-5 sm:p-6">
+  <section class="atlas-page-card civic-card-shell mt-6 space-y-4">
     <div class="space-y-1">
       <p class="atlas-coord-tag">25-Ward Distribution</p>
       <h2 class="font-display text-2xl font-medium text-ink-primary">
         Top 10 Wards by Active Permits
       </h2>
-      <p class="max-w-3xl text-sm text-ink-secondary">
-        Mapped rows: {intFmt.format(EP04.integrityAudit.mappedWardRows)} (excluded{' '}
-        {EP04.integrityAudit.legacyWardOver25Excluded} legacy ward &gt; 25 rows and{' '}
-        {EP04.integrityAudit.blankUnparsedWardExcluded} blank/unparsed rows).
+      <p class="max-w-3xl text-sm leading-relaxed text-ink-secondary">
+        Inner-city wards carry the largest old-permit backlogs, led by Ward 11 University-Rosedale
+        with 15,060 open permits and Ward 8 Eglinton-Lawrence with 52.07% predating 2020.
       </p>
     </div>
 
+    <p class="sr-only" id="ep04-wards-status" role="status"></p>
+    <p class="civic-scroll-hint">Swipe table horizontally to compare ward metrics &rarr;</p>
     <div
       class="civic-table-wrap"
       tabindex="0"
       role="region"
       aria-label="Top 10 wards by active building permits"
     >
-      <table class="civic-table">
+      <table class="civic-table civic-table--sticky-first" id="ep04-wards-table">
         <thead>
           <tr>
-            <th scope="col" class="num">
-              Rank
+            <th scope="col" data-col="ward" data-type="string">
+              <button type="button" data-sort-col="" aria-description="Sortable">
+                Ward
+              </button>
             </th>
-            <th scope="col">Ward</th>
-            <th scope="col" class="num">
-              Active Permits
+            <th scope="col" class="num" data-col="rank" data-type="number" aria-sort="ascending">
+              <button type="button" data-sort-col="" aria-description="Sortable">
+                Rank
+              </button>
             </th>
-            <th scope="col" class="num">
-              Pre-2020 Active
+            <th
+              scope="col"
+              class="num"
+              data-col="active-permits"
+              data-type="number"
+              data-default-sort="descending"
+            >
+              <button type="button" data-sort-col="" aria-description="Sortable">
+                Active Permits
+              </button>
             </th>
-            <th scope="col" class="num">
-              Pre-2020 Share
+            <th
+              scope="col"
+              class="num"
+              data-col="pre2020-active"
+              data-type="number"
+              data-default-sort="descending"
+            >
+              <button type="button" data-sort-col="" aria-description="Sortable">
+                Pre-2020 Active
+              </button>
             </th>
-            <th scope="col" class="num">
-              Median Age (Yrs)
+            <th
+              scope="col"
+              class="num"
+              data-col="pre2020-share"
+              data-type="number"
+              data-default-sort="descending"
+            >
+              <button type="button" data-sort-col="" aria-description="Sortable">
+                Pre-2020 Share
+              </button>
+            </th>
+            <th
+              scope="col"
+              class="num"
+              data-col="median-age"
+              data-type="number"
+              data-default-sort="descending"
+            >
+              <button type="button" data-sort-col="" aria-description="Sortable">
+                Median Age (Yrs)
+              </button>
             </th>
           </tr>
         </thead>
         <tbody>
           {EP04.top10Wards.map((row) => (
             <tr>
-              <td class="num">#{row.rank}</td>
-              <th scope="row">
+              <th scope="row" data-value={row.wardName}>
                 <a
                   href={`/wards/?ward=${row.wardNumber}`}
-                  class="text-ink-primary underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary"
+                  class="civic-action-link inline-flex min-h-11 items-center text-ink-primary underline decoration-rule-hairline underline-offset-4 hover:text-accent-primary"
                 >
                   W{String(row.wardNumber).padStart(2, '0')} {row.wardName}
                 </a>
               </th>
-              <td class="num">{intFmt.format(row.activePermits)}</td>
-              <td class="num">{intFmt.format(row.pre2020Active)}</td>
-              <td class="num">{row.pre2020SharePct.toFixed(2)}%</td>
-              <td class="num">{row.medianAgeYears.toFixed(2)}</td>
+              <td class="num" data-value={String(row.rank)}>
+                #{row.rank}
+              </td>
+              <td class="num" data-value={String(row.activePermits)}>
+                {intFmt.format(row.activePermits)}
+              </td>
+              <td class="num" data-value={String(row.pre2020Active)}>
+                {intFmt.format(row.pre2020Active)}
+              </td>
+              <td class="num" data-value={String(row.pre2020SharePct)}>
+                {row.pre2020SharePct.toFixed(2)}%
+              </td>
+              <td class="num" data-value={String(row.medianAgeYears)}>
+                {row.medianAgeYears.toFixed(2)}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -456,23 +673,47 @@ const ep04JsonLd = [
     </div>
   </section>
 
-  <section class="atlas-well mt-6 space-y-3 p-5">
-    <h2 class="font-display text-xl font-medium text-ink-primary">Data Integrity &amp; Caveats</h2>
-    <ul class="list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-secondary">
-      {EP04.caveats.map((caveat) => (
-        <li>{caveat}</li>
-      ))}
-    </ul>
-    <p class="pt-1 font-mono text-xs text-ink-muted">
-      CKAN sources: <code>building-permits-active-permits</code>,{' '}
-      <code>building-permits-cleared-permits</code>, and <code>ward-profiles-25-ward-model</code>{' '}
-      (pulled {EP04.generatedAtUtc}).{' '}
-      <a
-        href="/methodology/"
-        class="text-accent-primary underline decoration-rule-accent underline-offset-4"
-      >
-        Full methodology &rarr;
-      </a>
+  <section class="atlas-page-card civic-card-shell mt-6 space-y-2">
+    <h2 class="font-display text-xl font-medium text-ink-primary">How to read these numbers</h2>
+    <p class="max-w-3xl text-sm leading-relaxed text-ink-secondary">
+      An open building permit means the City of Toronto file has never been formally closed, and
+      72.46% of pre-2020 open permits sit at the inspection stage where physical work may have
+      finished years ago. Wait times combine active and cleared permits so faster completed projects
+      stay in the sample, and private street addresses are stripped across every table.
     </p>
   </section>
+
+  <details class="atlas-well civic-details mt-6 p-3.5">
+    <summary class="flex min-h-11 cursor-pointer items-center font-mono text-xs font-semibold text-accent-primary">
+      Technical methodology &amp; data integrity
+    </summary>
+    <div class="mt-3 space-y-3">
+      <ul class="list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-secondary">
+        {EP04.caveats.map((caveat) => (
+          <li>{caveat}</li>
+        ))}
+        <li>
+          Ward mapping audit: {intFmt.format(EP04.integrityAudit.mappedWardRows)} mapped ward rows,{' '}
+          {EP04.integrityAudit.legacyWardOver25Excluded} legacy ward &gt; 25 rows excluded, and{' '}
+          {EP04.integrityAudit.blankUnparsedWardExcluded} blank/unparsed rows excluded.
+        </li>
+      </ul>
+      <p class="pt-1 font-mono text-xs text-ink-muted">
+        CKAN sources: <code>building-permits-active-permits</code>,{' '}
+        <code>building-permits-cleared-permits</code>, and <code>ward-profiles-25-ward-model</code>{' '}
+        (pulled {EP04.generatedAtUtc}).{' '}
+        <a
+          href="/methodology/"
+          class="civic-action-link inline-flex min-h-11 items-center text-accent-primary underline decoration-rule-accent underline-offset-4"
+        >
+          Full methodology &rarr;
+        </a>
+      </p>
+    </div>
+  </details>
 </BaseLayout>
+
+<script>
+  import { bootstrapCivicAtlas } from '../../scripts/civic-atlas';
+  bootstrapCivicAtlas();
+</script>

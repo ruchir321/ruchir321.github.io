@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Spatial Civic Atlas — Unified Site-Wide Editorial & Exhibition Surface Grammar
+   Spatial Civic Atlas: Unified Site-Wide Editorial & Exhibition Surface Grammar
    Consumes semantic tokens exclusively from src/styles/tokens.css (zero raw hexes).
    Wrapped in @layer components so Tailwind v4 @layer utilities (such as .hidden)
    always win in CSS cascade order.
@@ -11,7 +11,7 @@
   .atlas-page-card {
     background-color: var(--bg-card);
     border: 1px solid var(--border-hairline);
-    border-radius: 10px;
+    border-radius: 12px;
     box-shadow: var(--card-shadow);
     transition:
       border-color var(--duration-base) var(--ease-editorial),

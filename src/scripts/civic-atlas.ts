@@ -1,8 +1,9 @@
 /**
  * Interactive client module for TOtheData Toronto Civic Atlas routes:
- * - /atlas/  (25-ward choropleth SVG + live ward dossier + top condo towers preview)
+ * - /atlas/  (25-ward choropleth SVG + flowy tooltip + live ward dossier + top condo towers preview)
  * - /wards/  (25-ward searchable, sortable, column-focusable table + ward spotlight)
  * - /towers/ (Top 15 condo STR towers searchable, sortable table with SVG bars)
+ * - /episodes/ep04-1987-zombie-permits/ (sortable permit and ward tables + permit type filter)
  *
  * Strictly zero innerHTML/eval sinks (document.createElement / createElementNS / textContent only).
  */
@@ -21,6 +22,7 @@ interface WardStr {
   active_total: number;
   condo_count: number;
   city_share_pct: number;
+  rank?: number;
 }
 
 interface WardRentSafe {
@@ -67,6 +69,14 @@ interface WardsMapPayload {
 type AtlasLayer = 'sr311' | 'str' | 'rentsafe';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const LABEL_OFFSETS: Record<number, { cx: number; cy: number }> = {
+  9: { cx: 319, cy: 326 },
+  10: { cx: 384, cy: 386 },
+  11: { cx: 373, cy: 331 },
+  12: { cx: 354, cy: 293 },
+  13: { cx: 408, cy: 348 },
+  14: { cx: 447, cy: 324 },
+};
 const collator = new Intl.Collator('en-CA', { numeric: true, sensitivity: 'base' });
 const intFmt = new Intl.NumberFormat('en-CA');
 const dec1Fmt = new Intl.NumberFormat('en-CA', {
@@ -253,9 +263,11 @@ function setupSortableTable(
   return sortBy;
 }
 
-function choroplethStep(value: number, min: number, max: number): number {
-  const ratio = Math.max(0, Math.min(1, (value - min) / Math.max(max - min, 1e-6)));
-  return Math.min(5, Math.max(1, Math.floor(ratio * 4.999) + 1));
+function choroplethStep(value: number, breaks: readonly [number, number, number, number]): number {
+  for (let i = 0; i < breaks.length; i += 1) {
+    if (value <= breaks[i]) return i + 1;
+  }
+  return breaks.length + 1;
 }
 
 function setRectWidth(id: string, pct: number): void {
@@ -277,44 +289,68 @@ function initCivicAtlas(
   const highEl = document.getElementById('atlas-legend-high');
   const heroCta = document.getElementById('hero-ward-cta');
   const homeTowerList = document.getElementById('home-tower-list');
+  const stageEl = atlasMapEl.closest<HTMLElement>('.civic-map-stage');
+  const tooltipEl = document.getElementById('atlas-map-tooltip');
+  const tipKickerEl = document.getElementById('atlas-tip-kicker');
+  const tipNameEl = document.getElementById('atlas-tip-name');
+  const tipMetricEl = document.getElementById('atlas-tip-metric');
 
   let activeLayer: AtlasLayer = 'sr311';
   let selectedWard = 14;
+  let hoveredWard: number | null = null;
+
+  const wardByNum = new Map<number, WardRecord>();
+  const strRankByWard = new Map<number, number>();
+  const rentRankByWard = new Map<number, number>();
+
+  for (const w of data.wards) {
+    wardByNum.set(w.ward_number, w);
+    if (typeof w.str.rank === 'number') {
+      strRankByWard.set(w.ward_number, w.str.rank);
+    } else {
+      const higherStr = data.wards.filter((o) => o.str.active_total > w.str.active_total).length;
+      strRankByWard.set(w.ward_number, higherStr + 1);
+    }
+    const higherRent = data.wards.filter(
+      (o) => o.rentsafe.median_score > w.rentsafe.median_score,
+    ).length;
+    rentRankByWard.set(w.ward_number, higherRent + 1);
+  }
 
   const LAYER_META: Record<
     AtlasLayer,
     {
       get: (w: WardRecord) => number;
       fmt: (v: number) => string;
-      min: number;
-      max: number;
+      breaks: readonly [number, number, number, number];
       lowLabel: string;
       highLabel: string;
+      rankOf: (w: WardRecord) => number;
     }
   > = {
     sr311: {
       get: (w) => w.sr_311.requests_per_10k,
       fmt: (v) => `${dec1Fmt.format(v)} / 10k`,
-      min: 1144.7,
-      max: 2934.1,
+      breaks: [1500, 1850, 2200, 2550],
       lowLabel: '1,145',
       highLabel: '2,934',
+      rankOf: (w) => w.sr_311.rank_per_10k,
     },
     str: {
       get: (w) => w.str.active_total,
       fmt: (v) => `${intFmt.format(v)} STRs`,
-      min: 50,
-      max: 2555,
-      lowLabel: '50',
+      breaks: [85, 130, 200, 400],
+      lowLabel: '66',
       highLabel: '2,555',
+      rankOf: (w) => strRankByWard.get(w.ward_number) ?? 0,
     },
     rentsafe: {
       get: (w) => w.rentsafe.median_score,
       fmt: (v) => `${dec1Fmt.format(v)}%`,
-      min: 88,
-      max: 96,
-      lowLabel: '88%',
+      breaks: [89.5, 91.5, 92.5, 94.5],
+      lowLabel: '86%',
       highLabel: '96%',
+      rankOf: (w) => rentRankByWard.get(w.ward_number) ?? 0,
     },
   };
 
@@ -329,89 +365,351 @@ function initCivicAtlas(
     homeWardSelect.replaceChildren(selectFrag);
   }
 
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const isReducedMotion = (): boolean =>
+    reducedMotionQuery.matches && document.documentElement.dataset.motion !== 'on';
+
+  let tipTargetX = 0;
+  let tipTargetY = 0;
+  let tipCurrentX = 0;
+  let tipCurrentY = 0;
+  let tipVisible = false;
+  let tipCompact = false;
+  let tipRafId: number | null = null;
+
+  const pathByWard = new Map<number, SVGPathElement>();
+  const labelByWard = new Map<number, SVGTextElement>();
+  const geomByWard = new Map<number, { d: string; cx: number; cy: number }>();
+  let polyGroup: SVGGElement | null = null;
+  let labelGroup: SVGGElement | null = null;
+  let haloPath: SVGPathElement | null = null;
+
+  function stopTipRaf(): void {
+    if (tipRafId !== null) {
+      window.cancelAnimationFrame(tipRafId);
+      tipRafId = null;
+    }
+  }
+
+  function applyTipTransform(): void {
+    if (!tooltipEl) return;
+    if (tipCompact) {
+      tooltipEl.style.transform = '';
+      return;
+    }
+    tooltipEl.style.transform = `translate3d(${tipCurrentX.toFixed(1)}px, ${tipCurrentY.toFixed(1)}px, 0)`;
+  }
+
+  function stepTipRaf(): void {
+    tipRafId = null;
+    if (!tipVisible || tipCompact || !tooltipEl) return;
+    const dx = tipTargetX - tipCurrentX;
+    const dy = tipTargetY - tipCurrentY;
+    if (Math.hypot(dx, dy) < 0.4) {
+      tipCurrentX = tipTargetX;
+      tipCurrentY = tipTargetY;
+      applyTipTransform();
+      return;
+    }
+    tipCurrentX += dx * 0.24;
+    tipCurrentY += dy * 0.24;
+    applyTipTransform();
+    tipRafId = window.requestAnimationFrame(stepTipRaf);
+  }
+
+  function clampTooltipTarget(rawX: number, rawY: number): { x: number; y: number } {
+    if (!stageEl || !tooltipEl) return { x: rawX, y: rawY };
+    const pad = 8;
+    const stageWidth = stageEl.clientWidth;
+    const stageHeight = stageEl.clientHeight;
+    const tipWidth = tooltipEl.offsetWidth || 180;
+    const tipHeight = tooltipEl.offsetHeight || 68;
+
+    let x = rawX + 14;
+    if (x + tipWidth + pad > stageWidth) {
+      x = rawX - tipWidth - 14;
+    }
+    x = Math.max(pad, Math.min(Math.max(pad, stageWidth - tipWidth - pad), x));
+
+    let y = rawY - tipHeight - 12;
+    if (y < pad) {
+      y = rawY + 16;
+    }
+    y = Math.max(pad, Math.min(Math.max(pad, stageHeight - tipHeight - pad), y));
+    return { x, y };
+  }
+
+  function projectWardToStage(wardNumber: number): { x: number; y: number } {
+    const geom = geomByWard.get(wardNumber);
+    if (!geom || !stageEl) return { x: 24, y: 24 };
+    const stageRect = stageEl.getBoundingClientRect();
+    const svgRect = atlasMapEl.getBoundingClientRect();
+    const vb = atlasMapEl.viewBox.baseVal;
+    const vbWidth = vb.width || 648;
+    const vbHeight = vb.height || 472;
+    const scale = Math.min(svgRect.width / vbWidth, svgRect.height / vbHeight);
+    const renderedW = vbWidth * scale;
+    const renderedH = vbHeight * scale;
+    const offsetX = svgRect.left - stageRect.left + (svgRect.width - renderedW) / 2;
+    const offsetY = svgRect.top - stageRect.top + (svgRect.height - renderedH) / 2;
+    return {
+      x: offsetX + (geom.cx - vb.x) * scale,
+      y: offsetY + (geom.cy - vb.y) * scale,
+    };
+  }
+
+  function setTooltipContent(w: WardRecord): void {
+    if (!tooltipEl) return;
+    const meta = LAYER_META[activeLayer];
+    const rank = meta.rankOf(w);
+    tooltipEl.dataset.layer = activeLayer;
+    if (tipKickerEl) {
+      tipKickerEl.textContent = `W${String(w.ward_number).padStart(2, '0')} \u00B7 #${rank} of 25`;
+    }
+    if (tipNameEl) {
+      tipNameEl.textContent = w.ward_name;
+    }
+    if (tipMetricEl) {
+      tipMetricEl.textContent = meta.fmt(meta.get(w));
+    }
+  }
+
+  function showTooltip(
+    w: WardRecord,
+    pos: { x: number; y: number } | null,
+    compact: boolean,
+    snap: boolean,
+  ): void {
+    if (!tooltipEl) return;
+    hoveredWard = w.ward_number;
+    setTooltipContent(w);
+    tipCompact = compact;
+    tooltipEl.classList.toggle('is-compact', compact);
+    tooltipEl.hidden = false;
+
+    if (compact || !pos) {
+      stopTipRaf();
+      tooltipEl.style.transform = '';
+      tipVisible = true;
+      return;
+    }
+
+    const clamped = clampTooltipTarget(pos.x, pos.y);
+    tipTargetX = clamped.x;
+    tipTargetY = clamped.y;
+
+    if (!tipVisible || snap || isReducedMotion()) {
+      stopTipRaf();
+      tipCurrentX = tipTargetX;
+      tipCurrentY = tipTargetY;
+      tipVisible = true;
+      applyTipTransform();
+    } else {
+      tipVisible = true;
+      if (tipRafId === null) {
+        tipRafId = window.requestAnimationFrame(stepTipRaf);
+      }
+    }
+  }
+
+  function hideTooltip(): void {
+    stopTipRaf();
+    tipVisible = false;
+    hoveredWard = null;
+    if (tooltipEl) {
+      tooltipEl.hidden = true;
+    }
+  }
+
+  function restoreReadout(): void {
+    const w = wardByNum.get(selectedWard) ?? data.wards[0];
+    if (!w || !readoutEl) return;
+    const meta = LAYER_META[activeLayer];
+    readoutEl.textContent = `Selected: W${String(w.ward_number).padStart(2, '0')} ${w.ward_name} (${meta.fmt(meta.get(w))})`;
+  }
+
   function renderLegend(): void {
     const meta = LAYER_META[activeLayer];
     if (lowEl) lowEl.textContent = meta.lowLabel;
     if (highEl) highEl.textContent = meta.highLabel;
-    if (rampEl) rampEl.dataset.layer = activeLayer;
+    if (rampEl) {
+      rampEl.dataset.layer = activeLayer;
+      const w = wardByNum.get(selectedWard) ?? data.wards[0];
+      const activeStep = w ? choroplethStep(meta.get(w), meta.breaks) : 5;
+      const cells = rampEl.querySelectorAll<HTMLElement>('.civic-legend-cell[data-step]');
+      for (const cell of cells) {
+        cell.classList.toggle('is-active', Number(cell.dataset.step) === activeStep);
+      }
+    }
   }
 
-  function renderMap(): void {
-    if (!mapGeo?.wards) return;
+  function buildMapOnce(): void {
+    if (!mapGeo?.wards || polyGroup) return;
+    atlasMapEl.replaceChildren();
+
+    polyGroup = document.createElementNS(SVG_NS, 'g');
+    polyGroup.setAttribute('class', 'civic-ward-group');
+    labelGroup = document.createElementNS(SVG_NS, 'g');
+    labelGroup.setAttribute('class', 'civic-label-group');
+
+    haloPath = document.createElementNS(SVG_NS, 'path');
+    haloPath.setAttribute('class', 'ward-poly-halo');
+    haloPath.setAttribute('aria-hidden', 'true');
+    haloPath.setAttribute('pointer-events', 'none');
+
+    for (const w of data.wards) {
+      const rawGeom = mapGeo.wards[String(w.ward_number)];
+      if (!rawGeom) continue;
+
+      const offset = LABEL_OFFSETS[w.ward_number];
+      const cx = offset ? offset.cx : rawGeom.cx;
+      const cy = offset ? offset.cy : rawGeom.cy;
+      geomByWard.set(w.ward_number, { d: rawGeom.d, cx, cy });
+
+      const path = document.createElementNS(SVG_NS, 'path');
+      path.setAttribute('d', rawGeom.d);
+      path.dataset.ward = String(w.ward_number);
+      path.setAttribute('tabindex', '0');
+      path.setAttribute('role', 'button');
+
+      path.addEventListener('pointerenter', (event: PointerEvent) => {
+        const meta = LAYER_META[activeLayer];
+        if (readoutEl) {
+          readoutEl.textContent = `Hover: W${String(w.ward_number).padStart(2, '0')} ${w.ward_name} (${meta.fmt(meta.get(w))})`;
+        }
+        const compact = event.pointerType === 'touch' || window.innerWidth <= 640;
+        if (compact || !stageEl) {
+          showTooltip(w, null, true, true);
+        } else {
+          const stageRect = stageEl.getBoundingClientRect();
+          showTooltip(
+            w,
+            { x: event.clientX - stageRect.left, y: event.clientY - stageRect.top },
+            false,
+            !tipVisible,
+          );
+        }
+      });
+
+      path.addEventListener('pointermove', (event: PointerEvent) => {
+        if (event.pointerType === 'touch' || window.innerWidth <= 640 || !stageEl) return;
+        const stageRect = stageEl.getBoundingClientRect();
+        showTooltip(
+          w,
+          { x: event.clientX - stageRect.left, y: event.clientY - stageRect.top },
+          false,
+          false,
+        );
+      });
+
+      path.addEventListener('focus', () => {
+        const meta = LAYER_META[activeLayer];
+        if (readoutEl) {
+          readoutEl.textContent = `Focused: W${String(w.ward_number).padStart(2, '0')} ${w.ward_name} (${meta.fmt(meta.get(w))})`;
+        }
+        const compact = window.innerWidth <= 640;
+        showTooltip(w, compact ? null : projectWardToStage(w.ward_number), compact, true);
+      });
+
+      path.addEventListener('blur', () => {
+        queueMicrotask(() => {
+          if (!(
+            document.activeElement instanceof Element && atlasMapEl.contains(document.activeElement)
+          )) {
+            hideTooltip();
+            restoreReadout();
+          }
+        });
+      });
+
+      const onSelect = (isTouchClick: boolean) => {
+        selectedWard = w.ward_number;
+        syncAtlas();
+        if (isTouchClick || window.innerWidth <= 640) {
+          showTooltip(w, null, true, true);
+        }
+      };
+
+      path.addEventListener('click', () => onSelect(false));
+      path.addEventListener('keydown', (event: KeyboardEvent) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          onSelect(false);
+        } else if (event.key === 'Escape') {
+          hideTooltip();
+        }
+      });
+
+      polyGroup.append(path);
+      pathByWard.set(w.ward_number, path);
+
+      const lbl = document.createElementNS(SVG_NS, 'text');
+      lbl.setAttribute('x', String(cx));
+      lbl.setAttribute('y', String(cy));
+      lbl.setAttribute('class', 'ward-label');
+      lbl.textContent = String(w.ward_number).padStart(2, '0');
+      labelGroup.append(lbl);
+      labelByWard.set(w.ward_number, lbl);
+    }
+
+    polyGroup.append(haloPath);
+    atlasMapEl.append(polyGroup, labelGroup);
+  }
+
+  function updateMap(): void {
+    buildMapOnce();
+    if (!polyGroup || !labelGroup) return;
+
     const hadFocusInMap =
       document.activeElement instanceof Element && atlasMapEl.contains(document.activeElement);
     const meta = LAYER_META[activeLayer];
     atlasMapEl.dataset.layer = activeLayer;
-    atlasMapEl.replaceChildren();
 
-    const polyGroup = document.createElementNS(SVG_NS, 'g');
-    const labelGroup = document.createElementNS(SVG_NS, 'g');
     let selectedPathEl: SVGPathElement | null = null;
+    let selectedLabelEl: SVGTextElement | null = null;
 
     for (const w of data.wards) {
-      const geom = mapGeo.wards[String(w.ward_number)];
-      if (!geom) continue;
+      const path = pathByWard.get(w.ward_number);
+      const lbl = labelByWard.get(w.ward_number);
+      if (!path || !lbl) continue;
 
       const isSel = w.ward_number === selectedWard;
-      const step = choroplethStep(meta.get(w), meta.min, meta.max);
+      const step = choroplethStep(meta.get(w), meta.breaks);
 
-      const path = document.createElementNS(SVG_NS, 'path');
-      path.setAttribute('d', geom.d);
-      path.dataset.ward = String(w.ward_number);
       path.setAttribute(
         'class',
         isSel ? `ward-poly step-${step} is-selected` : `ward-poly step-${step}`,
       );
-      path.setAttribute('tabindex', '0');
-      path.setAttribute('role', 'button');
       path.setAttribute('aria-pressed', String(isSel));
       path.setAttribute(
         'aria-label',
         `Ward ${w.ward_number} ${w.ward_name}: ${meta.fmt(meta.get(w))}`,
       );
-
-      path.addEventListener('mouseenter', () => {
-        if (readoutEl) {
-          readoutEl.textContent = `Hover: W${String(w.ward_number).padStart(2, '0')} ${w.ward_name} (${meta.fmt(meta.get(w))})`;
-        }
-      });
-
-      const onSelect = () => {
-        selectedWard = w.ward_number;
-        syncAtlas();
-      };
-
-      path.addEventListener('click', onSelect);
-      path.addEventListener('keydown', (event: KeyboardEvent) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          onSelect();
-        }
-      });
+      lbl.setAttribute('class', isSel ? 'ward-label is-selected' : 'ward-label');
 
       if (isSel) {
         selectedPathEl = path;
+        selectedLabelEl = lbl;
       }
-      polyGroup.append(path);
-
-      const lbl = document.createElementNS(SVG_NS, 'text');
-      lbl.setAttribute('x', String(geom.cx));
-      lbl.setAttribute('y', String(geom.cy));
-      lbl.setAttribute('class', isSel ? 'ward-label is-selected' : 'ward-label');
-      lbl.textContent = String(w.ward_number).padStart(2, '0');
-      labelGroup.append(lbl);
     }
 
-    atlasMapEl.append(polyGroup, labelGroup);
+    const selectedGeom = geomByWard.get(selectedWard);
+    if (selectedPathEl && haloPath && selectedGeom) {
+      haloPath.setAttribute('d', selectedGeom.d);
+      polyGroup.append(selectedPathEl, haloPath);
+    }
+    if (selectedLabelEl) {
+      labelGroup.append(selectedLabelEl);
+    }
+
     if (hadFocusInMap && selectedPathEl) {
       selectedPathEl.focus({ preventScroll: true });
     }
   }
 
   function renderDossier(): void {
-    const w = data.wards.find((item) => item.ward_number === selectedWard) ?? data.wards[0];
+    const w = wardByNum.get(selectedWard) ?? data.wards[0];
     if (!w) return;
-    const meta = LAYER_META[activeLayer];
     homeWardSelect.value = String(w.ward_number);
 
     const padCode = String(w.ward_number).padStart(2, '0');
@@ -424,40 +722,42 @@ function initCivicAtlas(
     setText('atlas-d-name', w.ward_name);
     setText(
       'atlas-d-pop',
-      `2021 Census Pop: ${intFmt.format(w.population_2021)} \u00B7 ${intFmt.format(w.sr_311.raw_requests)} YTD 311 requests`,
+      `${intFmt.format(w.population_2021)} residents (2021 Census) \u00B7 ${intFmt.format(w.sr_311.raw_requests)} requests in 2026`,
     );
     setText('atlas-d-311', dec1Fmt.format(w.sr_311.requests_per_10k));
     setRectWidth('atlas-bar-311', (w.sr_311.requests_per_10k / 2934.1) * 100);
     setText(
       'atlas-d-311-note',
-      `Top complaint: ${w.sr_311.top_category} (Standout: ${w.sr_311.standout_category} ${dec2Fmt.format(w.sr_311.standout_lift)}x)`,
+      `Top issue: ${w.sr_311.top_category} (${dec2Fmt.format(w.sr_311.standout_lift)}x city avg: ${w.sr_311.standout_category})`,
     );
     setText('atlas-d-str', intFmt.format(w.str.active_total));
     setRectWidth('atlas-bar-str', (w.str.active_total / 2555) * 100);
     setText(
       'atlas-d-str-note',
-      `${intFmt.format(w.str.condo_count)} condo units \u00B7 ${dec2Fmt.format(w.str.city_share_pct)}% of Toronto STRs`,
+      `${intFmt.format(w.str.condo_count)} condo units \u00B7 ${dec2Fmt.format(w.str.city_share_pct)}% of registered Toronto STRs`,
     );
     setText('atlas-d-rent', `${dec1Fmt.format(w.rentsafe.median_score)}%`);
     setRectWidth('atlas-bar-rent', w.rentsafe.median_score);
     setText(
       'atlas-d-rent-note',
-      `${intFmt.format(w.rentsafe.evaluated_buildings)} deduplicated buildings (${intFmt.format(w.rentsafe.confirmed_units)} units) \u00B7 Ward-aggregated only`,
+      `${intFmt.format(w.rentsafe.evaluated_buildings)} apartment buildings (${intFmt.format(w.rentsafe.confirmed_units)} units) \u00B7 Ward median only`,
     );
 
     if (heroCta) {
       heroCta.setAttribute('href', `/wards/?ward=${w.ward_number}`);
-      heroCta.textContent = `Open Ward ${padCode} in 25-Ward Ledger \u2192`;
+      heroCta.textContent = `Compare Ward ${w.ward_number} with all 25 wards \u2192`;
     }
-    if (readoutEl) {
-      readoutEl.textContent = `Selected: W${padCode} ${w.ward_name} (${meta.fmt(meta.get(w))})`;
-    }
+    restoreReadout();
   }
 
   function syncAtlas(): void {
     renderLegend();
-    renderMap();
+    updateMap();
     renderDossier();
+    if (tipVisible && hoveredWard !== null) {
+      const hovered = wardByNum.get(hoveredWard);
+      if (hovered) setTooltipContent(hovered);
+    }
   }
 
   const layerButtons = document.querySelectorAll<HTMLButtonElement>('[data-atlas-layer]');
@@ -479,11 +779,21 @@ function initCivicAtlas(
     syncAtlas();
   });
 
-  atlasMapEl.addEventListener('mouseleave', () => {
-    const w = data.wards.find((item) => item.ward_number === selectedWard);
-    if (w && readoutEl) {
-      const meta = LAYER_META[activeLayer];
-      readoutEl.textContent = `Selected: W${String(w.ward_number).padStart(2, '0')} ${w.ward_name} (${meta.fmt(meta.get(w))})`;
+  atlasMapEl.addEventListener('pointerleave', (event: PointerEvent) => {
+    if (event.pointerType === 'touch') return;
+    hideTooltip();
+    restoreReadout();
+  });
+
+  document.addEventListener('pointerdown', (event: PointerEvent) => {
+    if (tipVisible && event.target instanceof Node && !atlasMapEl.contains(event.target)) {
+      hideTooltip();
+    }
+  });
+
+  document.addEventListener('keydown', (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && tipVisible) {
+      hideTooltip();
     }
   });
 
@@ -556,7 +866,7 @@ function initWardsPage(wardTable: HTMLTableElement, data: CivicDataPayload): voi
         value: `${ward.sr_311.top_category} (${intFmt.format(ward.sr_311.top_category_count)})`,
       },
       {
-        label: 'Standout 311 Lift',
+        label: 'Most Unusual 311 Issue',
         value: `${ward.sr_311.standout_category} (${dec2Fmt.format(ward.sr_311.standout_lift)}x city avg)`,
       },
       {
@@ -646,7 +956,7 @@ function initWardsPage(wardTable: HTMLTableElement, data: CivicDataPayload): voi
         }),
         createCell('td', intFmt.format(w.sr_311.raw_requests), {
           className: 'num col-311',
-          label: '311 Raw',
+          label: '311 Total',
           value: w.sr_311.raw_requests,
         }),
         createCell('td', w.sr_311.top_category, {
@@ -819,7 +1129,62 @@ function initTowersPage(towerTable: HTMLTableElement, data: CivicDataPayload): v
   }
 }
 
+function initEp04Page(): void {
+  const oldestTable = document.getElementById('ep04-oldest-table') as HTMLTableElement | null;
+  const wardsTable = document.getElementById('ep04-wards-table') as HTMLTableElement | null;
+  if (!oldestTable && !wardsTable) return;
+
+  if (oldestTable) {
+    const oldestStatus = document.getElementById('ep04-oldest-status');
+    const oldestCount = document.getElementById('ep04-oldest-count');
+    setupSortableTable(oldestTable, oldestStatus, null);
+
+    const tbody = oldestTable.tBodies[0];
+    const filterButtons = document.querySelectorAll<HTMLButtonElement>('[data-ep04-permit-filter]');
+    if (tbody && filterButtons.length > 0) {
+      const applyPermitFilter = (group: string, activeBtn: HTMLButtonElement): void => {
+        const rows = Array.from(
+          tbody.querySelectorAll<HTMLTableRowElement>('tr[data-permit-group]'),
+        );
+        let visible = 0;
+        for (const row of rows) {
+          const matches = group === 'all' || row.dataset.permitGroup === group;
+          row.hidden = !matches;
+          if (matches) visible += 1;
+        }
+        for (const btn of filterButtons) {
+          btn.setAttribute('aria-pressed', String(btn === activeBtn));
+        }
+        if (oldestCount) {
+          oldestCount.textContent = `Showing ${visible} of ${rows.length} permits`;
+        }
+        if (oldestStatus) {
+          const label = (activeBtn.textContent ?? group).trim();
+          oldestStatus.textContent =
+            group === 'all'
+              ? `Showing all ${visible} permits.`
+              : `Filtered to ${visible} permits in ${label}.`;
+        }
+      };
+
+      for (const btn of filterButtons) {
+        btn.addEventListener('click', () => {
+          const group = btn.dataset.ep04PermitFilter ?? 'all';
+          applyPermitFilter(group, btn);
+        });
+      }
+    }
+  }
+
+  if (wardsTable) {
+    const wardsStatus = document.getElementById('ep04-wards-status');
+    setupSortableTable(wardsTable, wardsStatus, null);
+  }
+}
+
 export function bootstrapCivicAtlas(): void {
+  initEp04Page();
+
   const atlasMapEl = document.getElementById('toronto-map') as SVGSVGElement | null;
   const homeWardSelect = document.getElementById('home-ward-select') as HTMLSelectElement | null;
   const wardTable = document.getElementById('ward-table') as HTMLTableElement | null;

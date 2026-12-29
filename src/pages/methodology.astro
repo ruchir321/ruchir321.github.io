@@ -30,21 +30,28 @@ const methodologyJsonLd = {
 >
   <CivicSubnav activePath="/methodology/" />
 
-  <article class="atlas-page-card prose-editorial p-6 sm:p-8">
-    <p class="atlas-coord-tag">
-      Last Audited: December 27, 2026 &middot; Locked CKAN Portal Receipts
-    </p>
+  <article class="atlas-page-card prose-editorial p-5 sm:p-7">
+    <p class="atlas-coord-tag">Last Checked: December 27, 2026 &middot; How We Check the Numbers</p>
     <h1 class="mt-2 font-display text-3xl font-medium tracking-[-0.02em] text-ink-primary sm:text-4xl">
       Methodology &amp; Data Sources
     </h1>
 
     <p>
-      Every number published on <code>tothedata.org</code> civic pages is generated from locked JSON
-      evidence receipts built directly from official City of Toronto Open Data CKAN exports. Zero
-      figures are extrapolated or manually estimated.
+      You should never have to take a chart on Instagram at face value. This page lists the exact
+      City of Toronto Open Data files, download dates, and cleaning rules behind every stat on
+      TOtheData so residents, journalists, and City staff can reproduce every number themselves.
     </p>
 
-    <h2>1. Locked CKAN Source Datasets &amp; Pull Timestamps</h2>
+    <nav class="civic-jump-nav" aria-label="Methodology sections">
+      <a href="#sources">Data Sources</a>
+      <a href="#str-rules">STR Rules</a>
+      <a href="#permit-rules">Permit Rules</a>
+      <a href="#rentsafe-rules">RentSafeTO</a>
+      <a href="#ttc-rules">TTC Delays</a>
+      <a href="#licence">Open Licence</a>
+    </nav>
+
+    <h2 id="sources">1. Locked CKAN Source Datasets &amp; Pull Timestamps</h2>
     <dl class="civic-spec-list">
       <div class="civic-spec-row">
         <dt>311 Service Requests - Customer Initiated (EP01)</dt>
@@ -113,7 +120,7 @@ const methodologyJsonLd = {
       </div>
     </dl>
 
-    <h2>2. Short-Term Rental Address Normalization &amp; Thresholds</h2>
+    <h2 id="str-rules">2. Short-Term Rental Address Normalization &amp; Thresholds</h2>
     <ul>
       <li>
         <strong>Canonical address normalization:</strong> Raw street strings in the STR export
@@ -146,7 +153,7 @@ const methodologyJsonLd = {
       </li>
     </ul>
 
-    <h2>3. Building Permit Survivorship Bias &amp; Unit Deduplication (EP04)</h2>
+    <h2 id="permit-rules">3. Building Permit Survivorship Bias &amp; Unit Deduplication (EP04)</h2>
     <ul>
       <li>
         <strong>Survivorship-bias correction:</strong> Measuring 2025-2026 issuance wait times from
@@ -156,10 +163,11 @@ const methodologyJsonLd = {
         days).
       </li>
       <li>
-        <strong>Administrative closure status:</strong> Open permits are unclosed administrative
-        files, not necessarily active construction sites. Exactly 72.46% (62,881) of the 86,781
-        pre-2020 active permits sit in <code>Inspection</code> status, and 26,337 permits cleared
-        since 2017 were closed as <code>Closed - Dormant</code> at a median age of 22.07 years.
+        <strong>Administrative closure status:</strong> An open permit means the City file has never
+        been formally closed; physical construction may have ended years ago without a final
+        inspection sign-off. Exactly 72.46% (62,881) of the 86,781 pre-2020 active permits sit in{' '}
+        <code>Inspection</code> status, and 26,337 permits cleared since 2017 were closed as{' '}
+        <code>Closed - Dormant</code> at a median age of 22.07 years.
       </li>
       <li>
         <strong>Project-stem dwelling unit deduplication:</strong> Summing raw active permit rows
@@ -175,7 +183,7 @@ const methodologyJsonLd = {
       </li>
     </ul>
 
-    <h2>4. RentSafeTO Deduplication &amp; Scope Caveat</h2>
+    <h2 id="rentsafe-rules">4. RentSafeTO Deduplication &amp; Scope Caveat</h2>
     <ul>
       <li>
         <strong>Deduplicating repeat inspections by RSN:</strong> Under RentSafeTO rules,
@@ -189,8 +197,8 @@ const methodologyJsonLd = {
       </li>
       <li>
         <strong>2023 rubric shift:</strong> Across 3,445 buildings evaluated under both pre-2023 and
-        2023+ rubrics, the paired median score rose by <strong>+10.0 points</strong> (from 81.0% to
-        92.0%, with 86.33% of buildings increasing).
+        2023+ rubrics, the median paired building gain was <strong>+10.0 points</strong> (with the
+        cohort median shifting from 81.0% to 92.0%, and 86.33% of buildings increasing).
       </li>
       <li>
         <strong>Ward-only public reporting:</strong> To protect tenant context and prevent unfair
@@ -199,7 +207,7 @@ const methodologyJsonLd = {
       </li>
     </ul>
 
-    <h2>5. TTC Operational Delay Separation</h2>
+    <h2 id="ttc-rules">5. TTC Operational Delay Separation</h2>
     <ul>
       <li>
         <strong>Zero-minute rows separated:</strong> Out of 189,335 logged rows across subway,
@@ -223,7 +231,7 @@ const methodologyJsonLd = {
       </li>
     </ul>
 
-    <h2>6. Open Government Licence Attribution</h2>
+    <h2 id="licence">6. Open Government Licence Attribution</h2>
     <div class="atlas-well mt-4 border-l-[3px] border-l-accent-fill p-4">
       <p class="m-0 font-semibold text-ink-primary">
         Contains information licensed under the Open Government Licence - Toronto.

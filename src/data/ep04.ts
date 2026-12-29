@@ -79,7 +79,7 @@ export const EP04 = {
   reelShortcode: 'DhYzpiUy_n0',
   instagramUrl: 'https://www.instagram.com/reel/DhYzpiUy_n0/',
   summary:
-    'Out of 1,100,920 Toronto building permit rows analyzed (184,792 active + 916,128 deduplicated cleared), 86,781 active permits (46.96%) predate 2020 and 72.46% of that pre-2020 backlog sits in Inspection status, led by an unclosed 1987 residential addition permit open 39.69 years.',
+    'Out of 184,792 open Toronto building permits, 86,781 go back before 2020, including a 1987 semi-detached home addition in Don Valley East still sitting open 39.69 years later. Most of those old files (72.46%) sit at the inspection stage, raising a direct question for residents: how many open projects finished years ago without final City sign-off?',
   headlines: {
     totalRowsAnalyzed: 1_100_920,
     activeTotal: 184_792,
@@ -444,7 +444,7 @@ export const EP04 = {
     blankUnparsedWardExcluded: 40,
   },
   caveats: [
-    'Open permits are unclosed administrative files, not necessarily active construction sites. Exactly 72.46% of pre-2020 active permits sit in Inspection status, where construction may have finished years ago without final closure sign-off.',
+    'An open permit means the City file has never been formally closed; physical construction may have ended years ago without a final inspection sign-off. Exactly 72.46% of pre-2020 active permits sit in Inspection status.',
     'Survivorship bias: measuring 2025-2026 issuance wait times from active permits alone gives a 32.0-day median (210.0-day p90), whereas combining active and cleared permits lowers the true median to 28.0 days (164.0-day p90).',
     'Residential unit deduplication: summing raw active permit rows yields 282,356 dwelling units created; project-stem deduplication yields 278,358 across 96,920 unique projects (55.71% from pre-2020 applications).',
     'Privacy guardrail: private residential street addresses are stripped from all public outputs. The 1987 oldest active permit is reported strictly by permit metadata, Ward 16 (Don Valley East), and 3-character postal FSA (M3A).',

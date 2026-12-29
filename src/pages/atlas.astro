@@ -33,7 +33,7 @@ const maxPreviewCondo = Math.max(...topPreviewTowers.map((t) => t.condominium_re
 
 const atlasTitle = 'Toronto Civic Atlas | 25-Ward Open Data | TOtheData';
 const atlasDescription =
-  'Interactive 25-ward Toronto Civic Atlas from City of Toronto Open Data: 311 requests, short-term rental towers, RentSafeTO scores, TTC delays, and permits.';
+  'Explore 25 Toronto wards using official City of Toronto Open Data: 311 calls, short-term rental towers, RentSafeTO apartment scores, TTC delays, and building permits.';
 
 const atlasJsonLd = {
   '@context': 'https://schema.org',
@@ -61,6 +61,11 @@ const atlasJsonLd = {
           '@type': 'DataDownload',
           encodingFormat: 'application/json',
           contentUrl: `${SITE.url}/data/toronto-civic-data.json`,
+        },
+        {
+          '@type': 'DataDownload',
+          encodingFormat: 'application/json',
+          contentUrl: `${SITE.url}/data/ep04-building-permits.json`,
         },
         {
           '@type': 'DataDownload',
@@ -97,32 +102,34 @@ const atlasJsonLd = {
   <CivicSubnav activePath="/atlas/" />
 
   <section class="atlas-page-card civic-hero-strip" aria-labelledby="atlas-hero-title">
-    <div class="space-y-2.5">
-      <p class="atlas-coord-tag">TOtheData &middot; 25-Ward Toronto Civic Atlas</p>
+    <div class="civic-copy-inset space-y-2.5">
+      <p class="atlas-coord-tag">Toronto Civic Atlas &middot; 25 Wards</p>
       <h1
         id="atlas-hero-title"
         class="font-display text-3xl leading-[1.08] font-medium tracking-[-0.022em] text-ink-primary sm:text-[2.6rem]"
       >
-        Tap any Toronto ward to open its <span class="text-accent-primary">City Hall receipt.</span>
+        What is City Hall's data saying about{' '}
+        <em class="italic text-accent-primary">your neighbourhood?</em>
       </h1>
       <p class="max-w-2xl text-sm leading-relaxed text-ink-secondary">
-        Locked City of Toronto Open Data CKAN exports uniting 311 requests, active short-term rental
-        registrations, ward-aggregated RentSafeTO evaluations, TTC operational delays, and building
-        permits.
+        Some Toronto wards file more than twice as many 311 calls per person as others, while just
+        57 downtown buildings hold 81.86% of registered condo short-term rentals. Pick your ward on
+        the map to inspect its 311 complaints, short-term rental count, and apartment inspection
+        scores from official City records.
       </p>
     </div>
 
-    <dl class="civic-kpi-row" aria-label="Citywide headline receipts">
+    <dl class="civic-kpi-row" aria-label="Citywide headline numbers">
       <div class="civic-kpi-tile">
-        <dt class="civic-kpi-label">311 YTD Rows</dt>
+        <dt class="civic-kpi-label">2026 311 Calls</dt>
         <dd class="civic-kpi-val civic-kpi-val--focal">503,139</dd>
       </div>
       <div class="civic-kpi-tile">
-        <dt class="civic-kpi-label">Active STRs</dt>
+        <dt class="civic-kpi-label">Short-Term Rentals</dt>
         <dd class="civic-kpi-val">8,490</dd>
       </div>
       <div class="civic-kpi-tile">
-        <dt class="civic-kpi-label">Active Permits</dt>
+        <dt class="civic-kpi-label">Open Permits</dt>
         <dd class="civic-kpi-val civic-kpi-val--teal">184,792</dd>
       </div>
     </dl>
@@ -158,13 +165,29 @@ const atlasJsonLd = {
             class="civic-legend-ramp"
             id="atlas-legend-ramp"
             data-layer="sr311"
-            aria-hidden="true"
+            role="img"
+            aria-label="5-step color scale from lowest to highest ward values"
           >
-            <i class="ramp-1"></i>
-            <i class="ramp-2"></i>
-            <i class="ramp-3"></i>
-            <i class="ramp-4"></i>
-            <i class="ramp-5"></i>
+            <span class="civic-legend-cell" data-step="1">
+              <i class="civic-legend-swatch ramp-1"></i>
+              <span class="civic-legend-num">1</span>
+            </span>
+            <span class="civic-legend-cell" data-step="2">
+              <i class="civic-legend-swatch ramp-2"></i>
+              <span class="civic-legend-num">2</span>
+            </span>
+            <span class="civic-legend-cell" data-step="3">
+              <i class="civic-legend-swatch ramp-3"></i>
+              <span class="civic-legend-num">3</span>
+            </span>
+            <span class="civic-legend-cell" data-step="4">
+              <i class="civic-legend-swatch ramp-4"></i>
+              <span class="civic-legend-num">4</span>
+            </span>
+            <span class="civic-legend-cell is-active" data-step="5">
+              <i class="civic-legend-swatch ramp-5"></i>
+              <span class="civic-legend-num">5</span>
+            </span>
           </span>
           <span id="atlas-legend-high">2,934</span>
         </div>
@@ -175,20 +198,31 @@ const atlasJsonLd = {
           id="toronto-map"
           class="civic-toronto-svg"
           data-layer="sr311"
-          viewBox="0 0 800 500"
+          viewBox="76 14 648 472"
           role="group"
           aria-label="City of Toronto 25-ward choropleth map"
         ></svg>
+        <div
+          id="atlas-map-tooltip"
+          class="civic-map-tooltip"
+          data-layer="sr311"
+          role="tooltip"
+          hidden
+        >
+          <div class="civic-tooltip-kicker" id="atlas-tip-kicker"></div>
+          <div class="civic-tooltip-name" id="atlas-tip-name"></div>
+          <div class="civic-tooltip-metric" id="atlas-tip-metric"></div>
+        </div>
       </div>
 
       <div class="civic-map-foot">
         <span id="atlas-hover-readout">Selected: W14 Toronto-Danforth (2,934.1 / 10k)</span>
-        <span>City of Toronto 25-Ward GeoJSON &middot; Locked CKAN Exports</span>
+        <span>City of Toronto Open Data &middot; 25 Wards</span>
       </div>
     </div>
 
     <aside class="atlas-page-card civic-dossier-pane" aria-label="Selected ward dossier">
-      <div class="space-y-4">
+      <div class="space-y-3.5">
         <div class="space-y-1.5">
           <label
             for="home-ward-select"
@@ -205,131 +239,135 @@ const atlasJsonLd = {
           </select>
         </div>
 
-        <div class="border-b border-rule-hairline pb-3">
-          <p class="atlas-coord-tag" id="atlas-d-code">
-            Ward 14 &middot; #1 of 25 on 311 Rate
-          </p>
-          <h2
-            class="mt-1 font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary"
-            id="atlas-d-name"
-          >
-            Toronto-Danforth
-          </h2>
-          <p class="mt-0.5 font-mono text-xs text-ink-muted" id="atlas-d-pop">
-            2021 Census Pop: 104,555 &middot; 30,677 YTD 311 requests
-          </p>
-        </div>
-
-        <div class="space-y-3.5">
-          <div class="space-y-1.5">
-            <div class="flex items-baseline justify-between gap-2">
-              <span class="text-xs font-medium text-ink-secondary">
-                311 Requests / 10k residents
-              </span>
-              <span
-                class="font-mono text-sm font-semibold text-accent-primary tabular-nums"
-                id="atlas-d-311"
-              >
-                2,934.1
-              </span>
-            </div>
-            <svg
-              class="civic-inline-bar"
-              viewBox="0 0 100 8"
-              preserveAspectRatio="none"
-              aria-hidden="true"
+        <div class="atlas-well space-y-2.5 p-3">
+          <div class="border-b border-rule-hairline pb-2.5">
+            <p class="atlas-coord-tag" id="atlas-d-code">
+              Ward 14 &middot; #1 of 25 on 311 Rate
+            </p>
+            <h2
+              class="mt-1 font-display text-2xl font-medium tracking-[-0.015em] text-ink-primary"
+              id="atlas-d-name"
             >
-              <rect x="0" y="0" width="100" height="8" rx="1.5" class="civic-bar-track"></rect>
-              <rect
-                id="atlas-bar-311"
-                x="0"
-                y="0"
-                width="100"
-                height="8"
-                rx="1.5"
-                class="civic-bar-fill--accent"
-              ></rect>
-            </svg>
-            <p class="text-xs text-ink-muted" id="atlas-d-311-note">
-              Top complaint: Road Pothole / Road Damage (Standout: Animal Noise 5.85x)
+              Toronto-Danforth
+            </h2>
+            <p class="mt-0.5 font-mono text-xs text-ink-muted" id="atlas-d-pop">
+              104,555 residents (2021 Census) &middot; 30,677 requests in 2026
             </p>
           </div>
 
-          <div class="space-y-1.5">
-            <div class="flex items-baseline justify-between gap-2">
-              <span class="text-xs font-medium text-ink-secondary">Active Short-Term Rentals</span>
-              <span
-                class="font-mono text-sm font-semibold text-ink-primary tabular-nums"
-                id="atlas-d-str"
+          <div class="space-y-2.5">
+            <div class="atlas-well-tile space-y-1.5 p-3">
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="text-xs font-medium text-ink-secondary">
+                  311 Requests / 10k residents
+                </span>
+                <span
+                  class="font-mono text-sm font-semibold text-accent-primary tabular-nums"
+                  id="atlas-d-311"
+                >
+                  2,934.1
+                </span>
+              </div>
+              <svg
+                class="civic-inline-bar"
+                viewBox="0 0 100 8"
+                preserveAspectRatio="none"
+                aria-hidden="true"
               >
-                398
-              </span>
+                <rect x="0" y="0" width="100" height="8" rx="1.5" class="civic-bar-track"></rect>
+                <rect
+                  id="atlas-bar-311"
+                  x="0"
+                  y="0"
+                  width="100"
+                  height="8"
+                  rx="1.5"
+                  class="civic-bar-fill--accent"
+                ></rect>
+              </svg>
+              <p class="text-xs text-ink-muted" id="atlas-d-311-note">
+                Top issue: Road Pothole / Road Damage (5.85x city avg: Animal Noise)
+              </p>
             </div>
-            <svg
-              class="civic-inline-bar"
-              viewBox="0 0 100 8"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <rect x="0" y="0" width="100" height="8" rx="1.5" class="civic-bar-track"></rect>
-              <rect
-                id="atlas-bar-str"
-                x="0"
-                y="0"
-                width="16"
-                height="8"
-                rx="1.5"
-                class="civic-bar-fill--slate"
-              ></rect>
-            </svg>
-            <p class="text-xs text-ink-muted" id="atlas-d-str-note">
-              19 condo units &middot; 4.69% of Toronto active STRs
-            </p>
-          </div>
 
-          <div class="space-y-1.5">
-            <div class="flex items-baseline justify-between gap-2">
-              <span class="text-xs font-medium text-ink-secondary">
-                RentSafeTO Ward Median (2023-2026)
-              </span>
-              <span
-                class="font-mono text-sm font-semibold text-status-positive-text tabular-nums"
-                id="atlas-d-rent"
+            <div class="atlas-well-tile space-y-1.5 p-3">
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="text-xs font-medium text-ink-secondary">
+                  Active Short-Term Rentals
+                </span>
+                <span
+                  class="font-mono text-sm font-semibold text-ink-primary tabular-nums"
+                  id="atlas-d-str"
+                >
+                  398
+                </span>
+              </div>
+              <svg
+                class="civic-inline-bar"
+                viewBox="0 0 100 8"
+                preserveAspectRatio="none"
+                aria-hidden="true"
               >
-                92.0%
-              </span>
+                <rect x="0" y="0" width="100" height="8" rx="1.5" class="civic-bar-track"></rect>
+                <rect
+                  id="atlas-bar-str"
+                  x="0"
+                  y="0"
+                  width="16"
+                  height="8"
+                  rx="1.5"
+                  class="civic-bar-fill--slate"
+                ></rect>
+              </svg>
+              <p class="text-xs text-ink-muted" id="atlas-d-str-note">
+                19 condo units &middot; 4.69% of registered Toronto STRs
+              </p>
             </div>
-            <svg
-              class="civic-inline-bar"
-              viewBox="0 0 100 8"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <rect x="0" y="0" width="100" height="8" rx="1.5" class="civic-bar-track"></rect>
-              <rect
-                id="atlas-bar-rent"
-                x="0"
-                y="0"
-                width="92"
-                height="8"
-                rx="1.5"
-                class="civic-bar-fill--teal"
-              ></rect>
-            </svg>
-            <p class="text-xs text-ink-muted" id="atlas-d-rent-note">
-              151 deduplicated buildings (9,985 units) &middot; Ward-aggregated only
-            </p>
+
+            <div class="atlas-well-tile space-y-1.5 p-3">
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="text-xs font-medium text-ink-secondary">
+                  RentSafeTO Ward Median (2023-2026)
+                </span>
+                <span
+                  class="font-mono text-sm font-semibold text-status-positive-text tabular-nums"
+                  id="atlas-d-rent"
+                >
+                  92.0%
+                </span>
+              </div>
+              <svg
+                class="civic-inline-bar"
+                viewBox="0 0 100 8"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <rect x="0" y="0" width="100" height="8" rx="1.5" class="civic-bar-track"></rect>
+                <rect
+                  id="atlas-bar-rent"
+                  x="0"
+                  y="0"
+                  width="92"
+                  height="8"
+                  rx="1.5"
+                  class="civic-bar-fill--teal"
+                ></rect>
+              </svg>
+              <p class="text-xs text-ink-muted" id="atlas-d-rent-note">
+                151 apartment buildings (9,985 units) &middot; Ward median only
+              </p>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="pt-2">
+      <div class="pt-1">
         <a
           id="hero-ward-cta"
           href="/wards/?ward=14"
           class="inline-flex min-h-11 w-full items-center justify-center rounded-sm bg-accent-fill px-4 py-2 font-mono text-xs font-semibold text-ink-on-accent transition-colors duration-[var(--duration-fast)] ease-editorial hover:bg-accent-hover"
         >
-          Open Ward 14 in 25-Ward Ledger &rarr;
+          Compare Ward 14 with all 25 wards &rarr;
         </a>
       </div>
     </aside>
@@ -338,10 +376,14 @@ const atlasJsonLd = {
   <p class="sr-only" id="data-load-status" role="status"></p>
 
   <section class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-    <article class="atlas-page-card p-5" id="towers" aria-labelledby="home-towers-heading">
+    <article
+      class="atlas-page-card civic-card-shell p-3.5"
+      id="towers"
+      aria-labelledby="home-towers-heading"
+    >
       <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule-hairline pb-3">
         <div>
-          <p class="atlas-coord-tag">EP03 Registry Snapshot</p>
+          <p class="atlas-coord-tag">EP03 &middot; Short-Term Rentals</p>
           <h2
             id="home-towers-heading"
             class="mt-0.5 font-display text-xl font-medium text-ink-primary"
@@ -351,13 +393,14 @@ const atlasJsonLd = {
         </div>
         <a
           href="/towers/"
-          class="font-mono text-xs font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
+          class="civic-action-link inline-flex min-h-11 items-center font-mono text-xs font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
         >
           All 15 towers &rarr;
         </a>
       </div>
       <p class="mt-2.5 text-xs text-ink-muted">
-        Dec 23, 2026 active snapshot &middot; 57 towers (10+ STRs) hold 81.86% of condo supply.
+        Dec 23, 2026 registry snapshot &middot; 57 towers with 10+ registrations hold 81.86% of
+        registered condo short-term rentals.
       </p>
       <div class="mt-3" id="home-tower-list">
         {topPreviewTowers.map((tower) => {
@@ -391,10 +434,14 @@ const atlasJsonLd = {
       </div>
     </article>
 
-    <article class="atlas-page-card p-5" id="episodes" aria-labelledby="home-episodes-heading">
+    <article
+      class="atlas-page-card civic-card-shell p-3.5"
+      id="episodes"
+      aria-labelledby="home-episodes-heading"
+    >
       <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule-hairline pb-3">
         <div>
-          <p class="atlas-coord-tag">@to.the.data Archive</p>
+          <p class="atlas-coord-tag">@to.the.data &middot; Receipts</p>
           <h2
             id="home-episodes-heading"
             class="mt-0.5 font-display text-xl font-medium text-ink-primary"
@@ -404,7 +451,7 @@ const atlasJsonLd = {
         </div>
         <a
           href="/episodes/"
-          class="font-mono text-xs font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
+          class="civic-action-link inline-flex min-h-11 items-center font-mono text-xs font-medium text-accent-primary underline decoration-rule-accent underline-offset-4 hover:text-accent-deep"
         >
           All receipts &rarr;
         </a>
@@ -414,14 +461,14 @@ const atlasJsonLd = {
         <li class="atlas-well p-3">
           <a href="/episodes/ep04-1987-zombie-permits/" class="block space-y-1">
             <span class="block font-mono text-xs text-accent-primary">
-              EP04 &middot; 1.10M Permit Rows &middot; 46.96% Pre-2020
+              EP04 &middot; 1.10M Building Permits &middot; 46.96% Pre-2020
             </span>
             <strong class="block font-display text-base font-medium text-ink-primary">
               {EP04.title}
             </strong>
             <span class="block text-xs leading-relaxed text-ink-secondary">
-              86,781 of 184,792 active building permits predate 2020, led by an unclosed 1987
-              residential addition permit open 39.69 years.
+              86,781 of 184,792 open building permits predate 2020, led by an unclosed 1987 home
+              addition permit open 39.69 years.
             </span>
           </a>
         </li>
@@ -434,8 +481,8 @@ const atlasJsonLd = {
               Toronto's Vertical Condo Hotels
             </strong>
             <span class="block text-xs leading-relaxed text-ink-secondary">
-              Three downtown wards hold 50.40% of active registrations, led by 251 JARVIS ST (267
-              condo STRs).
+              Three downtown wards hold 50.40% of active short-term rentals, led by 251 JARVIS ST
+              with 267 condo filings.
             </span>
           </a>
         </li>
@@ -448,22 +495,22 @@ const atlasJsonLd = {
               The TTC Delay Illusion
             </strong>
             <span class="block text-xs leading-relaxed text-ink-secondary">
-              65.87% of logged subway rows record 0 minutes; buses and streetcars absorb 94.9% of
-              operational delay time.
+              65.87% of logged subway entries show 0 minutes of delay, while buses and streetcars
+              take 94.9% of operational delay time.
             </span>
           </a>
         </li>
         <li class="atlas-well p-3">
           <a href="/episodes/#ep01" class="block space-y-1">
             <span class="block font-mono text-xs text-ink-muted">
-              EP01 &middot; 503,139 Requests &middot; 2.56x Gap
+              EP01 &middot; 503,139 Calls &middot; 2.56x Ward Gap
             </span>
             <strong class="block font-display text-base font-medium text-ink-primary">
               What Your Ward Actually Complained About
             </strong>
             <span class="block text-xs leading-relaxed text-ink-secondary">
-              Ward 14 Toronto-Danforth logged 2,934.1 requests per 10k residents vs. 1,144.7 in Ward
-              7 Humber River-Black Creek.
+              Ward 14 Toronto-Danforth logged 2,934.1 calls per 10,000 residents, more than double
+              Ward 7 Humber River-Black Creek at 1,144.7.
             </span>
           </a>
         </li>
@@ -472,17 +519,17 @@ const atlasJsonLd = {
   </section>
 
   <aside
-    class="atlas-page-card mt-6 flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
+    class="atlas-page-card civic-card-shell mt-6 flex flex-col justify-between gap-4 p-3.5 sm:flex-row sm:items-center"
     aria-labelledby="pdf-heading"
   >
     <div class="space-y-1">
-      <p class="atlas-coord-tag">Offline Reference Receipt</p>
+      <p class="atlas-coord-tag">Offline Reference</p>
       <h2 id="pdf-heading" class="font-display text-xl font-medium text-ink-primary">
         2026 Toronto 25-Ward Data Receipt (Offline PDF)
       </h2>
       <p class="max-w-2xl text-sm text-ink-secondary">
-        Print-ready reference covering all 25 wards, locked CKAN pull dates, and Open Government
-        Licence attribution. Zero sign-up required.
+        Print-ready guide covering all 25 wards, official City of Toronto pull dates, and Open
+        Government Licence attribution. No sign-up required.
       </p>
     </div>
     <a
@@ -493,6 +540,54 @@ const atlasJsonLd = {
       Download 25-Ward PDF &darr;
     </a>
   </aside>
+
+  <details class="atlas-well civic-details mt-6 p-3.5">
+    <summary class="civic-details-summary cursor-pointer font-mono text-xs font-semibold text-accent-primary">
+      Data sources, pull dates &amp; methodology
+    </summary>
+    <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-secondary">
+      <li>
+        <strong class="text-ink-primary">311 Service Requests:</strong> CKAN dataset{' '}
+        <code>311-service-requests-customer-initiated</code> (Jan 1 to Nov 30, 2026; pulled{' '}
+        <code>2026-12-10T17:52:17Z</code>). Per-capita rates divide 503,122 ward-assigned calls by
+        2021 Census private-household ward populations (2,761,285 citywide; 17 calls had no ward
+        assignment).
+      </li>
+      <li>
+        <strong class="text-ink-primary">Short-Term Rentals:</strong> CKAN dataset{' '}
+        <code>short-term-rentals-registration</code> (Dec 23, 2026 snapshot; pulled{' '}
+        <code>2026-12-23T13:31:39Z</code>). Counts active City-registered hosts only (8,490 total;
+        3,529 condo registrations).
+      </li>
+      <li>
+        <strong class="text-ink-primary">RentSafeTO Apartment Evaluations:</strong> CKAN dataset{' '}
+        <code>apartment-building-evaluation</code> (Jun 5, 2023 to Dec 17, 2026; pulled{' '}
+        <code>2026-12-23T00:06:09Z</code>). Deduplicated to each building's latest evaluation by
+        unique <code>RSN</code> across 3,612 buildings (330,292 units) and reported strictly as
+        ward-level medians.
+      </li>
+      <li>
+        <strong class="text-ink-primary">TTC Delays &amp; Building Permits:</strong> TTC feeds (
+        <code>ttc-subway-delay-data</code>, <code>ttc-streetcar-delay-data</code>,{' '}
+        <code>ttc-bus-delay-data</code>; Jan 1, 2025 to Oct 31, 2026; pulled{' '}
+        <code>2026-12-12T15:44:23Z</code>) and EP04 building permits (
+        <code>building-permits-active-permits</code>, <code>building-permits-cleared-permits</code>,{' '}
+        <code>ward-profiles-25-ward-model</code>; pulled <code>{EP04.generatedAtUtc}</code>).
+      </li>
+      <li>
+        <strong class="text-ink-primary">25-Ward Map Geometry:</strong> Simplified City of Toronto
+        25-Ward GeoJSON boundaries matched to the 2021 Census ward profile model. Read full rules
+        and audit notes on{' '}
+        <a
+          href="/methodology/"
+          class="text-accent-primary underline decoration-rule-accent underline-offset-4"
+        >
+          Methodology
+        </a>
+        .
+      </li>
+    </ul>
+  </details>
 </BaseLayout>
 
 <script>
