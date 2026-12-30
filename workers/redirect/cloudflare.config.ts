@@ -7,6 +7,12 @@ const config = {
     compatibilityDate: '2026-12-27',
     entrypoint,
     domains: ['www.tothedata.org', 'go.tothedata.org'],
+    env: {
+      AE: {
+        type: 'analytics-engine-dataset',
+        name: 'tothedata_shortlink_clicks',
+      },
+    },
     observability: {
       enabled: true,
       redactQueryString: true,

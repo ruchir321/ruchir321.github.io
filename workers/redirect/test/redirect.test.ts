@@ -90,6 +90,22 @@ const EXPECTED_SHORTLINKS: ReadonlyArray<readonly [string, string]> = [
     '/ep04-sub',
     'https://tothedata.org/episodes/ep04-1987-zombie-permits/?utm_source=substack&utm_medium=newsletter&utm_campaign=ep04-1987-zombie-permits',
   ],
+  [
+    '/fs01',
+    'https://tothedata.org/wards/?utm_source=social&utm_medium=social&utm_campaign=fs01-housing-entitlement-starts',
+  ],
+  [
+    '/fs01-ig',
+    'https://tothedata.org/wards/?utm_source=instagram&utm_medium=social&utm_campaign=fs01-housing-entitlement-starts',
+  ],
+  [
+    '/rr01',
+    'https://tothedata.org/episodes/?utm_source=social&utm_medium=social&utm_campaign=rr01-holiday-excess-garbage',
+  ],
+  [
+    '/rr01-ig',
+    'https://tothedata.org/episodes/?utm_source=instagram&utm_medium=social&utm_campaign=rr01-holiday-excess-garbage',
+  ],
   ['/privacy', 'https://tothedata.org/privacy/'],
   ['/terms', 'https://tothedata.org/terms/'],
   ['/methodology', 'https://tothedata.org/methodology/'],
@@ -97,7 +113,7 @@ const EXPECTED_SHORTLINKS: ReadonlyArray<readonly [string, string]> = [
   ['/editorial-standards', 'https://tothedata.org/editorial-standards/'],
 ];
 
-void test('SHORTLINK_MAP covers all 28 verified slugs (original 21 + 7 EP04 slugs)', async () => {
+void test('SHORTLINK_MAP covers all 32 verified slugs (original 21 + 7 EP04 + 4 FS01/RR01 slugs)', async () => {
   assert.equal(Object.keys(SHORTLINK_MAP).length, EXPECTED_SHORTLINKS.length);
 
   for (const [slug, expectedLocation] of EXPECTED_SHORTLINKS) {
@@ -170,6 +186,123 @@ void test('unexpected host safely redirects to apex root without echoing host or
   assert.equal(res.headers.get('location'), 'https://tothedata.org/');
 });
 
+void test('go.tothedata.org writes zero-PII WAE datapoints for matched and fallback slugs', async () => {
+  const events: Array<{ blobs?: string[]; doubles?: number[]; indexes?: string[] }> = [];
+  const env = {
+    AE: {
+      writeDataPoint(event?: { blobs?: string[]; doubles?: number[]; indexes?: string[] }) {
+        if (event) {
+          events.push(event);
+        }
+      },
+    },
+  };
+
+  const fs01Res = await worker.fetch(
+    new Request('https://go.tothedata.org/FS01/?utm_source=attacker&email=user@example.com'),
+    env,
+  );
+  assert.equal(fs01Res.status, 302);
+  assert.equal(
+    fs01Res.headers.get('location'),
+    'https://tothedata.org/wards/?utm_source=social&utm_medium=social&utm_campaign=fs01-housing-entitlement-starts',
+  );
+
+  const igRes = await worker.fetch(new Request('https://go.tothedata.org/ig'), env);
+  assert.equal(igRes.status, 302);
+
+  const homeRes = await worker.fetch(new Request('https://go.tothedata.org/'), env);
+  assert.equal(homeRes.status, 302);
+
+  const fallbackRes = await worker.fetch(
+    new Request(
+      'https://go.tothedata.org/untrusted-slug?utm_source=evil&utm_content=pii&token=secret',
+    ),
+    env,
+  );
+  assert.equal(fallbackRes.status, 302);
+  assert.equal(
+    fallbackRes.headers.get('location'),
+    'https://tothedata.org/?utm_source=shortlink&utm_medium=fallback',
+  );
+
+  // www.tothedata.org redirects must not emit go.tothedata.org shortlink datapoints
+  const wwwRes = await worker.fetch(new Request('https://www.tothedata.org/wards'), env);
+  assert.equal(wwwRes.status, 301);
+
+  assert.deepEqual(events, [
+    {
+      blobs: [
+        'fs01',
+        'social',
+        'social',
+        'fs01-housing-entitlement-starts',
+        '',
+        '1',
+        'go.tothedata.org',
+      ],
+      doubles: [1],
+      indexes: ['fs01'],
+    },
+    {
+      blobs: ['ig', 'instagram', 'bio', 'profile', '', '1', 'go.tothedata.org'],
+      doubles: [1],
+      indexes: ['ig'],
+    },
+    {
+      blobs: ['home', 'shortlink', 'go', 'home', '', '1', 'go.tothedata.org'],
+      doubles: [1],
+      indexes: ['home'],
+    },
+    {
+      blobs: ['fallback', 'shortlink', 'fallback', '', '', '0', 'go.tothedata.org'],
+      doubles: [1],
+      indexes: ['fallback'],
+    },
+  ]);
+
+  const serialized = JSON.stringify(events);
+  assert.equal(serialized.includes('attacker'), false);
+  assert.equal(serialized.includes('user@example.com'), false);
+  assert.equal(serialized.includes('untrusted-slug'), false);
+  assert.equal(serialized.includes('evil'), false);
+  assert.equal(serialized.includes('pii'), false);
+  assert.equal(serialized.includes('secret'), false);
+});
+
+void test('missing env/AE or throwing writeDataPoint never breaks 302 redirects', async () => {
+  const noEnvRes = handleRedirectRequest(new Request('https://go.tothedata.org/rr01'));
+  assert.equal(noEnvRes.status, 302);
+  assert.equal(
+    noEnvRes.headers.get('location'),
+    'https://tothedata.org/episodes/?utm_source=social&utm_medium=social&utm_campaign=rr01-holiday-excess-garbage',
+  );
+
+  const emptyEnvRes = await worker.fetch(new Request('https://go.tothedata.org/rr01-ig'), {});
+  assert.equal(emptyEnvRes.status, 302);
+  assert.equal(
+    emptyEnvRes.headers.get('location'),
+    'https://tothedata.org/episodes/?utm_source=instagram&utm_medium=social&utm_campaign=rr01-holiday-excess-garbage',
+  );
+
+  const throwingEnv = {
+    AE: {
+      writeDataPoint() {
+        throw new Error('WAE unavailable');
+      },
+    },
+  };
+  const throwingRes = await worker.fetch(
+    new Request('https://go.tothedata.org/fs01-ig'),
+    throwingEnv,
+  );
+  assert.equal(throwingRes.status, 302);
+  assert.equal(
+    throwingRes.headers.get('location'),
+    'https://tothedata.org/wards/?utm_source=instagram&utm_medium=social&utm_campaign=fs01-housing-entitlement-starts',
+  );
+});
+
 void test('prebuilt Cloudflare Worker output bundle exists and serves verified redirects', async () => {
   const outRoot = resolve(process.cwd(), 'workers/redirect/.cloudflare/output/v1');
   const rootConfigPath = resolve(outRoot, 'config.json');
@@ -195,13 +328,20 @@ void test('prebuilt Cloudflare Worker output bundle exists and serves verified r
   const workerConfig = JSON.parse(readFileSync(workerConfigPath, 'utf8'));
   assert.equal(workerConfig.name, 'tothedata-redirect');
   assert.deepEqual(workerConfig.domains, ['www.tothedata.org', 'go.tothedata.org']);
+  assert.equal(workerConfig.env?.AE?.type, 'analytics-engine-dataset');
+  assert.equal(workerConfig.env?.AE?.name, 'tothedata_shortlink_clicks');
   assert.equal(workerConfig.observability?.redactQueryString, true);
   assert.equal(workerConfig.observability?.logs?.invocationLogs, false);
   assert.equal(workerConfig.observability?.traces?.enabled, false);
   assert.equal(workerConfig.manifest?.mainModule, 'index.js');
 
   const bundledMod = (await import(pathToFileURL(bundleEntryPath).href)) as {
-    default: { fetch: (req: Request) => Promise<Response> };
+    default: {
+      fetch: (
+        req: Request,
+        env?: { AE?: { writeDataPoint(event?: Record<string, unknown>): void } },
+      ) => Promise<Response>;
+    };
   };
   const igRes = await bundledMod.default.fetch(new Request('https://go.tothedata.org/ig'));
   assert.equal(igRes.status, 302);
@@ -215,4 +355,37 @@ void test('prebuilt Cloudflare Worker output bundle exists and serves verified r
     ep04Res.headers.get('location'),
     'https://tothedata.org/episodes/ep04-1987-zombie-permits/?utm_source=instagram&utm_medium=social&utm_campaign=ep04-1987-zombie-permits',
   );
+  const bundledEvents: Array<Record<string, unknown>> = [];
+  const fs01IgRes = await bundledMod.default.fetch(
+    new Request('https://go.tothedata.org/fs01-ig'),
+    {
+      AE: {
+        writeDataPoint(event?: Record<string, unknown>) {
+          if (event) {
+            bundledEvents.push(event);
+          }
+        },
+      },
+    },
+  );
+  assert.equal(fs01IgRes.status, 302);
+  assert.equal(
+    fs01IgRes.headers.get('location'),
+    'https://tothedata.org/wards/?utm_source=instagram&utm_medium=social&utm_campaign=fs01-housing-entitlement-starts',
+  );
+  assert.deepEqual(bundledEvents, [
+    {
+      blobs: [
+        'fs01-ig',
+        'instagram',
+        'social',
+        'fs01-housing-entitlement-starts',
+        '',
+        '1',
+        'go.tothedata.org',
+      ],
+      doubles: [1],
+      indexes: ['fs01-ig'],
+    },
+  ]);
 });

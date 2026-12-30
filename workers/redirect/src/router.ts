@@ -2,7 +2,7 @@ const CANONICAL_ORIGIN = 'https://tothedata.org';
 const FALLBACK_SHORTLINK_TARGET = 'https://tothedata.org/?utm_source=shortlink&utm_medium=fallback';
 
 /**
- * Campaign shortlinks for go.tothedata.org (21 original slugs + 7 EP04 slugs).
+ * Campaign shortlinks for go.tothedata.org (21 original slugs + 7 EP04 slugs + 4 FS01/RR01 slugs).
  * `/ig` targets the Toronto Civic Atlas hub at `/atlas/`; all HTML destinations
  * include canonical trailing slashes to eliminate secondary 307 redirect hops.
  */
@@ -50,6 +50,14 @@ export const SHORTLINK_MAP: Readonly<Record<string, string>> = Object.freeze({
     'https://tothedata.org/episodes/ep04-1987-zombie-permits/?utm_source=pinterest&utm_medium=social&utm_campaign=ep04-1987-zombie-permits',
   '/ep04-sub':
     'https://tothedata.org/episodes/ep04-1987-zombie-permits/?utm_source=substack&utm_medium=newsletter&utm_campaign=ep04-1987-zombie-permits',
+  '/fs01':
+    'https://tothedata.org/wards/?utm_source=social&utm_medium=social&utm_campaign=fs01-housing-entitlement-starts',
+  '/fs01-ig':
+    'https://tothedata.org/wards/?utm_source=instagram&utm_medium=social&utm_campaign=fs01-housing-entitlement-starts',
+  '/rr01':
+    'https://tothedata.org/episodes/?utm_source=social&utm_medium=social&utm_campaign=rr01-holiday-excess-garbage',
+  '/rr01-ig':
+    'https://tothedata.org/episodes/?utm_source=instagram&utm_medium=social&utm_campaign=rr01-holiday-excess-garbage',
   '/privacy': 'https://tothedata.org/privacy/',
   '/terms': 'https://tothedata.org/terms/',
   '/methodology': 'https://tothedata.org/methodology/',
@@ -92,21 +100,60 @@ function redirectResponse(location: string, status: 301 | 302): Response {
   });
 }
 
-export function handleRedirectRequest(request: Request): Response {
+export interface RedirectEnv {
+  AE?: {
+    writeDataPoint(event?: { blobs?: string[]; doubles?: number[]; indexes?: string[] }): void;
+  };
+}
+
+export function handleRedirectRequest(request: Request, env?: RedirectEnv): Response {
   const url = new URL(request.url);
   const hostname = url.hostname.toLowerCase();
 
   if (hostname === 'go.tothedata.org') {
     const slug = normalizeShortlinkPath(url.pathname);
     const matchedTarget = Object.hasOwn(SHORTLINK_MAP, slug) ? SHORTLINK_MAP[slug] : undefined;
+    const matched = Boolean(matchedTarget);
     const destination = matchedTarget ?? FALLBACK_SHORTLINK_TARGET;
+    const normalizedSlugOrFallback = matchedTarget
+      ? slug === '/'
+        ? 'home'
+        : slug.replace(/^\//, '')
+      : 'fallback';
+
+    try {
+      const ae = env?.AE;
+      if (ae && typeof ae.writeDataPoint === 'function') {
+        const destinationUrl = new URL(destination);
+        const utmSource = destinationUrl.searchParams.get('utm_source') ?? '';
+        const utmMedium = destinationUrl.searchParams.get('utm_medium') ?? '';
+        const utmCampaign = destinationUrl.searchParams.get('utm_campaign') ?? '';
+        const utmContent = destinationUrl.searchParams.get('utm_content') ?? '';
+
+        ae.writeDataPoint({
+          blobs: [
+            normalizedSlugOrFallback,
+            utmSource,
+            utmMedium,
+            utmCampaign,
+            utmContent,
+            matched ? '1' : '0',
+            'go.tothedata.org',
+          ],
+          doubles: [1],
+          indexes: [normalizedSlugOrFallback],
+        });
+      }
+    } catch {
+      // Fail open so analytics issues never break a 302 redirect.
+    }
 
     console.log(
       JSON.stringify({
         event: 'shortlink_redirect',
         host: 'go.tothedata.org',
         slug: matchedTarget ? slug : 'fallback',
-        matched: Boolean(matchedTarget),
+        matched,
         destination,
         status: 302,
         method: request.method,
